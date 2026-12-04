@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Deuce Run</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{ color-scheme:dark;
+  --bg:#1b1216; --lacquer:#5b1d1f; --lacquer2:#7a2626; --wood:#3a2420; --wood2:#4a2e27;
+  --cream:#f5ead3; --paper:#fbf3e2; --ink:#231a1c; --red:#b3262b; --mustard:#e8b04a; --jade:#46b08f;
+  --plum:#8e6bd1; --steel:#9aa6b2; --muted:#bfa992; --chips:#3f8fd8; --mult:#d8463f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;color:var(--cream);font-family:'Figtree',system-ui,sans-serif;background:var(--bg);overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 0%, rgba(232,176,74,.16) 0, transparent 55%),
+  repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0 2px, transparent 2px 9px), linear-gradient(#231619,#160e11);}
+#app{max-width:440px;margin:0 auto;height:100%;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+h1,h2,h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;margin:0}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+.btn{background:var(--mustard);color:var(--ink);font-weight:900;border-radius:12px;padding:12px 18px;font-size:15px;box-shadow:0 3px 0 #9c6f22}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #9c6f22}
+.btn.ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px rgba(245,234,211,.35)}
+.btn.red{background:var(--red);color:var(--cream);box-shadow:0 3px 0 #6d1518}
+.btn.jade{background:var(--jade);color:#0e2a22;box-shadow:0 3px 0 #23705a}
+.btn:disabled{opacity:.35;pointer-events:none}
+.small{font-size:12px;color:var(--muted)}
+
+#title{align-items:center;justify-content:center;text-align:center;padding:24px;gap:18px}
+#title .logo{font-size:64px;line-height:.9;color:var(--mustard);text-shadow:0 4px 0 var(--lacquer)}
+#title .logo span{display:block;font-size:28px;color:var(--cream);text-shadow:none;margin-top:6px}
+.fan{position:relative;height:120px;width:220px;margin:8px auto}
+.fan .card{left:50%;top:10px;transform-origin:50% 120%}
+#title p{max-width:330px;line-height:1.45;color:var(--muted);margin:0}
+
+/* cards */
+.card{width:60px;height:86px;border-radius:8px;background:var(--paper);color:var(--ink);position:absolute;
+  box-shadow:0 2px 0 #c9b998,0 4px 10px rgba(0,0,0,.45);transition:transform .14s ease,left .2s ease;font-family:'DM Serif Display',serif}
+.card.red{color:var(--red)}
+.card .rk{position:absolute;left:6px;top:4px;font-size:21px;line-height:1}
+.card .st{position:absolute;left:7px;top:25px;font-size:15px;line-height:1}
+.card .big{position:absolute;right:6px;bottom:4px;font-size:30px;line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,var(--lacquer) 0 5px,var(--lacquer2) 5px 10px);box-shadow:0 2px 0 #2e0d0e,0 4px 10px rgba(0,0,0,.45);border:3px solid var(--paper)}
+.card.back .q{position:absolute;inset:0;display:grid;place-items:center;color:var(--mustard);font-size:24px}
+.card.sel{transform:translateY(-20px)}
+.card.gilded{box-shadow:0 0 0 2px var(--mustard),0 2px 0 #9c6f22,0 0 14px rgba(232,176,74,.7)}
+.card.iron{box-shadow:0 0 0 3px var(--steel),0 2px 0 #59626b,0 4px 10px rgba(0,0,0,.45)}
+.card.phantom{background:linear-gradient(160deg,#fbf3e2,#e6dcf7);box-shadow:0 0 0 2px var(--plum),0 4px 10px rgba(0,0,0,.45)}
+.card.echo{box-shadow:0 0 0 2px #2b8bb0,0 4px 10px rgba(0,0,0,.45)}
+.card.jade{background:linear-gradient(160deg,#fbf3e2,#d5f0e4);box-shadow:0 0 0 2px var(--jade),0 4px 10px rgba(0,0,0,.45)}
+.card.wild{background:linear-gradient(160deg,#fbf3e2,#f6e2b0)}
+.card .tag{position:absolute;right:3px;top:3px;font-family:'Figtree';font-size:8px;font-weight:900;border-radius:4px;padding:1px 3px;color:#fff}
+.tag.gilded{background:#b9861f}.tag.iron{background:#5f6a75}.tag.phantom{background:var(--plum)}.tag.echo{background:#2b8bb0}.tag.jade{background:#23705a}.tag.wild{background:#9c6f22}
+.card.mini{width:42px;height:60px;border-radius:5px}
+.card.mini .rk{font-size:15px;left:4px;top:2px}.card.mini .st{font-size:11px;left:4px;top:17px}.card.mini .big{font-size:21px}.card.mini .tag{font-size:6.5px;padding:0 2px}
+.card.tiny{width:24px;height:33px;border-radius:3px;position:relative;display:inline-block;margin:2px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.card.tiny .rk{font-size:12px;left:2px;top:1px}.card.tiny .st{font-size:9px;left:3px;top:14px}.card.tiny .big,.card.tiny .tag{display:none}
+.card.tiny.gone{opacity:.22}
+@keyframes drop{from{transform:translateY(-26px) scale(1.12);opacity:0}to{transform:none;opacity:1}}
+.pile .card{animation:drop .22s ease-out both}
+.card.dim{filter:grayscale(.6) brightness(.7)}
+
+/* table */
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 10px 4px}
+.topbar .venue{flex:1;min-width:0}
+.topbar .venue b{display:block;font-family:'DM Serif Display';font-weight:400;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .venue span{font-size:11px;color:var(--muted)}
+.pill{background:rgba(0,0,0,.35);border-radius:999px;padding:5px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.pill.gold{color:var(--mustard)}
+.iconbtn{height:30px;min-width:30px;padding:0 9px;border-radius:15px;background:rgba(0,0,0,.35);font-weight:900;font-size:12px}
+.scorebar{margin:2px 10px 4px;background:rgba(0,0,0,.35);border-radius:12px;padding:7px 10px;display:flex;align-items:center;gap:10px}
+.scorebar .num{font-family:'DM Serif Display';font-size:24px;min-width:70px;line-height:1}
+.scorebar .num small{display:block;font-family:'Figtree';font-size:11px;color:var(--muted);font-weight:700}
+.scorebar .mid{flex:1}
+.scorebar .bar{height:8px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden}
+.scorebar .bar i{display:block;height:100%;background:var(--mustard);width:0;transition:width .5s}
+.scorebar .bar i.done{background:var(--jade)}
+.scorebar .counts{display:flex;gap:10px;margin-top:5px;font-size:12px;font-weight:800}
+.scorebar .counts span b{font-size:14px}
+.cP{color:#8fc2ff}.cS{color:#ff9f8f}
+.charms{display:flex;gap:5px;padding:2px 10px}
+.charm{flex:1;min-width:0;height:48px;border-radius:9px;background:var(--wood2);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;text-align:center;line-height:1.05;padding:2px;position:relative}
+.charm .ic{font-size:18px;line-height:1.1}
+.charm.empty{background:transparent;border:1px dashed rgba(255,255,255,.15);color:rgba(255,255,255,.25)}
+.charm.flash{animation:flash .5s}
+.charm.armed{box-shadow:0 0 0 2px var(--plum)}
+@keyframes flash{50%{background:var(--mustard);color:var(--ink);transform:scale(1.08)}}
+.charm .use{position:absolute;bottom:-6px;background:var(--mustard);color:var(--ink);font-size:9px;border-radius:5px;padding:1px 5px}
+
+.felt{flex:1;position:relative;margin:6px 8px 0;border-radius:26px;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(ellipse at 50% 45%, #6b2a26 0, #4a1b1a 60%, #34120f 100%);
+  box-shadow:inset 0 0 0 6px var(--wood),inset 0 0 0 8px #5e3a2f,inset 0 10px 40px rgba(0,0,0,.5);overflow:hidden;padding:16px 14px 10px}
+.felt::before{content:"";position:absolute;inset:14px;border-radius:20px;border:1px dashed rgba(232,176,74,.18);pointer-events:none}
+.boss{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.3);border-radius:12px;padding:6px 10px;width:100%;box-shadow:inset 0 0 0 1px rgba(232,176,74,.4)}
+.boss .av{width:32px;height:32px;border-radius:50%;background:var(--mustard);display:grid;place-items:center;font-size:17px;flex:none}
+.boss b{font-size:12.5px}.boss div div{font-size:11px;color:var(--mustard);line-height:1.25}
+.chain{display:flex;gap:5px;margin-top:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.chain .lbl{font-size:10px;font-weight:900;letter-spacing:1px;color:var(--muted);margin-right:3px}
+.chain i{font-style:normal;font-weight:900;font-size:12px;padding:3px 7px;border-radius:7px;background:rgba(0,0,0,.3);color:rgba(245,234,211,.4);transition:all .2s}
+.chain i.on{background:var(--mustard);color:var(--ink);transform:scale(1.12)}
+.chain i.next{box-shadow:inset 0 0 0 1.5px var(--mustard);color:var(--mustard)}
+.pile{position:relative;width:100%;flex:1;min-height:100px}
+.pile .wrap{position:absolute;left:0;right:0;top:50%;height:80px;transform:translateY(-50%)}
+.pile .who{position:absolute;left:0;right:0;top:-18px;text-align:center;font-size:12px;color:var(--muted);font-weight:700}
+.pile .empty{position:absolute;left:0;right:0;top:22px;text-align:center;color:rgba(245,234,211,.38);font-family:'DM Serif Display';font-size:17px;line-height:1.3}
+.readout{display:flex;align-items:center;gap:6px;font-weight:900;font-size:20px;margin-bottom:6px}
+.readout span{border-radius:9px;padding:4px 10px;min-width:54px;text-align:center}
+.readout .ch{background:var(--chips)}.readout .mu{background:var(--mult)}.readout .cn{background:var(--mustard);color:var(--ink)}
+.readout .x{font-size:15px;color:var(--muted);min-width:0;padding:0}
+.readout.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.1)}}
+.revflag{background:var(--plum);color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:8px}
+.log{font-size:11px;color:rgba(245,234,211,.6);line-height:1.4;text-align:center;height:30px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;width:100%}
+.popup{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 14px;text-align:center;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:popup 2s ease forwards;pointer-events:none;min-width:190px;max-width:92%}
+.popup b{display:block;font-family:'DM Serif Display';font-size:28px;font-weight:400}
+.popup .eq{font-weight:800;font-size:13px}
+.popup .notes{font-size:10.5px;color:#6a5648;margin-top:2px}
+.popup .trick{color:var(--red);font-weight:900;font-size:12px}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}10%{opacity:1;transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px)}}
+
+.handzone{padding:6px 8px 0}
+.preview{min-height:34px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35}
+.preview.ok{color:var(--cream)}.preview.bad{color:#e07a6b}
+.preview .up{color:var(--mustard)}.preview .rs{color:#e0a08f}
+.hand{position:relative;height:110px;margin-top:2px}
+.hand .card{bottom:4px;cursor:pointer}
+.controls{display:flex;gap:6px;padding:8px 8px 12px;align-items:center}
+.controls .btn{padding:12px 10px;font-size:14px}
+.controls .grow{flex:1}
+.talis{display:flex;gap:5px}
+.tal{background:var(--wood2);border-radius:10px;width:40px;height:44px;display:grid;place-items:center;font-size:19px;border:1px solid rgba(255,255,255,.1)}
+.tal.armed{box-shadow:0 0 0 2px var(--jade);background:#2c4a3f}
+
+.overlay{position:absolute;inset:0;background:rgba(15,8,10,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;backdrop-filter:blur(2px)}
+.overlay.on{display:flex}
+.modal{background:linear-gradient(#3a2420,#2a1917);border:1px solid rgba(232,176,74,.25);border-radius:18px;padding:18px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal h2{font-size:28px;color:var(--mustard);margin-bottom:4px}
+.modal .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:14px}
+.modal .row b{color:var(--mustard)}
+.modal p{line-height:1.45;font-size:14px;margin:8px 0}
+.modal .actions{display:flex;gap:8px;margin-top:14px}
+.modal .actions .btn{flex:1}
+.bossline{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.25);border-radius:12px;padding:10px;margin:10px 0;box-shadow:inset 0 0 0 2px var(--mustard)}
+.bossline .av{width:42px;height:42px;border-radius:50%;background:var(--mustard);display:grid;place-items:center;font-size:22px;flex:none}
+.bossline div div{font-size:12.5px;color:var(--muted)}
+.help h3{color:var(--mustard);font-size:18px;margin-top:12px}
+.help ul{padding-left:18px;margin:6px 0;font-size:13.5px;line-height:1.5}
+.help table{width:100%;font-size:13px;border-collapse:collapse;margin-top:4px}
+.help td{padding:3px 4px;border-bottom:1px dashed rgba(255,255,255,.08)}
+.help td:nth-child(2){color:#8fc2ff;text-align:right}.help td:nth-child(3){color:#ff9f8f;text-align:right}
+
+#shop{padding:14px 12px;overflow:auto}
+#shop h2{font-size:30px;color:var(--mustard)}
+.shopHead{display:flex;align-items:center;justify-content:space-between}
+.sect{margin-top:14px}
+.sect h3{color:var(--muted);margin-bottom:6px;font-family:'Figtree';font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:11px}
+.items{display:flex;flex-direction:column;gap:7px}
+.item{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px}
+.item .ic{font-size:22px;width:40px;height:40px;display:grid;place-items:center;background:var(--wood2);border-radius:10px;flex:none}
+.item .tx{flex:1;min-width:0}
+.item .tx b{font-size:14px}
+.item .tx .r{font-size:9.5px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;margin-left:5px}
+.r.common{color:#9fc7b8}.r.uncommon{color:#8fb4ff}.r.rare{color:#ff9fc2}
+.item .tx div{font-size:12px;color:var(--muted);line-height:1.3}
+.item .btn{padding:8px 10px;font-size:13px;min-width:62px}
+.item.sold{opacity:.35;pointer-events:none}
+.owned{display:flex;gap:6px}
+.owned .charm{flex:0 0 calc(20% - 5px)}
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:10px;font-weight:800;font-size:13px;z-index:80;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.tip{position:absolute;z-index:70;background:var(--paper);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:12px;max-width:220px;box-shadow:0 6px 20px rgba(0,0,0,.5);display:none}
+.tip b{display:block;font-size:13px}
+.deckgrid .srow{display:flex;flex-wrap:wrap;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="title" class="screen on">
+    <div class="fan" id="titleFan"></div>
+    <h1 class="logo">Deuce Run<span>a card-scoring roguelike</span></h1>
+    <p>Play poker hands to hit each table's target score. Every hand scores <b>Chips × Mult</b>. Collect charms that stack into a scoring engine.</p>
+    <button class="btn" id="btnNew">New run</button>
+    <button class="btn ghost" id="btnHelp1">How to play</button>
+  </section>
+
+  <section id="table" class="screen">
+    <div class="topbar">
+      <div class="venue"><b id="vName">—</b><span id="vSub">—</span></div>
+      <div class="pill gold" id="gold">◉ 0</div>
+      <button class="iconbtn" id="btnDeck">Deck</button>
+      <button class="iconbtn" id="btnHelp2">?</button>
+    </div>
+    <div class="scorebar">
+      <div class="num" id="score">0<small>score</small></div>
+      <div class="mid">
+        <div class="bar"><i id="scoreFill"></i></div>
+        <div class="counts"><span class="cP">Plays <b id="plays">5</b></span><span class="cS">Swaps <b id="swaps">3</b></span><span style="flex:1"></span><span>Target <b id="target">0</b></span></div>
+      </div>
+    </div>
+    <div class="charms" id="charms"></div>
+    <div class="felt" id="felt">
+      <div class="boss" id="bossBox" style="display:none"></div>
+            <div class="pile" id="pile"></div>
+      <div class="readout" id="readout"></div>
+      <div class="log" id="log"></div>
+    </div>
+    <div class="handzone">
+      <div class="preview" id="preview"></div>
+      <div class="hand" id="hand"></div>
+    </div>
+    <div class="controls">
+      <div class="talis" id="talis"></div>
+      <button class="btn ghost" id="btnSort">Sort</button>
+      <button class="btn ghost" id="btnHint">Hint</button>
+      <button class="btn red grow" id="btnSwap">Swap</button>
+      <button class="btn grow" id="btnPlay">Play</button>
+    </div>
+  </section>
+
+  <section id="shop" class="screen">
+    <div class="shopHead"><h2>Night Market</h2><div class="pill gold" id="shopGold">◉ 0</div></div>
+    <div class="small" id="shopSub"></div>
+    <div class="sect"><h3 id="slotInfo">Your charms</h3><div class="owned" id="ownedCharms"></div></div>
+    <div class="sect"><h3>Charms</h3><div class="items" id="shopCharms"></div></div>
+    <div class="sect"><h3>Hand upgrades — permanent</h3><div class="items" id="shopUp"></div></div>
+    <div class="sect"><h3>Talismans — use during a table, hold 2</h3><div class="items" id="shopTal"></div></div>
+    <div style="display:flex;gap:8px;margin:16px 0 20px">
+      <button class="btn ghost" id="btnReroll">Reroll</button>
+      <button class="btn" style="flex:1" id="btnNext">Next table →</button>
+    </div>
+  </section>
+
+  <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+  <div class="toast" id="toast"></div>
+  <div class="tip" id="tip"></div>
+</div>
+
+<script>
+'use strict';
+const HEADLESS = typeof document === 'undefined';
+
+/* ============================== helpers ============================== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rng=mulberry32(Date.now()&0xffffffff);
+const ri=n=>Math.floor(rng()*n), pick=a=>a[ri(a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function combos(a,k,s=0,cur=[],out=[]){if(cur.length===k){out.push(cur.slice());return out}for(let i=s;i<=a.length-(k-cur.length);i++){cur.push(a[i]);combos(a,k,i+1,cur,out);cur.pop()}return out}
+
+/* ============================== cards & hands ==============================
+   r: 0..12 = 2 3 4 5 6 7 8 9 10 J Q K A      s: 0..3 = ♦ ♣ ♥ ♠                  */
+const SUITS=['♦','♣','♥','♠'], RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const cardName=c=>RANKS[c.r]+SUITS[c.s];
+const isRed=s=>s===0||s===2;
+const isFace=c=>c.r>=9&&c.r<=11;
+let UID=1;
+const mkCard=(r,s,enh=null)=>({uid:UID++,r,s,enh});
+const HANDS=['high','pair','twopair','three','straight','flush','fullhouse','four','sflush'];
+const LABEL={high:'High Card',pair:'Pair',twopair:'Two Pair',three:'Three of a Kind',straight:'Straight',flush:'Flush',fullhouse:'Full House',four:'Four of a Kind',sflush:'Straight Flush'};
+const BASE={high:[10,1],pair:[15,2],twopair:[25,2],three:[35,3],straight:[40,4],flush:[45,4],fullhouse:[55,4],four:[80,6],sflush:[120,8]};
+const LEVEL={high:[10,1],pair:[15,1],twopair:[20,1],three:[20,2],straight:[25,2],flush:[20,2],fullhouse:[25,2],four:[30,3],sflush:[40,3]};
+const cardChips=c=>(T&&T.boss==='banker'&&isFace(c))?0:c.r<=8?c.r+2:c.r<=11?10:11;   // 2–10 face value, J/Q/K 10, A 11
+
+// Any 1–5 cards make a hand. Returns {type,size,score:[indices of scoring cards]}.
+function classify(cs,ctx){
+  const n=cs.length; if(!n||n>5) return null;
+  const idx=[...cs.keys()], byR={};
+  idx.forEach(i=>(byR[cs[i].r]=byR[cs[i].r]||[]).push(i));
+  const g=Object.entries(byR).map(([r,is])=>({r:+r,is})).sort((a,b)=>b.is.length-a.is.length||b.r-a.r);
+  const flush=n===5&&cs.every(c=>c.s===cs[0].s);
+  let straight=false;
+  if(n===5&&g.length===5){const set=new Set(cs.map(c=>c.r));
+    for(let st=0;st<13&&!straight;st++){ if(!ctx.wrap&&!(st<=8||st===12)) continue;   // 2-6 … 10-A, plus A-2-3-4-5
+      straight=[0,1,2,3,4].every(k=>set.has((st+k)%13)) }}
+  const mk=(type,score)=>({type,size:n,score});
+  if(straight&&flush) return mk('sflush',idx);
+  if(g[0].is.length===4) return mk('four',g[0].is);
+  if(g[0].is.length===3&&g[1]&&g[1].is.length===2) return mk('fullhouse',idx);
+  if(flush) return mk('flush',idx);
+  if(straight) return mk('straight',idx);
+  if(g[0].is.length===3) return mk('three',g[0].is);
+  if(g[0].is.length===2&&g[1]&&g[1].is.length===2) return mk('twopair',[...g[0].is,...g[1].is]);
+  if(g[0].is.length===2) return mk('pair',g[0].is);
+  return mk('high',[g[0].is[0]]);
+}
+
+/* ============================== content ============================== */
+const CHARMS=[
+  {id:'nightmarket',name:'Night Market',ic:'🏮',kind:'+Chips',rar:'common',price:4,desc:'Pair hands +40 Chips.'},
+  {id:'spadeace',name:'Spade Ace',ic:'♠️',kind:'+Chips',rar:'common',price:5,desc:'Each scoring ♠ +8 Chips.'},
+  {id:'lantern',name:'Paper Lantern',ic:'🕯️',kind:'+Chips',rar:'common',price:4,desc:'High Card hands +40 Chips.'},
+  {id:'barong',name:'Barong',ic:'🎭',kind:'+Chips',rar:'common',price:5,desc:'Each scoring face card +12 Chips.'},
+  {id:'jeepney',name:'Jeepney',ic:'🚌',kind:'+Mult',rar:'common',price:5,desc:'Straights and Straight Flushes +6 Mult.'},
+  {id:'lucky8',name:'Lucky Eight',ic:'🎱',kind:'+Mult',rar:'common',price:5,desc:'+8 Mult for each scoring 8.'},
+  {id:'patience',name:'Patience',ic:'🍵',kind:'+Mult',rar:'common',price:5,desc:'+2 Mult for each swap you have left.'},
+  {id:'bahay',name:'Bahay Kubo',ic:'🛖',kind:'+Mult',rar:'common',price:5,desc:'Full Houses +7 Mult.'},
+  {id:'doubledate',name:'Double Date',ic:'💞',kind:'+Mult',rar:'common',price:4,desc:'Two Pair hands +5 Mult.'},
+  {id:'sarisari',name:'Sari-sari Store',ic:'🏪',kind:'+Mult',rar:'uncommon',price:6,desc:'+1 Mult for each card left in your hand after the play.'},
+  {id:'dumptruck',name:'Dump Truck',ic:'🚚',kind:'×Mult',rar:'common',price:5,desc:'A High Card hand of 2–6 scores ×3 Mult.'},
+  {id:'bombsquad',name:'Bomb Squad',ic:'💣',kind:'×Mult',rar:'uncommon',price:6,desc:'Four of a Kind and Straight Flushes ×2.5 Mult.'},
+  {id:'lastcall',name:'Last Call',ic:'🔔',kind:'×Mult',rar:'uncommon',price:7,desc:'Your final play of the table ×3 Mult.'},
+  {id:'redenvelope',name:'Red Envelope',ic:'🧧',kind:'×Mult',rar:'uncommon',price:6,desc:'×1.5 Mult if every scoring card is ♥ or ♦.'},
+  {id:'tipid',name:'Tipid',ic:'🪙',kind:'×Mult',rar:'rare',price:8,desc:'×2 Mult if you play 3 or fewer cards.'},
+  {id:'momentum',name:'Momentum',ic:'🏃',kind:'×Mult',rar:'rare',price:8,desc:'Repeat your previous hand type: +0.5× Mult per repeat in a row.'},
+  {id:'wild2',name:'Two of Clubs',ic:'♣️',kind:'Rule',rar:'rare',price:8,desc:'The 2♣ is wild: it becomes whatever card makes your hand best.'},
+  {id:'wrap',name:'Roundabout',ic:'🔄',kind:'Rule',rar:'uncommon',price:6,desc:'Straights can wrap around (Q-K-A-2-3).'},
+  {id:'taxman',name:'Tax Man',ic:'🧾',kind:'Gold',rar:'common',price:4,desc:'+1 gold per unused play when you clear a table.'},
+  {id:'piggy',name:'Piggy Bank',ic:'🐷',kind:'Gold',rar:'common',price:5,desc:'When you clear a table, +1 gold per 5 gold held (max 5).'},
+];
+const CH=Object.fromEntries(CHARMS.map(c=>[c.id,c]));
+const ENH={gilded:'Gilded: +3 gold when played',iron:'Ironclad: +25 Chips when scoring, can\'t be destroyed',phantom:'Phantom: counts as either adjacent rank',echo:'Echo: returns to your hand once per table',jade:'Jade: ×1.5 Mult when scoring'};
+const ENH_TAG={gilded:'GILD',iron:'IRON',phantom:'PHAN',echo:'ECHO',jade:'JADE'};
+const TALIS={
+  jade:{name:'Jade Stamp',ic:'🟢',price:4,sel:[1,1],desc:'Make 1 selected card Jade (×1.5 Mult when scoring).'},
+  iron:{name:'Iron Stamp',ic:'🔩',price:3,sel:[1,2],desc:'Make up to 2 selected cards Ironclad (+25 Chips).'},
+  gild:{name:'Gold Leaf',ic:'✨',price:3,sel:[1,2],desc:'Make up to 2 selected cards Gilded (+3 gold when played).'},
+  phantom:{name:'Phantom Ink',ic:'👻',price:4,sel:[1,1],desc:'Make 1 selected card Phantom (counts as adjacent ranks).'},
+  echo:{name:'Echo Bell',ic:'🔊',price:3,sel:[1,1],desc:'Make 1 selected card Echo.'},
+  shred:{name:'Shredder',ic:'✂️',price:3,sel:[1,2],desc:'Destroy up to 2 selected cards from your deck for good.'},
+  copy:{name:'Carbon Copy',ic:'📄',price:4,sel:[1,1],desc:'Add a copy of 1 selected card to your deck.'},
+  extra:{name:'Second Wind',ic:'💨',price:4,sel:[0,0],desc:'+1 play this table.'},
+  peek:{name:'Tea Leaves',ic:'🍃',price:2,sel:[0,0],desc:'See the next 5 cards in your draw pile.'},
+  redstring:{name:'Red String',ic:'🧶',price:4,sel:[0,0],desc:'Your next hand scores ×2 Mult.'},
+};
+const BOSSES=[
+  {id:'banker',name:'The Banker',av:'🎩',rule:'Face cards score no Chips.'},
+  {id:'tita',name:'Tita Lourdes',av:'🌺',rule:'Takes the highest card from every hand you draw.'},
+  {id:'twins',name:'The Twins',av:'👯',rule:'Pair and Two Pair hands score half Mult.'},
+  {id:'ghost',name:'Ghost',av:'👻',rule:'Up to 3 cards in your hand are face-down.'},
+  {id:'mirror',name:'The Mirror',av:'🪞',rule:'Every play must use the same number of cards as your last.'},
+  {id:'rico',name:'Kuya Rico',av:'🔥',rule:'Only one swap at this table.'},
+];
+const VENUES=[
+  {name:'Carinderia Back Room',sub:'Tondo, after closing'},
+  {name:'Mong Kok Parlour',sub:'Upstairs, past the noodle shop'},
+  {name:'Shenzhen Rooftop',sub:'Under the neon, above the traffic'},
+];
+let TARGETS=[300,450,600, 800,1100,1500, 2000,2700,3600];
+
+/* ============================== state ============================== */
+let R=null, T=null;
+const has=id=>R&&R.charms.includes(id);
+const DELAY=HEADLESS?0:700;
+function newRun(seed){
+  seed=seed??(Date.now()&0xffffffff); rng=mulberry32(seed);
+  const deck=[]; for(let r=0;r<13;r++)for(let s=0;s<4;s++)deck.push(mkCard(r,s));
+  R={seed,tableIdx:0,gold:4,charms:[],talis:[],deck,levels:{},maxCharms:5,handSize:8,plays:5,swaps:3,
+     bosses:shuffle(BOSSES).slice(0,3),adUsed:false,rerollCost:2,cleared:0,stats:{best:0,total:0,bestHand:null}};
+}
+const ctxOf=()=>({wrap:has('wrap')});
+function startTable(){
+  const idx=R.tableIdx;
+  T={idx,target:TARGETS[idx],boss:idx%3===2?R.bosses[Math.floor(idx/3)].id:null,score:0,
+     plays:R.plays,swaps:R.swaps,draw:shuffle(R.deck),hand:[],discard:[],last:null,
+     sel:new Set(),hidden:new Set(),echoUsed:new Set(),redString:false,lastType:null,streak:0,
+     lastSize:0,armed:null,sortBySuit:false,busy:false,over:false,log:[],playId:0,lastRead:null,goldEarned:0};
+  if(T.boss==='rico') T.swaps=1;
+  drawUp();
+}
+function drawUp(){
+  const fresh=[];
+  while(T.hand.length<R.handSize&&T.draw.length){const c=T.draw.pop();T.hand.push(c);fresh.push(c)}
+  if(T.boss==='ghost') for(const c of fresh){if(T.hand.filter(x=>T.hidden.has(x.uid)).length>=3)break;T.hidden.add(c.uid)}
+  if(T.boss==='tita'&&fresh.length&&T.hand.length){
+    const hi=T.hand.reduce((a,b)=>(b.r*4+b.s)>(a.r*4+a.s)?b:a);
+    T.hand=T.hand.filter(c=>c!==hi); T.discard.push(hi); T.hidden.delete(hi.uid);
+    log(`🌺 Tita Lourdes takes your ${cardName(hi)}`);
+  }
+}
+
+/* ============================== scoring ============================== */
+function scorePlay(p){
+  const t=p.type, lv=(R.levels[t]||1)-1;
+  const sv=p.score.map(i=>p.vcards[i]), sr=p.score.map(i=>p.cards[i]);
+  const notes=[], fired=[]; const f=(id,txt)=>{notes.push(txt);if(id)fired.push(id)};
+  let chips=BASE[t][0]+LEVEL[t][0]*lv, mult=BASE[t][1]+LEVEL[t][1]*lv;
+  chips+=sum(sv.map(cardChips));
+  const iron=sr.filter(c=>c.enh==='iron').length; if(iron){chips+=25*iron;f(null,`Ironclad +${25*iron}`)}
+  // +Chips
+  if(has('nightmarket')&&t==='pair'){chips+=40;f('nightmarket','+40 chips')}
+  const sp=sv.filter(c=>c.s===3).length; if(has('spadeace')&&sp){chips+=8*sp;f('spadeace',`+${8*sp} chips`)}
+  if(has('lantern')&&t==='high'){chips+=40;f('lantern','+40 chips')}
+  const fc=sv.filter(isFace).length; if(has('barong')&&fc){chips+=12*fc;f('barong',`+${12*fc} chips`)}
+  // +Mult
+  if(has('jeepney')&&(t==='straight'||t==='sflush')){mult+=6;f('jeepney','+6 mult')}
+  const e8=sv.filter(c=>c.r===6).length; if(has('lucky8')&&e8){mult+=8*e8;f('lucky8',`+${8*e8} mult`)}
+  if(has('patience')&&T.swaps){mult+=2*T.swaps;f('patience',`+${2*T.swaps} mult`)}
+  if(has('bahay')&&t==='fullhouse'){mult+=7;f('bahay','+7 mult')}
+  if(has('doubledate')&&t==='twopair'){mult+=5;f('doubledate','+5 mult')}
+  const left=T.hand.length-p.cards.length; if(has('sarisari')&&left>0){mult+=left;f('sarisari',`+${left} mult`)}
+  // ×Mult
+  if(has('dumptruck')&&t==='high'&&sv[0].r<=4){mult*=3;f('dumptruck','×3')}
+  if(has('bombsquad')&&(t==='four'||t==='sflush')){mult*=2.5;f('bombsquad','×2.5')}
+  if(has('lastcall')&&T.plays===1){mult*=3;f('lastcall','×3')}
+  if(has('redenvelope')&&sv.every(c=>isRed(c.s))){mult*=1.5;f('redenvelope','×1.5')}
+  if(has('tipid')&&p.size<=3){mult*=2;f('tipid','×2')}
+  const streak=T.lastType===t?T.streak+1:0;
+  if(has('momentum')&&streak){mult*=1+.5*streak;f('momentum',`×${1+.5*streak}`)}
+  const jade=sr.filter(c=>c.enh==='jade').length; if(jade){mult*=1.5**jade;f(null,`Jade ×${+(1.5**jade).toFixed(2)}`)}
+  if(T.redString){mult*=2;f(null,'Red String ×2')}
+  if(T.boss==='twins'&&(t==='pair'||t==='twopair')){mult*=.5;f(null,'Twins ×0.5')}
+  mult=Math.round(mult*10)/10;
+  return {chips,mult,total:Math.floor(chips*mult),notes,fired,streak};
+}
+// best interpretation of the selected cards (wild 2♣ and Phantom cards try every option)
+function evaluate(sel){
+  if(!sel.length) return {err:''};
+  if(sel.length>5) return {err:'Play at most 5 cards'};
+  if(T.boss==='mirror'&&T.lastSize&&sel.length!==T.lastSize&&T.hand.length>=T.lastSize) return {err:`The Mirror: play exactly ${T.lastSize} card${T.lastSize>1?'s':''}`};
+  const ctx=ctxOf();
+  const lists=sel.map(c=>{
+    if(has('wild2')&&c.r===0&&c.s===1){const o=[];for(let r=0;r<13;r++)for(let s=0;s<4;s++)o.push({r,s});return o}
+    if(c.enh==='phantom'){const o=[];for(const d of[-1,0,1]){const r=c.r+d;if(r>=0&&r<=12)o.push({r,s:c.s})}return o}
+    return [c];
+  });
+  let best=null; const cur=[]; let n=0;
+  (function rec(i){
+    if(n++>6000) return;
+    if(i===lists.length){const p=classify(cur,ctx);if(p){p.cards=sel.slice();p.vcards=cur.slice();const sc=scorePlay(p);if(!best||sc.total>best.sc.total)best={play:p,sc}}return}
+    for(const v of lists[i]){cur.push(v);rec(i+1);cur.pop()}
+  })(0);
+  return best||{err:'Not a hand'};
+}
+
+/* ============================== actions ============================== */
+function log(m){T.log.push(m);if(T.log.length>20)T.log.shift();render()}
+function selected(){return T.hand.filter(c=>T.sel.has(c.uid))}
+function doPlay(){
+  if(T.busy||T.over||T.plays<=0) return;
+  const sel=selected(); if(!sel.length){toast('Select 1 to 5 cards');return}
+  const r=evaluate(sel); if(!r.play){toast(r.err);return}
+  const {play:p,sc}=r;
+  sel.forEach(c=>T.hidden.delete(c.uid));
+  T.score+=sc.total; R.stats.total+=sc.total; if(sc.total>R.stats.best){R.stats.best=sc.total;R.stats.bestHand=LABEL[p.type]}
+  p.pid=++T.playId; T.last=p; T.lastRead=sc; T.lastSize=p.size; T.lastType=p.type; T.streak=sc.streak; T.redString=false;
+  removeFromHand(sel);
+  for(const c of sel){
+    if(c.enh==='gilded'){R.gold+=3;T.goldEarned+=3}
+    if(c.enh==='echo'&&!T.echoUsed.has(c.uid)){T.echoUsed.add(c.uid);T.discard=T.discard.filter(x=>x!==c);T.hand.push(c)}
+  }
+  T.plays--;
+  log(`${LABEL[p.type]} (${p.cards.map(cardName).join(' ')}): +${sc.total}`);
+  showPopup(p,sc); sc.fired.forEach(flashCharm);
+  if(T.score>=T.target) return endTable(true);
+  if(T.plays<=0) return endTable(false);
+  T.busy=true; render();
+  later(()=>{T.busy=false;drawUp();render()});
+}
+function removeFromHand(cs){T.hand=T.hand.filter(c=>!cs.includes(c));T.discard.push(...cs);T.sel=new Set()}
+function doSwap(){
+  if(T.busy||T.over||T.swaps<=0) return;
+  const sel=selected(); if(!sel.length){toast('Select up to 5 cards to swap');return}
+  if(sel.length>5){toast('Swap at most 5 cards');return}
+  sel.forEach(c=>T.hidden.delete(c.uid)); removeFromHand(sel); T.swaps--; drawUp();
+  log(`Swapped ${sel.length} card${sel.length>1?'s':''}`);
+}
+function useTalisman(i){
+  const id=R.talis[i]; const t=TALIS[id]; const sel=selected();
+  if(sel.length<t.sel[0]||sel.length>t.sel[1]){toast(t.sel[1]?`Select ${t.sel[0]===t.sel[1]?t.sel[0]:'1–'+t.sel[1]} card${t.sel[1]>1?'s':''} first`:'Deselect your cards first');return false}
+  const enhMap={jade:'jade',iron:'iron',gild:'gilded',phantom:'phantom',echo:'echo'};
+  if(enhMap[id]){sel.forEach(c=>c.enh=enhMap[id]);log(`${t.ic} ${sel.map(cardName).join(' ')} → ${ENH[enhMap[id]].split(':')[0]}`)}
+  if(id==='shred'){const ok=sel.filter(c=>c.enh!=='iron');R.deck=R.deck.filter(c=>!ok.includes(c));T.hand=T.hand.filter(c=>!ok.includes(c));log(`✂️ Destroyed ${ok.map(cardName).join(' ')||'nothing (Ironclad)'}`);drawUp()}
+  if(id==='copy'){const c=sel[0];const n=mkCard(c.r,c.s,c.enh);R.deck.push(n);T.draw.splice(ri(T.draw.length+1),0,n);log(`📄 Copied ${cardName(c)} into your deck`)}
+  if(id==='extra'){T.plays++;log('💨 +1 play')}
+  if(id==='peek'){const nx=T.draw.slice(-5).reverse();modal(`<h2>Tea Leaves</h2><p>Your next draws, in order:</p><div>${nx.map(c=>cardHTML(c,'tiny')).join('')||'Draw pile empty.'}</div><div class="actions"><button class="btn" id="mOk">OK</button></div>`);on('mOk',closeModal)}
+  if(id==='redstring'){T.redString=true;log('🧶 Your next hand scores ×2 Mult')}
+  R.talis.splice(i,1); T.armed=null; T.sel=new Set(); render(); return true;
+}
+function endTable(won){
+  T.over=true; T.busy=false; render();
+  if(HEADLESS){headlessResult={won,score:T.score,target:T.target};return}
+  later(()=>{
+    if(won){
+      R.cleared++;
+      const rows=[['Table cleared',T.boss?5:3],[`Plays left (${T.plays})`,T.plays],[`Swaps left (${T.swaps})`,Math.floor(T.swaps/2)]];
+      if(has('taxman')) rows.push(['Tax Man',T.plays]);
+      if(has('piggy')) rows.push(['Piggy Bank',Math.min(5,Math.floor(R.gold/5))]);
+      if(T.goldEarned) rows.push([`Gilded cards (paid as played: ${T.goldEarned})`,0]);
+      const total=sum(rows.map(r=>r[1])); R.gold+=total;
+      modal(`<h2>Table cleared!</h2><p><b>${T.score}</b> vs target <b>${T.target}</b></p>
+        ${rows.map(([k,v])=>`<div class="row"><span>${k}</span><b>+${v}</b></div>`).join('')}
+        <div class="row"><span><b style="color:var(--cream)">Total</b></span><b>◉ ${total}</b></div>
+        <div class="actions"><button class="btn" id="mOk">${R.tableIdx===8?'Finish':'To the shop'}</button></div>`);
+      on('mOk',()=>{closeModal();R.tableIdx===8?victory():openShop()});
+    }else{
+      modal(`<h2>Out of plays</h2><p>You scored <b>${T.score}</b> of <b>${T.target}</b>.</p>
+        <div class="actions">${R.adUsed?'':'<button class="btn jade" id="mAd">▶ Watch ad: +1 play</button>'}<button class="btn ghost" id="mOk">End run</button></div>
+        ${R.adUsed?'':'<p class="small">Prototype: the ad is simulated. Once per run.</p>'}`);
+      if(!R.adUsed) on('mAd',()=>{R.adUsed=true;T.over=false;T.plays=1;closeModal();log('▶ Extra play from ad');drawUp();render()});
+      on('mOk',()=>{closeModal();gameOver()});
+    }
+  },DELAY+500);
+}
+function later(fn,ms=DELAY){if(HEADLESS)fn();else setTimeout(fn,ms)}
+
+/* ============================== shop ============================== */
+let S=null;
+function rollShop(){
+  const avail=CHARMS.filter(c=>!R.charms.includes(c.id)); const w=[];
+  avail.forEach(c=>{const n=c.rar==='common'?10:c.rar==='uncommon'?6:3;for(let i=0;i<n;i++)w.push(c)});
+  const charms=[]; while(charms.length<3&&charms.length<avail.length){const c=pick(w);if(!charms.includes(c))charms.push(c)}
+  S={charms:charms.map(c=>({c,sold:false})),ups:shuffle(HANDS).slice(0,2).map(t=>({t,sold:false})),tal:shuffle(Object.keys(TALIS)).slice(0,2).map(id=>({id,sold:false}))};
+}
+const upPrice=t=>2+(R.levels[t]||1)+(HANDS.indexOf(t)>=6?1:0);
+function openShop(){R.rerollCost=2;rollShop();show('shop');renderShop()}
+function renderShop(){
+  $('shopGold').textContent='◉ '+R.gold;
+  const n=R.tableIdx+1; $('shopSub').textContent=`Next: ${VENUES[Math.floor(n/3)].name}, table ${n%3+1}${n%3===2?' (boss)':''} · target ${TARGETS[n]}`;
+  $('slotInfo').textContent=`Your charms (${R.charms.length}/${R.maxCharms}) — tap to sell`;
+  $('ownedCharms').innerHTML=Array.from({length:R.maxCharms},(_,i)=>{const id=R.charms[i];return id?`<div class="charm" data-sell="${i}"><div class="ic">${CH[id].ic}</div>${CH[id].name}</div>`:'<div class="charm empty">empty</div>'}).join('');
+  $('shopCharms').innerHTML=S.charms.map((o,i)=>`<div class="item ${o.sold?'sold':''}"><div class="ic">${o.c.ic}</div><div class="tx"><b>${o.c.name}</b><span class="r ${o.c.rar}">${o.c.kind}</span><div>${o.c.desc}</div></div>
+    <button class="btn" data-bc="${i}" ${R.gold<o.c.price||R.charms.length>=R.maxCharms?'disabled':''}>◉${o.c.price}</button></div>`).join('')||'<div class="small">Sold out.</div>';
+  $('shopUp').innerHTML=S.ups.map((o,i)=>{const lv=R.levels[o.t]||1;const [bc,bm]=BASE[o.t],[lc,lm]=LEVEL[o.t];
+    return `<div class="item ${o.sold?'sold':''}"><div class="ic">⬆️</div><div class="tx"><b>${LABEL[o.t]} Lv${lv+1}</b><div>${bc+lc*(lv-1)} × ${bm+lm*(lv-1)} → ${bc+lc*lv} × ${bm+lm*lv}</div></div>
+    <button class="btn" data-bu="${i}" ${R.gold<upPrice(o.t)?'disabled':''}>◉${upPrice(o.t)}</button></div>`}).join('');
+  $('shopTal').innerHTML=S.tal.map((o,i)=>{const t=TALIS[o.id];return `<div class="item ${o.sold?'sold':''}"><div class="ic">${t.ic}</div><div class="tx"><b>${t.name}</b><div>${t.desc}</div></div>
+    <button class="btn" data-bt="${i}" ${R.gold<t.price||R.talis.length>=2?'disabled':''}>◉${t.price}</button></div>`}).join('');
+  $('btnReroll').textContent=`Reroll ◉${R.rerollCost}`; $('btnReroll').disabled=R.gold<R.rerollCost;
+}
+
+/* ============================== UI ============================== */
+const $=id=>document.getElementById(id);
+const on=(id,fn)=>{$(id).onclick=fn};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function modal(h){$('modal').innerHTML=h;$('overlay').classList.add('on')}
+function closeModal(){$('overlay').classList.remove('on')}
+let toastT;
+function toast(m){if(HEADLESS||!m)return;const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
+function cardHTML(c,cls='',style=''){
+  const wild=has('wild2')&&c.r===0&&c.s===1;
+  const tag=c.enh?`<span class="tag ${c.enh}">${ENH_TAG[c.enh]}</span>`:wild?'<span class="tag wild">WILD</span>':'';
+  return `<div class="card ${cls} ${isRed(c.s)?'red':''} ${c.enh||''} ${wild?'wild':''}" data-uid="${c.uid}" style="${style}"><span class="rk">${RANKS[c.r]}</span><span class="st">${SUITS[c.s]}</span><span class="big">${SUITS[c.s]}</span>${tag}</div>`;
+}
+const backHTML=(uid,cls,style)=>`<div class="card back ${cls}" data-uid="${uid}" style="${style}"><span class="q">?</span></div>`;
+let lastPid=-1;
+function render(){
+  if(HEADLESS||!T) return;
+  const v=VENUES[Math.floor(T.idx/3)];
+  $('vName').textContent=v.name; $('vSub').textContent=`Table ${T.idx%3+1} of 3${T.boss?' · BOSS':''}`;
+  $('gold').textContent='◉ '+R.gold;
+  $('score').innerHTML=`${T.score}<small>score</small>`; $('target').textContent=T.target;
+  $('plays').textContent=T.plays; $('swaps').textContent=T.swaps;
+  const f=$('scoreFill'); f.style.width=Math.min(100,T.score/T.target*100)+'%'; f.classList.toggle('done',T.score>=T.target);
+  $('charms').innerHTML=Array.from({length:R.maxCharms},(_,i)=>{const id=R.charms[i];if(!id)return'<div class="charm empty">·</div>';const c=CH[id];
+    const badge=id==='momentum'&&T.lastType?`<span class="use">${LABEL[T.lastType].split(' ')[0]}</span>`:'';
+    return `<div class="charm" data-charm="${id}"><div class="ic">${c.ic}</div>${c.name}${badge}</div>`}).join('');
+  const bb=$('bossBox');
+  if(T.boss){const b=BOSSES.find(x=>x.id===T.boss);bb.style.display='flex';bb.innerHTML=`<div class="av">${b.av}</div><div><b>${b.name}</b><div>${b.rule}</div></div>`}else bb.style.display='none';
+  const pl=$('pile'); const pid=T.last?T.last.pid:0;
+  if(pid!==lastPid){
+    lastPid=pid;
+    if(!T.last) pl.innerHTML=`<div class="wrap"><div class="empty">Select up to 5 cards<br><span style="font-size:13px">and play your best poker hand.</span></div></div>`;
+    else{const p=T.last,cs=p.cards,w=42,gap=Math.min(46,200/cs.length),tot=w+gap*(cs.length-1),x0=((pl.clientWidth||380)-tot)/2;
+      pl.innerHTML=`<div class="wrap"><div class="who">Last hand · ${LABEL[p.type]}</div>${cs.map((c,i)=>cardHTML(c,'mini'+(p.score.includes(i)?'':' dim'),`left:${x0+i*gap}px;top:10px;animation-delay:${i*30}ms`)).join('')}</div>`}
+  }
+  const sel=selected(); const live=sel.length&&!T.busy&&!T.over&&!sel.some(c=>T.hidden.has(c.uid))?evaluate(sel):null;
+  const rd=live&&live.play?live.sc:T.lastRead;
+  $('readout').innerHTML=`<span class="ch">${rd?rd.chips:0}</span><span class="x">×</span><span class="mu">${rd?rd.mult:0}</span>`;
+  $('log').innerHTML=T.log.slice(-2).map(l=>`<div>${l}</div>`).join('');
+  const hand=T.hand.slice().sort((a,b)=>T.sortBySuit?(a.s-b.s)||(b.r-a.r):(b.r-a.r)||(a.s-b.s));
+  const hz=$('hand'),W=hz.clientWidth||420,cw=60; const gap=hand.length>1?Math.min(52,(W-cw)/(hand.length-1)):0,x0=(W-(cw+gap*(hand.length-1)))/2;
+  hz.innerHTML=hand.map((c,i)=>{const st=`left:${x0+i*gap}px;z-index:${i}`,cls=T.sel.has(c.uid)?'sel':'';return T.hidden.has(c.uid)?backHTML(c.uid,cls,st):cardHTML(c,cls,st)}).join('');
+  const pv=$('preview');
+  if(T.armed!=null){const t=TALIS[R.talis[T.armed]];pv.className='preview ok';pv.innerHTML=`${t.ic} <b>${t.name}</b>: ${t.desc}<br><span class="up">Tap it again to use · tap here to cancel</span>`}
+  else if(T.over||T.busy){pv.className='preview';pv.textContent=''}
+  else if(!sel.length){pv.className='preview';pv.innerHTML=`Need <span class="up">${Math.max(0,T.target-T.score)}</span> more in ${T.plays} play${T.plays===1?'':'s'}`}
+  else if(sel.some(c=>T.hidden.has(c.uid))){pv.className='preview';pv.textContent='Includes face-down cards — the hand is a surprise'}
+  else if(live.play){pv.className='preview ok';
+    const kick=live.play.size-live.play.score.length;
+    pv.innerHTML=`<b>${LABEL[live.play.type]}</b> = ${live.sc.total}${kick?` <span class="small">(${kick} card${kick>1?'s':''} won't score)</span>`:''}${live.sc.notes.length?`<br><span class="small">${live.sc.notes.join(' · ')}</span>`:''}`}
+  else{pv.className='preview bad';pv.textContent=live.err}
+  const can=!T.busy&&!T.over;
+  $('btnPlay').disabled=!can||!T.plays; $('btnSwap').disabled=!can||!T.swaps; $('btnHint').disabled=!can;
+  $('talis').innerHTML=R.talis.map((id,i)=>`<div class="tal ${T.armed===i?'armed':''}" data-tal="${i}">${TALIS[id].ic}</div>`).join('');
+}
+function showPopup(p,sc){
+  if(HEADLESS) return;
+  const d=document.createElement('div'); d.className='popup';
+  d.innerHTML=`<div class="eq">${LABEL[p.type]} · ${sc.chips} × ${sc.mult}</div><b>+${sc.total}</b>${sc.notes.length?`<div class="notes">${sc.notes.join(' · ')}</div>`:''}`;
+  $('felt').appendChild(d); setTimeout(()=>d.remove(),2000);
+  const r=$('readout'); r.classList.remove('bump'); void r.offsetWidth; r.classList.add('bump');
+}
+function flashCharm(id){if(HEADLESS)return;setTimeout(()=>{const el=document.querySelector(`.charm[data-charm="${id}"]`);if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}},40)}
+function showTip(el,html){const t=$('tip');t.innerHTML=html;t.style.display='block';const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect();
+  t.style.left=Math.max(6,Math.min(a.width-226,r.left-a.left-60))+'px';t.style.top=(r.bottom-a.top+6)+'px';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+function bestPlay(){
+  const vis=T.hand.filter(c=>!T.hidden.has(c.uid)); let best=null;
+  for(let k=1;k<=Math.min(5,vis.length);k++) for(const cs of combos(vis,k)){const r=evaluate(cs);if(r.play&&(!best||r.sc.total>best.sc.total))best=r}
+  return best;
+}
+function hint(){const b=bestPlay();if(!b){toast('Nothing playable in sight — try a swap');return}T.sel=new Set(b.play.cards.map(c=>c.uid));render()}
+function deckModal(){
+  const inDraw=new Set(T.draw.map(c=>c.uid));
+  const rows=[3,2,1,0].map(s=>`<div class="srow">${R.deck.filter(c=>c.s===s).sort((a,b)=>a.r-b.r).map(c=>cardHTML(c,'tiny'+(inDraw.has(c.uid)?'':' gone'))).join('')}</div>`).join('');
+  modal(`<h2>Your deck</h2><p class="small">${R.deck.length} cards · ${T.draw.length} left to draw (bright). Marks and copies persist between tables.</p><div class="deckgrid">${rows}</div>
+    <h3 style="font-size:16px;margin-top:10px;color:var(--mustard)">Hand levels</h3>${HANDS.map(t=>{const lv=(R.levels[t]||1)-1;return `<div class="row"><span>${LABEL[t]} Lv${lv+1}</span><b>${BASE[t][0]+LEVEL[t][0]*lv} × ${BASE[t][1]+LEVEL[t][1]*lv}</b></div>`}).join('')}
+    <div class="actions"><button class="btn" id="mOk">Close</button></div>`);
+  on('mOk',closeModal);
+}
+function showIntro(){
+  startTable(); show('table'); lastPid=-1;
+  const v=VENUES[Math.floor(T.idx/3)]; const b=T.boss?BOSSES.find(x=>x.id===T.boss):null;
+  modal(`<div class="small">${v.name} · ${v.sub}</div><h2>Table ${T.idx%3+1}${b?' — Boss':''}</h2>
+    <p>Score <b>${T.target}</b> in ${T.plays} plays. You have ${T.swaps} swap${T.swaps===1?'':'s'}.</p>
+    ${b?`<div class="bossline"><div class="av">${b.av}</div><div><b>${b.name}</b><div>${b.rule}</div></div></div>`:'<p class="small">Tip: only the cards that make the hand score. Swap away what you can\'t use.</p>'}
+    <div class="actions"><button class="btn" id="mOk">Deal</button></div>`);
+  on('mOk',()=>{closeModal();render()}); render();
+}
+function starterPick(){
+  const opts=shuffle(CHARMS.filter(c=>c.rar==='common'&&c.kind!=='Gold')).slice(0,3);
+  modal(`<h2>Pick a starting charm</h2><p>Charms add Chips, add Mult, multiply Mult, or bend the rules. You can hold ${R.maxCharms}.</p>
+    <div class="items">${opts.map(c=>`<div class="item"><div class="ic">${c.ic}</div><div class="tx"><b>${c.name}</b><span class="r common">${c.kind}</span><div>${c.desc}</div></div><button class="btn" data-start="${c.id}">Take</button></div>`).join('')}</div>`);
+  document.querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{R.charms.push(b.dataset.start);closeModal();showIntro()});
+}
+function summary(){return `<div class="row"><span>Tables cleared</span><b>${R.cleared} / 9</b></div><div class="row"><span>Total score</span><b>${R.stats.total}</b></div>
+  <div class="row"><span>Best hand</span><b>${R.stats.best}${R.stats.bestHand?' ('+R.stats.bestHand+')':''}</b></div>
+  <div class="row"><span>Charms</span><b>${R.charms.map(id=>CH[id].ic).join(' ')||'—'}</b></div>`}
+function gameOver(){modal(`<h2>Run over</h2>${summary()}<div class="actions"><button class="btn" id="mOk">New run</button></div>`);on('mOk',()=>{closeModal();newRun();starterPick()})}
+function victory(){modal(`<h2>Table legend 🎉</h2><p>You cleared all three venues.</p>${summary()}<div class="actions"><button class="btn" id="mOk">New run</button></div>`);on('mOk',()=>{closeModal();newRun();starterPick()})}
+function helpModal(){
+  modal(`<div class="help"><h2>How to play</h2>
+  <h3>Goal</h3><ul><li>Reach each table's <b>target score</b> within your plays (5). A swap (3 per table) discards up to 5 cards and redraws.</li></ul>
+  <h3>Hands</h3><ul>
+   <li>Select 1–5 cards and play them as a poker hand. Only the cards that make the hand score; extras are just discarded.</li>
+   <li>Each scoring card adds Chips: 2–10 face value, J/Q/K 10, A 11.</li></ul>
+  <table>${HANDS.map(t=>`<tr><td>${LABEL[t]}</td><td>${BASE[t][0]}</td><td>×${BASE[t][1]}</td></tr>`).join('')}</table>
+  <h3>Score</h3><ul><li>(hand Chips + card Chips + bonuses) × (hand Mult + bonuses) × multipliers.</li>
+   <li>Clear a table to earn gold. Spend it on charms, hand upgrades and talismans.</li>
+   <li>Table 3 of each venue is a boss who bends a rule.</li></ul>
+  <div class="actions"><button class="btn" id="mOk">Got it</button></div></div>`);
+  on('mOk',closeModal);
+}
+function bindUI(){
+  on('btnNew',()=>{newRun();starterPick()});
+  on('btnHelp1',helpModal); on('btnHelp2',helpModal); on('btnDeck',deckModal);
+  on('btnPlay',doPlay); on('btnSwap',doSwap); on('btnHint',hint);
+  on('btnSort',()=>{T.sortBySuit=!T.sortBySuit;render()});
+  $('hand').addEventListener('click',e=>{const el=e.target.closest('.card');if(!el||T.over||T.busy)return;const u=+el.dataset.uid;
+    if(T.sel.has(u))T.sel.delete(u);else{if(T.sel.size>=5){toast('Max 5 cards');return}T.sel.add(u)}render()});
+  $('preview').addEventListener('click',()=>{if(T&&T.armed!=null){T.armed=null;render()}});
+  $('talis').addEventListener('click',e=>{const el=e.target.closest('.tal');if(!el||T.over||T.busy)return;const i=+el.dataset.tal;
+    if(T.armed===i)useTalisman(i);else{T.armed=i;render()}});
+  $('charms').addEventListener('click',e=>{const el=e.target.closest('.charm[data-charm]');if(!el)return;const id=el.dataset.charm;showTip(el,`<b>${CH[id].ic} ${CH[id].name}</b>${CH[id].desc}`)});
+  $('shop').addEventListener('click',e=>{
+    const b=e.target.closest('[data-bc],[data-bu],[data-bt],[data-sell]'); if(!b) return;
+    if(b.dataset.bc!=null){const o=S.charms[+b.dataset.bc];if(R.gold<o.c.price||R.charms.length>=R.maxCharms)return;R.gold-=o.c.price;R.charms.push(o.c.id);o.sold=true}
+    if(b.dataset.bu!=null){const o=S.ups[+b.dataset.bu];const p=upPrice(o.t);if(R.gold<p)return;R.gold-=p;R.levels[o.t]=(R.levels[o.t]||1)+1;o.sold=true;toast(`${LABEL[o.t]} is now Lv${R.levels[o.t]}`)}
+    if(b.dataset.bt!=null){const o=S.tal[+b.dataset.bt];const t=TALIS[o.id];if(R.gold<t.price||R.talis.length>=2)return;R.gold-=t.price;R.talis.push(o.id);o.sold=true}
+    if(b.dataset.sell!=null){const id=R.charms[+b.dataset.sell];const val=Math.floor(CH[id].price/2);
+      if(b.dataset.confirm){R.charms.splice(+b.dataset.sell,1);R.gold+=val;toast(`Sold ${CH[id].name} for ◉${val}`)}else{b.dataset.confirm=1;b.innerHTML=`<div class="ic">💰</div>Sell ◉${val}?`;return}}
+    renderShop();
+  });
+  on('btnReroll',()=>{if(R.gold<R.rerollCost)return;R.gold-=R.rerollCost;R.rerollCost++;rollShop();renderShop()});
+  on('btnNext',()=>{R.tableIdx++;showIntro()});
+  window.addEventListener('resize',()=>{lastPid=-1;render()});
+  $('titleFan').innerHTML=[[12,3],[11,2],[10,3],[9,0],[8,1]].map(([r,s],i)=>cardHTML({r,s,uid:0},'',`margin-left:-30px;transform:rotate(${(i-2)*14}deg)`)).join('');
+}
+
+/* ============================== headless test hooks ============================== */
+let headlessResult=null;
+// greedy bot: best-scoring hand now; swaps unpaired cards when far behind pace
+function botTable(seed,idx,charms=[],levels={},opts={}){
+  newRun(seed); R.tableIdx=idx; R.charms=charms; R.levels=levels; if(opts.boss) R.bosses[Math.floor(idx/3)]=BOSSES.find(b=>b.id===opts.boss);
+  startTable(); headlessResult=null; let guard=0;
+  while(!T.over&&guard++<60){
+    const best=bestPlay(); const need=(T.target-T.score)/T.plays;
+    if(T.swaps>0&&(!best||best.sc.total<need*.6)){
+      const cnt={}; T.hand.forEach(c=>cnt[c.r]=(cnt[c.r]||0)+1);
+      const junk=T.hand.filter(c=>T.hidden.has(c.uid)).concat(T.hand.filter(c=>!T.hidden.has(c.uid)&&cnt[c.r]===1).sort((a,b)=>a.r-b.r)).slice(0,5);
+      if(junk.length){T.sel=new Set(junk.map(c=>c.uid));doSwap();continue}
+    }
+    if(best) T.sel=new Set(best.play.cards.map(c=>c.uid));
+    else T.sel=new Set(T.hand.slice(0,T.boss==='mirror'&&T.lastSize?T.lastSize:1).map(c=>c.uid));
+    doPlay();
+  }
+  return headlessResult||{won:false,score:T.score,target:T.target,stuck:true};
+}
+if(!HEADLESS) bindUI();
+if(typeof module!=='undefined') module.exports={classify,botTable,BOSSES,CHARMS,get TARGETS(){return TARGETS},set TARGETS(v){TARGETS=v},get T(){return T},get R(){return R}};
+</script>
+</body>
+</html>
