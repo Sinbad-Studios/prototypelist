@@ -16,7 +16,9 @@
   h2 { font-size: 18px; margin: 0; }
   .author { color: var(--muted); font-size: 14px; }
   p { margin: 6px 0 0; grid-column: 1; }
-  a.play { grid-column: 2; grid-row: 1 / span 3; align-self: center; text-decoration: none; font-weight: 600; color: #fff; background: var(--accent); padding: 8px 16px; border-radius: 8px; }
+  p.notes { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+  p.notes strong { color: var(--fg); }
+  a.play { grid-column: 2; grid-row: 1 / span 4; align-self: center; text-decoration: none; font-weight: 600; color: #fff; background: var(--accent); padding: 8px 16px; border-radius: 8px; }
   @media (prefers-color-scheme: dark) { a.play { color: #10151b; } }
   a.play:hover { filter: brightness(1.1); }
   @media (max-width: 520px) { li { grid-template-columns: 1fr; } a.play { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 10px; } }
@@ -30,12 +32,14 @@
       <h2>Dungeon Swipe</h2>
       <span class="author">by wnoveno</span>
       <p>A 2048-style merge board where every merge is an attack. Swipe to merge swords, shields and potions while an enemy counts down to its next hit. Short roguelite floors, with heroes and gear as the meta.</p>
+      <p class="notes"><strong>Notes:</strong> Infinite replayability: new content can come from new enemy types and tile types. Revenue from in-app purchases of upgrades and skins.</p>
       <a class="play" href="dungeonswipe/">Play</a>
     </li>
     <li>
       <h2>Hex Heist</h2>
       <span class="author">by wnoveno</span>
       <p>A hex-sort puzzle game where clearing tiles powers up a heist crew. Between levels you build a hideout and raid other players' vaults.</p>
+      <p class="notes"><strong>Notes:</strong> Infinite replayability by creating new maps and vault types, possibly with color sequences or new tile types.</p>
       <a class="play" href="hexheist/">Play</a>
     </li>
     <li>
