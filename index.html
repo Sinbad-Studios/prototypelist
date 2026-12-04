@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype List</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f5f2; --fg: #1d1c1a; --muted: #6b675f; --card: #fff; --line: #e3e0d9; --accent: #2b6cb0; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151513; --fg: #ecebe7; --muted: #9b978e; --card: #1f1e1b; --line: #2e2c28; --accent: #7ab2ec; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 24px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; }
+  h2 { font-size: 18px; margin: 0; }
+  .author { color: var(--muted); font-size: 14px; }
+  p { margin: 6px 0 0; grid-column: 1; }
+  a.play { grid-column: 2; grid-row: 1 / span 3; align-self: center; text-decoration: none; font-weight: 600; color: #fff; background: var(--accent); padding: 8px 16px; border-radius: 8px; }
+  @media (prefers-color-scheme: dark) { a.play { color: #10151b; } }
+  a.play:hover { filter: brightness(1.1); }
+  @media (max-width: 520px) { li { grid-template-columns: 1fr; } a.play { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 10px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prototype List</h1>
+  <ul>
+    <li>
+      <h2>Dungeon Swipe</h2>
+      <span class="author">by wnoveno</span>
+      <p>A 2048-style merge board where every merge is an attack. Swipe to merge swords, shields and potions while an enemy counts down to its next hit. Short roguelite floors, with heroes and gear as the meta.</p>
+      <a class="play" href="dungeonswipe/">Play</a>
+    </li>
+    <li>
+      <h2>Hex Heist</h2>
+      <span class="author">by wnoveno</span>
+      <p>A hex-sort puzzle game where clearing tiles powers up a heist crew. Between levels you build a hideout and raid other players' vaults.</p>
+      <a class="play" href="hexheist/">Play</a>
+    </li>
+    <li>
+      <h2>Fishapocalypse</h2>
+      <span class="author">by jameroluke</span>
+      <p>A 2D fishing action game built in Unity. Guide your grapple through the water, reel in your catch, and shoot airborne fish to earn coins for upgrades.</p>
+      <a class="play" href="https://jameroluke.github.io/Fishapocalypse/">Play</a>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
