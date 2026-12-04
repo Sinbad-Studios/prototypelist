@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Orbit Foundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{ color-scheme:dark;
+  --bg:#070b16; --panel:#0f1626; --panel2:#141d31; --line:#23304a; --line2:#304063;
+  --fg:#e6eefc; --dim:#8a9bbb; --cyan:#4fd8ff; --amber:#ffb84d; --red:#ff5466; --green:#5dffa8; --violet:#b98cff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 'Rubik',system-ui,sans-serif;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% -10%, #17223d 0, var(--bg) 60%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.hidden{display:none!important}
+.mono{font-family:'Chakra Petch',system-ui,sans-serif;letter-spacing:.02em}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+
+/* top bar */
+#top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent)}
+#backBtn{width:32px;height:32px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:18px;line-height:1}
+#title{font-family:'Chakra Petch';font-weight:700;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px}
+.chip{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:500;white-space:nowrap}
+.chip b{font-weight:700}
+.chip .cd{color:var(--dim);font-size:10px}
+.i-cr{color:var(--amber)} .i-al{color:var(--violet)} .i-tok{color:var(--green)}
+
+/* map */
+#mapScreen{padding:4px 12px 24px}
+.sector{display:flex;align-items:flex-end;justify-content:space-between;margin:8px 2px 12px}
+.sector h2{margin:0;font:700 20px 'Chakra Petch'}
+.sector p{margin:2px 0 0;color:var(--dim);font-size:12px}
+.mapBtns{display:flex;gap:6px}
+.btn{padding:8px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);font-weight:500}
+.btn.primary{background:var(--cyan);color:#04121c;border-color:transparent;font-weight:700}
+.btn.amber{background:var(--amber);color:#1d1102;border-color:transparent;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.contract{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;padding:12px;margin-bottom:10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:left;width:100%}
+.contract.locked{opacity:.45}
+.contract .thumb{grid-row:1/span 3;width:64px;height:64px;border-radius:10px;background:#0a1020;border:1px solid var(--line);display:grid;place-items:center}
+.contract h3{margin:0;font:600 16px 'Chakra Petch';display:flex;gap:8px;align-items:center}
+.contract h3 small{color:var(--dim);font:500 11px 'Rubik'}
+.contract .blurb{color:var(--dim);font-size:12px}
+.medalRow{display:flex;gap:10px;font-size:11px;color:var(--dim);flex-wrap:wrap;align-items:center}
+.medalRow span{display:flex;align-items:center;gap:3px}
+.dot{width:9px;height:9px;border-radius:50%;background:#26324d;display:inline-block}
+.m1{background:#c07a46}.m2{background:#c9d3e3}.m3{background:#ffcf4d}
+.tag{font:700 9px 'Rubik';letter-spacing:.08em;padding:2px 6px;border-radius:999px;text-transform:uppercase}
+.tag.pure{background:#123a2a;color:var(--green)}
+.tag.assisted{background:#3a2a10;color:var(--amber)}
+
+/* editor */
+#editScreen{display:flex;flex-direction:column;gap:8px;padding:0 10px 14px}
+#brief{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+#brief b{color:var(--fg)}
+#stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#050912}
+#cv{display:block;width:100%;touch-action:manipulation}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(15,22,38,.95);border:1px solid var(--line2);padding:6px 12px;border-radius:999px;font-size:12px;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1}
+#tip{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(10,16,30,.9);border:1px solid var(--line2);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--dim)}
+#tip b{color:var(--cyan)}
+#status{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+#status .st{padding:4px 8px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#status .st b{font-family:'Chakra Petch'}
+#banner{border-radius:12px;padding:10px 12px;font-size:13px}
+#banner.ok{background:#0e2a22;border:1px solid #1f6b4f}
+#banner.bad{background:#2c0f17;border:1px solid #6b1f30}
+#banner .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+
+.palette{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pal{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);min-width:66px;font-size:11px}
+.pal .ic{font-size:18px;line-height:1.1}
+.pal .pc{color:var(--dim);font-size:10px}
+.pal.on{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+.pal.locked{opacity:.55}
+.pal.tool .pc{color:var(--amber)}
+
+#selbar{display:flex;gap:6px;align-items:center;padding:6px;border-radius:10px;background:var(--panel2);border:1px solid var(--line2);font-size:12px}
+#selbar .nm{flex:1;font-weight:500}
+#selbar .sb{min-width:34px;height:32px;border-radius:8px;background:var(--panel);border:1px solid var(--line);padding:0 8px}
+#selbar .sb.del{color:var(--red)}
+
+.panelBox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.brushes{display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.brush{height:30px;min-width:44px;padding:0 8px;border-radius:8px;font:600 12px 'Chakra Petch';border:1px solid var(--line2);background:var(--panel2)}
+.brush.on{background:var(--fg);color:#0a0f1c}
+.tapeWrap{overflow-x:auto;padding-bottom:4px}
+.trow{display:flex;gap:3px;align-items:center;margin-bottom:3px}
+.tlabel{position:sticky;left:0;z-index:1;flex:0 0 54px;height:30px;display:flex;align-items:center;gap:5px;padding:0 6px;border-radius:7px;background:var(--panel2);font:600 11px 'Chakra Petch'}
+.tlabel i{width:10px;height:10px;border-radius:50%}
+.tlabel.sel{outline:1px solid var(--cyan)}
+.tcell{flex:0 0 34px;height:30px;border-radius:6px;background:#0a1120;border:1px solid #1b2640;font:600 10px 'Chakra Petch';color:var(--fg)}
+.tcell.G{background:#123b2c;border-color:#1f6b4f;color:#7dffc4}
+.tcell.D{background:#3b2512;border-color:#6b471f;color:#ffc27d}
+.tcell.L,.tcell.R{background:#152a45;border-color:#24508a;color:#8fd0ff;font-size:15px}
+.tcell.P,.tcell.M{background:#2d1a45;border-color:#55308a;color:#d5b2ff}
+.tcell.O{background:#0f3338;border-color:#1f7a80;color:#7ff3ea}
+.tcell.busy{background:repeating-linear-gradient(90deg,#0f3338 0 6px,#0b2428 6px 12px);border-color:#1f5a60;color:#5fc9c0}
+.tcell.skip{text-decoration:line-through;opacity:.6;border-color:var(--red)!important}
+.tcell.now{box-shadow:0 0 0 2px var(--amber)}
+.brush,.tcell.G,.tcell.D,.tcell.L,.tcell.R,.tcell.P,.tcell.M,.tcell.O{touch-action:none;cursor:grab}
+.tcell.drop{outline:2px dashed var(--cyan);outline-offset:-2px;background:#12304a}
+.tcell.lift{opacity:.3}
+.tcell.ghost{position:fixed;z-index:50;width:34px;height:30px;display:grid;place-items:center;pointer-events:none;transform:scale(1.15);box-shadow:0 6px 18px rgba(0,0,0,.6);cursor:grabbing}
+.tcell.X{background:#3a1520;border-color:#8a2a40;color:#ff8aa0;font-size:14px}
+.thead{display:flex;gap:3px;margin-bottom:3px}
+.thead span{flex:0 0 34px;text-align:center;font-size:9px;color:#4f5f80}
+.thead .sp{flex:0 0 54px}
+.thead span.now{color:var(--amber);font-weight:700}
+.empty{color:var(--dim);font-size:12px;padding:6px}
+
+#controls{display:flex;gap:6px}
+#controls .btn{flex:1;padding:10px 4px;font-weight:600;white-space:nowrap}
+#btnSubmit{flex:1.6!important}
+#btnSubmit.pulse{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,184,77,.6)}50%{box-shadow:0 0 0 6px rgba(255,184,77,0)}}
+
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(3,6,14,.78);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+@media (min-height:700px){#modal{align-items:center}}
+.sheet{width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:18px 18px 0 0;padding:16px}
+@media (min-height:700px){.sheet{border-radius:18px}}
+.sheet h2{margin:0 0 4px;font:700 20px 'Chakra Petch';display:flex;align-items:center;gap:8px}
+.sheet .sub{color:var(--dim);font-size:12px;margin-bottom:12px}
+.sheet h4{margin:14px 0 6px;font:600 12px 'Rubik';text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.sheet .actions{display:flex;gap:8px;margin-top:14px}
+.sheet .actions .btn{flex:1;padding:11px}
+.shopItem{display:grid;grid-template-columns:40px 1fr auto;gap:2px 10px;align-items:center;padding:10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin-bottom:8px}
+.shopItem .ic{grid-row:1/span 2;font-size:24px;text-align:center}
+.shopItem .nm{font-weight:700}
+.shopItem .ds{grid-column:2;color:var(--dim);font-size:12px}
+.shopItem .buy{grid-column:3;grid-row:1/span 2;display:flex;flex-direction:column;gap:4px}
+.shopItem .buy .btn{padding:6px 10px;font-size:12px;white-space:nowrap}
+.owned{color:var(--green);font-weight:700;font-size:12px}
+.note{font-size:11px;color:var(--dim);margin-top:6px}
+.score{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.score .hd{display:flex;justify-content:space-between;align-items:baseline}
+.score .hd b{font:700 20px 'Chakra Petch'}
+.score .hd .nb{color:var(--green);font-size:11px;font-weight:700;margin-left:6px}
+.hist{display:flex;align-items:flex-end;gap:2px;height:46px;margin:8px 0 4px}
+.hist i{flex:1;background:#2a3858;border-radius:2px 2px 0 0;min-height:2px}
+.hist i.me{background:var(--amber)}
+.hist i.g{background:#4a4220}
+.hist i.g.me{background:var(--amber)}
+.score .ft{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+.rewards{display:flex;gap:8px;flex-wrap:wrap}
+.rewards span{padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;font-weight:600}
+.help p{margin:6px 0;color:#c7d3ea;font-size:13px}
+.help b{color:var(--fg)}
+.kbd{display:inline-block;font:600 11px 'Chakra Petch';padding:1px 6px;border-radius:5px;background:var(--panel2);border:1px solid var(--line2)}
+.adbox{height:180px;border-radius:12px;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#121a2e 0 14px,#0e1527 14px 28px);border:1px dashed var(--line2);font:700 40px 'Chakra Petch';color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button id="backBtn" class="hidden" aria-label="Back to contracts">‹</button>
+    <div id="title">Orbit Foundry</div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <section id="mapScreen"></section>
+
+  <section id="editScreen" class="hidden">
+    <div id="brief"></div>
+    <div id="stage"><canvas id="cv"></canvas><div id="toast"></div><div id="tip" class="hidden"></div></div>
+    <div id="status"></div>
+    <div id="banner" class="hidden"></div>
+    <div class="palette" id="palette"></div>
+    <div id="selbar" class="hidden"></div>
+    <div class="panelBox">
+      <div class="brushes" id="brushes"></div>
+      <div class="tapeWrap" id="tapes"></div>
+    </div>
+    <div id="controls">
+      <button class="btn" id="btnReset" title="Stop and edit">■ Stop</button>
+      <button class="btn" id="btnStep" title="Step one cycle (.)">⏭ Step</button>
+      <button class="btn primary" id="btnPlay" title="Run (Space)">▶ Run</button>
+      <button class="btn" id="btnSpeed" title="Speed">1×</button>
+      <button class="btn amber" id="btnSubmit" disabled>Submit 🎟1</button>
+    </div>
+  </section>
+
+  <div id="modal" class="hidden"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<script id="engine">
+// ---------- Orbit Foundry simulation engine (deterministic, DOM-free) ----------
+const DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]]; // index +1 = 60° counter-clockwise on screen
+const K = (q, r) => q + ',' + r;
+const MAX_CYCLES = 600;
+const ATOMS = {
+  Fe: { name: 'Iron',   color: '#aab7ca', ink: '#141b28' },
+  Cu: { name: 'Copper', color: '#f08a4b', ink: '#2a1206' },
+  Ic: { name: 'Ice',    color: '#7fe9ff', ink: '#05283a' },
+  Pl: { name: 'Plasma', color: '#d27bff', ink: '#24062e' },
+};
+const PARTS = {
+  arm:    { name: 'Drone',        icon: '⟟', cost: 20, arm: true, desc: 'Grabs, rotates and drops. Reach 1–3 hexes.' },
+  fuser:  { name: 'Fuser',        icon: '⧓', cost: 10, desc: 'Bonds atoms sitting on both of its hexes at the end of every cycle.' },
+  piston: { name: 'Piston Drone', icon: '⇱', cost: 30, arm: true, tool: true, price: { cr: 150, al: 30 }, desc: 'Adds EXT / RET: slide parts in a straight line and change reach mid-run.' },
+  turbo:  { name: 'Turbo Drone',  icon: '⚡', cost: 30, arm: true, tool: true, price: { cr: 200, al: 40 }, desc: 'Every rotate turns 120° in a single cycle.' },
+  twin:   { name: 'Twin-Claw',    icon: '⟷', cost: 30, arm: true, tool: true, price: { cr: 300, al: 60 }, desc: 'Two opposite claws: carry two loads per swing.' },
+};
+const inDeck = (q, r, R) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) <= R;
+const rotCCW = (q, r) => [q + r, -q];
+const rotCW = (q, r) => [-r, q + r];
+
+function armDirs(a) { return a.kind === 'twin' ? [a.dir, (a.dir + 3) % 6] : [a.dir]; }
+function armGrips(a) { return armDirs(a).map(d => [a.q + DIRS[d][0] * a.len, a.r + DIRS[d][1] * a.len]); }
+function armCells(a) {
+  const out = [[a.q, a.r]];
+  for (const d of armDirs(a)) for (let k = 1; k <= a.len; k++) out.push([a.q + DIRS[d][0] * k, a.r + DIRS[d][1] * k]);
+  return out;
+}
+function fuserCells(f) { return [[f.q, f.r], [f.q + DIRS[f.dir][0], f.r + DIRS[f.dir][1]]]; }
+function fixedCells(level) {
+  const s = new Set();
+  for (const i of level.inputs) for (const a of i.atoms) s.add(K(a.q, a.r));
+  for (const o of level.outputs) for (const a of o.atoms) s.add(K(a.q, a.r));
+  return s;
+}
+function isArm(p) { return !!PARTS[p.kind].arm; }
+
+// Returns an error string if part p can't sit where it is, else null.
+function checkPlacement(level, parts, p) {
+  const fixed = fixedCells(level), R = level.deck;
+  const others = parts.filter(o => o.id !== p.id);
+  if (isArm(p)) {
+    if (!inDeck(p.q, p.r, R)) return 'Off the deck';
+    const k = K(p.q, p.r);
+    if (fixed.has(k)) return 'That hex is reserved for an intake or dock';
+    for (const o of others) {
+      if (isArm(o) && K(o.q, o.r) === k) return 'Another drone is already there';
+      if (o.kind === 'fuser' && fuserCells(o).some(c => K(c[0], c[1]) === k)) return 'A fuser is already there';
+    }
+    if (p.len < 1 || p.len > 3) return 'Reach must be 1–3';
+  } else {
+    for (const c of fuserCells(p)) {
+      const k = K(c[0], c[1]);
+      if (!inDeck(c[0], c[1], R)) return 'Off the deck';
+      if (fixed.has(k)) return 'That hex is reserved for an intake or dock';
+      if (others.some(o => isArm(o) && K(o.q, o.r) === k)) return 'A drone base is there';
+    }
+  }
+  return null;
+}
+function validateSolution(level, sol) {
+  for (const p of sol.parts) { const e = checkPlacement(level, sol.parts, p); if (e) return { err: e, part: p }; }
+  return null;
+}
+// Motion for a single tape instruction, or null if it doesn't move the drone.
+function opMotion(kind, op, len) {
+  if (op === 'L' || op === 'R') return { type: 'rot', sign: op === 'L' ? 1 : -1, steps: kind === 'turbo' ? 2 : 1 };
+  if ((op === '+' || op === '-') && kind === 'piston') {
+    const nl = len + (op === '+' ? 1 : -1);
+    if (nl >= 1 && nl <= 3) return { type: 'ext', d: op === '+' ? 1 : -1 };
+  }
+  return null;
+}
+// HOME: the motions that take a drone back to its placed pose, one rotation step per cycle
+// (two for Turbo), shortest way round, then reach back to its starting length.
+function homeSteps(kind, dir, len, home) {
+  const out = [], diff = (home.dir - dir + 6) % 6, sign = diff <= 3 ? 1 : -1, sp = kind === 'turbo' ? 2 : 1;
+  let n = diff <= 3 ? diff : 6 - diff;
+  while (n > 0) { const k = Math.min(sp, n); out.push({ type: 'rot', sign, steps: k }); n -= k; }
+  let dl = home.len - len;
+  while (dl !== 0) { const d = Math.sign(dl); out.push({ type: 'ext', d }); dl -= d; }
+  return out;
+}
+function applyPose(pose, m) {
+  if (m.type === 'rot') pose.dir = (pose.dir + m.sign * m.steps + 12) % 6; else pose.len += m.d;
+}
+// Walk one pass of a drone's tape (poses only) to find which slots a HOME return occupies
+// and the last cycle the drone is active.
+function traceTape(p) {
+  const pose = { dir: p.dir, len: p.len }, home = { dir: p.dir, len: p.len }, busy = new Set();
+  let queue = [], last = -1;
+  for (let i = 0; i < p.tape.length || queue.length; i++) {
+    if (queue.length) { busy.add(i); applyPose(pose, queue.shift()); last = i; continue; }
+    const op = p.tape[i];
+    if (!op) continue;
+    last = i;
+    if (op === 'O') { queue = homeSteps(p.kind, pose.dir, pose.len, home); if (queue.length) applyPose(pose, queue.shift()); }
+    else { const m = opMotion(p.kind, op, pose.len); if (m) applyPose(pose, m); }
+  }
+  return { busy, last };
+}
+function loopLength(sol) {
+  let L = 0;
+  for (const p of sol.parts) if (isArm(p)) L = Math.max(L, traceTape(p).last + 1);
+  return L;
+}
+function solutionCost(sol) { return sol.parts.reduce((s, p) => s + PARTS[p.kind].cost, 0); }
+function isAssisted(sol) { return sol.parts.some(p => PARTS[p.kind].tool); }
+
+function occupancy(st) { const m = new Map(); for (const a of st.atoms.values()) m.set(K(a.q, a.r), a.id); return m; }
+
+function spawn(st, list) {
+  const o = occupancy(st);
+  for (const inp of st.level.inputs) {
+    if (!inp.atoms.every(c => !o.has(K(c.q, c.r)))) continue;
+    const mid = st.nid++, mol = { id: mid, atoms: new Set(), bonds: new Set() };
+    for (const c of inp.atoms) {
+      const id = st.nid++;
+      st.atoms.set(id, { id, t: c.t, q: c.q, r: c.r, mol: mid });
+      mol.atoms.add(id); o.set(K(c.q, c.r), id); list.push(id);
+    }
+    st.mols.set(mid, mol);
+  }
+}
+function markArea(st) {
+  for (const a of st.atoms.values()) st.area.add(K(a.q, a.r));
+  for (const a of st.arms) for (const c of armCells(a)) st.area.add(K(c[0], c[1]));
+  for (const f of st.fusers) for (const c of f.cells) st.area.add(K(c[0], c[1]));
+}
+
+function createSim(level, sol) {
+  const st = {
+    level, cycle: 0, shipped: 0, atoms: new Map(), mols: new Map(), nid: 1,
+    done: false, crash: null, area: new Set(), loop: loopLength(sol), cost: solutionCost(sol),
+  };
+  st.arms = sol.parts.filter(isArm).map(p => ({ id: p.id, kind: p.kind, q: p.q, r: p.r, dir: p.dir, len: p.len, tape: p.tape.slice(), grips: [null, null], home: { dir: p.dir, len: p.len }, queue: [] }));
+  st.fusers = sol.parts.filter(p => p.kind === 'fuser').map(p => ({ id: p.id, cells: fuserCells(p) }));
+  st.bases = new Set(st.arms.map(a => K(a.q, a.r)));
+  spawn(st, []);
+  markArea(st);
+  return st;
+}
+
+function stepSim(st) {
+  if (st.done || st.crash) return null;
+  const ev = { atomMot: new Map(), armMot: new Map(), spawned: [], consumed: [], bonded: [], idx: 0 };
+  const crash = (msg, cells) => { st.crash = { msg, cells: cells || [] }; ev.crash = st.crash; return ev; };
+  const idx = st.loop ? st.cycle % st.loop : 0;
+  ev.idx = idx;
+  // a drone still travelling HOME ignores its tape until it arrives
+  const ops = st.arms.map(a => a.queue.length ? '~' : (a.tape[idx] || ''));
+
+  // 1. drops (HOME also lets go)
+  st.arms.forEach((a, i) => { if (ops[i] === 'D' || ops[i] === 'O') a.grips = [null, null]; });
+  // 2. grabs (grips remember an atom; the whole molecule comes with it)
+  let o = occupancy(st);
+  st.arms.forEach((a, i) => {
+    if (ops[i] !== 'G') return;
+    armGrips(a).forEach((c, j) => { const id = o.get(K(c[0], c[1])); if (id != null) a.grips[j] = id; });
+  });
+  const molOf = id => st.atoms.get(id).mol;
+  const heldBy = a => new Set(a.grips.filter(g => g != null).map(molOf));
+
+  // 3. plan motions
+  const plans = [], moving = new Map();
+  for (let i = 0; i < st.arms.length; i++) {
+    const a = st.arms[i], op = ops[i];
+    let m = null;
+    if (op === '~') m = a.queue.shift();
+    else if (op === 'O') { a.queue = homeSteps(a.kind, a.dir, a.len, a.home); m = a.queue.shift() || null; }
+    else m = opMotion(a.kind, op, a.len);
+    if (!m) continue;
+    const mols = heldBy(a);
+    for (const mid of mols) {
+      if (moving.has(mid)) return crash('Two drones pulled the same part in different directions', [[a.q, a.r]]);
+      moving.set(mid, a.id);
+    }
+    plans.push({ a, m, mols });
+  }
+  for (const [mid, owner] of moving) {
+    for (const b of st.arms) if (b.id !== owner && heldBy(b).has(mid)) return crash('A part was pulled while another drone held it', [[b.q, b.r]]);
+  }
+  // 4. apply motions
+  for (const { a, m, mols } of plans) {
+    if (m.type === 'rot') {
+      for (let s = 0; s < m.steps; s++) a.dir = (a.dir + m.sign + 6) % 6;
+      ev.armMot.set(a.id, { dDir: m.sign * m.steps, dLen: 0 });
+      for (const mid of mols) for (const aid of st.mols.get(mid).atoms) {
+        const at = st.atoms.get(aid);
+        let dq = at.q - a.q, dr = at.r - a.r;
+        for (let s = 0; s < m.steps; s++) [dq, dr] = m.sign > 0 ? rotCCW(dq, dr) : rotCW(dq, dr);
+        at.q = a.q + dq; at.r = a.r + dr;
+        ev.atomMot.set(aid, { type: 'rot', cq: a.q, cr: a.r, ang: m.sign * m.steps * 60 });
+      }
+    } else {
+      a.len += m.d;
+      ev.armMot.set(a.id, { dDir: 0, dLen: m.d });
+      const v = DIRS[a.dir];
+      for (const mid of mols) for (const aid of st.mols.get(mid).atoms) {
+        const at = st.atoms.get(aid);
+        at.q += v[0] * m.d; at.r += v[1] * m.d;
+        ev.atomMot.set(aid, { type: 'tr', dq: v[0] * m.d, dr: v[1] * m.d });
+      }
+    }
+  }
+  // 5. collisions
+  const seen = new Map();
+  for (const at of st.atoms.values()) {
+    const k = K(at.q, at.r);
+    if (!inDeck(at.q, at.r, st.level.deck)) return crash('A part drifted off the deck', [[at.q, at.r]]);
+    if (seen.has(k)) return crash('Collision! Two parts hit each other', [[at.q, at.r]]);
+    if (st.bases.has(k)) return crash('A part slammed into a drone base', [[at.q, at.r]]);
+    seen.set(k, at.id);
+  }
+  // 6. fusers
+  for (const f of st.fusers) {
+    const [c1, c2] = f.cells;
+    const a = seen.get(K(c1[0], c1[1])), b = seen.get(K(c2[0], c2[1]));
+    if (a == null || b == null) continue;
+    const A = st.atoms.get(a), B = st.atoms.get(b);
+    const bk = a < b ? a + '-' + b : b + '-' + a;
+    if (A.mol !== B.mol) {
+      const keep = st.mols.get(A.mol), gone = st.mols.get(B.mol);
+      for (const id of gone.atoms) { st.atoms.get(id).mol = keep.id; keep.atoms.add(id); }
+      for (const x of gone.bonds) keep.bonds.add(x);
+      st.mols.delete(gone.id);
+    }
+    const mol = st.mols.get(A.mol);
+    if (!mol.bonds.has(bk)) { mol.bonds.add(bk); ev.bonded.push(bk); }
+  }
+  // 7. shipping docks
+  const held = new Set();
+  for (const a of st.arms) for (const g of a.grips) if (g != null) held.add(molOf(g));
+  for (const out of st.level.outputs) {
+    const first = out.atoms[0], id = seen.get(K(first.q, first.r));
+    if (id == null) continue;
+    const mol = st.mols.get(molOf(id));
+    if (held.has(mol.id) || mol.atoms.size !== out.atoms.length) continue;
+    const ok = out.atoms.every(c => { const x = seen.get(K(c.q, c.r)); return x != null && molOf(x) === mol.id && st.atoms.get(x).t === c.t; });
+    if (!ok) continue;
+    for (const aid of mol.atoms) {
+      const at = st.atoms.get(aid);
+      ev.consumed.push({ ...at, bonds: [...mol.bonds] });
+      seen.delete(K(at.q, at.r)); st.atoms.delete(aid);
+    }
+    st.mols.delete(mol.id);
+    st.shipped++;
+  }
+  // 8. intakes refill, area, clock
+  spawn(st, ev.spawned);
+  markArea(st);
+  st.cycle++;
+  if (st.shipped >= st.level.n) st.done = true;
+  else if (st.cycle >= MAX_CYCLES) return crash('Timed out: the contract wasn\'t finished in ' + MAX_CYCLES + ' cycles');
+  return ev;
+}
+function runHeadless(level, sol) { const st = createSim(level, sol); while (!st.done && !st.crash) stepSim(st); return st; }
+function scoreOf(st) { return { cost: st.cost, cycles: st.cycle, area: st.area.size }; }
+
+// ---------- Contracts ----------
+// medals: [gold, silver] thresholds (lower is better). Gold is always reachable with starter parts.
+const A = (q, r, t) => ({ q, r, t });
+const LEVELS = [
+  { id: 'scrap', name: 'Scrap Run', n: 4, deck: 4,
+    blurb: 'Haul loose iron from the intake to the shipping dock.',
+    tip: 'Place a <b>Drone</b> between IN and OUT, set reach to <b>2</b>, then drag <b>GRAB ↺ ↺ ↺ DROP</b> onto its tape.',
+    inputs: [{ atoms: [A(-2, 0, 'Fe')] }], outputs: [{ atoms: [A(2, 0, 'Fe')] }],
+    medals: { cost: [20, 30], cycles: [29, 40], area: [9, 12] } },
+  { id: 'rivet', name: 'Rivet Pair', n: 4, deck: 4,
+    blurb: 'Bond two iron slugs into a hull rivet.',
+    tip: 'A <b>Fuser</b> bonds whatever sits on both of its hexes. Bring two irons together on one, then ship the pair.',
+    inputs: [{ atoms: [A(-2, 0, 'Fe')] }, { atoms: [A(3, 0, 'Fe')] }], outputs: [{ atoms: [A(0, 2, 'Fe'), A(-1, 2, 'Fe')] }],
+    medals: { cost: [70, 90], cycles: [45, 60], area: [14, 18] } },
+  { id: 'alloy', name: 'Alloy Bar', n: 4, deck: 4,
+    blurb: 'Fuse iron to copper. The dock wants it standing on end.',
+    inputs: [{ atoms: [A(-2, 0, 'Fe')] }, { atoms: [A(3, 0, 'Cu')] }], outputs: [{ atoms: [A(-1, 2, 'Fe'), A(-1, 1, 'Cu')] }],
+    medals: { cost: [70, 90], cycles: [38, 52], area: [13, 17] } },
+  { id: 'coolant', name: 'Coolant Rod', n: 4, deck: 4,
+    blurb: 'Three ice cores in a straight line. Fusers may overlap.',
+    inputs: [{ atoms: [A(-2, 0, 'Ic')] }, { atoms: [A(1, 2, 'Ic')] }, { atoms: [A(4, 0, 'Ic')] }],
+    outputs: [{ atoms: [A(1, -2, 'Ic'), A(1, -3, 'Ic'), A(1, -4, 'Ic')] }],
+    medals: { cost: [100, 130], cycles: [38, 52], area: [22, 28] } },
+  { id: 'plasma', name: 'Plasma Cell', n: 4, deck: 4,
+    blurb: 'A tight triangle: two plasma, one copper.',
+    inputs: [{ atoms: [A(-2, 0, 'Pl')] }, { atoms: [A(3, 0, 'Pl')] }, { atoms: [A(0, 3, 'Cu')] }],
+    outputs: [{ atoms: [A(1, -1, 'Pl'), A(2, -2, 'Pl'), A(2, -1, 'Cu')] }],
+    medals: { cost: [100, 130], cycles: [31, 44], area: [18, 23] } },
+  { id: 'thruster', name: 'Thruster Core', n: 3, deck: 4,
+    blurb: 'Capital contract. An iron hub with three spokes: two ice, one copper.',
+    inputs: [{ atoms: [A(-2, 1, 'Fe')] }, { atoms: [A(3, 0, 'Ic')] }, { atoms: [A(0, -3, 'Ic')] }, { atoms: [A(-1, 3, 'Cu')] }],
+    outputs: [{ atoms: [A(2, -2, 'Fe'), A(1, -2, 'Ic'), A(2, -1, 'Ic'), A(3, -3, 'Cu')] }],
+    medals: { cost: [130, 170], cycles: [33, 46], area: [22, 28] } },
+];
+if (typeof module !== 'undefined') module.exports = { traceTape, DIRS, K, PARTS, LEVELS, createSim, stepSim, runHeadless, scoreOf, validateSolution, loopLength, isAssisted, checkPlacement };
+</script>
+
+<script>
+// ---------- UI ----------
+const $ = s => document.querySelector(s);
+const SQ3 = Math.sqrt(3);
+const SAVE_KEY = 'orbitfoundry.v1';
+const TOKEN_CAP = 5, TOKEN_REGEN = 20 * 60 * 1000;
+const ARM_COLORS = ['#ffb347', '#5ad1ff', '#ff6fae', '#9cff6b', '#c59bff', '#ffe066', '#5cffd6', '#ff8a65'];
+const OPS = { G: 'GRAB', D: 'DROP', L: '↺', R: '↻', '+': 'EXT', '-': 'RET', O: 'HOME' };
+const OPCLASS = { G: 'G', D: 'D', L: 'L', R: 'R', '+': 'P', '-': 'M', O: 'O' };
+const SPEEDS = [420, 210, 100, 45], SPEED_LBL = ['1×', '2×', '4×', '8×'];
+const AXES = [['cost', 'Cost', 'Cr'], ['cycles', 'Cycles', 'cyc'], ['area', 'Area', 'hex']];
+
+// ---- save ----
+function defaultSave() { return { cr: 100, al: 20, tok: TOKEN_CAP, tokTs: Date.now(), owned: {}, best: {}, medals: {}, sols: {}, done: {}, seenHelp: false }; }
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) return Object.assign(defaultSave(), s); } catch (e) {}
+  return defaultSave();
+}
+let save = loadSave();
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function regenTokens() {
+  const now = Date.now();
+  if (save.tok >= TOKEN_CAP) { save.tokTs = now; return; }
+  while (save.tok < TOKEN_CAP && now - save.tokTs >= TOKEN_REGEN) { save.tok++; save.tokTs += TOKEN_REGEN; }
+  if (save.tok >= TOKEN_CAP) save.tokTs = now;
+}
+function nextTokenIn() {
+  if (save.tok >= TOKEN_CAP) return '';
+  const ms = Math.max(0, TOKEN_REGEN - (Date.now() - save.tokTs));
+  const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+// ---- chips ----
+function renderChips() {
+  regenTokens();
+  const cd = nextTokenIn();
+  $('#chips').innerHTML =
+    `<button class="chip" data-shop><span class="i-cr">⬢</span><b>${save.cr}</b></button>` +
+    `<button class="chip" data-shop><span class="i-al">◆</span><b>${save.al}</b></button>` +
+    `<button class="chip" data-shop title="Retry tokens: one per scored submission"><span class="i-tok">🎟</span><b>${save.tok}</b>${cd ? `<span class="cd">+1 ${cd}</span>` : ''}</button>`;
+}
+$('#chips').addEventListener('click', e => { if (e.target.closest('[data-shop]')) openShop(); });
+setInterval(() => { const before = save.tok; renderChips(); if (save.tok !== before) persist(); }, 1000);
+
+// ---- molecule thumbnail ----
+function molSVG(atoms, size) {
+  const pts = atoms.map(a => [SQ3 * (a.q + a.r / 2), 1.5 * a.r]);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) + 2;
+  const sc = size / span;
+  const P = pts.map(p => [size / 2 + (p[0] - cx) * sc, size / 2 + (p[1] - cy) * sc]);
+  let s = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  for (let i = 0; i < atoms.length; i++) for (let j = i + 1; j < atoms.length; j++) {
+    const dq = atoms[j].q - atoms[i].q, dr = atoms[j].r - atoms[i].r;
+    if (DIRS.some(d => d[0] === dq && d[1] === dr)) s += `<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="#dfe8f7" stroke-width="${sc * 0.22}"/>`;
+  }
+  atoms.forEach((a, i) => { s += `<circle cx="${P[i][0]}" cy="${P[i][1]}" r="${sc * 0.42}" fill="${ATOMS[a.t].color}"/>`; });
+  return s + '</svg>';
+}
+
+// ---- map ----
+function medalDots(id) {
+  const m = save.medals[id] || {};
+  return AXES.map(([k, lbl]) => `<span><i class="dot ${m[k] ? 'm' + m[k] : ''}"></i>${lbl}</span>`).join('');
+}
+function bestLine(id) {
+  const b = save.best[id]; if (!b) return '';
+  return ['pure', 'assisted'].filter(x => b[x]).map(x => `<span class="tag ${x}">${x}</span> ${b[x].cost}/${b[x].cycles}/${b[x].area}`).join(' &nbsp;');
+}
+function renderMap() {
+  $('#title').textContent = 'Orbit Foundry';
+  $('#backBtn').classList.add('hidden');
+  $('#editScreen').classList.add('hidden');
+  const el = $('#mapScreen'); el.classList.remove('hidden');
+  let h = `<div class="sector"><div><h2>Sector 1 · Kepler Yards</h2><p>Program drones. Ship parts. Beat your own scores.</p></div>
+    <div class="mapBtns"><button class="btn" id="mHelp">How to play</button><button class="btn amber" id="mShop">Shop</button></div></div>`;
+  LEVELS.forEach((L, i) => {
+    const unlocked = i === 0 || save.done[LEVELS[i - 1].id];
+    h += `<button class="contract ${unlocked ? '' : 'locked'}" data-li="${i}" ${unlocked ? '' : 'disabled'}>
+      <div class="thumb">${molSVG(L.outputs[0].atoms, 52)}</div>
+      <h3>${i + 1}. ${L.name} <small>ship ${L.n}${save.done[L.id] ? ' · ✓' : ''}</small></h3>
+      <div class="blurb">${unlocked ? L.blurb : 'Complete the previous contract to unlock.'}</div>
+      <div class="medalRow">${medalDots(L.id)} ${bestLine(L.id)}</div></button>`;
+  });
+  h += `<p class="note">Prototype. Purchases and ads are simulated, and the score histograms use simulated players.</p>`;
+  el.innerHTML = h;
+  el.querySelectorAll('.contract').forEach(b => b.addEventListener('click', () => openLevel(+b.dataset.li)));
+  $('#mHelp').onclick = openHelp;
+  $('#mShop').onclick = openShop;
+}
+
+// ---- editor state ----
+let ed = null;
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let view = { s: 20, ox: 0, oy: 0, w: 0, h: 0, dpr: 1 };
+let dirty = true;
+
+function openLevel(i) {
+  const L = LEVELS[i];
+  const stored = save.sols[L.id];
+  ed = {
+    li: i, level: L, sol: stored ? JSON.parse(JSON.stringify(stored)) : { parts: [], nid: 1 },
+    sel: null, tool: null, brush: 'G', sim: null, playing: false, speed: 0,
+    anim: { t: 1, ev: null, running: false }, complete: null,
+  };
+  $('#mapScreen').classList.add('hidden');
+  $('#editScreen').classList.remove('hidden');
+  $('#backBtn').classList.remove('hidden');
+  $('#title').textContent = `${i + 1}. ${L.name}`;
+  const tip = $('#tip');
+  if (L.tip) { tip.innerHTML = L.tip; tip.classList.remove('hidden'); } else tip.classList.add('hidden');
+  resize();
+  refreshAll();
+  window.scrollTo(0, 0);
+}
+function saveSol() { save.sols[ed.level.id] = ed.sol; persist(); }
+function armsOf(sol) { return sol.parts.filter(isArm); }
+function armColor(id) { const i = armsOf(ed.sol).findIndex(p => p.id === id); return ARM_COLORS[(i < 0 ? 0 : i) % ARM_COLORS.length]; }
+function armLabel(p) { return 'D' + (armsOf(ed.sol).indexOf(p) + 1); }
+function partById(id) { return ed.sol.parts.find(p => p.id === id); }
+
+// ---- geometry ----
+function resize() {
+  if (!ed) return;
+  const R = ed.level.deck;
+  const w = $('#stage').clientWidth;
+  const maxH = Math.max(260, Math.min(window.innerHeight * 0.5, w * 0.95));
+  const s = Math.min(w / ((2 * R + 1) * SQ3 + 0.6), maxH / (3 * R + 2.6));
+  const h = Math.ceil((3 * R + 2.6) * s);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  cv.style.height = h + 'px';
+  view = { s, ox: w / 2, oy: h / 2, w, h, dpr };
+  makeStars();
+  dirty = true;
+}
+window.addEventListener('resize', resize);
+const hexPx = (q, r) => [view.ox + view.s * SQ3 * (q + r / 2), view.oy + view.s * 1.5 * r];
+function pxHex(x, y) {
+  const px = (x - view.ox) / view.s, py = (y - view.oy) / view.s;
+  const fq = SQ3 / 3 * px - py / 3, fr = 2 / 3 * py, fs = -fq - fr;
+  let q = Math.round(fq), r = Math.round(fr), s = Math.round(fs);
+  const dq = Math.abs(q - fq), dr = Math.abs(r - fr), ds = Math.abs(s - fs);
+  if (dq > dr && dq > ds) q = -r - s; else if (dr > ds) r = -q - s;
+  return [q, r];
+}
+function rotPx(x, y, cx, cy, deg) {
+  const a = deg * Math.PI / 180, dx = x - cx, dy = y - cy;
+  return [cx + dx * Math.cos(a) + dy * Math.sin(a), cy - dx * Math.sin(a) + dy * Math.cos(a)];
+}
+
+// ---- drawing ----
+let stars = [];
+function makeStars() {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  stars = Array.from({ length: 70 }, () => [rnd() * view.w, rnd() * view.h, rnd() * 1.2 + 0.2, rnd()]);
+}
+function hexPath(x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i + 30); ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+  ctx.closePath();
+}
+function drawAtom(x, y, t, alpha, scale) {
+  const s = view.s, rad = s * 0.42 * (scale || 1);
+  ctx.globalAlpha = alpha;
+  const g = ctx.createRadialGradient(x - rad * 0.35, y - rad * 0.4, rad * 0.1, x, y, rad);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, ATOMS[t].color); g.addColorStop(1, shade(ATOMS[t].color, -0.35));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = ATOMS[t].ink; ctx.font = `700 ${Math.round(rad * 0.82)}px 'Chakra Petch', sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y + 1);
+  ctx.globalAlpha = 1;
+}
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  r = Math.round(r * (1 + f)); g = Math.round(g * (1 + f)); b = Math.round(b * (1 + f));
+  return `rgb(${Math.max(0, Math.min(255, r))},${Math.max(0, Math.min(255, g))},${Math.max(0, Math.min(255, b))})`;
+}
+function drawBond(a, b, alpha) {
+  ctx.globalAlpha = alpha;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0b1020'; ctx.lineWidth = view.s * 0.3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  ctx.strokeStyle = '#e3ecfb'; ctx.lineWidth = view.s * 0.16; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+function label(txt, x, y, col) {
+  ctx.lineWidth = 3; ctx.strokeStyle = '#050912'; ctx.strokeText(txt, x, y);
+  ctx.fillStyle = col; ctx.fillText(txt, x, y);
+}
+function adjacentPairs(atoms) {
+  const out = [];
+  for (let i = 0; i < atoms.length; i++) for (let j = i + 1; j < atoms.length; j++) {
+    const dq = atoms[j].q - atoms[i].q, dr = atoms[j].r - atoms[i].r;
+    if (DIRS.some(d => d[0] === dq && d[1] === dr)) out.push([atoms[i], atoms[j]]);
+  }
+  return out;
+}
+
+function draw() {
+  const { s, dpr } = view, L = ed.level, R = L.deck;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, view.w, view.h);
+  for (const [x, y, r, tw] of stars) { ctx.fillStyle = `rgba(200,220,255,${0.25 + tw * 0.5})`; ctx.fillRect(x, y, r, r); }
+
+  const sim = ed.sim, anim = ed.anim, t = anim.t, ev = anim.ev;
+  const area = sim ? sim.area : null;
+  // deck
+  for (let q = -R; q <= R; q++) for (let r = -R; r <= R; r++) {
+    if (!inDeck(q, r, R)) continue;
+    const [x, y] = hexPx(q, r);
+    hexPath(x, y, s * 0.95);
+    ctx.fillStyle = area && area.has(K(q, r)) ? '#132039' : '#0e1628'; ctx.fill();
+    ctx.strokeStyle = '#1c2843'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  // fusers
+  for (const p of ed.sol.parts) if (p.kind === 'fuser') {
+    const [c1, c2] = fuserCells(p), a = hexPx(c1[0], c1[1]), b = hexPx(c2[0], c2[1]);
+    const sel = ed.sel === p.id;
+    for (const c of [a, b]) { hexPath(c[0], c[1], s * 0.86); ctx.fillStyle = sel ? 'rgba(79,216,255,.28)' : 'rgba(46,170,160,.2)'; ctx.fill(); ctx.strokeStyle = sel ? '#4fd8ff' : '#2a9d94'; ctx.lineWidth = sel ? 2 : 1.4; ctx.stroke(); }
+    ctx.strokeStyle = sel ? '#4fd8ff' : '#38c7b8'; ctx.lineWidth = s * 0.12; ctx.setLineDash([s * 0.15, s * 0.12]);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // intakes & docks
+  ctx.font = `700 ${Math.round(s * 0.32)}px 'Chakra Petch', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const inp of L.inputs) for (const a of inp.atoms) {
+    const [x, y] = hexPx(a.q, a.r);
+    hexPath(x, y, s * 0.9); ctx.strokeStyle = '#4fd8ff'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+    if (!sim) drawAtom(x, y, a.t, 0.35);
+    label('IN', x, y - s * 0.95, '#4fd8ff');
+  }
+  for (const out of L.outputs) {
+    for (const a of out.atoms) { const [x, y] = hexPx(a.q, a.r); hexPath(x, y, s * 0.9); ctx.fillStyle = 'rgba(255,184,77,.08)'; ctx.fill(); ctx.strokeStyle = '#ffb84d'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]); }
+    for (const [a, b] of adjacentPairs(out.atoms)) drawBond(hexPx(a.q, a.r), hexPx(b.q, b.r), 0.25);
+    for (const a of out.atoms) { const [x, y] = hexPx(a.q, a.r); drawAtom(x, y, a.t, 0.28); }
+    const [x, y] = hexPx(out.atoms[0].q, out.atoms[0].r);
+    label('OUT', x, y - s * 0.95, '#ffb84d');
+  }
+
+  // atoms (interpolated)
+  if (sim) {
+    const pos = new Map();
+    for (const at of sim.atoms.values()) {
+      let [x, y] = hexPx(at.q, at.r);
+      const m = ev && t < 1 ? ev.atomMot.get(at.id) : null;
+      if (m && m.type === 'rot') { const [cx, cy] = hexPx(m.cq, m.cr); [x, y] = rotPx(x, y, cx, cy, -m.ang * (1 - t)); }
+      else if (m && m.type === 'tr') { const [dx, dy] = hexPx(m.dq, m.dr); x -= (dx - view.ox) * (1 - t); y -= (dy - view.oy) * (1 - t); }
+      pos.set(at.id, [x, y]);
+    }
+    for (const mol of sim.mols.values()) for (const bk of mol.bonds) {
+      const [a, b] = bk.split('-').map(Number);
+      if (pos.has(a) && pos.has(b)) drawBond(pos.get(a), pos.get(b), ev && t < 1 && ev.bonded.includes(bk) ? t : 1);
+    }
+    if (ev && t < 1 && ev.consumed.length) {
+      const cpos = new Map(ev.consumed.map(c => [c.id, hexPx(c.q, c.r)]));
+      const done = new Set();
+      for (const c of ev.consumed) for (const bk of c.bonds) if (!done.has(bk)) { done.add(bk); const [a, b] = bk.split('-').map(Number); if (cpos.has(a) && cpos.has(b)) drawBond(cpos.get(a), cpos.get(b), 1 - t); }
+      for (const c of ev.consumed) { const [x, y] = cpos.get(c.id); drawAtom(x, y, c.t, 1 - t, 1 + t * 0.4); }
+    }
+    const spawned = ev && t < 1 ? new Set(ev.spawned) : null;
+    for (const at of sim.atoms.values()) { const [x, y] = pos.get(at.id); drawAtom(x, y, at.t, spawned && spawned.has(at.id) ? t : 1, spawned && spawned.has(at.id) ? 0.6 + 0.4 * t : 1); }
+  }
+
+  // arms
+  const arms = sim ? sim.arms : armsOf(ed.sol);
+  for (const a of arms) {
+    const col = armColor(a.id), sel = ed.sel === a.id;
+    const m = ev && t < 1 ? ev.armMot.get(a.id) : null;
+    const dir = a.dir - (m ? m.dDir * (1 - t) : 0), len = a.len - (m ? m.dLen * (1 - t) : 0);
+    const [bx, by] = hexPx(a.q, a.r);
+    const dirs = a.kind === 'twin' ? [dir, dir + 3] : [dir];
+    dirs.forEach((d, j) => {
+      const ang = d * Math.PI / 3, L = len * SQ3 * s;
+      const gx = bx + Math.cos(ang) * L, gy = by - Math.sin(ang) * L;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = s * 0.34; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(gx, gy); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = a.kind === 'piston' ? s * 0.1 : s * 0.2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(gx, gy); ctx.stroke();
+      if (a.kind === 'piston') { ctx.lineWidth = s * 0.24; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(ang) * SQ3 * s * 0.6, by - Math.sin(ang) * SQ3 * s * 0.6); ctx.stroke(); }
+      const holding = sim && a.grips[j] != null;
+      ctx.beginPath(); ctx.arc(gx, gy, s * 0.5, 0, Math.PI * 2);
+      ctx.strokeStyle = col; ctx.lineWidth = holding ? 3.2 : 1.6; ctx.setLineDash(holding ? [] : [3, 3]); ctx.stroke(); ctx.setLineDash([]);
+      if (holding) { for (let k = -1; k <= 1; k += 2) { const ca = ang + k * 0.55; ctx.beginPath(); ctx.arc(gx, gy, s * 0.5, -ca - 0.3, -ca + 0.3); ctx.lineWidth = 5; ctx.stroke(); } }
+    });
+    // base
+    hexPath(bx, by, s * 0.62); ctx.fillStyle = '#0a1020'; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = col; ctx.font = `700 ${Math.round(s * 0.4)}px 'Chakra Petch', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lbl = sim ? 'D' + (sim.arms.indexOf(a) + 1) : armLabel(a);
+    ctx.fillText(a.kind === 'turbo' ? '⚡' : lbl, bx, by + 1);
+    if (sel) { hexPath(bx, by, s * 0.98); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+  }
+  // crash
+  if (sim && sim.crash && t >= 1) for (const [q, r] of sim.crash.cells) {
+    const [x, y] = hexPx(q, r);
+    ctx.strokeStyle = '#ff5466'; ctx.lineWidth = 3; hexPath(x, y, s * 1.02); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, s * 0.7, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+
+// ---- refresh panels ----
+function refreshAll() { renderChips(); renderBrief(); renderStatus(); renderPalette(); renderSelbar(); renderTapes(); renderControls(); dirty = true; }
+function renderBrief() {
+  const L = ed.level;
+  $('#brief').innerHTML = `<span>${L.blurb}</span><span>Ship <b>${L.n}×</b></span>`;
+}
+function renderStatus() {
+  const sim = ed.sim, cost = solutionCost(ed.sol), as = isAssisted(ed.sol);
+  $('#status').innerHTML =
+    `<span class="st">Cycle <b>${sim ? sim.cycle : 0}</b></span>` +
+    `<span class="st">Shipped <b>${sim ? sim.shipped : 0}/${ed.level.n}</b></span>` +
+    `<span class="st">Cost <b>${cost}</b></span>` +
+    `<span class="st">Area <b>${sim ? sim.area.size : '–'}</b></span>` +
+    `<span class="tag ${as ? 'assisted' : 'pure'}" title="${as ? 'Uses shop tools: posts to the Assisted board' : 'Starter parts only: posts to the Pure board'}">${as ? 'assisted' : 'pure'}</span>`;
+  const bn = $('#banner');
+  if (sim && sim.crash && ed.anim.t >= 1) {
+    bn.className = 'bad'; bn.innerHTML = `<b>✕ ${sim.crash.msg}</b><div class="note">Press Stop to edit. Crashed test runs are free.</div>`;
+  } else if (ed.complete && ed.anim.t >= 1) {
+    const c = ed.complete;
+    bn.className = 'ok';
+    bn.innerHTML = `<b>✓ Test run complete:</b> ${c.cost} Cr · ${c.cycles} cycles · ${c.area} hexes` +
+      `<div class="note">Test runs are free but unranked. Submit to score it on the ${as ? 'Assisted' : 'Pure'} board (uses 1 retry token).</div>`;
+  } else bn.className = 'hidden';
+}
+function renderPalette() {
+  const kinds = ['arm', 'fuser', 'piston', 'turbo', 'twin'];
+  $('#palette').innerHTML = kinds.map(k => {
+    const P = PARTS[k], locked = P.tool && !save.owned[k];
+    return `<button class="pal ${ed.tool === k ? 'on' : ''} ${locked ? 'locked' : ''} ${P.tool ? 'tool' : ''}" data-k="${k}">
+      <span class="ic">${locked ? '🔒' : P.icon}</span><span>${P.name}</span><span class="pc">${locked ? 'Shop' : P.cost + ' Cr'}</span></button>`;
+  }).join('');
+}
+$('#palette').addEventListener('click', e => {
+  const b = e.target.closest('.pal'); if (!b) return;
+  const k = b.dataset.k, P = PARTS[k];
+  if (P.tool && !save.owned[k]) { openShop(k); return; }
+  ed.tool = ed.tool === k ? null : k; ed.sel = null;
+  if (ed.tool) toast(`Tap a hex to place the ${P.name}`);
+  refreshAll();
+});
+function renderSelbar() {
+  const p = ed.sel != null ? partById(ed.sel) : null, el = $('#selbar');
+  if (!p) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  const arm = isArm(p);
+  el.innerHTML = `<span class="nm">${arm ? `<span style="color:${armColor(p.id)}">${armLabel(p)}</span> ` : ''}${PARTS[p.kind].name}<span class="note"> · tap empty hex to move</span></span>
+    <button class="sb" data-a="ccw" title="Rotate counter-clockwise">↺</button><button class="sb" data-a="cw" title="Rotate clockwise">↻</button>
+    ${arm ? `<button class="sb" data-a="len-">−</button><span class="mono">${p.len}</span><button class="sb" data-a="len+">+</button>` : ''}
+    <button class="sb del" data-a="del" title="Remove">✕</button>`;
+}
+$('#selbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const p = partById(ed.sel); if (!p) return;
+  stopSim();
+  const a = b.dataset.a, before = { ...p };
+  if (a === 'del') { ed.sol.parts = ed.sol.parts.filter(x => x !== p); ed.sel = null; saveSol(); refreshAll(); return; }
+  if (a === 'ccw') p.dir = (p.dir + 1) % 6;
+  if (a === 'cw') p.dir = (p.dir + 5) % 6;
+  if (a === 'len-') p.len = Math.max(1, p.len - 1);
+  if (a === 'len+') p.len = Math.min(3, p.len + 1);
+  const err = checkPlacement(ed.level, ed.sol.parts, p);
+  if (err) { Object.assign(p, before); toast(err); }
+  saveSol(); refreshAll();
+});
+
+// ---- tapes ----
+function renderBrushes() {
+  const list = [['G', 'GRAB'], ['D', 'DROP'], ['L', '↺'], ['R', '↻'], ['+', 'EXT'], ['-', 'RET'], ['O', '⌂ HOME'], ['X', '⌫']];
+  const hasPiston = ed.sol.parts.some(p => p.kind === 'piston');
+  $('#brushes').innerHTML = list.filter(([k]) => hasPiston || (k !== '+' && k !== '-')).map(([k, l]) => `<button class="brush ${ed.brush === k ? 'on' : ''}" data-b="${k}">${l}</button>`).join('') +
+    `<span class="note" style="align-self:center;margin:0 0 0 4px">Drag a tile onto the tape, or tap a tile then tap slots</span>`;
+}
+$('#brushes').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; ed.brush = b.dataset.b; renderBrushes(); });
+function renderTapes() {
+  renderBrushes();
+  const arms = armsOf(ed.sol), el = $('#tapes');
+  if (!arms.length) { el.innerHTML = '<div class="empty">Place a Drone on the deck to give it a tape of instructions. Every tape loops in sync.</div>'; return; }
+  const loop = loopLength(ed.sol);
+  const cols = Math.min(48, Math.max(12, loop + 4));
+  const now = ed.sim && !ed.sim.done && !ed.sim.crash && loop ? ed.sim.cycle % loop : -1;
+  let h = `<div class="thead"><span class="sp"></span>${Array.from({ length: cols }, (_, i) => `<span class="${i === now ? 'now' : ''}">${i < loop ? i + 1 : (i === loop ? '⟲' : '')}</span>`).join('')}</div>`;
+  for (const p of arms) {
+    h += `<div class="trow"><div class="tlabel ${ed.sel === p.id ? 'sel' : ''}" data-sel="${p.id}"><i style="background:${armColor(p.id)}"></i>${armLabel(p)}</div>`;
+    const tr = traceTape(p);
+    for (let i = 0; i < cols; i++) {
+      const op = p.tape[i] || '', busy = tr.busy.has(i);
+      const cls = op ? OPCLASS[op] + (busy ? ' skip' : '') : (busy ? 'busy' : '');
+      const title = busy ? (op ? 'Ignored: this drone is still travelling HOME' : 'Travelling HOME') : '';
+      h += `<button class="tcell ${cls} ${i === now ? 'now' : ''}" data-arm="${p.id}" data-i="${i}" title="${title}">${op ? OPS[op] : (busy ? '⌂›' : '')}</button>`;
+    }
+    h += '</div>';
+  }
+  const sl = el.scrollLeft;
+  el.innerHTML = h;
+  el.scrollLeft = sl;
+}
+$('#tapes').addEventListener('click', e => {
+  const lab = e.target.closest('[data-sel]');
+  if (lab) { ed.sel = +lab.dataset.sel; ed.tool = null; refreshAll(); return; }
+  const c = e.target.closest('.tcell'); if (!c) return;
+  const p = partById(+c.dataset.arm), i = +c.dataset.i;
+  if ((ed.brush === '+' || ed.brush === '-') && p.kind !== 'piston') { toast('Only Piston Drones can EXT / RET'); return; }
+  stopSim();
+  if (ed.brush === 'X') p.tape[i] = '';
+  else p.tape[i] = p.tape[i] === ed.brush ? '' : ed.brush;
+  normalizeTape(p);
+  ed.sel = p.id;
+  saveSol(); refreshAll();
+});
+function normalizeTape(p) {
+  while (p.tape.length && !p.tape[p.tape.length - 1]) p.tape.pop();
+  for (let k = 0; k < p.tape.length; k++) if (!p.tape[k]) p.tape[k] = '';
+}
+
+// ---- drag & drop action tiles ----
+// Drag a tile from the instruction bar onto a tape slot, or drag a tile already on a tape
+// to move it (drop on another tile to swap, drop off the tape to delete).
+let drag = null, swallowClick = false;
+const pistonOnly = op => op === '+' || op === '-';
+document.addEventListener('pointerdown', e => {
+  if (!ed || drag || e.button > 0) return;
+  const br = e.target.closest('.brush[data-b]');
+  if (br) { drag = { op: br.dataset.b, from: null }; }
+  else {
+    const c = e.target.closest('.tcell');
+    if (!c) return;
+    const p = partById(+c.dataset.arm), i = +c.dataset.i;
+    if (!p || !p.tape[i]) return;
+    drag = { op: p.tape[i], from: { arm: p.id, i } };
+  }
+  Object.assign(drag, { pid: e.pointerId, x0: e.clientX, y0: e.clientY, active: false, ghost: null, over: null });
+});
+function cellSel(arm, i) { return `.tcell[data-arm="${arm}"][data-i="${i}"]`; }
+function dragTarget(x, y) {
+  const el = document.elementFromPoint(x, y);
+  return el ? el.closest('.tcell') : null;
+}
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (!drag.active) {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+    drag.active = true;
+    if (ed.sim) stopSim();
+    const g = document.createElement('div');
+    g.className = 'tcell ghost ' + (drag.op === 'X' ? 'X' : OPCLASS[drag.op]);
+    g.textContent = drag.op === 'X' ? '⌫' : OPS[drag.op];
+    document.body.appendChild(g);
+    drag.ghost = g;
+    if (drag.from) { const s = $(cellSel(drag.from.arm, drag.from.i)); if (s) s.classList.add('lift'); }
+  }
+  e.preventDefault();
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.scrolling) { drag.scrolling = true; requestAnimationFrame(autoScroll); }
+  drag.ghost.style.left = (e.clientX - 17) + 'px';
+  drag.ghost.style.top = (e.clientY - 22) + 'px';
+  const t = dragTarget(e.clientX, e.clientY);
+  if (t !== drag.over) {
+    if (drag.over) drag.over.classList.remove('drop');
+    drag.over = t;
+    if (t) t.classList.add('drop');
+  }
+}, { passive: false });
+// While dragging near the left/right edge of the tape, scroll it so off-screen slots are reachable.
+function autoScroll() {
+  if (!drag || !drag.active) return;
+  const box = $('#tapes'), r = box.getBoundingClientRect();
+  if (drag.y > r.top - 20 && drag.y < r.bottom + 20) {
+    const step = drag.x > r.right - 36 ? 9 : drag.x < r.left + 72 ? -9 : 0;
+    if (step) {
+      box.scrollLeft += step;
+      const t = dragTarget(drag.x, drag.y);
+      if (t !== drag.over) { if (drag.over) drag.over.classList.remove('drop'); drag.over = t; if (t) t.classList.add('drop'); }
+    }
+  }
+  requestAnimationFrame(autoScroll);
+}
+function endDrag(commit, e) {
+  const d = drag; drag = null;
+  if (!d || !d.active) return;
+  d.ghost.remove();
+  document.querySelectorAll('.tcell.drop,.tcell.lift').forEach(c => c.classList.remove('drop', 'lift'));
+  swallowClick = true; setTimeout(() => { swallowClick = false; }, 60);
+  if (!commit) return;
+  const t = dragTarget(e.clientX, e.clientY);
+  const src = d.from ? partById(d.from.arm) : null;
+  if (!t) {
+    if (src) { src.tape[d.from.i] = ''; normalizeTape(src); toast('Instruction removed'); saveSol(); refreshAll(); }
+    return;
+  }
+  const dst = partById(+t.dataset.arm), i = +t.dataset.i;
+  if (!dst) return;
+  if (src && src.id === dst.id && d.from.i === i) return;
+  if (d.op === 'X') { dst.tape[i] = ''; normalizeTape(dst); }
+  else {
+    if (pistonOnly(d.op) && dst.kind !== 'piston') { toast('Only Piston Drones can EXT / RET'); return; }
+    const prev = dst.tape[i] || '';
+    if (src) {
+      if (prev && pistonOnly(prev) && src.kind !== 'piston') { toast('Only Piston Drones can EXT / RET'); return; }
+      src.tape[d.from.i] = prev; // swap (or clear when the slot was empty)
+    }
+    dst.tape[i] = d.op;
+    if (src) normalizeTape(src);
+    normalizeTape(dst);
+  }
+  ed.sel = dst.id;
+  saveSol(); refreshAll();
+}
+document.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) endDrag(true, e); });
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pid) endDrag(false, e); });
+document.addEventListener('click', e => { if (swallowClick) { swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+
+// ---- canvas input ----
+cv.addEventListener('click', e => {
+  if (!ed) return;
+  const rc = cv.getBoundingClientRect();
+  const [q, r] = pxHex(e.clientX - rc.left, e.clientY - rc.top);
+  if (!inDeck(q, r, ed.level.deck)) { ed.sel = null; ed.tool = null; refreshAll(); return; }
+  if (ed.sim) stopSim();
+  $('#tip').classList.add('hidden');
+  if (ed.tool) { placePart(ed.tool, q, r); return; }
+  const hit = partAt(q, r);
+  if (hit) { ed.sel = hit.id; refreshAll(); return; }
+  if (ed.sel != null) {
+    const p = partById(ed.sel), before = { ...p };
+    p.q = q; p.r = r;
+    const err = checkPlacement(ed.level, ed.sol.parts, p);
+    if (err) { Object.assign(p, before); toast(err); } else saveSol();
+    refreshAll();
+  }
+});
+function partAt(q, r) {
+  const k = K(q, r), parts = ed.sol.parts;
+  for (const p of parts) if (isArm(p) && K(p.q, p.r) === k) return p;
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; if (p.kind === 'fuser' && fuserCells(p).some(c => K(c[0], c[1]) === k)) return p; }
+  return null;
+}
+function placePart(kind, q, r) {
+  const p = { id: ed.sol.nid++, kind, q, r, dir: 0 };
+  if (PARTS[kind].arm) {
+    p.len = 1; p.tape = [];
+    const intakes = ed.level.inputs.flatMap(i => i.atoms);
+    for (let len = 1; len <= 2 && p.dir === 0; len++) for (let d = 0; d < 6; d++)
+      if (intakes.some(a => a.q === q + DIRS[d][0] * len && a.r === r + DIRS[d][1] * len)) { p.dir = d; p.len = len; break; }
+  }
+  const err = checkPlacement(ed.level, ed.sol.parts, p);
+  if (err) { toast(err); return; }
+  ed.sol.parts.push(p); ed.sel = p.id; ed.tool = null;
+  saveSol(); refreshAll();
+}
+
+// ---- sim control ----
+function startSim() {
+  const v = validateSolution(ed.level, ed.sol);
+  if (v) { ed.sel = v.part.id; toast(v.err); refreshAll(); return false; }
+  if (!loopLength(ed.sol)) { toast('Give a drone some instructions first'); return false; }
+  ed.sim = createSim(ed.level, ed.sol); ed.complete = null;
+  ed.anim = { t: 1, ev: null, running: false };
+  ed.tool = null;
+  $('#tip').classList.add('hidden');
+  return true;
+}
+function stopSim() {
+  if (!ed.sim) return;
+  ed.sim = null; ed.playing = false; ed.complete = null; ed.anim = { t: 1, ev: null, running: false };
+  refreshAll();
+}
+function doStep() {
+  const ev = stepSim(ed.sim);
+  if (!ev) { ed.playing = false; return; }
+  ed.anim = { ev, t: 0, running: true };
+  if (ed.sim.crash || ed.sim.done) ed.playing = false;
+  if (ed.sim.done) ed.complete = scoreOf(ed.sim);
+  renderStatus(); renderTapes(); renderControls();
+}
+function renderControls() {
+  const ended = ed.sim && (ed.sim.done || ed.sim.crash);
+  $('#btnPlay').textContent = ed.playing ? '❚❚ Pause' : (ended ? '↻ Rerun' : '▶ Run');
+  $('#btnSpeed').textContent = SPEED_LBL[ed.speed];
+  $('#btnReset').disabled = !ed.sim;
+  const sub = $('#btnSubmit');
+  sub.disabled = !(ed.complete && ed.anim.t >= 1);
+  sub.classList.toggle('pulse', !sub.disabled);
+  sub.textContent = `Submit 🎟1`;
+}
+$('#btnReset').onclick = () => stopSim();
+$('#btnStep').onclick = () => {
+  if (ed.sim && (ed.sim.done || ed.sim.crash)) return;
+  if (!ed.sim && !startSim()) return;
+  ed.playing = false;
+  if (ed.anim.running) ed.anim.t = 1, ed.anim.running = false;
+  doStep(); refreshAll();
+};
+$('#btnPlay').onclick = () => {
+  if (ed.sim && (ed.sim.done || ed.sim.crash)) { ed.sim = null; }
+  if (!ed.sim && !startSim()) return;
+  ed.playing = !ed.playing;
+  if (ed.playing && !ed.anim.running) doStep();
+  refreshAll();
+};
+$('#btnSpeed').onclick = () => { ed.speed = (ed.speed + 1) % SPEEDS.length; renderControls(); };
+$('#btnSubmit').onclick = submit;
+$('#backBtn').onclick = () => { if (ed) { stopSim(); ed = null; } renderMap(); };
+document.addEventListener('keydown', e => {
+  if (!ed || !$('#modal').classList.contains('hidden')) return;
+  if (e.code === 'Space') { e.preventDefault(); $('#btnPlay').click(); }
+  else if (e.key === '.') $('#btnStep').click();
+  else if (e.key === 'Escape') { ed.sel = null; ed.tool = null; refreshAll(); }
+});
+
+let lastTs = 0;
+function frame(ts) {
+  const dt = Math.min(64, ts - lastTs || 16); lastTs = ts;
+  if (ed && ed.anim.running) {
+    ed.anim.t += dt / SPEEDS[ed.speed];
+    if (ed.anim.t >= 1) {
+      ed.anim.t = 1; ed.anim.running = false;
+      if (ed.playing && ed.sim && !ed.sim.done && !ed.sim.crash) doStep();
+      else { renderStatus(); renderControls(); }
+    }
+    dirty = true;
+  }
+  if (ed && dirty && !$('#editScreen').classList.contains('hidden')) { draw(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+
+// ---- submission & scoring ----
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function simPlayers(L, axis) {
+  const g = L.medals[axis][0], r = rng(hashStr(L.id + axis));
+  return Array.from({ length: 240 }, () => { const u = (r() + r() + r()) / 3; return Math.max(1, Math.round(g * (0.8 + u * 1.5))); });
+}
+function medalFor(L, axis, v) { const [g, s] = L.medals[axis]; return v <= g ? 3 : v <= s ? 2 : 1; }
+
+function submit() {
+  if (!ed.complete) return;
+  regenTokens();
+  if (save.tok < 1) { openNoTokens(); return; }
+  const st = runHeadless(ed.level, ed.sol); // re-verify, as a server would
+  if (!st.done) { toast('Run did not verify'); return; }
+  save.tok--; if (save.tok === TOKEN_CAP - 1) save.tokTs = Date.now();
+  const L = ed.level, sc = scoreOf(st), bracket = isAssisted(ed.sol) ? 'assisted' : 'pure';
+  const best = save.best[L.id] || (save.best[L.id] = {});
+  const prev = best[bracket];
+  const newBest = {};
+  best[bracket] = {};
+  for (const [k] of AXES) { newBest[k] = !prev || sc[k] < prev[k]; best[bracket][k] = prev ? Math.min(prev[k], sc[k]) : sc[k]; }
+  const meds = save.medals[L.id] || (save.medals[L.id] = {});
+  const rewards = []; let cr = 0, al = 0;
+  if (!save.done[L.id]) { save.done[L.id] = true; cr += 40; rewards.push('Contract complete +40 ⬢'); }
+  const MN = ['', 'Bronze', 'Silver', 'Gold'];
+  for (const [k, lbl] of AXES) {
+    const m = medalFor(L, k, sc[k]), old = meds[k] || 0;
+    if (m > old) { cr += (m - old) * 15; meds[k] = m; rewards.push(`${MN[m]} ${lbl} +${(m - old) * 15} ⬢`); }
+  }
+  if (AXES.every(([k]) => meds[k] === 3) && !save.done[L.id + ':gold']) { save.done[L.id + ':gold'] = true; al += 15; rewards.push('Triple Gold +15 ◆'); }
+  save.cr += cr; save.al += al;
+  saveSol(); persist();
+  showResult(L, sc, bracket, newBest, rewards);
+  renderChips();
+}
+function histHTML(L, axis, v) {
+  const arr = simPlayers(L, axis);
+  const lo = Math.min(v, ...arr), hi = Math.max(v, ...arr), B = 16, w = (hi - lo + 1) / B;
+  const bins = new Array(B).fill(0); arr.forEach(x => bins[Math.min(B - 1, Math.floor((x - lo) / w))]++);
+  const mx = Math.max(...bins), me = Math.min(B - 1, Math.floor((v - lo) / w)), g = L.medals[axis][0];
+  const better = Math.round(100 * arr.filter(x => x > v).length / arr.length);
+  return { bars: bins.map((c, i) => `<i class="${i === me ? 'me' : ''} ${lo + i * w <= g ? 'g' : ''}" style="height:${Math.max(4, 100 * c / mx)}%"></i>`).join(''), better, lo, hi: Math.round(hi) };
+}
+function showResult(L, sc, bracket, newBest, rewards) {
+  const MI = ['', '🥉', '🥈', '🥇'];
+  let h = `<h2>Contract scored <span class="tag ${bracket}">${bracket}</span></h2>
+    <div class="sub">${L.name}. Your best on each axis counts separately. Bars show ${240} simulated players, and the gold zone is shaded.</div>`;
+  for (const [k, lbl, unit] of AXES) {
+    const hs = histHTML(L, k, sc[k]), m = medalFor(L, k, sc[k]);
+    h += `<div class="score"><div class="hd"><span>${MI[m]} ${lbl}</span><span><b>${sc[k]}</b> ${unit}${newBest[k] ? '<span class="nb">NEW BEST</span>' : ''}</span></div>
+      <div class="hist">${hs.bars}</div><div class="ft"><span>${hs.lo}</span><span>Better than ${hs.better}% · gold ≤ ${L.medals[k][0]}</span><span>${hs.hi}</span></div></div>`;
+  }
+  h += `<h4>Rewards</h4><div class="rewards">${rewards.length ? rewards.map(r => `<span>${r}</span>`).join('') : '<span>No new medals this time</span>'}</div>`;
+  if (bracket === 'pure') h += `<p class="note">Want lower numbers? Shop tools like the Turbo Drone or Twin-Claw cut cycles. Runs with tools post to the Assisted board, so the Pure board stays skill-only.</p>`;
+  h += `<div class="actions"><button class="btn" id="rMap">Contracts</button><button class="btn primary" id="rAgain">Keep optimizing</button></div>`;
+  openModal(h);
+  $('#rMap').onclick = () => { closeModal(); stopSim(); ed = null; renderMap(); };
+  $('#rAgain').onclick = () => { closeModal(); refreshAll(); };
+}
+
+// ---- modals: shop, tokens, ad, help ----
+function openModal(html) { $('#sheet').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal() { $('#modal').classList.add('hidden'); if (ed) refreshAll(); else renderMap(); renderChips(); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+function spend(cur, amt) {
+  if (save[cur] < amt) { toast(cur === 'cr' ? 'Not enough credits' : 'Not enough Alloy'); return false; }
+  save[cur] -= amt; persist(); return true;
+}
+function openShop(focus) {
+  regenTokens();
+  let h = `<h2>Station Shop</h2><div class="sub">Tools open new solutions and push your scores lower. Every contract can still be golded without them.</div><h4>Tools</h4>`;
+  for (const k of ['piston', 'turbo', 'twin']) {
+    const P = PARTS[k];
+    h += `<div class="shopItem" ${focus === k ? 'style="border-color:var(--amber)"' : ''}><div class="ic">${P.icon}</div><div class="nm">${P.name} <span class="note">${P.cost} Cr on deck</span></div><div class="ds">${P.desc}</div>
+      <div class="buy">${save.owned[k] ? '<span class="owned">OWNED</span>' : `<button class="btn" data-buy="${k}:cr">${P.price.cr} ⬢</button><button class="btn" data-buy="${k}:al">${P.price.al} ◆</button>`}</div></div>`;
+  }
+  h += `<h4>Retry tokens <span style="text-transform:none;letter-spacing:0">(🎟 ${save.tok}/${TOKEN_CAP}${nextTokenIn() ? ' · next in ' + nextTokenIn() : ''})</span></h4>
+    <div class="shopItem"><div class="ic">🎟</div><div class="nm">1 token</div><div class="ds">One more scored submission.</div><div class="buy"><button class="btn" data-buy="tok1:cr">60 ⬢</button></div></div>
+    <div class="shopItem"><div class="ic">🎟</div><div class="nm">5 tokens</div><div class="ds">Bought tokens can go over the cap.</div><div class="buy"><button class="btn" data-buy="tok5:al">25 ◆</button></div></div>
+    <div class="shopItem"><div class="ic">📺</div><div class="nm">Watch an ad</div><div class="ds">Rewarded: +1 token.</div><div class="buy"><button class="btn" data-buy="ad">Watch</button></div></div>
+    <h4>Alloy</h4>
+    <div class="shopItem"><div class="ic">◆</div><div class="nm">Alloy crate · 100 ◆</div><div class="ds">Simulated purchase ($1.99). Nothing is charged in this prototype.</div><div class="buy"><button class="btn amber" data-buy="alloy">$1.99</button></div></div>
+    <div class="actions"><button class="btn" id="shopClose">Close</button></div>`;
+  openModal(h);
+  $('#shopClose').onclick = closeModal;
+  $('#sheet').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buy(b.dataset.buy, focus));
+}
+function buy(what, focus) {
+  const [k, cur] = what.split(':');
+  if (PARTS[k]) { if (spend(cur, PARTS[k].price[cur])) { save.owned[k] = true; persist(); toast(`${PARTS[k].name} unlocked`); } }
+  else if (k === 'tok1') { if (spend('cr', 60)) { save.tok += 1; persist(); } }
+  else if (k === 'tok5') { if (spend('al', 25)) { save.tok += 5; persist(); } }
+  else if (k === 'alloy') { save.al += 100; persist(); toast('+100 Alloy (simulated)'); }
+  else if (k === 'ad') { watchAd(() => openShop(focus)); return; }
+  renderChips(); openShop(focus);
+}
+function watchAd(after) {
+  let n = 3;
+  openModal(`<h2>Sponsored transmission</h2><div class="sub">Simulated rewarded ad</div><div class="adbox" id="adc">${n}</div>`);
+  const iv = setInterval(() => {
+    n--; const el = $('#adc'); if (el) el.textContent = n > 0 ? n : '✓';
+    if (n <= 0) { clearInterval(iv); save.tok += 1; persist(); renderChips(); toast('+1 retry token'); setTimeout(after, 500); }
+  }, 1000);
+}
+function openNoTokens() {
+  openModal(`<h2>Out of retry tokens</h2><div class="sub">Test runs stay free. Scored submissions need a token. Next free token in ${nextTokenIn()}.</div>
+    <div class="shopItem"><div class="ic">📺</div><div class="nm">Watch an ad</div><div class="ds">+1 token</div><div class="buy"><button class="btn" id="ntAd">Watch</button></div></div>
+    <div class="shopItem"><div class="ic">🎟</div><div class="nm">1 token</div><div class="ds">Spend credits</div><div class="buy"><button class="btn" id="ntCr">60 ⬢</button></div></div>
+    <div class="actions"><button class="btn" id="ntClose">Later</button><button class="btn amber" id="ntShop">Shop</button></div>`);
+  $('#ntClose').onclick = closeModal;
+  $('#ntShop').onclick = () => openShop();
+  $('#ntAd').onclick = () => watchAd(() => { closeModal(); submit(); });
+  $('#ntCr').onclick = () => { if (spend('cr', 60)) { save.tok++; persist(); closeModal(); submit(); } };
+}
+function openHelp() {
+  openModal(`<h2>How to play</h2><div class="help">
+    <p><b>Goal:</b> program drones to turn ore from the <span style="color:var(--cyan)">IN</span> intakes into the part shown at <span style="color:var(--amber)">OUT</span>. Ship it in the exact position shown.</p>
+    <p><b>Build:</b> pick a part, then tap a hex. Tap a part to select it, then rotate it, change a drone's reach (1–3) or tap an empty hex to move it.</p>
+    <p><b>Program:</b> drag instruction tiles onto a drone's tape (or tap a tile, then tap slots). Drag a placed tile to move it, onto another to swap, or off the tape to delete. Every drone has a tape. Each cycle, every drone runs one instruction: <span class="kbd">GRAB</span> <span class="kbd">DROP</span> <span class="kbd">↺</span> rotate counter-clockwise, <span class="kbd">↻</span> clockwise, <span class="kbd">HOME</span> drops its load and swings back to where the drone was placed (one step per cycle; striped slots show the trip). All tapes loop together.</p>
+    <p><b>Fusers</b> bond any two atoms on their hexes at the end of a cycle. A drone holding one atom swings the whole molecule.</p>
+    <p><b>Crashes:</b> parts can't overlap, leave the deck or hit a drone base. Fix it and run again. Test runs are always free.</p>
+    <p><b>Scoring:</b> submit a finished run to score <b>Cost</b>, <b>Cycles</b> and <b>Area</b> (lower is better). Each submission uses a 🎟 retry token. Tokens refill 1 every 20 minutes up to 5, and you keep your best score on each axis.</p>
+    <p><b>Tools</b> from the Shop (Piston, Turbo, Twin-Claw) push scores further. Runs that use them post to the <span class="tag assisted">assisted</span> board, and starter-only runs go to <span class="tag pure">pure</span>.</p>
+    <p class="note">Keys: Space run/pause, . step, Esc deselect.</p></div>
+    <div class="actions"><button class="btn primary" id="hOk">Got it</button></div>`);
+  $('#hOk').onclick = () => { save.seenHelp = true; persist(); closeModal(); };
+}
+
+// ---- boot ----
+renderChips();
+renderMap();
+if (!save.seenHelp) openHelp();
+</script>
+</body>
+</html>
