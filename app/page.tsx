@@ -18,12 +18,19 @@ async function loadStatuses(): Promise<Record<string, GameStatus>> {
 function GameCard({ game }: { game: Game }) {
   return (
     <li className="card">
-      <h3>{game.title}</h3>
-      <span className="author">by {game.author}</span>
-      <span className="category">{game.category}</span>
-      <p>{game.description}</p>
-      {game.notes && <p className="notes"><strong>Notes:</strong> {game.notes}</p>}
-      <Link className="play" href={`/play/${game.slug}`}>Play</Link>
+      <Link href={`/play/${game.slug}`}>
+        {/* Screenshots live in public/screenshots/<slug>.jpg (960×600). */}
+        <img className="shot" src={`/screenshots/${game.slug}.jpg`} alt="" width={960} height={600} loading="lazy" />
+        <div className="meta">
+          <h3>{game.title}</h3>
+          <span className="byline">{game.category} · by {game.author}</span>
+        </div>
+        <span className="hover">
+          <span className="category">{game.category}</span>
+          <span className="desc">{game.description}</span>
+          <span className="cta">Play →</span>
+        </span>
+      </Link>
     </li>
   );
 }

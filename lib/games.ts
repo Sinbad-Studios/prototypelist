@@ -118,6 +118,15 @@ export const GAMES: Game[] = [
     "external": false
   },
   {
+    "slug": "pachinkobastion",
+    "title": "Pachinko Bastion",
+    "author": "mikerenevo",
+    "category": "Tower Defense",
+    "description": "Drag to aim an auto-firing cannon and defend your wall against waves of enemies. Choose upgrades between waves and spend earned coins on permanent skills.",
+    "src": "/games/pachinkobastion/index.html",
+    "external": false
+  },
+  {
     "slug": "fliphappens",
     "title": "Flip Happens",
     "author": "jameroluke",

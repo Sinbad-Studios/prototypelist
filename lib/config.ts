@@ -1,5 +1,5 @@
 /** Ask for a star rating after this many seconds of active play in one game (across sessions). */
-export const RATING_AFTER_SECONDS = 300;
+export const RATING_AFTER_SECONDS = 180;
 /** Stop counting play time after this long without input (local games only). */
 export const IDLE_AFTER_SECONDS = 60;
 /** Coming back after this long hidden starts a new session. */
