@@ -18,3 +18,60 @@
 | 14 | Mutiny | jameroluke | Match-3 | Slide rows and columns to match tiles, bank abilities to clear obstacles, and collect DNA to mutate as you outrun lab security. Spend credits between runs on permanent upgrades. | | [Play](https://sinbad-studios.github.io/prototypelist/mutiny/) |
 | 15 | Tide Pop | Sindubadu | Match-3 | A reef match-3 adventure. Swap pieces to line up three or more, break through sand, nets and barnacle rocks, and meet each level's goals before your moves run out. Use beach boosters like the Shovel, Rake and Water Gun, and earn stars as you travel the reef map through five worlds. | | [Play](https://sinbad-studios.github.io/prototypelist/tidepop/) |
 | 16 | Petal Patch | wnoveno | Sort Puzzle | A cozy flower-garden take on Hex Heist. Drag pots of petals onto a hex garden bed, bloom stacks of ten, and call garden friends like Bee, Hedgehog, Rain Cloud and Butterfly for help. Pull weeds, tame brambles and thaw frost to bring each bed into full bloom. | Same engine as Hex Heist, re-themed for the cozy-puzzle and decor audience, so the two skins can be compared in CPI tests. The meta swaps raids for garden decorating and friendly garden visits (water a friend's plants and leave gifts; nothing is stolen). Revenue from continues, decor bundles, a Bloom Pass season pass and rewarded ads. | [Play](https://sinbad-studios.github.io/prototypelist/petalpatch/) |
+
+## Playtest backend
+
+The site is a Next.js app (deploy on Vercel) backed by Supabase.
+
+- `/` is the prototype list, split into **Testing & approval**, **Approved, moving forward** and **Shelved**. First-time visitors register (name, email, phone, age, gender, country and privacy consent) before they play.
+- `/play/<slug>` runs a game in a frame and tracks it:
+  - time played per session (only while the tab is visible and the player is active)
+  - number of sessions
+  - the furthest level reached in each session
+  - after 5 minutes of play, a 1–5 star rating with suggestions
+- `/admin` is the private dashboard:
+  - games ranked by performance
+  - each game broken down by age and gender
+  - ratings, suggestions and where players quit
+  - status buttons that move a game between the three sections
+
+### Setup
+
+1. In the Supabase dashboard, open **SQL Editor** and run `supabase/migrations/20261206000000_playtest_backend.sql`.
+2. Turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**. Turning on CAPTCHA protection on the same page is recommended, to block spam sign-ups.
+3. Create an admin user under **Authentication → Users → Add user**, with email and password. Then give that user the admin role in the SQL Editor:
+   ```sql
+   update auth.users
+   set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
+   where email = 'you@example.com';
+   ```
+   The role is stored in `app_metadata`, which only SQL or a service key can change, so players can't make themselves admins. It takes effect the next time that user signs in.
+4. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
+5. Run `npm install` and then `npm run dev`.
+
+### Deploy (Vercel)
+
+1. Import the repo in Vercel. It detects Next.js automatically.
+2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_PRIVACY_CONTACT` as environment variables.
+3. Under **Authentication → URL Configuration** in Supabase, set the Site URL to the Vercel domain.
+
+### Adding a game
+
+1. Put the game in `public/games/<slug>/index.html`.
+2. Add this inside its `<head>`:
+   ```html
+   <script src="/playtest/shim.js" data-game="<slug>"></script>
+   ```
+3. Call `window.Playtest?.progress(levelNumber, 'label')` when each level starts, at game over (`'game over'`) and on a win (`'won'`).
+4. Add an entry to `lib/games.ts`.
+5. Insert the game's status row in Supabase:
+   ```sql
+   insert into public.games (slug, title) values ('<slug>', '<Title>');
+   ```
+
+Games hosted elsewhere get `src` set to their URL and `external: true`. They're tracked for time played and ratings, but not for levels.
+
+### How the numbers are defined
+
+- **Day-1 / Day-7 return:** the share of players who played the game again exactly 1 (or 7) calendar days (UTC) after their first day with it. A player only counts once that day has passed.
+- **Score:** 40% average rating + 20% day-1 return + 20% day-7 return + 20% average session length. Each part is relative to the best game, and parts nobody has data for yet are left out. Games with fewer than 5 players are flagged as "low sample".

@@ -1,0 +1,78 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { getSupabaseBrowser } from '@/lib/supabase/client';
+import { Tracker } from '@/lib/tracker';
+import { RatingDialog } from './RatingDialog';
+import { RegisterDialog } from './RegisterDialog';
+import { usePlayer } from './usePlayer';
+
+type GameInfo = { slug: string; title: string; src: string; external: boolean };
+
+export function PlaySession({ game }: { game: GameInfo }) {
+  const { state, registered } = usePlayer();
+  const frame = useRef<HTMLIFrameElement>(null);
+  const tracker = useRef<Tracker | null>(null);
+  const [askRating, setAskRating] = useState(false);
+
+  const ready = state.status === 'ready' || state.status === 'disabled';
+  const userId = state.status === 'ready' ? state.userId : null;
+
+  // Start tracking once we know who is playing.
+  useEffect(() => {
+    if (!userId) return;
+    const t = new Tracker({
+      sb: getSupabaseBrowser(), userId, slug: game.slug, idle: !game.external,
+      onRatingDue: () => setAskRating(true),
+    });
+    tracker.current = t;
+    t.start().catch((e) => console.warn('[playtest] tracker failed', e));
+    return () => { t.stop(); tracker.current = null; };
+  }, [userId, game.slug, game.external]);
+
+  // Progress messages from the game (public/playtest/shim.js).
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
+      const d = e.data;
+      if (d?.type === 'playtest:progress' && d.game === game.slug) tracker.current?.progress(d.level, d.label);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [game.slug]);
+
+  function onFrameLoad() {
+    if (game.external) return;
+    try { if (frame.current?.contentWindow) tracker.current?.watchInput(frame.current.contentWindow); } catch {}
+    frame.current?.focus();
+  }
+
+  const closeRating = () => { setAskRating(false); frame.current?.focus(); };
+
+  return (
+    <div className="play-shell">
+      <header>
+        <Link href="/">← All games</Link>
+        <strong>{game.title}</strong>
+      </header>
+      {ready ? (
+        <iframe ref={frame} src={game.src} title={game.title} onLoad={onFrameLoad}
+          allow="fullscreen; autoplay; gamepad" allowFullScreen />
+      ) : (
+        <div className="msg">{state.status === 'error' ? `Could not start: ${state.message}` : state.status === 'loading' ? 'Loading…' : ''}</div>
+      )}
+      {state.status === 'unregistered' && <RegisterDialog userId={state.userId} onDone={registered} />}
+      {askRating && state.status === 'ready' && (
+        <RatingDialog
+          name={state.player.name}
+          onSubmit={async (stars, text) => {
+            const ok = (await tracker.current?.rate(stars, text)) ?? false;
+            if (ok) setTimeout(closeRating, 1200);
+            return ok;
+          }}
+          onLater={() => { tracker.current?.snoozeRating(); closeRating(); }}
+        />
+      )}
+    </div>
+  );
+}

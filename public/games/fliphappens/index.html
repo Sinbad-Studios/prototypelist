@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b27">
+  <title>Flip Happens · Flip. Match. Repeat.</title>
+  <style>
+:root{color-scheme:dark;--ink:#f0f7fa;--muted:#9db4c4;--accent:#d5fa49;--violet:#54d6e8;--panel:#182b39;--line:#ffffff14}
+*{box-sizing:border-box}
+body{margin:0;background:#101b27;color:var(--ink);font-family:'Segoe UI',Arial,sans-serif;font-size:16px;min-height:100vh;background-image:radial-gradient(ellipse at 50% 20%,#15647635,transparent 60%),radial-gradient(ellipse at 0% 100%,#44661c20,transparent 55%)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.4}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+button{border:0}
+h1,h2,h3,p{margin:0}
+h1,h2,.serif{font-family:'Arial Black','Segoe UI',Arial,sans-serif;font-weight:800}
+header{height:96px;display:flex;align-items:center;justify-content:space-between;max-width:1392px;margin:auto;padding:0 48px;border-bottom:1px solid var(--line)}
+.brand{background:none;display:flex;align-items:center;gap:13px;text-align:left}
+.brand .mark{font-size:32px;color:var(--accent)}
+.brand b{display:block;font-family:'Arial Black','Segoe UI',Arial,sans-serif;font-size:23px;font-weight:500}
+.brand small{font-size:10px;letter-spacing:3px;color:var(--muted)}
+.header-actions{display:flex;align-items:center;gap:16px}
+.subtle{font-size:13px;color:var(--muted)}
+.icon-btn{height:42px;min-width:42px;border:1px solid #ffffff1a;border-radius:50%;background:#ffffff05;font-size:19px}
+.icon-btn:hover,.text-btn:hover{background:#ffffff12}
+.text-btn{padding:11px 17px;border-radius:12px;background:transparent;color:var(--muted);font-size:14px}
+main{max-width:1300px;margin:auto;padding:38px 36px 28px}
+.eyebrow{font-size:11px;letter-spacing:2.7px;text-transform:uppercase;color:var(--accent);font-weight:700}
+.game-layout{display:grid;grid-template-columns:220px minmax(340px,530px) 240px;gap:42px;justify-content:center;align-items:start}
+.left{padding-top:28px}
+.left h1{font-size:38px;line-height:1.2;margin:15px 0}
+.left>p{color:var(--muted);font-size:14px;line-height:1.8}
+.chapter-art{height:178px;position:relative;margin:20px 0 12px;overflow:hidden;border-bottom:1px solid #ffffff0b}
+.journey{margin-top:25px;border-top:1px solid var(--line);padding-top:25px}
+.journey p{font-size:12px;color:var(--muted);margin-top:8px}
+.route{display:flex;gap:9px;margin-top:18px}
+.route span{width:17px;height:5px;border-radius:3px;background:#ffffff16}
+.route span.done{background:var(--accent)}
+.board-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.level-pill{font-size:12px;letter-spacing:1.5px;color:var(--muted)}
+.moves{display:flex;align-items:center;gap:10px}
+.moves strong{font-size:29px;line-height:1;color:var(--accent)}
+.moves span{font-size:11px;line-height:1.3;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.board-shell{position:relative;padding:13px;background:linear-gradient(145deg,#264451,#172d3b);border:1px solid #6db6bc40;border-radius:22px;box-shadow:0 24px 80px #030a1055,0 0 60px #54d6e815}
+.board{display:grid;grid-template-columns:repeat(var(--cols,7),1fr);gap:6px;padding:5px;background:#0b1723cc;border-radius:13px;touch-action:none;user-select:none;-webkit-user-select:none}
+.tile{aspect-ratio:1;border:1px solid #ffffff07;background:#1d3343;border-radius:10px;display:grid;place-items:center;position:relative;transition:background .15s,box-shadow .15s,transform .16s;min-width:0;padding:8px;touch-action:none}
+.tile:hover{background:#294857}
+.tile.selected{background:#416448;box-shadow:inset 0 0 0 2px var(--accent),0 0 17px #d5fa4933;transform:scale(.96)}
+.tile.hint{animation:hint 1s infinite}
+.tile.falling .piece{animation:fall .25s ease-out}
+.tile.transforming .piece{animation:flip .23s ease}
+.tile.reverting{background:#554537;animation:noMatch .28s ease}
+.tile.reverting .piece{animation:flipBack .28s ease both}
+.tile.matching{background:#425342;box-shadow:inset 0 0 0 2px var(--accent),0 0 18px #d5fa4966;z-index:1}
+.tile.matching .piece{animation:matchPulse .22s ease both;filter:drop-shadow(0 0 7px #eeffaf99)}
+.tile.clearing{background:#425342;box-shadow:inset 0 0 0 2px var(--accent);z-index:1}
+.tile.clearing .piece{animation:pop .22s ease-in forwards}
+.tile.matching::after,.tile.clearing::after{content:'';position:absolute;inset:5%;border:2px solid #eeffafcc;border-radius:50%;pointer-events:none;animation:matchRing .22s ease-out both}
+.tile.skill-target{background:#345466;box-shadow:inset 0 0 0 2px #75e9f4}
+.tile.blasting{background:#81526f;box-shadow:inset 0 0 0 2px #ffcaeb,0 0 25px #e97ec955;z-index:2}
+.tile.blasting .piece{animation:blastPop .42s ease-in forwards}
+.blast-effect{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:22px;z-index:3}
+.blast-effect.vertical::before{content:'';position:absolute;left:var(--blast-x);top:12px;bottom:12px;width:28px;margin-left:-14px;background:linear-gradient(90deg,#5cecff00,#d9ffff,#5cecff00);box-shadow:0 0 40px #65e9ff;animation:columnBeam .42s ease-out forwards}
+.blast-effect.pulse::before{content:'';position:absolute;left:var(--blast-x);top:var(--blast-y);width:34px;height:34px;margin:-17px;border:4px solid #ffc5e8;border-radius:50%;box-shadow:0 0 30px #ff90d9,inset 0 0 20px #ffb9e7;animation:pulseBlast .42s ease-out forwards}
+.skill-tray{padding:13px 14px;border:1px solid #72bdc324;border-radius:14px;background:#17303b70;margin:3px 0 10px}
+.skill-tray-heading{display:flex;justify-content:space-between;align-items:center;color:#adc4d0;font-size:12px;font-weight:600;min-height:22px}
+.skill-tray-heading button{background:none;color:var(--accent);font-size:12px;padding:2px 0}
+.skill-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:7px}
+.skill-button{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;border:1px solid #80d5d244;background:#25414d;border-radius:10px;padding:10px 8px;color:#eafaff}
+.skill-button:not(:disabled):hover,.skill-button.armed{border-color:var(--accent);background:#3d5243;box-shadow:0 0 12px #d5fa4920}
+.skill-button:disabled{opacity:.55}
+.skill-button .piece{flex:0 0 32px;width:32px;height:32px}
+.skill-button span{flex:1;min-width:0;font-size:14px;font-weight:600}
+.skill-button small{display:block;font-size:11px;color:#a6becb;font-weight:400;margin-top:3px}
+.skill-button b{display:grid;place-items:center;min-width:23px;height:25px;border-radius:7px;background:#111e29;color:var(--accent);font-size:14px}
+.skill-tray>p{font-size:12px;line-height:1.5;margin-top:9px;color:#9eb6c4}
+.right .skill-tray{margin-top:18px}
+.right .skill-buttons{grid-template-columns:1fr}
+.piece{width:86%;height:86%;display:block;overflow:visible;filter:drop-shadow(0 3px 3px #0005);pointer-events:none}
+.tile .piece{width:100%;height:100%}
+.board-foot{min-height:50px;text-align:center;padding-top:17px;font-size:13px;color:var(--muted)}
+.board-foot b{color:var(--accent);font-weight:500}
+.board-tools{display:flex;justify-content:center;align-items:center;gap:20px;padding-top:9px}
+.board-tools button{font-size:13px;color:var(--muted);background:none;padding:8px}
+.board-tools button:hover{color:var(--accent)}
+.right{padding-top:24px}
+.card{border:1px solid var(--line);background:linear-gradient(140deg,#ffffff06,#ffffff02);border-radius:18px;padding:22px}
+.card h2{font-family:inherit;font-size:15px;font-weight:600}
+.card .caption{color:var(--muted);font-size:12px;margin-top:7px;line-height:1.5}
+.goal{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;margin-top:23px}
+.goal .piece{width:33px;height:33px}
+.goal-name{font-size:12px;color:var(--muted)}
+.goal-numbers{font-size:16px;margin-top:2px}
+.goal-numbers span{color:#728d9e;font-size:12px}
+.bar{height:4px;background:#ffffff0e;border-radius:5px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .3s}
+.tip{margin-top:26px;padding:0 5px}
+.tip h3{font-family:'Arial Black','Segoe UI',Arial,sans-serif;font-size:22px;margin-bottom:13px}
+.tip p{font-size:13px;color:var(--muted);line-height:1.8}
+.pairs{display:flex;gap:7px;align-items:center;margin:16px 0}
+.pairs .piece{width:30px;height:30px}
+.pairs span{color:#7d9cab;font-size:17px}
+.tip small{font-size:11px;line-height:1.7;color:#829ead;display:block}
+.page-foot{text-align:center;font-size:11px;letter-spacing:1.3px;color:#628393;margin-top:25px}
+.overlay{position:fixed;inset:0;display:grid;place-items:start center;padding:24px;background:#08141edb;backdrop-filter:blur(13px);z-index:10;overflow:auto}
+.overlay[hidden]{display:none}
+.modal{width:min(100%,480px);margin:auto;text-align:center;padding:42px 35px;background:radial-gradient(ellipse at 50% 0,#43824a33,transparent 70%),#172b39;border:1px solid #6cb0bf3b;border-radius:26px;box-shadow:0 30px 120px #0005;position:relative}
+.modal h2{font-size:44px;line-height:1.17;margin:16px 0}
+.modal p{font-size:14px;line-height:1.75;color:var(--muted);max-width:330px;margin:0 auto 22px}
+.modal .crest{font-size:58px;line-height:1.1;color:var(--accent);display:block}
+.primary,.secondary{display:block;width:100%;padding:15px 22px;border-radius:12px;font-size:14px;font-weight:700;margin-top:12px}
+.primary{background:var(--accent);color:#172407;box-shadow:0 5px 20px #d5fa4920}
+.primary:hover{background:#e3ff84}
+.secondary{background:#ffffff07;border:1px solid #ffffff17;color:#e0f0f6}
+.modal .text-btn{margin-top:12px}
+.menu-bottom{display:flex;justify-content:center;gap:20px;margin-top:24px}
+.menu-bottom button{background:none;color:var(--muted);font-size:12px}
+.level-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:26px 0}
+.level-button{aspect-ratio:1;border-radius:14px;background:#ffffff07;border:1px solid #ffffff13;font-size:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px}
+.level-button small{font-size:11px;color:var(--accent)}
+.level-button.current{border-color:var(--accent);background:#d5fa4911}
+.setting{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.switch{border-radius:30px;padding:8px 14px;background:#d5fa4921;color:var(--accent);min-width:65px}
+.star-reward{color:var(--accent);font-size:34px;letter-spacing:9px;margin:16px 0}
+.result-goals{display:flex;gap:12px;justify-content:center;margin:20px 0}
+.result-goals span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.result-goals svg{width:25px;height:25px}
+.close{position:absolute;right:16px;top:14px;background:none;color:var(--muted);font-size:23px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@keyframes hint{50%{box-shadow:inset 0 0 0 2px #d5fa49;transform:scale(.94)}
+}
+@keyframes pop{to{transform:scale(1.4) rotate(20deg);opacity:0}
+}
+@keyframes fall{from{transform:translateY(-40px);opacity:.25}
+to{transform:translateY(0);opacity:1}
+}
+@keyframes flip{50%{transform:scaleX(.1)}
+}
+@keyframes matchPulse{0%{transform:scale(1);opacity:1}60%{transform:scale(1.17);opacity:1}100%{transform:scale(1.08);opacity:1}}
+@keyframes matchRing{from{transform:scale(.6);opacity:.9}to{transform:scale(1.3);opacity:0}}
+@keyframes flipBack{from{transform:scaleX(.08)}70%{transform:scaleX(1.06)}to{transform:scaleX(1)}}
+@keyframes noMatch{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}65%{transform:translateX(3px)}}
+@keyframes blastPop{0%{transform:scale(1);filter:brightness(1)}40%{transform:scale(1.25);filter:brightness(1.8);opacity:1}100%{transform:scale(.15) rotate(35deg);opacity:0}}
+@keyframes columnBeam{0%{transform:scaleX(.05);opacity:0}30%{transform:scaleX(1.6);opacity:1}100%{transform:scaleX(.2);opacity:0}}
+@keyframes pulseBlast{from{transform:scale(.2);opacity:1}to{transform:scale(7);opacity:0}}
+@media(min-width:1400px){main{padding-top:65px}
+.game-layout{gap:55px}
+.left{padding-top:45px}
+}
+@media(max-width:1100px){.game-layout{grid-template-columns:minmax(320px,490px) 220px;gap:28px}
+.left{display:none}
+header{padding:0 28px}
+.right{padding-top:20px}
+}
+@media(max-width:720px){header{height:73px;padding:0 18px}
+.brand b{font-size:20px}
+.brand small{font-size:8px}
+.header-actions{gap:9px}
+.header-actions .subtle,.header-actions>.text-btn{display:none}
+main{padding:23px 15px}
+.game-layout{display:flex;flex-direction:column;gap:16px;max-width:490px;margin:auto}
+.center{width:100%;order:1}
+.right{display:contents}
+.card{order:0;width:100%;padding:13px 16px;display:flex;gap:15px;align-items:center;border-radius:13px}
+.card>div:first-child{flex:1}
+.card h2{font-size:13px}
+.card .caption{font-size:10px}
+.goal{margin:0;gap:7px;grid-template-columns:25px 1fr;min-width:90px}
+.goal .piece{width:26px;height:26px}
+.goal-name{font-size:10px}
+.goal-numbers{font-size:14px}
+.goal-numbers span{font-size:10px}
+.bar{margin-top:4px}
+.tip{order:3;margin:5px 0 0;width:100%;text-align:center}
+.right .skill-tray{order:2;width:100%;margin:0}
+.right .skill-buttons{grid-template-columns:1fr 1fr}
+.skill-button{gap:6px;padding:9px 7px}
+.skill-button .piece{flex-basis:28px;width:28px;height:28px}
+.tip h3{display:none}
+.tip p{font-size:12px}
+.pairs{justify-content:center;margin:8px 0}
+.pairs .piece{height:23px;width:23px}
+.tip small{font-size:10px}
+.board-shell{padding:9px;border-radius:18px}
+.board{gap:5px;padding:3px}
+.tile{border-radius:7px;padding:5px}
+.board-top{margin-bottom:13px}
+.board-foot{font-size:12px;min-height:42px}
+.board-tools{padding:0}
+.page-foot{display:none}
+.modal{padding:32px 24px}
+.modal h2{font-size:37px}
+.modal .crest{font-size:48px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}
+}
+
+/* Flip Happens arcade identity. */
+body { background-image: radial-gradient(ellipse at 50% 5%, #20718528, transparent 65%), linear-gradient(#6bbcc105 1px, transparent 1px), linear-gradient(90deg, #6bbcc105 1px, transparent 1px); background-size: auto, 36px 36px, 36px 36px; }
+h1, h2, .brand b, .tip h3 { font-weight: 850; letter-spacing: -.045em; }
+.brand .mark { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 12px; background: var(--accent); color: #172407; font-size: 34px; font-weight: 900; transform: rotate(-9deg); }
+.brand b { font-size: 25px; }
+.left h1 { font-size: 52px; line-height: .99; margin: 19px 0 21px; }
+.left h1 em { color: var(--accent); font-style: normal; }
+.left > p { line-height: 1.75; }
+.chapter-art { height: 160px; border: 0; margin-top: 30px; }
+.flip-card { position: absolute; display: grid; place-items: center; width: 104px; height: 125px; border-radius: 18px; font-weight: 900; box-shadow: 0 14px 26px #020b1744; }
+.card-back { left: 24px; top: 13px; background: #53d8e4; color: #112e40; font-size: 24px; transform: rotate(-18deg); border: 3px solid #a7f8ff; }
+.card-front { left: 85px; top: 18px; background: var(--accent); color: #264216; font-size: 82px; transform: rotate(14deg); border: 3px solid #eeffb3; }
+.spark { position: absolute; color: #63e3ed; font-size: 28px; }
+.spark-one { left: 184px; top: 0; color: var(--accent); }
+.spark-two { left: 5px; top: 116px; }
+.modal h2 { font-size: 59px; line-height: .95; margin: 22px 0; font-weight: 900; }
+.modal h2 i { color: var(--accent); font-style: normal; }
+.modal .crest { font-family: Arial, sans-serif; font-weight: 900; }
+.primary { font-size: 16px; color: #192606; }
+.eyebrow { font-size: 12px; }
+.card { border-radius: 15px; }
+.level-button { border-radius: 11px; }
+@media (max-width: 720px) { .brand b { font-size: 21px; } .brand .mark { width: 34px; height: 34px; font-size: 27px; border-radius: 9px; } .modal h2 { font-size: 49px; } .card { flex-wrap: wrap; column-gap: 11px; row-gap: 14px; } .card > div:first-child { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; } .card .caption { margin-top: 0; } .goal { flex: 1 0 calc(50% - 11px); } .goal-name { font-size: 12px; } .goal-numbers { font-size: 16px; } }
+
+/* Offline demo shop and opt-in rewarded-ad simulation. */
+.wallet-button{display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid #d5fa4933;border-radius:11px;background:#21383d;padding:10px 12px;font-size:14px;font-weight:600}
+.wallet-button span{color:#ffd68a;background:#0f202a;border-radius:7px;padding:4px 7px}
+.wallet-button:hover{border-color:var(--accent);background:#2c4746}
+.wallet-button b{display:inline-block;max-width:80px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.demo-badge{display:inline-block;border:1px solid #8fcedc40;border-radius:20px;padding:7px 11px;color:#b9e4e9;font-size:11px;font-weight:700;letter-spacing:.7px;background:#60bccc0d}
+.modal.shop-modal{width:min(100%,650px);padding:30px}
+.modal.shop-modal h2{font-size:40px;margin:16px 0 12px}
+.modal.shop-modal>p{margin-bottom:15px;max-width:490px}
+.shop-wallet{display:flex;align-items:center;justify-content:center;gap:9px;color:#ffd68a;font-size:23px;margin:14px 0 20px}
+.shop-wallet b{font-size:30px}
+.shop-wallet span{font-size:13px;color:var(--muted)}
+.shop-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0 23px}
+.shop-product{padding:16px 10px;border:1px solid #7cc6ca30;border-radius:14px;background:linear-gradient(150deg,#28616a30,#142d3d);min-width:0}
+.shop-product:nth-child(2){background:linear-gradient(150deg,#86476b35,#142d3d)}
+.shop-product:nth-child(3){background:linear-gradient(150deg,#80702c35,#142d3d)}
+.pack-art{display:block;color:#ffda83;font-size:35px;line-height:1;margin-bottom:9px}
+.shop-product h3{font-size:14px;font-weight:600;letter-spacing:0;font-family:inherit}
+.shop-product strong{display:block;font-size:27px;line-height:1.1;margin-top:12px}
+.shop-product>small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.shop-product button{font-size:14px;padding:10px 5px;border-color:#9bd4d533;margin-top:14px}
+.shop-product button small{display:block;font-size:10px;color:#a6c1cd;font-weight:400;margin-top:3px}
+.shop-section-title{text-align:left;font-size:14px;font-weight:700;margin:20px 0 11px}
+.exchange-row{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;border-top:1px solid var(--line);padding:13px 0}
+.exchange-row b{display:block;font-size:14px;font-weight:600}
+.exchange-row small{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+.exchange-row button{flex:0 0 auto;padding:11px 13px;border:1px solid #d5fa493b;border-radius:9px;background:#d5fa4914;color:var(--accent);font-size:13px;font-weight:600}
+.ad-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ad-options button{border:1px solid #7ed8df40;border-radius:10px;padding:13px 8px;background:#27627230;font-size:14px;font-weight:600}
+.ad-options small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:5px}
+.modal p.shop-note{font-size:12px;line-height:1.6;max-width:none;margin:14px 0 10px;color:#a1bdca}
+.demo-ad-art{height:115px;width:115px;display:grid;place-items:center;margin:25px auto;background:linear-gradient(140deg,#4fced6,#c3f35e);border-radius:26px;box-shadow:0 14px 35px #8fe6bc20}
+.demo-ad-art span{font-size:85px;color:#183740;font-weight:900;animation:demoTurn 5s ease-in-out infinite}
+#adProgress{display:block;width:100%;height:9px;border:0;border-radius:10px;overflow:hidden;background:#ffffff14;accent-color:var(--accent);margin-top:22px}
+#adProgress::-webkit-progress-bar{background:#ffffff14;border-radius:10px}
+#adProgress::-webkit-progress-value{background:var(--accent);border-radius:10px;transition:width .1s linear}
+.ad-countdown{font-size:13px;color:var(--muted);margin:12px 0 20px}
+.continue-options{border-top:1px solid var(--line);padding-top:8px;margin:15px 0}
+.continue-options .text-btn{margin-top:8px}
+@keyframes demoTurn{0%,20%{transform:rotate(-10deg)}60%,100%{transform:rotate(350deg)}}
+@media(max-width:1050px){.header-actions .subtle{display:none}}
+@media(max-width:500px){
+ .modal.shop-modal{padding:30px 20px}
+ .shop-products{grid-template-columns:1fr;gap:9px;margin-bottom:18px}
+ .shop-product{display:grid;grid-template-columns:26px minmax(0,1fr) 106px;grid-template-rows:auto auto;gap:4px 9px;text-align:left;padding:12px}
+ .shop-product .pack-art{grid-column:1;grid-row:1/3;align-self:center;font-size:28px;margin:0}
+ .shop-product h3{grid-column:2;grid-row:1;font-size:13px}
+ .shop-product strong{grid-column:2;grid-row:2;font-size:23px;margin:0}
+ .shop-product>small{display:none}
+ .shop-product button{grid-column:3;grid-row:1/3;align-self:center;margin:0;font-size:13px;padding:9px 4px}
+ .shop-product button small{font-size:10px}
+ .modal.shop-modal h2{font-size:34px}
+}
+@media(max-width:420px){
+ header{padding:0 12px}
+ .brand{gap:7px}
+ .brand b{font-size:17px}
+ .brand small{font-size:7px;letter-spacing:1.3px}
+ .brand .mark{width:26px;height:29px;font-size:24px;border-radius:8px}
+ .header-actions{gap:6px}
+ header .icon-btn{height:36px;min-width:36px;font-size:17px}
+ .wallet-button{font-size:12px;padding:7px 8px;gap:5px}
+ .wallet-button span{padding:3px 4px}
+ .ad-options{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.demo-ad-art span{animation:none}}
+
+</style>
+  
+  
+  
+<script src="/playtest/shim.js" data-game="fliphappens"></script>
+</head>
+<body>
+  <header>
+    <button class="brand" id="brand" aria-label="Flip Happens main menu">
+      <span class="mark">↻</span>
+      <span><b>Flip Happens</b><small>FLIP. MATCH. REPEAT.</small></span>
+    </button>
+    <div class="header-actions">
+      <span class="subtle">One flip can change everything.</span>
+      <button class="text-btn" id="levelsTop">Level select</button>
+      <button class="wallet-button" id="shopTop" aria-label="Shop and demo coins">Shop <span>✦ <b id="walletBalance">250</b></span></button>
+      <button class="icon-btn" id="settingsTop" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+  <main>
+    <div class="game-layout">
+      <aside class="left">
+        <div class="eyebrow">Small flips. Big moves.</div>
+        <h1>Flip it.<br>Make it<br><em>happen.</em></h1>
+        <p>Change the tiles.<br>Connect the dots.<br>Let the chain reactions roll.</p>
+        <div class="chapter-art" aria-hidden="true">
+          <div class="flip-card card-back">FLIP</div>
+          <div class="flip-card card-front">↻</div>
+          <span class="spark spark-one">✦</span><span class="spark spark-two">+</span>
+        </div>
+        <div class="journey">
+          <div class="eyebrow">Your next flip</div>
+          <p id="journeyText">Start a chain reaction</p>
+          <div class="route" id="route"></div>
+        </div>
+      </aside>
+      <section class="center" aria-label="Puzzle game">
+        <div class="board-top">
+          <div class="level-pill" id="levelLabel">LEVEL 01 · FIRST FLIP</div>
+          <div class="moves">
+            <strong id="moves">18</strong><span>moves<br>left</span>
+            <button id="pause" class="icon-btn" aria-label="Pause game">Ⅱ</button>
+          </div>
+        </div>
+        <div class="board-shell">
+          <div id="board" class="board" role="group" aria-label="7 by 7 tile board" aria-busy="false"></div>
+          <div id="blastEffect" class="blast-effect" aria-hidden="true"></div>
+        </div>
+        <div class="board-foot" id="status" aria-live="polite">Tap to flip. <b>Line up 3+ to make it happen.</b></div>
+        <div class="board-tools">
+          <button id="hint">✧ Show a move</button>
+          <button id="restart">↻ Restart level</button>
+        </div>
+      </section>
+      <aside class="right">
+        <div class="card" id="goals"></div>
+        <section class="skill-tray" aria-label="Earned skills">
+          <div class="skill-tray-heading"><span>Earned skills</span><button id="cancelSkill" hidden>Cancel target</button></div>
+          <div id="skillButtons" class="skill-buttons"></div>
+          <p>Match 4 in a line: Vertical bomb. Match 5+ or crossing lines: Pulse bomb.</p>
+        </section>
+        <div class="tip">
+          <h3>Here's the flip side</h3>
+          <p>Tap to flip. Drag through touching tiles of the <b>same type</b> to flip them together.</p>
+          <div class="pairs" id="pairs"></div>
+          <small>Line up 3 or more to collect.<br>Straight rows or columns only.<br>No match? Your tiles flip back.</small>
+        </div>
+      </aside>
+    </div>
+    <footer class="page-foot">FLIP SMART. MATCH BIG. MAKE IT HAPPEN.</footer>
+  </main>
+  <div id="overlay" class="overlay" hidden>
+    <section id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Game menu"></section>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+<script id="engine">
+'use strict';
+const Engine=(()=>{
+ const names=['Blue Square','Pink Square','Green Circle','Amber Circle'];
+ const levels=[
+  {name:'First Flip',subtitle:'Start a chain reaction',moves:18,goals:{1:15,3:15}},
+  {name:'Double Take',subtitle:'See both sides',moves:18,goals:{0:24,2:24}},
+  {name:'Chain Reaction',subtitle:'Keep the combo going',moves:20,goals:{1:35,3:35}},
+  {name:'Side Quest',subtitle:'Find another angle',moves:20,goals:{0:35,1:35}},
+  {name:'Plot Twist',subtitle:'Change the game',moves:22,goals:{2:40,3:40}},
+  {name:'Momentum',subtitle:'Keep things moving',moves:22,goals:{0:35,1:35,3:35}},
+  {name:'Controlled Chaos',subtitle:'Make every flip count',moves:24,goals:{0:40,1:40,2:40,3:40}},
+  {name:'Flip Happens',subtitle:'Bring it all together',moves:24,goals:{0:50,1:50,2:50,3:50}}
+ ].map(l=>({...l,width:7,height:7}));
+ const pair=t=>t^1;
+ function adjacent(a,b,w){return Number.isInteger(a)&&Number.isInteger(b)&&Math.abs(a%w-b%w)+Math.abs(Math.floor(a/w)-Math.floor(b/w))===1;}
+ function neighbors(i,w,n){return [i-w,i+w,i%w?i-1:-1,i%w<w-1?i+1:-1].filter(j=>j>=0&&j<n);}
+ function runs(board, w) {
+  const found = [];
+  function scan(start, step, count, orientation) {
+   let run = [];
+   function mark() {
+    if (run.length >= 3) found.push({indices:run.slice(),type:board[run[0]],orientation});
+   }
+   for (let k = 0; k < count; k++) {
+    const index = start + k * step;
+    if (board[index] === null || (run.length && board[index] !== board[run[0]])) {
+     mark();
+     run = [];
+    }
+    if (board[index] !== null) run.push(index);
+   }
+   mark();
+  }
+  for (let row = 0; row < board.length; row += w) {
+   scan(row, 1, Math.min(w, board.length - row), 'horizontal');
+  }
+  for (let column = 0; column < w; column++) {
+   scan(column, w, Math.max(0, Math.ceil((board.length - column) / w)), 'vertical');
+  }
+  return found;
+ }
+ // Only tiles belonging to straight runs qualify; merge qualifying lines afterwards.
+ function groups(board, w) {
+  const matched = new Set(runs(board,w).flatMap(run=>run.indices));
+  const seen = new Set(), out = [];
+  for (const index of matched) {
+   if (seen.has(index)) continue;
+   const group = [], pending = [index];
+   seen.add(index);
+   while (pending.length) {
+    const current = pending.pop();
+    group.push(current);
+    for (const neighbor of neighbors(current, w, board.length)) {
+     if (matched.has(neighbor) && !seen.has(neighbor) && board[neighbor] === board[index]) {
+      seen.add(neighbor);
+      pending.push(neighbor);
+     }
+    }
+   }
+   out.push(group);
+  }
+  return out;
+ }
+ function matchRewards(board, w) {
+  const found = runs(board,w), reward = {pulse:0,vertical:0};
+  for (const group of groups(board,w)) {
+   const cells = new Set(group);
+   const lines = found.filter(run=>cells.has(run.indices[0]));
+   const crossing = lines.some(a=>lines.some(b=>a.orientation!==b.orientation &&
+    a.indices.some(i=>b.indices.includes(i))));
+   if (crossing || lines.some(run=>run.indices.length>=5)) reward.pulse++;
+   else if (lines.some(run=>run.indices.length>=4)) reward.vertical++;
+  }
+  return reward;
+ }
+ function blastCells(kind,index,w,h) {
+  if (!['pulse','vertical'].includes(kind) || !Number.isInteger(w) || w<1 ||
+      !Number.isInteger(h) || h<1 || !Number.isInteger(index) || index<0 || index>=w*h) return [];
+  const x=index%w, y=Math.floor(index/w), cells=[];
+  for (let row=0;row<h;row++) for (let col=0;col<w;col++) {
+   if (kind==='vertical' ? col===x : Math.abs(col-x)<=1 && Math.abs(row-y)<=1) cells.push(row*w+col);
+  }
+  return cells;
+ }
+ function validPath(board,path,w){return Array.isArray(path)&&path.length>0&&new Set(path).size===path.length&&path.every((i,k)=>Number.isInteger(i)&&i>=0&&i<board.length&&board[i]===board[path[0]]&&board[i]!==null&&(!k||adjacent(path[k-1],i,w)));}
+ function transform(board,path,w){if(!validPath(board,path,w))return false;for(const i of path)board[i]=pair(board[i]);return true;}
+ function hint(board,w){for(let i=0;i<board.length;i++){for(const path of [[i],...neighbors(i,w,board.length).filter(j=>board[i]===board[j]).map(j=>[i,j])]){const b=board.slice();transform(b,path,w);if(groups(b,w).length)return path;}}return null;}
+ function generate(w=7,h=7,rng=Math.random){for(let attempt=0;attempt<1000;attempt++){const b=Array(w*h).fill(null);let ok=true;for(let i=0;i<b.length;i++){const choices=[0,1,2,3];for(let j=3;j>0;j--){const k=Math.floor(rng()*(j+1));[choices[j],choices[k]]=[choices[k],choices[j]];}let found=false;for(const t of choices){b[i]=t;if(!groups(b,w).length){found=true;break;}}if(!found){ok=false;break;}}if(ok&&hint(b,w))return b;}throw Error('Unable to create a playable board');}
+ function gravity(board,w,h,rng=Math.random){const before=board.slice(),changed=[],spawn=[];for(let x=0;x<w;x++){const survivors=[];for(let y=h-1;y>=0;y--)if(board[y*w+x]!==null)survivors.push(board[y*w+x]);for(let y=h-1,k=0;y>=0;y--,k++){const i=y*w+x;board[i]=k<survivors.length?survivors[k]:null;if(board[i]===null)spawn.push(i);}}for(const i of spawn){let t=Math.floor(rng()*4);board[i]=t;/* Favor calmer refills; gravity matches and occasional spawn matches still cascade. */if(groups(board,w).some(g=>g.includes(i))&&rng()<.85){for(let offset=1;offset<4;offset++){board[i]=(t+offset)%4;if(!groups(board,w).some(g=>g.includes(i)))break;}}}for(let i=0;i<board.length;i++)if(board[i]!==before[i])changed.push(i);return changed;}
+ class Game{
+  constructor(level=0,rng=Math.random){this.level=level;this.config=levels[level];this.rng=rng;this.board=generate(this.config.width,this.config.height,rng);this.moves=this.config.moves;this.collected=[0,0,0,0];this.state='ready';this.score=0;this.waves=0;this.pendingFlip=null;this.pendingBlast=null;this.skills={pulse:0,vertical:0};this.lastRewards={pulse:0,vertical:0};this.moveAdUsed=false;}
+  begin(path) {
+   if (this.state !== 'ready' || this.moves <= 0) return false;
+   const before = this.board.slice();
+   if (!transform(this.board, path, this.config.width)) return false;
+   this.pendingFlip = { before, path: path.slice() };
+   this.moves--;
+   this.state = 'resolving';
+   this.waves = 0;
+   this.lastRewards = {pulse:0,vertical:0};
+   return true;
+  }
+  revertUnmatchedFlip() {
+   if (this.state !== 'resolving' || !this.pendingFlip || this.waves > 0 ||
+       groups(this.board, this.config.width).length) return [];
+   const { before, path } = this.pendingFlip;
+   this.board = before;
+   this.pendingFlip = null;
+   return path;
+  }
+  collect(cells) {
+   const cleared=[];
+   for (const i of new Set(cells)) if (this.board[i]!==null) {
+    this.collected[this.board[i]]++;
+    this.score+=10;
+    this.board[i]=null;
+    cleared.push(i);
+   }
+   return cleared;
+  }
+  clear() {
+   const matches=groups(this.board,this.config.width);
+   this.lastRewards=matchRewards(this.board,this.config.width);
+   for (const kind of ['pulse','vertical']) this.skills[kind]+=this.lastRewards[kind];
+   const cleared=this.collect(matches.flat());
+   if (matches.length) {this.waves++;this.pendingFlip=null;}
+   return cleared;
+  }
+  beginSkill(kind,index) {
+   if (this.state!=='ready' || this.moves<=0 || !Number.isInteger(this.skills[kind]) || this.skills[kind]<=0) return [];
+   const cells=blastCells(kind,index,this.config.width,this.config.height).filter(i=>this.board[i]!==null);
+   if (!cells.length || this.board[index]===null) return [];
+   this.skills[kind]--;
+   this.pendingBlast={kind,cells};
+   this.pendingFlip=null;
+   this.lastRewards={pulse:0,vertical:0};
+   this.waves=0;
+   this.state='resolving';
+   return cells.slice();
+  }
+  clearSkill() {
+   if (this.state!=='resolving' || !this.pendingBlast) return [];
+   const cleared=this.collect(this.pendingBlast.cells);
+   this.pendingBlast=null;
+   this.lastRewards={pulse:0,vertical:0};
+   if (cleared.length) this.waves++;
+   return cleared;
+  }
+  addMoves(amount) {
+   if (!['ready','lost'].includes(this.state) || this.pendingFlip || this.pendingBlast ||
+       !Number.isSafeInteger(amount) || amount<=0 || amount>1000 ||
+       !Number.isSafeInteger(this.moves+amount) || this.moves+amount>99999) return false;
+   this.moves+=amount;
+   this.state='ready';
+   return true;
+  }
+  refill(){return gravity(this.board,this.config.width,this.config.height,this.rng);}
+  finish(){if(this.pendingBlast||groups(this.board,this.config.width).length||this.board.includes(null))throw Error('Unresolved board');this.revertUnmatchedFlip();this.state=Object.entries(this.config.goals).every(([t,n])=>this.collected[t]>=n)?'won':this.moves<=0?'lost':'ready';return this.state;}
+ }
+ return {names,levels,pair,adjacent,neighbors,runs,groups,matchRewards,blastCells,validPath,transform,hint,generate,gravity,Game};
+})();
+if(typeof module!=='undefined')module.exports=Engine;
+
+</script>
+<script id="economy">
+'use strict';
+
+// Local-only mock transactions. No payment, advertising SDK or network requests.
+const Economy = (() => {
+  const PRODUCTS = Object.freeze([
+    Object.freeze({ id: 'pocket', title: 'Pocket coins', coins: 500, price: '$0.99' }),
+    Object.freeze({ id: 'bundle', title: 'Coin bundle', coins: 1500, price: '$2.99' }),
+    Object.freeze({ id: 'vault', title: 'Coin vault', coins: 4000, price: '$4.99' })
+  ]);
+  const AD_DURATION_MS = 5000;
+
+  const nonnegativeSafeInteger = value => Number.isSafeInteger(value) && value >= 0;
+  const positiveSafeInteger = value => Number.isSafeInteger(value) && value > 0;
+  const canAdd = (value, amount) => nonnegativeSafeInteger(value) &&
+    nonnegativeSafeInteger(amount) && Number.isSafeInteger(value + amount);
+
+  class Wallet {
+    constructor(snapshot = {}) {
+      const data = snapshot && typeof snapshot === 'object' ? snapshot : {};
+      this.coins = nonnegativeSafeInteger(data.coins) ? data.coins : 250;
+      this.purchases = nonnegativeSafeInteger(data.purchases) ? data.purchases : 0;
+      this.adViews = nonnegativeSafeInteger(data.adViews) ? data.adViews : 0;
+      this.pending = null;
+      this._serial = 0;
+      this._busy = false;
+    }
+
+    _nextId() {
+      if (!canAdd(this._serial, 1)) return null;
+      this._serial++;
+      return `transaction-${this._serial}`;
+    }
+
+    beginPurchase(productId) {
+      if (this._busy || this.pending) return null;
+      const product = PRODUCTS.find(item => item.id === productId);
+      if (!product) return null;
+      const id = this._nextId();
+      if (id === null) return null;
+      this.pending = { id, type: 'purchase', product, status: 'pending' };
+      return this.pending;
+    }
+
+    confirmPurchase(id) {
+      const ticket = this.pending;
+      if (this._busy || !ticket || ticket.id !== id || ticket.type !== 'purchase' ||
+        ticket.status !== 'pending' || !canAdd(this.coins, ticket.product.coins) ||
+        !canAdd(this.purchases, 1)) return null;
+      this.coins += ticket.product.coins;
+      this.purchases++;
+      ticket.status = 'completed';
+      this.pending = null;
+      return { coins: ticket.product.coins };
+    }
+
+    beginAd(kind) {
+      if (this._busy || this.pending || !['coins', 'moves'].includes(kind)) return null;
+      const id = this._nextId();
+      if (id === null) return null;
+      this.pending = { id, type: 'ad', kind, elapsedMs: 0, status: 'watching' };
+      return this.pending;
+    }
+
+    advanceAd(id, ms) {
+      const ticket = this.pending;
+      if (this._busy || !ticket || ticket.id !== id || ticket.type !== 'ad' ||
+        !Number.isFinite(ms) || ms <= 0) return null;
+      ticket.elapsedMs = Math.min(AD_DURATION_MS, ticket.elapsedMs + ms);
+      ticket.status = ticket.elapsedMs >= AD_DURATION_MS ? 'ready' : 'watching';
+      return ticket;
+    }
+
+    claimAd(id, grantMovesCallback) {
+      const ticket = this.pending;
+      if (this._busy || !ticket || ticket.id !== id || ticket.type !== 'ad' ||
+        ticket.status !== 'ready' || !canAdd(this.adViews, 1)) return null;
+      let reward;
+      if (ticket.kind === 'coins') {
+        if (!canAdd(this.coins, 50)) return null;
+        reward = { coins: 50 };
+      } else if (ticket.kind === 'moves') {
+        if (!this._grant(grantMovesCallback, 5)) return null;
+        reward = { moves: 5 };
+      } else return null;
+      if (reward.coins) this.coins += reward.coins;
+      this.adViews++;
+      ticket.status = 'completed';
+      this.pending = null;
+      return reward;
+    }
+
+    // Lock the wallet during game callbacks so nested clicks cannot claim or
+    // spend the same funds while an outer grant is still being checked.
+    _grant(callback, amount) {
+      if (typeof callback !== 'function' || this._busy) return false;
+      this._busy = true;
+      try {
+        return callback(amount) === true;
+      } catch {
+        return false;
+      } finally {
+        this._busy = false;
+      }
+    }
+
+    spend(cost, grantCallback) {
+      if (this._busy || !positiveSafeInteger(cost) || !nonnegativeSafeInteger(this.coins) ||
+        cost > this.coins || !this._grant(grantCallback)) return false;
+      this.coins -= cost;
+      return true;
+    }
+
+    cancel(id) {
+      if (this._busy || !this.pending || this.pending.id !== id) return false;
+      this.pending.status = 'cancelled';
+      this.pending = null;
+      return true;
+    }
+
+    snapshot() {
+      return { coins: this.coins, purchases: this.purchases, adViews: this.adViews };
+    }
+  }
+
+  return { PRODUCTS, AD_DURATION_MS, Wallet };
+})();
+
+if (typeof module !== 'undefined') module.exports = Economy;
+
+</script>
+<script id="app">
+(()=>{'use strict';
+const $=id=>document.getElementById(id),STORE='flip-happens-v1',LEGACY_STORE='wedding-escape-v1';let save={unlocked:0,stars:[],sound:true,music:false,current:null,economy:null};
+try{const s=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem(LEGACY_STORE));if(s&&typeof s==='object'){save.unlocked=Math.max(0,Math.min(7,Math.floor(Number(s.unlocked)||0)));save.stars=Array.isArray(s.stars)?s.stars.slice(0,8).map(n=>Math.max(0,Math.min(3,Number(n)||0))):[];save.sound=s.sound!==false;save.music=s.music===true;save.current=s.current;save.economy=s.economy;}}catch{}
+const wallet=new Economy.Wallet(save.economy||{});
+let game=new Engine.Game(),epoch=0,paused=true,selection=[],pointer=null,modalKind='',lastFocus=null,hintTimer,settingsReturn='menu',armedSkill=null;let audio,musicTimer,noteIndex=0;
+let gameStarted=false,shopReturn='menu',adReturn='shop',receiptReturn='shop',receiptText='',adTimer=null;
+const svg=(name,body)=>`<svg class="piece" data-art="${name}" viewBox="0 0 50 50" aria-hidden="true">${body}</svg>`;
+// Two tile families. Each transformation pair shares identical geometry.
+const square=(base,shadow,shine)=>svg('square',`<rect x="6" y="9" width="38" height="37" rx="10" fill="${shadow}"/><rect x="6" y="4" width="38" height="37" rx="10" fill="${base}"/><rect x="11" y="9" width="28" height="27" rx="6" fill="none" stroke="${shine}" stroke-width="2" opacity=".65"/><path d="M14 12h13" stroke="${shine}" stroke-width="3" stroke-linecap="round"/>`);
+const circle=(base,shadow,shine)=>svg('circle',`<ellipse cx="25" cy="29" rx="19" ry="18" fill="${shadow}"/><circle cx="25" cy="23" r="19" fill="${base}"/><ellipse cx="19" cy="15" rx="8" ry="4" transform="rotate(-35 19 15)" fill="${shine}" opacity=".8"/><circle cx="35" cy="30" r="3" fill="${shadow}" opacity=".3"/>`);
+const icons=[
+ square('#4298ff','#1b4f99','#c4e4ff'),
+ square('#f064b6','#9c276a','#ffd5ed'),
+ circle('#39d58a','#147448','#b8ffd8'),
+ circle('#ffbc43','#a46513','#fff0b8')
+];
+const skillNames={pulse:'Pulse bomb',vertical:'Vertical bomb'};
+const skillIcons={
+ pulse:svg('pulse-bomb','<path d="M30 15c7-5 2-10 8-11" fill="none" stroke="#ffb4dd" stroke-width="3" stroke-linecap="round"/><path d="M38 1v6m-3-3h6" stroke="#ffef9f" stroke-width="2"/><circle cx="24" cy="29" r="17" fill="#a54883" stroke="#ffb6df" stroke-width="2"/><circle cx="24" cy="29" r="10" fill="none" stroke="#ff8fcb" stroke-width="2"/><path d="M24 21v16m-8-8h16" stroke="#ffdfef" stroke-width="3" stroke-linecap="round"/>'),
+ vertical:svg('vertical-bomb','<path d="M25 3l-7 8h14zM25 47l-7-8h14z" fill="#a0f6ff"/><path d="M25 11v28" stroke="#4bd8e8" stroke-width="8"/><rect x="15" y="17" width="20" height="16" rx="5" fill="#20798e" stroke="#a0f6ff" stroke-width="2"/><path d="M28 19l-7 8h6l-5 6 9-9h-6z" fill="#dfff90"/>')
+};
+$('pairs').innerHTML=icons[0]+'<span>↔</span>'+icons[1]+'<span style="width:9px"></span>'+icons[2]+'<span>↔</span>'+icons[3];
+function renderWallet() {$('walletBalance').textContent=wallet.coins.toLocaleString();$('shopTop').setAttribute('aria-label',`Shop, ${wallet.coins} demo coins`);}
+function persist(){save.economy=wallet.snapshot();renderWallet();try{localStorage.setItem(STORE,JSON.stringify(save));}catch{}}
+function snapshot(){if(['ready','lost'].includes(game.state)){save.current={level:game.level,board:game.board.slice(),moves:game.moves,collected:game.collected.slice(),score:game.score,skills:{...game.skills},moveAdUsed:game.moveAdUsed,state:game.state};persist();}}
+function initAudio(){try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch{}}
+function tone(freq,duration=.12,vol=.07,type='sine'){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration);}
+function sfx(which){if(!save.sound)return;initAudio();if(which==='blast'){tone(95,.4,.09,'triangle');setTimeout(()=>tone(180,.3,.04),90);return;}if(which==='select')tone(460+selection.length*40,.08,.035);else if(which==='clear'){tone(660+Math.min(game.waves,5)*80,.23);setTimeout(()=>tone(990,.2,.035),65);}else if(which==='win'){[523,659,784,1046].forEach((n,i)=>setTimeout(()=>tone(n,.4),i*130));}else tone(330,.13,.04);}
+function syncMusic(){clearInterval(musicTimer);if(save.music&&!paused&&!document.hidden){initAudio();const notes=[261.63,329.63,392,523.25,392,329.63,293.66,392];musicTimer=setInterval(()=>tone(notes[noteIndex++%notes.length],1.1,.018,'triangle'),650);}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.state==='ready'&&!paused)openModal('pause');syncMusic();});
+function renderBoard(falling=[]) {
+ const board = $('board'), focus = document.activeElement?.dataset?.index;
+ board.setAttribute('aria-busy', String(game.state === 'resolving'));
+ board.dataset.phase = game.state === 'resolving' ? 'settling' : game.state;
+ board.style.setProperty('--cols', game.config.width);
+ board.innerHTML = game.board.map((t,i)=>`<button type="button" class="tile${falling.includes(i)?' falling':''}" data-index="${i}" aria-label="${Engine.names[t]||'Empty'}, row ${Math.floor(i/game.config.width)+1}, column ${i%game.config.width+1}" tabindex="${i===Number(focus||0)?0:-1}">${t===null?'':icons[t]}</button>`).join('');
+ if (focus !== undefined && !paused) board.children[focus]?.focus({preventScroll:true});
+}
+function animateTiles(indices, phase) {
+ const board = $('board');
+ // End flip/fall effects before assigning the next phase. Every matching tile
+ // receives the same animation, including selected tiles and cascade refills.
+ for (const tile of board.children) {
+  tile.classList.remove('transforming','falling','matching','clearing','reverting','blasting');
+ }
+ for (const i of indices) board.children[i].classList.add(phase);
+ board.dataset.phase = phase;
+}
+function renderHUD(){const l=game.config;$('levelLabel').textContent=`LEVEL ${String(game.level+1).padStart(2,'0')} · ${l.name.toUpperCase()}`;$('moves').textContent=game.moves;$('moves').style.color=game.moves<=4?'#ff9caa':'';$('goals').innerHTML='<div><h2>Level targets</h2><p class="caption">Collect matching tiles</p></div>'+Object.entries(l.goals).map(([t,n])=>`<div class="goal">${icons[t]}<div><div class="goal-name">${Engine.names[t]}${game.collected[t]>=n?' ✓':''}</div><div class="goal-numbers">${Math.min(n,game.collected[t])} <span>/ ${n}</span></div><div class="bar"><i style="width:${Math.min(100,game.collected[t]/n*100)}%"></i></div></div></div>`).join('');$('journeyText').textContent=l.subtitle;$('route').innerHTML=Engine.levels.map((_,i)=>`<span class="${save.stars[i]?'done':''}"></span>`).join('');renderSkills();}
+function renderSkills() {
+ $('skillButtons').innerHTML=['vertical','pulse'].map(kind=>`<button type="button" class="skill-button ${armedSkill===kind?'armed':''}" data-skill="${kind}" aria-pressed="${armedSkill===kind}" aria-label="${skillNames[kind]}, ${game.skills[kind]} ${game.skills[kind]===1?'charge':'charges'}" ${paused||game.state!=='ready'||!game.skills[kind]?'disabled':''}>${skillIcons[kind]}<span>${skillNames[kind]}<small>${kind==='vertical'?'Clear a column':'Clear a 3×3 area'}</small></span><b>${game.skills[kind]}</b></button>`).join('');
+ $('cancelSkill').hidden=!armedSkill;
+ $('skillButtons').querySelectorAll('[data-skill]').forEach(button=>button.onclick=()=>armSkill(button.dataset.skill));
+}
+function clearSkillPreview() {$('board').querySelectorAll('.skill-target').forEach(tile=>tile.classList.remove('skill-target'));}
+function previewSkill(index) {
+ clearSkillPreview();
+ if (!armedSkill || paused || game.state!=='ready') return;
+ for (const i of Engine.blastCells(armedSkill,index,game.config.width,game.config.height)) $('board').children[i].classList.add('skill-target');
+}
+function disarmSkill() {armedSkill=null;clearSkillPreview();renderSkills();}
+function armSkill(kind) {
+ if (paused || game.state!=='ready' || !game.skills[kind]) return;
+ const wasArmed=armedSkill===kind;
+ cancel();clearHints();disarmSkill();
+ if (wasArmed) {status('Skill cancelled · No charge used');return;}
+ armedSkill=kind;
+ renderSkills();
+ status(`<b>${skillNames[kind]} ready.</b> Tap a target · No move cost · Escape to cancel`);
+ $('board').children[0].focus({preventScroll:true});
+ previewSkill(0);
+ const rect=$('board').getBoundingClientRect();
+ if(rect.top<0||rect.bottom>innerHeight)$('board').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function status(text){$('status').innerHTML=text;}
+function canAddLevelMoves() {return gameStarted&&['ready','lost'].includes(game.state);}
+function canWatchMoveAd() {return canAddLevelMoves()&&!game.moveAdUsed;}
+function grantLevelMoves(amount,fromAd=false) {
+ if (!canAddLevelMoves()||(fromAd&&game.moveAdUsed)||!game.addMoves(amount)) return false;
+ if (fromAd) game.moveAdUsed=true;
+ renderBoard();renderHUD();status(`<b>+${amount} moves.</b> Keep flipping.`);snapshot();
+ return true;
+}
+function showShop() {
+ if (!['shop','purchase','ad','receipt'].includes(modalKind)) shopReturn=modalKind||'game';
+ openModal('shop');
+}
+function showReceipt(message,target='shop') {
+ receiptText=message;receiptReturn=target;
+ persist();sfx('clear');openModal('receipt');
+}
+function beginDemoPurchase(productId) {
+ if (!wallet.beginPurchase(productId)) return;
+ openModal('purchase');
+}
+function buyLevelItem(item) {
+ const price=item==='moves'?75:100;
+ const granted=wallet.spend(price,()=>{
+  if (item==='moves') return grantLevelMoves(5);
+  if (item!=='bombs'||!gameStarted||game.state!=='ready') return false;
+  game.skills.vertical++;game.skills.pulse++;
+  renderHUD();snapshot();return true;
+ });
+ if (!granted) {$('shopNotice').textContent='Not available yet. Check your coins and current level.';return;}
+ showReceipt(item==='moves'?'+5 moves added to this level.':'One Vertical bomb and one Pulse bomb added to this level.');
+}
+function beginRewardAd(kind) {
+ if (kind==='moves'&&!canWatchMoveAd()) return;
+ const ticket=wallet.beginAd(kind);
+ if (!ticket) return;
+ adReturn=modalKind==='lose'?'lose':'shop';
+ openModal('ad');
+}
+function stopAdTimer() {clearInterval(adTimer);adTimer=null;}
+function runAdTimer(id) {
+ stopAdTimer();
+ let previous=performance.now();
+ adTimer=setInterval(()=>{
+  const now=performance.now(),delta=Math.min(500,Math.max(0,now-previous));
+  previous=now;
+  if (modalKind!=='ad'||wallet.pending?.id!==id) {stopAdTimer();return;}
+  if (document.hidden) return;
+  const ticket=wallet.advanceAd(id,delta);
+  if (!ticket) return;
+  $('adProgress').value=ticket.elapsedMs;
+  const ready=ticket.status==='ready';
+  $('adCountdown').textContent=ready?'Demo ad complete':`${Math.ceil((Economy.AD_DURATION_MS-ticket.elapsedMs)/1000)} seconds remaining`;
+  $('claimAd').disabled=!ready;
+  if (ready) stopAdTimer();
+ },100);
+}
+function commerceMarkup(kind) {
+ const exit='<button class="close" id="close" aria-label="Close">×</button>';
+ if (kind==='shop') return exit+`<div class="demo-badge">DEMO SHOP · NO REAL PAYMENTS</div><h2>A little boost.</h2><p>Try pretend purchases and rewarded ads.<br>No real money is charged.</p><div class="shop-wallet">✦ <b>${wallet.coins.toLocaleString()}</b> <span>demo coins</span></div><div class="shop-products">${Economy.PRODUCTS.map(product=>`<article class="shop-product"><span class="pack-art" aria-hidden="true">✦</span><h3>${product.title}</h3><strong>${product.coins.toLocaleString()}</strong><small>demo coins</small><button class="secondary" data-product="${product.id}" aria-label="Simulate purchase: ${product.coins} coins for ${product.price}">Buy · ${product.price}<small>demo purchase</small></button></article>`).join('')}</div><div class="shop-section-title">Use your demo coins</div><div class="exchange-row"><div><b>5 extra moves</b><small>Keep this level going</small></div><button id="buyMoves" ${!canAddLevelMoves()||wallet.coins<75?'disabled':''}>75 coins</button></div><div class="exchange-row"><div><b>Bomb duo</b><small>1 Vertical + 1 Pulse · this level</small></div><button id="buyBombs" ${!gameStarted||game.state!=='ready'||wallet.coins<100?'disabled':''}>100 coins</button></div>${!gameStarted?'<p class="shop-note">Start or continue a level to spend coins on moves and bombs.</p>':''}<div class="shop-section-title">Watch a rewarded demo</div><div class="ad-options"><button id="watchCoins">▶ +50 coins<small>5-second simulated ad</small></button><button id="watchMoves" ${!canWatchMoveAd()?'disabled':''}>▶ +5 moves<small>${game.moveAdUsed?'Used this attempt':'Once per level attempt'}</small></button></div><p id="shopNotice" class="shop-note" aria-live="polite">Everything here is simulated. Your demo balance saves in this browser.</p>${btn('Done','shopDone',true)}`;
+ if (kind==='purchase') {
+  const product=wallet.pending?.product;
+  if (!product) return '';
+  return exit+`<div class="demo-badge">SIMULATED PURCHASE</div><span class="crest" style="margin-top:20px">✦</span><h2>Try this pack?</h2><p>${product.coins.toLocaleString()} demo coins for <b>${product.price}</b> (pretend price).<br>No payment details. No real charge.</p>${btn('Confirm demo purchase','confirmPurchase',true)}${btn('Cancel','cancelPurchase')}`;
+ }
+ if (kind==='ad') {
+  const ticket=wallet.pending;
+  return `<div class="demo-badge">SIMULATED REWARDED AD</div><div class="demo-ad-art" aria-hidden="true"><span>↻</span></div><h2>A tiny flip break.</h2><p>This is a pretend ad for Flip Happens.<br>Finish the 5-second demo to claim <b>${ticket?.kind==='moves'?'5 extra moves':'50 demo coins'}</b>.</p><progress id="adProgress" max="${Economy.AD_DURATION_MS}" value="0" aria-label="Demo ad progress"></progress><div id="adCountdown" class="ad-countdown" aria-live="polite">5 seconds remaining</div><button class="primary" id="claimAd" disabled>Claim ${ticket?.kind==='moves'?'+5 moves':'+50 coins'}</button>${btn('Close without reward','cancelAd')}`;
+ }
+ if (kind==='receipt') return exit+`<div class="demo-badge">DEMO REWARD RECEIVED</div><span class="crest" style="margin-top:20px">✦</span><h2>Boost received.</h2><p>${receiptText}</p><div class="shop-wallet">✦ <b>${wallet.coins.toLocaleString()}</b> <span>demo coins</span></div>${btn(receiptReturn==='game'?'Back to the game':'Back to shop','receiptDone',true)}`;
+ return null;
+}
+function wireCommerce(kind) {
+ const purchaseId=wallet.pending?.id;
+ const modal=$('modal'),on=(id,fn)=>modal.querySelector('#'+id)?.addEventListener('click',fn);
+ on('shopDone',closeModal);on('buyMoves',()=>buyLevelItem('moves'));on('buyBombs',()=>buyLevelItem('bombs'));
+ on('watchCoins',()=>beginRewardAd('coins'));on('watchMoves',()=>beginRewardAd('moves'));on('watchContinue',()=>beginRewardAd('moves'));
+ on('buyContinue',()=>{shopReturn='lose';buyContinueWithCoins();});
+ modal.querySelectorAll('[data-product]').forEach(button=>button.onclick=()=>beginDemoPurchase(button.dataset.product));
+ on('cancelPurchase',()=>openModal('shop'));on('cancelAd',()=>openModal(adReturn));
+ on('confirmPurchase',()=>{
+  const reward=wallet.confirmPurchase(purchaseId);
+  if (reward) showReceipt(`${reward.coins.toLocaleString()} demo coins added. No real payment was made.`);
+ });
+ on('receiptDone',closeModal);
+ if (kind==='ad') {
+  const id=wallet.pending.id;
+  on('claimAd',()=>{
+   const reward=wallet.claimAd(id,amount=>grantLevelMoves(amount,true));
+   if (!reward) return;
+   showReceipt(reward.moves?'+5 moves added. Continue on the same board.':'+50 demo coins added.',reward.moves?'game':'shop');
+  });
+  runAdTimer(id);
+ }
+}
+function buyContinueWithCoins() {
+ if (!wallet.spend(75,()=>grantLevelMoves(5))) return;
+ showReceipt('+5 moves added. Continue on the same board.','game');
+}
+function select(i){if(pointer===null||paused||game.state!=='ready')return;const path=[...selection,i];if(Engine.validPath(game.board,path,game.config.width)){selection.push(i);$('board').children[i].classList.add('selected');$('board').children[i].setAttribute('aria-pressed','true');status(`<b>${selection.length} selected</b> · Release to transform · 1 move`);sfx('select');}}
+function cancel(){selection=[];pointer=null;for(const el of $('board').children){el.classList.remove('selected');el.setAttribute('aria-pressed','false');}}
+function cellAt(x,y){const el=document.elementFromPoint(x,y)?.closest('.tile');return el&&$('board').contains(el)?Number(el.dataset.index):null;}
+$('board').addEventListener('pointerdown',e=>{if(e.button!==0||paused||game.state!=='ready'||pointer!==null)return;const i=cellAt(e.clientX,e.clientY);if(i===null)return;if(armedSkill){e.preventDefault();useSkill(armedSkill,i);return;}initAudio();clearHints();pointer=e.pointerId;selection=[];$('board').setPointerCapture(e.pointerId);select(i);e.preventDefault();});
+$('board').addEventListener('pointermove',e=>{if(armedSkill){const target=cellAt(e.clientX,e.clientY);if(target!==null)previewSkill(target);else clearSkillPreview();return;}if(pointer!==e.pointerId)return;const i=cellAt(e.clientX,e.clientY);if(i!==null&&!selection.includes(i))select(i);});
+$('board').addEventListener('pointerup',e=>{if(pointer!==e.pointerId)return;const path=selection.slice(),inside=cellAt(e.clientX,e.clientY)!==null;cancel();if(inside&&path.length)act(path);else status('Selection cancelled · No move used');});
+$('board').addEventListener('pointercancel',()=>{cancel();status('Selection cancelled · No move used');});
+$('board').addEventListener('keydown',e=>{if(paused||game.state!=='ready')return;const el=e.target.closest('.tile');if(!el)return;const i=Number(el.dataset.index),w=game.config.width;if(armedSkill&&(e.key==='Enter'||e.key===' ')){e.preventDefault();useSkill(armedSkill,i);return;}const next={ArrowLeft:i%w?i-1:i,ArrowRight:i%w<w-1?i+1:i,ArrowUp:Math.max(0,i-w),ArrowDown:Math.min(game.board.length-1,i+w)}[e.key];if(next!==undefined){e.preventDefault();el.tabIndex=-1;const target=$('board').children[next];target.tabIndex=0;target.focus();}else if(e.key===' '){e.preventDefault();if(pointer===null){pointer='keyboard';selection=[];}select(i);}else if(e.key==='Enter'){e.preventDefault();const path=selection.length?selection.slice():[i];cancel();act(path);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(armedSkill){disarmSkill();status('Skill cancelled - No charge used');return;}cancel();status('Selection cancelled · No move used');}});
+function clearHints(){clearTimeout(hintTimer);document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));}
+async function wait(ms,token){await new Promise(r=>setTimeout(r,ms));while(paused&&token===epoch)await new Promise(r=>setTimeout(r,60));return token===epoch;}
+async function act(path) {
+ if (paused || !game.begin(path)) return;
+ const token = epoch;
+ renderBoard();
+ animateTiles(path, 'transforming');
+ renderHUD();
+ sfx('flip');
+ status('Flip in progress...');
+ if (!await wait(240, token)) return;
+
+ let total = 0;
+ const earned={pulse:0,vertical:0};
+ if (!Engine.groups(game.board, game.config.width).length) {
+  const reverted = game.revertUnmatchedFlip();
+  renderBoard();
+  animateTiles(reverted, 'reverting');
+  status('No match · Flipping back');
+  sfx('revert');
+  if (!await wait(280, token)) return;
+ } else {
+  const cleared=await resolveMatches(token,earned);
+  if (cleared===null) return;
+  total=cleared;
+ }
+ finishTurn(total,earned);
+}
+async function resolveMatches(token,earned,skillChain=false) {
+ let total=0;
+ while (true) {
+  const matches=Engine.groups(game.board,game.config.width).flat();
+  if (!matches.length) return total;
+  animateTiles(matches,'matching');
+  const label=skillChain?'Cascade '+game.waves:game.waves?'Cascade '+(game.waves+1):'Match made';
+  status(`<b>${label}!</b> · ${matches.length} tiles`);
+  sfx('clear');
+  if (!await wait(220,token)) return null;
+  animateTiles(matches,'clearing');
+  if (!await wait(220,token)) return null;
+  total+=game.clear().length;
+  for (const kind of ['pulse','vertical']) earned[kind]+=game.lastRewards[kind];
+  const rewardText=rewardMessage(game.lastRewards);
+  if (rewardText) {$('announcer').textContent=rewardText;status(`<b>${rewardText}</b>`);}
+  const falling=game.refill();
+  renderBoard(falling);renderHUD();
+  if (!await wait(280,token)) return null;
+ }
+}
+function rewardMessage(earned) {
+ return ['vertical','pulse'].filter(kind=>earned[kind]).map(kind=>`+${earned[kind]} ${skillNames[kind]}`).join(' · ');
+}
+function finishTurn(total,earned,usedSkill=false) {
+ const result = game.finish();
+ renderBoard();
+ renderHUD();
+ if (result === 'won') {
+  status('<b>Targets cleared!</b> - Level complete');
+  save.stars[game.level] = Math.max(save.stars[game.level]||0, game.moves>=game.config.moves*.45?3:game.moves>=game.config.moves*.2?2:1);
+  save.unlocked = Math.min(7, Math.max(save.unlocked, game.level+1));
+  save.current = null;
+  persist();
+  sfx('win');
+  window.Playtest?.progress(game.level+1, 'won');
+  openModal('win');
+ } else if (result === 'lost') {
+  status('Out of moves - Give it another flip.');
+  snapshot();
+  window.Playtest?.progress(game.level+1, 'game over');
+  openModal('lose');
+ } else {
+  snapshot();
+  status(total ? `<b>${total} tiles collected</b>${rewardMessage(earned)?' · '+rewardMessage(earned):usedSkill?' · No move used':' · Flips like a pro.'}` : '<b>No match.</b> Tiles returned · 1 move used');
+ }
+}
+async function useSkill(kind,index) {
+ if (paused) return;
+ const cells=game.beginSkill(kind,index);
+ if (!cells.length) return;
+ const token=epoch, earned={pulse:0,vertical:0};
+ disarmSkill();cancel();clearHints();
+ renderBoard();renderHUD();
+ animateTiles(cells,'blasting');
+ const target=$('board').children[index].getBoundingClientRect(), shell=$('blastEffect').getBoundingClientRect();
+ $('blastEffect').style.setProperty('--blast-x',`${target.left+target.width/2-shell.left}px`);
+ $('blastEffect').style.setProperty('--blast-y',`${target.top+target.height/2-shell.top}px`);
+ $('blastEffect').className=`blast-effect ${kind}`;
+ status(`<b>${skillNames[kind]}!</b> · ${cells.length} tiles · No move used`);
+ sfx('blast');
+ if (!await wait(420,token)) return;
+ $('blastEffect').className='blast-effect';
+ let total=game.clearSkill().length;
+ renderBoard(game.refill());renderHUD();
+ if (!await wait(280,token)) return;
+ const cascades=await resolveMatches(token,earned,true);
+ if (cascades===null) return;
+ total+=cascades;
+ finishTurn(total,earned,true);
+}
+function start(level,resume=false) {
+ epoch++;stopAdTimer();if(wallet.pending)wallet.cancel(wallet.pending.id);
+ disarmSkill();$('blastEffect').className='blast-effect';cancel();clearHints();
+ game=new Engine.Game(level);gameStarted=true;
+ window.Playtest?.progress(level+1, 'level '+(level+1));
+ const s=save.current;
+ if(resume&&s&&s.level===level&&s.board?.length===49&&s.board.every(t=>Number.isInteger(t)&&t>=0&&t<4)&&Number.isInteger(s.moves)&&s.moves>=0&&s.moves<=99999&&Array.isArray(s.collected)&&s.collected.length===4&&s.collected.every(n=>Number.isInteger(n)&&n>=0)&&!Engine.groups(s.board,7).length) {
+  game.board=s.board.slice();game.moves=s.moves;game.collected=s.collected.slice();game.score=Number(s.score)||0;
+  game.state=game.moves===0?'lost':'ready';game.moveAdUsed=s.moveAdUsed===true;
+  for(const kind of ['pulse','vertical'])game.skills[kind]=Number.isSafeInteger(s.skills?.[kind])&&s.skills[kind]>=0?s.skills[kind]:0;
+ }
+ paused=false;$('overlay').hidden=true;modalKind='';renderBoard();renderHUD();
+ status('Tap to flip. <b>Line up 3+ to make it happen.</b>');snapshot();syncMusic();
+ if(game.state==='lost')openModal('lose');else $('pause').focus();
+}
+function resumeGame() {
+ if(game.state==='won'){openModal('win');return;}
+ if(game.state==='lost'){openModal('lose');return;}
+ paused=false;$('overlay').hidden=true;modalKind='';syncMusic();renderSkills();lastFocus?.focus();
+}
+function closeModal() {
+ if(modalKind==='purchase'){openModal('shop');return;}
+ if(modalKind==='ad'){openModal(adReturn);return;}
+ if(modalKind==='receipt'){if(receiptReturn==='game')resumeGame();else openModal('shop');return;}
+ if(modalKind==='shop') {
+  if(shopReturn==='lose'&&game.state==='ready')shopReturn='game';
+  if(shopReturn==='game')resumeGame();else openModal(shopReturn);
+  return;
+ }
+ if(['settings','help'].includes(modalKind)) {
+  if(settingsReturn!=='game'){openModal(settingsReturn);return;}
+ } else if(modalKind!=='pause')return;
+ resumeGame();
+}
+function continueChoices() {
+ return `<div class="continue-options"><button class="primary" id="watchContinue" ${!canWatchMoveAd()?'disabled':''}>${game.moveAdUsed?'Ad continue used':'▶ Watch demo ad · +5 moves'}</button><button class="secondary" id="buyContinue" ${wallet.coins<75?'disabled':''}>+5 moves · 75 demo coins</button><button class="text-btn" id="shop">Shop & rewards</button></div>`;
+}
+const btn=(label,id,primary=false)=>`<button class="${primary?'primary':'secondary'}" id="${id}">${label}</button>`;
+function openModal(kind){if(kind!=='ad')stopAdTimer();if(!['ad','purchase'].includes(kind)&&wallet.pending)wallet.cancel(wallet.pending.id);disarmSkill();cancel();clearHints();if(['settings','help'].includes(kind)&&kind!==modalKind)settingsReturn=modalKind||'game';if($('overlay').hidden)lastFocus=document.activeElement;paused=true;modalKind=kind;syncMusic();const m=$('modal');m.classList.toggle('shop-modal',kind==='shop');m.setAttribute('aria-label',({shop:'Demo shop',purchase:'Simulated purchase',ad:'Simulated rewarded ad',receipt:'Demo reward'})[kind]||'Game menu');let html='';const close='<button class="close" id="close" aria-label="Close">×</button>';
+if(kind==='menu'){html='<span class="crest">↻</span><div class="eyebrow" style="margin-top:20px">Flip. Match. Repeat.</div><h2>Flip<br><i>Happens.</i></h2><p>A little strategy. A little chaos.<br>One flip can change everything.</p>'+btn(save.current?'Continue playing':'Start flipping','play',true)+btn('Choose a level','choose')+btn('Shop & rewards','shop')+'<div class="menu-bottom"><button id="help">How to play</button><button id="settings">Settings</button></div>';}
+if(kind==='levels'){html='<div class="eyebrow">Level select</div><h2>Pick your next flip.</h2><p>Eight levels. Four tile types. Endless possibilities.</p><div class="level-grid">'+Engine.levels.map((l,i)=>`<button class="level-button ${i===save.unlocked?'current':''}" data-level="${i}" ${i>save.unlocked?'disabled':''} aria-label="Level ${i+1}, ${l.name}${i>save.unlocked?', locked':''}">${i>save.unlocked?'▣':i+1}<small>${save.stars[i]?'★'.repeat(save.stars[i]):i>save.unlocked?'Locked':'Play'}</small></button>`).join('')+'</div>'+btn('Main menu','menu');}
+if(kind==='pause'){html='<span class="crest">II</span><div class="eyebrow" style="margin-top:20px">Time out</div><h2>Hold that flip.</h2><p>Your next big move can wait.</p>'+btn('Back to the game','resume',true)+btn('Restart level','retry')+btn('Choose a level','choose')+btn('Shop & rewards','shop')+'<div class="menu-bottom"><button id="settings">Settings</button><button id="menu">Main menu</button></div>';}
+if(kind==='settings'){html=close+'<div class="eyebrow">Your setup</div><h2>Play it your way.</h2><p>Set the sound. Find your flow.</p><div class="setting">Sound effects<button class="switch" id="sound" aria-pressed="'+save.sound+'">'+(save.sound?'On':'Off')+'</button></div><div class="setting">Background music<button class="switch" id="music" aria-pressed="'+save.music+'">'+(save.music?'On':'Off')+'</button></div><p style="margin-top:20px;font-size:12px">Your levels and settings are saved on this browser.</p>'+btn('Done','done',true);}
+if(kind==='help'){html=close+'<div class="eyebrow">How to play</div><h2>Learn the flip side.</h2><p>Tap one tile, or drag through identical tiles touching up, down, left or right. Release to transform the selection for <b>one move</b>.</p><div class="pairs" style="justify-content:center">'+icons[0]+'↔'+icons[1]+' &nbsp; '+icons[2]+'↔'+icons[3]+'</div><p>Straight rows or columns of <b>3 or more</b> identical tiles clear automatically. Bent clusters alone do not count. Overlapping valid lines clear together. If no match forms, the flipped tiles return to their original types; the flip still uses one move. Falling tiles can create free cascades. Match a straight line of 4 to earn a Vertical bomb. Match 5 or more, or crossing valid lines, to earn a Pulse bomb. Select an earned skill, then tap a tile: Vertical clears its column; Pulse clears a 3 by 3 area. Skills cost no moves. Cascades can earn more skills. Complete every collection goal before your moves run out.</p><p style="font-size:12px">Release outside the board to cancel. Keyboard: arrows to navigate, Space to select a path, Enter to transform, Escape to cancel.</p>'+btn('Got it','done',true);}
+if(kind==='win'||kind==='lose'){const won=kind==='win';html='<span class="crest">'+(won?'✦':'↻')+'</span><div class="eyebrow" style="margin-top:20px">LEVEL '+(game.level+1)+' · '+game.config.name+'</div><h2>'+(won?(game.level===7?'You made it happen!':'Flip, yeah!'):'Flips happen.')+'</h2><p>'+(won?'Targets cleared. Next challenge unlocked.':'Out of moves. Try a new angle and give it another flip.')+'</p>'+(won?'<div class="star-reward">'+'★'.repeat(save.stars[game.level])+'<span style="opacity:.15">'+'★'.repeat(3-save.stars[game.level])+'</span></div><p>'+game.score+' points · '+game.moves+' moves to spare</p>':'')+'<div class="result-goals">'+Object.entries(game.config.goals).map(([t,n])=>'<span>'+icons[t]+Math.min(n,game.collected[t])+'/'+n+'</span>').join('')+'</div>'+(won?'':continueChoices())+btn(won?(game.level===7?'Level select':'Next level'):'Try again',won?'next':'retry',won)+(won?btn('Play again','retry'):'')+btn('Choose a level','choose')+btn('Main menu','menu');}
+const commerce=commerceMarkup(kind);if(commerce!==null)html=commerce;
+$('overlay').hidden=false;m.innerHTML=html;const on=(id,fn)=>m.querySelector('#'+id)?.addEventListener('click',fn);on('play',()=>{const s=save.current;start(s&&s.level<=save.unlocked?s.level:save.unlocked,!!s);});on('choose',()=>openModal('levels'));on('menu',()=>openModal('menu'));on('shop',showShop);on('settings',()=>openModal('settings'));on('help',()=>openModal('help'));on('retry',()=>start(game.level));on('resume',closeModal);on('close',closeModal);on('done',closeModal);on('next',()=>game.level===7?openModal('levels'):start(game.level+1));on('sound',()=>{save.sound=!save.sound;persist();openModal('settings');sfx('select');});on('music',()=>{save.music=!save.music;initAudio();persist();openModal('settings');});m.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>start(Number(b.dataset.level))));wireCommerce(kind);m.querySelector('.primary:not(:disabled),button:not(:disabled)')?.focus();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(armedSkill){disarmSkill();status('Skill cancelled - No charge used');return;}if(!$('overlay').hidden)closeModal();else if(pointer===null)openModal('pause');}if(e.key==='Tab'&&!$('overlay').hidden){const els=[...$('modal').querySelectorAll('button:not(:disabled)')],first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+$('shopTop').onclick=showShop;
+$('pause').onclick=()=>openModal('pause');$('settingsTop').onclick=()=>openModal('settings');$('brand').onclick=()=>openModal('menu');$('levelsTop').onclick=()=>openModal('levels');$('restart').onclick=()=>{if(!paused&&game.state==='ready')openModal('pause');};$('hint').onclick=()=>{if(paused||game.state!=='ready')return;disarmSkill();clearHints();const path=Engine.hint(game.board,game.config.width);if(path){path.forEach(i=>$('board').children[i].classList.add('hint'));status('<b>Try flipping the glowing tile'+(path.length>1?'s':'')+'.</b> · Hints use no moves');hintTimer=setTimeout(clearHints,4000);}else status('Flip a tile to bring its paired type closer.');};
+$('cancelSkill').onclick=()=>{disarmSkill();status('Skill cancelled - No charge used');};
+$('board').addEventListener('pointerleave',clearSkillPreview);
+$('board').addEventListener('focusin',e=>{const tile=e.target.closest('.tile');if(tile&&armedSkill)previewSkill(Number(tile.dataset.index));});
+renderBoard();renderHUD();persist();openModal('menu');
+})();
+
+</script>
+</body>
+</html>

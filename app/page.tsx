@@ -1,0 +1,51 @@
+import Link from 'next/link';
+import { PlayerBar } from '@/components/player/PlayerBar';
+import { STATUSES, type GameStatus } from '@/lib/config';
+import { GAMES, type Game } from '@/lib/games';
+import { getSupabaseServer } from '@/lib/supabase/server';
+
+// Status changes in the dashboard show up on the next page load.
+export const dynamic = 'force-dynamic';
+
+async function loadStatuses(): Promise<Record<string, GameStatus>> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return {};
+  const sb = await getSupabaseServer();
+  const { data, error } = await sb.from('games').select('slug, status');
+  if (error) { console.warn('[playtest] could not load statuses', error.message); return {}; }
+  return Object.fromEntries((data ?? []).map((g) => [g.slug, g.status as GameStatus]));
+}
+
+function GameCard({ game }: { game: Game }) {
+  return (
+    <li className="card">
+      <h3>{game.title}</h3>
+      <span className="author">by {game.author}</span>
+      <span className="category">{game.category}</span>
+      <p>{game.description}</p>
+      {game.notes && <p className="notes"><strong>Notes:</strong> {game.notes}</p>}
+      <Link className="play" href={`/play/${game.slug}`}>Play</Link>
+    </li>
+  );
+}
+
+export default async function Home() {
+  const status = await loadStatuses();
+  return (
+    <main className="list">
+      <h1>Prototype List</h1>
+      <PlayerBar />
+      {STATUSES.map((s) => {
+        const games = GAMES.filter((g) => (status[g.slug] ?? 'testing') === s.key);
+        return (
+          <section key={s.key} className={`stage ${s.key}`} aria-labelledby={`stage-${s.key}`}>
+            <h2 className="stage-title" id={`stage-${s.key}`}>{s.label} <span className="count">{games.length}</span></h2>
+            <p className="stage-blurb">{s.blurb}</p>
+            {games.length
+              ? <ul className="cards">{games.map((g) => <GameCard key={g.slug} game={g} />)}</ul>
+              : <p className="empty">No games here yet.</p>}
+          </section>
+        );
+      })}
+    </main>
+  );
+}
