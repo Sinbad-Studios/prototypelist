@@ -63,3 +63,12 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .stars { color: var(--star); letter-spacing: 1px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+.admin a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items: center; }
+.admin a.btn.primary { color: var(--accent-fg); }
+.admin .okmsg { color: var(--muted); font-size: 13px; min-height: 1.2em; margin: 8px 0 0; }
+.admin .adduser { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.admin .adduser label { flex: 1 1 220px; }
+.admin .opt { color: var(--muted); font-weight: 400; }
+.admin .foot { margin: 14px 0 0; }
+.flag.me { background: var(--line); color: var(--fg); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

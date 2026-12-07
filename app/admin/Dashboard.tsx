@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { STATUSES, type GameStatus } from '@/lib/config';
@@ -93,6 +94,8 @@ export function Dashboard({ data }: { data: DashboardData }) {
         <h1>Playtest dashboard</h1>
         <span className="who">{data.email}</span>
         <button className="btn" type="button" onClick={() => router.refresh()}>Refresh</button>
+        <Link className="btn" href="/admin/users">Admins</Link>
+        <Link className="btn" href="/admin/password">Change password</Link>
         <form action={signOut}><button className="btn" type="submit">Sign out</button></form>
       </header>
 

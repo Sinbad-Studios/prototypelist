@@ -46,14 +46,24 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase.
    set raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'
    where email = 'you@example.com';
    ```
-   The role is stored in `app_metadata`, which only SQL or a service key can change, so players can't make themselves admins. It takes effect the next time that user signs in.
-4. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
-5. Run `npm install` and then `npm run dev`.
+   The role is stored in `app_metadata`, which only SQL or a service key can change, so players can't make themselves admins. It takes effect the next time that user signs in. You only need SQL for the first admin. After that, add the rest at `/admin/users`.
+4. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. To manage admins from `/admin/users`, also set `SUPABASE_SECRET_KEY` (**Project Settings → API Keys → Secret keys**). It is used only on the server. Never give it a `NEXT_PUBLIC_` name.
+5. Under **Authentication → URL Configuration → Redirect URLs**, add `http://localhost:3001/**` and your deployed domain followed by `/**`. Without these, password-reset links won't come back to the app.
+6. Run `npm install` and then `npm run dev`.
+
+### Admin accounts and passwords
+
+- **Add an admin** at `/admin/users`. Enter an email, and optionally a temporary password.
+  - If the email already has an account, that account is promoted to admin. Otherwise a new account is created.
+  - Without a temporary password, the new admin sets their own with **Forgot password?**
+- **Remove** takes the admin role away but keeps the account. The change takes effect when their session refreshes, within about an hour. You can't remove yourself.
+- **Forgot password?** on `/admin/login` emails a reset link. The link opens `/auth/confirm`, which signs the user in, and then `/admin/password`, where they set a new password. Signed-in admins can also change their password from the dashboard.
+- Supabase's built-in email only delivers to members of your Supabase organization, and only a few messages an hour. To send reset emails to anyone else, set up custom SMTP under **Authentication → Emails**. Until then, use a temporary password when adding admins.
 
 ### Deploy (Vercel)
 
 1. Import the repo in Vercel. It detects Next.js automatically.
-2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_PRIVACY_CONTACT` as environment variables.
+2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_PRIVACY_CONTACT` and `SUPABASE_SECRET_KEY` as environment variables.
 3. Under **Authentication → URL Configuration** in Supabase, set the Site URL to the Vercel domain.
 
 ### Adding a game

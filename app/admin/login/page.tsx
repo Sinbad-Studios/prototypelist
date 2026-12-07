@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
@@ -32,6 +33,7 @@ export default function AdminLogin() {
           <p className="error" role="alert">{error}</p>
           <button className="btn primary" type="submit" disabled={busy}>Sign in</button>
         </form>
+        <p className="sub foot"><Link href="/admin/forgot">Forgot password?</Link></p>
       </div>
     </main>
   );
