@@ -196,6 +196,15 @@ export const GAMES: Game[] = [
     "src": "/games/floor-boss/index.html",
     "external": false
   },
+  {
+    "slug": "parapo",
+    "title": "Para Po! • Jeepney Tycoon",
+    "author": "mikerenevo",
+    "category": "Management Sim",
+    "description": "Time your taps to pick up jeepney passengers and earn tips. Spend fares on upgrades, hire a conductor, and unlock routes around the Philippines. Open a franchise to earn more on future trips.",
+    "src": "/games/parapo/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES,
 ];
 

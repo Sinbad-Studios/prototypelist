@@ -329,6 +329,18 @@ ICONS['arrow-puzzle'] = (('#56d0f5', '#3a4fd9'), f'''
 <path d="M76 54 L92 46" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>
 <path d="M90 40 L96 44 L90 52Z" fill="#ffd23f"/>''')
 
+ICONS['parapo'] = (('#55c5ed', '#5270a3'), f'''
+<path d="M25 53 V33 Q25 28 32 28 H66 Q74 28 76 36 L81 52Z" fill="#ffe6a1" {S}/>
+<path d="M30 36 H42 V49 H30Z M47 36 H59 V49 H47Z M64 36 H72 L76 49 H64Z" fill="#486785" {S}/>
+<path d="M16 48 H77 Q85 48 87 57 L90 69 Q90 75 84 75 H17 Q12 75 12 70 V54 Q12 48 16 48Z" fill="#ffb444" {S}/>
+<path d="M14 60 H87 V67 H14Z" fill="#ff637f"/>
+<circle cx="30" cy="74" r="10" fill="#39435f" {S}/>
+<circle cx="73" cy="74" r="10" fill="#39435f" {S}/>
+<circle cx="30" cy="74" r="4" fill="#d7ebff"/>
+<circle cx="73" cy="74" r="4" fill="#d7ebff"/>
+<circle cx="84" cy="56" r="4" fill="#fff5d8" {S}/>
+<path d="M42 56 H64" stroke="#fff5d8" stroke-width="3" stroke-linecap="round"/>''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'
