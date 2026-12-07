@@ -18,7 +18,7 @@
 | 14 | Mutiny | jameroluke | Match-3 | Slide rows and columns to match tiles, bank abilities to clear obstacles, and collect DNA to mutate as you outrun lab security. Spend credits between runs on permanent upgrades. | | [Play](https://sinbad-studios.github.io/prototypelist/mutiny/) |
 | 15 | Tide Pop | Sindubadu | Match-3 | A reef match-3 adventure. Swap pieces to line up three or more, break through sand, nets and barnacle rocks, and meet each level's goals before your moves run out. Use beach boosters like the Shovel, Rake and Water Gun, and earn stars as you travel the reef map through five worlds. | | [Play](https://sinbad-studios.github.io/prototypelist/tidepop/) |
 | 16 | Petal Patch | wnoveno | Sort Puzzle | A cozy flower-garden take on Hex Heist. Drag pots of petals onto a hex garden bed, bloom stacks of ten, and call garden friends like Bee, Hedgehog, Rain Cloud and Butterfly for help. Pull weeds, tame brambles and thaw frost to bring each bed into full bloom. | Same engine as Hex Heist, re-themed for the cozy-puzzle and decor audience, so the two skins can be compared in CPI tests. The meta swaps raids for garden decorating and friendly garden visits (water a friend's plants and leave gifts; nothing is stolen). Revenue from continues, decor bundles, a Bloom Pass season pass and rewarded ads. | [Play](https://sinbad-studios.github.io/prototypelist/petalpatch/) |
-| 17 | Jelly Jam | | Merge Puzzle | Drag to aim and release jelly monsters. Merge jellies of the same type and level, chain combos, and use Swap, Blast, and Freeze to keep descending waves above the danger line. | | [Game file](public/games/jellyjam/index.html) |
+| 17 | Jelly Jam | mikerenevo | Merge Puzzle | Drag to aim and release jelly monsters. Merge jellies of the same type and level, chain combos, and use Swap, Blast, and Freeze to keep descending waves above the danger line. | | `/play/jellyjam` on the playtest site |
 
 ## Playtest backend
 
@@ -38,7 +38,7 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase.
 
 ### Setup
 
-1. In the Supabase dashboard, open **SQL Editor** and run `supabase/migrations/20261206000000_playtest_backend.sql`.
+1. In the Supabase dashboard, open **SQL Editor** and apply the files in `supabase/migrations/` in filename order.
 2. Turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**. Turning on CAPTCHA protection on the same page is recommended, to block spam sign-ups.
 3. Create an admin user under **Authentication → Users → Add user**, with email and password. Then give that user the admin role in the SQL Editor:
    ```sql

@@ -162,6 +162,15 @@ export const GAMES: Game[] = [
     "notes": "Same engine as Hex Heist, re-themed for the cozy-puzzle and decor audience, so the two skins can be compared in CPI tests. The meta swaps raids for garden decorating and friendly garden visits (water a friend's plants and leave gifts; nothing is stolen). Revenue from continues, decor bundles, a Bloom Pass season pass and rewarded ads.",
     "src": "/games/petalpatch/index.html",
     "external": false
+  },
+  {
+    "slug": "jellyjam",
+    "title": "Jelly Jam",
+    "author": "mikerenevo",
+    "category": "Merge Puzzle",
+    "description": "Drag to aim and release jelly monsters. Merge jellies of the same type and level, chain combos, and use Swap, Blast, and Freeze to keep descending waves above the danger line.",
+    "src": "/games/jellyjam/index.html",
+    "external": false
   }
 ];
 
