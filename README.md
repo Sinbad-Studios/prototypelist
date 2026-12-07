@@ -22,14 +22,23 @@
 
 ## Playtest backend
 
-The site is a Next.js app (deploy on Vercel) backed by Supabase.
+The site is a Next.js app (deploy on Vercel) backed by Supabase. One deployment serves two hosts, and `proxy.ts` tells them apart by hostname:
 
-- `/` is the prototype list. Sticky tabs at the top switch between **Testing & approval**, **Pre-approved**, **Approved, moving forward** and **Shelved**, and a link at the top goes to `/admin`. First-time visitors register (name, email, phone, age, gender, country and privacy consent) before they play.
-- `/play/<slug>` runs a game in a frame and tracks it:
-  - time played per session (only while the tab is visible and the player is active)
-  - number of sessions
-  - the furthest level reached in each session
-  - after 5 minutes of play, a 1–5 star rating with suggestions
+- **Internal site** (any host other than `PUBLIC_HOST`): for the team.
+  - `/` lists every game in sticky tabs: **Testing & approval**, **Pre-approved**, **Approved, moving forward** and **Shelved**. A link at the top goes to `/admin`.
+  - `/play/<slug>` runs the game in a frame. Nothing is tracked and there's no registration or rating.
+- **Public site** (`PUBLIC_HOST`): where player feedback happens.
+  - `/` shows **Testing**, **Pre-approved** and **Approved** games in one grid, with no tabs or status labels. First-time visitors register (name, email, optional phone, age, gender and privacy consent) before they play. Country is taken from Vercel's IP geolocation header, not asked.
+  - `/play/<slug>` runs the game in a frame and tracks it. Shelved games return 404.
+    - time played per session (only while the tab is visible and the player is active)
+    - number of sessions
+    - the furthest level reached in each session
+    - after 3 minutes of play (`RATING_AFTER_SECONDS`), a 1–5 star rating with suggestions
+  - `/admin` and `/auth/*` return 404.
+  - These pages live in `app/pub/`. The proxy rewrites to them, and `/pub/*` is never reachable directly.
+- Which statuses are public is set by `PUBLIC_STATUSES` in `lib/site.ts`.
+- Each host has its own cookies, so team members on the internal site never become players.
+
 - `/admin` is the private dashboard:
   - unique players (people with at least one session, counted by email) and registered players
   - games ranked by performance
@@ -50,8 +59,20 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase.
    ```
    The role is stored in `app_metadata`, which only SQL or a service key can change, so players can't make themselves admins. It takes effect the next time that user signs in. You only need SQL for the first admin. After that, add the rest at `/admin/users`.
 4. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. To manage admins from `/admin/users`, also set `SUPABASE_SECRET_KEY` (**Project Settings → API Keys → Secret keys**). It is used only on the server. Never give it a `NEXT_PUBLIC_` name.
-5. Under **Authentication → URL Configuration → Redirect URLs**, add `http://localhost:3001/**` and your deployed domain followed by `/**`. Without these, password-reset links won't come back to the app.
+5. Under **Authentication → URL Configuration → Redirect URLs**, add `http://localhost:3001/**` and your internal domain followed by `/**`. Without these, password-reset links won't come back to the app.
 6. Run `npm install` and then `npm run dev`.
+
+### Internal and public sites locally
+
+One dev server serves both. Only the hostname differs.
+
+1. In `.env.local`, set `PUBLIC_HOST=play.localhost` and `NEXT_PUBLIC_PUBLIC_ORIGIN=http://play.localhost:3001`.
+2. Run `npm run dev`, then open:
+   - `http://localhost:3001` for the internal site
+   - `http://play.localhost:3001` for the public site
+3. Chrome and Firefox resolve `*.localhost` on their own. If another browser or tool doesn't, add `127.0.0.1 play.localhost` to `/etc/hosts`.
+
+You'll be a separate anonymous player on each host, and admin sign-in only works on `localhost`. With `PUBLIC_HOST` unset, every host is the internal site.
 
 ### Admin accounts and passwords
 
@@ -65,8 +86,11 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase.
 ### Deploy (Vercel)
 
 1. Import the repo in Vercel. It detects Next.js automatically.
-2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_PRIVACY_CONTACT` and `SUPABASE_SECRET_KEY` as environment variables.
-3. Under **Authentication → URL Configuration** in Supabase, set the Site URL to the Vercel domain.
+2. Add both domains to the project under **Settings → Domains**: the internal one and the public one.
+3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_PRIVACY_CONTACT` and `SUPABASE_SECRET_KEY` as environment variables. Also add:
+   - `PUBLIC_HOST`: the public hostname, e.g. `play.example.com`
+   - `NEXT_PUBLIC_PUBLIC_ORIGIN`: e.g. `https://play.example.com`, linked from the internal list
+4. Under **Authentication → URL Configuration** in Supabase, set the Site URL to the internal domain.
 
 ### Adding a game
 

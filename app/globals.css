@@ -111,3 +111,8 @@ dialog.modal .lede { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 .play-shell header a:hover { color: #ecebe7; }
 .play-shell iframe { border: 0; width: 100%; height: 100%; display: block; background: #000; }
 .play-shell .msg { display: grid; place-items: center; color: #9b978e; padding: 24px; text-align: center; }
+
+/* Internal preview host */
+.internal-note { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+.internal-note a { color: inherit; }
+.play-shell header .preview-tag { margin-left: auto; color: #9b978e; font-size: 12px; }
