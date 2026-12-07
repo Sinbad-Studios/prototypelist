@@ -86,10 +86,57 @@ table.sim td,table.sim th{padding:4px 6px;border-bottom:1px solid var(--line);te
 .moves b{font-family:'Fredoka';font-weight:700;font-size:24px;display:block}
 .moves span{font-size:8.5px;font-weight:800;letter-spacing:.08em}
 .moves.low{background:var(--rose);box-shadow:0 0 0 2px var(--rose), var(--soft);animation:pulse .8s infinite}
-.objs{display:flex;gap:6px;padding:4px 12px;flex-wrap:wrap}
-.obj{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-weight:800;font-size:13px}
-.obj .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--linen)}
-.obj.done{border-color:var(--sage);color:#3e6b47;background:#f1f8f0}
+.objs{display:flex;align-items:stretch;gap:8px;margin:4px 12px 2px;padding:7px;background:#fff;
+  border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 2px var(--rose),var(--soft)}
+.objs-tag{writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Fredoka',sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em;
+  background:var(--rose);color:#fff;border-radius:10px;padding:6px 3px;text-align:center}
+.objs-list{flex:1;display:flex;gap:6px;min-width:0}
+.obj>div{min-width:0}
+.objs-list.n3 .ol{display:none}
+.objs-list.n3 .obj{column-gap:5px;padding:6px}
+.objs-list.n3 .ic{width:26px;height:26px;font-size:14px}
+.obj{flex:1;min-width:0;position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:7px;row-gap:5px;align-items:center;
+  background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 8px}
+.obj .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#fff;box-shadow:0 0 0 2px var(--line)}
+.obj .ol{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--plum);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obj .ov{font-family:'Fredoka',sans-serif;font-weight:700;font-size:21px;line-height:1.05;white-space:nowrap}
+.obj .ov small{font-size:12px;opacity:.5}
+.obj .obar{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.obj .obar i{display:block;height:100%;width:0;background:var(--rose);border-radius:4px;transition:width .35s ease-out}
+.obj .chk{position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--sage);color:#fff;
+  border:2px solid #fff;font-weight:800;font-size:12px;display:none;place-items:center}
+.obj.done{background:#f1f8f0;border-color:var(--sage2)}
+.obj.done .obar i{background:var(--sage)} .obj.done .ov{color:#3e6b47} .obj.done .chk{display:grid}
+.obj.bump{animation:bump .45s ease-out}
+@keyframes bump{35%{transform:scale(1.1)}}
+/* bed-start goal card */
+.gstart .step{font-size:11px;font-weight:800;letter-spacing:.2em;opacity:.55;text-transform:uppercase}
+.glist{display:flex;flex-direction:column;gap:8px;margin:12px 0 6px}
+.grow{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px 12px;
+  font-weight:800;font-size:18px;text-align:left;box-shadow:var(--soft)}
+.grow .ic{width:40px;height:40px;flex:none;border-radius:50%;background:var(--linen);display:grid;place-items:center;font-size:21px}
+/* tutorial */
+.vault.start{border-color:var(--rose);animation:startglow .9s ease-in-out infinite alternate}
+.vault.start .goal::before{content:'START HERE · ';color:var(--rose);font-weight:800}
+@keyframes startglow{from{box-shadow:var(--soft)}to{box-shadow:var(--soft),0 0 18px 3px var(--blush)}}
+#tutDim{position:absolute;inset:0;background:rgba(74,42,63,.55);z-index:20}
+.tut-spot{position:relative;z-index:21;animation:spot 1s ease-in-out infinite alternate}
+@keyframes spot{from{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--sun)}to{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--sun),0 0 28px 10px rgba(242,182,50,.6)}}
+#crewbar.tut-spot{border-radius:20px;background:var(--paper)}
+#coach{position:absolute;left:12px;right:12px;z-index:22;background:var(--paper);color:var(--ink);border:3px solid #fff;border-radius:22px;
+  box-shadow:0 6px 0 rgba(74,42,63,.18),0 16px 30px rgba(74,42,63,.22);padding:12px 14px;font-size:14.5px;line-height:1.45}
+#coach .ct{font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;color:var(--plum);margin-bottom:2px}
+#coach p{margin:4px 0}
+#coach>.skip{float:right;margin:0 -4px 0 8px}
+#coach .cb{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+#coach .skip{background:none;border:none;padding:4px;opacity:.6;text-decoration:underline;cursor:pointer;font-size:12px;font-weight:700}
+#coach.up::before,#coach.down::before{content:'';position:absolute;left:var(--ax,50%);width:16px;height:16px;background:var(--paper);
+  border:3px solid #fff;transform:translateX(-50%) rotate(45deg)}
+#coach.up::before{top:-11px;border-right:none;border-bottom:none}
+#coach.down::before{bottom:-11px;border-left:none;border-top:none}
+.tut-ring{fill:none;stroke:var(--sun);stroke-width:4;animation:tutring .8s ease-in-out infinite alternate}
+.tut-ring.soft{stroke:#fff;stroke-dasharray:6 5;stroke-width:2.5}
+@keyframes tutring{to{stroke-opacity:.35;stroke-width:7}}
 .board-wrap{flex:1;min-height:0;position:relative}
 svg#board{width:100%;height:100%;display:block;touch-action:none;user-select:none}
 .crewbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px 14px}
@@ -113,12 +160,14 @@ svg#board{width:100%;height:100%;display:block;touch-action:none;user-select:non
 #toast.show{opacity:1}
 
 /* svg */
-.cell{fill:#efe3cf;stroke:#dccaa9;stroke-width:1.5}
+/* ground: cells are soft planting spots in one continuous soil bed */
+.cell{fill:transparent;stroke:none}
 .cell.hole{display:none}
-.cell.hover{fill:#d5ead2;stroke:var(--sage);stroke-width:3}
-.cell.lasered{fill:#e3eef8;stroke:#b9d4ec}
-.cell.tgt{stroke:var(--rose);stroke-width:2;stroke-dasharray:4 3}
-.cell.tgtrow{fill:#fbe0e5}
+.cell.hover{fill:rgba(213,234,210,.55);stroke:var(--sage);stroke-width:3}
+.cell.lasered{fill:rgba(220,238,252,.6);stroke:rgba(140,198,240,.5)}
+.cell.tgt{stroke:var(--rose);stroke-width:2;stroke-dasharray:4 3;stroke-opacity:.6}
+.cell.tgtrow{fill:rgba(251,224,229,.6)}
+.cnt2{font-family:'Fredoka',sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .beam{stroke:#a9dbff;stroke-width:6;stroke-linecap:round;opacity:.8;filter:drop-shadow(0 0 5px #cdeaff);animation:shimmer 1.4s ease-in-out infinite alternate}
 @keyframes shimmer{to{opacity:.45}}
 .cnt{fill:#fff;font-family:'Fredoka',sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(74,42,63,.4);stroke-width:3px;pointer-events:none}
@@ -201,13 +250,28 @@ svg#board{width:100%;height:100%;display:block;touch-action:none;user-select:non
     <div class="board-wrap">
       <div id="banner" class="hidden"><span id="bannerTxt"></span><button id="bannerX">Cancel</button></div>
       <svg id="board" viewBox="0 0 400 590">
+        <defs>
+          <pattern id="soil" width="46" height="40" patternUnits="userSpaceOnUse">
+            <rect width="46" height="40" fill="#a97b57"/>
+            <circle cx="6" cy="7" r="2.2" fill="#8e6342"/><circle cx="29" cy="4" r="1.5" fill="#c1946d"/>
+            <circle cx="40" cy="18" r="2.4" fill="#93694a"/><circle cx="17" cy="22" r="1.4" fill="#c69a72"/>
+            <circle cx="9" cy="33" r="1.8" fill="#c1946d"/><circle cx="33" cy="32" r="1.6" fill="#8e6342"/>
+            <ellipse cx="24" cy="13" rx="3" ry="1.6" fill="#b88b64"/>
+          </pattern>
+          <radialGradient id="spot" cx="50%" cy="45%" r="55%">
+            <stop offset="0" stop-color="#7a5236" stop-opacity=".42"/><stop offset=".75" stop-color="#7a5236" stop-opacity=".16"/><stop offset="1" stop-color="#7a5236" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
         <g id="gBoard"></g>
         <g id="gTray"></g>
+        <g id="gTut" style="pointer-events:none"></g>
         <g id="gFx"></g>
         <g id="gGhost" style="pointer-events:none"></g>
       </svg>
     </div>
     <div class="crewbar" id="crewbar"></div>
+    <div id="tutDim" class="hidden"></div>
+    <div id="coach" class="hidden"></div>
   </section>
 
   <div id="toast"></div>
@@ -541,8 +605,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = 'petalpatch.proto.v1';
 const STARTER = [0, 1, 2, 3];
 
-const defaults = () => ({ gems: 30, cash: 0, unlocked: 1, stars: [], squad: STARTER.slice(), cfg: { clearAt: 10, charge: 20 } });
+const defaults = () => ({ gems: 30, cash: 0, unlocked: 1, stars: [], squad: STARTER.slice(), cfg: { clearAt: 10, charge: 20 }, tut: false });
 let store = (() => { try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return defaults(); } })();
+if (store.unlocked > 1) store.tut = true; // players who already finished bed 1 skip the tutorial
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 
 function toast(msg, ms = 1600) {
@@ -552,18 +617,19 @@ function toast(msg, ms = 1600) {
 
 /* ---------------- HUB ---------------- */
 const OBJ_META = {
-  tiles: { ic:'🌷', label:n => `pick ${n} petals` },
-  gold:  { ic:'🌼', label:n => `gather ${n} golden blooms` },
-  locks: { ic:'🌿', label:n => `pull ${n} weeds` },
-  safes: { ic:'🥀', label:n => `tame ${n} bramble${n > 1 ? 's' : ''}` },
+  tiles: { ic:'🌷', short:'Pick petals',   label:n => `pick ${n} petals` },
+  gold:  { ic:'🌼', short:'Golden blooms', label:n => `gather ${n} golden blooms` },
+  locks: { ic:'🌿', short:'Pull weeds',    label:n => `pull ${n} weeds` },
+  safes: { ic:'🥀', short:'Tame brambles', label:n => `tame ${n} bramble${n > 1 ? 's' : ''}` },
 };
+const cap = s => s[0].toUpperCase() + s.slice(1);
 const starRow = (n, tot = 3) => '🌸'.repeat(n) + `<span style="opacity:.25;filter:grayscale(1)">${'🌸'.repeat(tot - n)}</span>`;
 function renderHub() {
   $('#cash').textContent = store.cash; $('#gems').textContent = store.gems;
   $('#vaults').innerHTML = E.LEVELS.map((L, i) => {
     const locked = i >= store.unlocked, st = store.stars[i] || 0;
     const goal = Object.entries(L.obj).map(([k, n]) => OBJ_META[k].label(n)).join(' · ');
-    return `<button class="vault ${locked ? 'locked' : ''} ${L.boss ? 'boss' : ''}" data-li="${i}">
+    return `<button class="vault ${locked ? 'locked' : ''} ${L.boss ? 'boss' : ''} ${i === 0 && !store.tut ? 'start' : ''}" data-li="${i}">
       <div class="num">${L.boss ? '🏆' : i + 1}</div>
       <div class="meta"><div class="nm">${L.name}${L.boss ? ' <small style="color:var(--rose)">SHOW</small>' : ''}</div>
       <div class="goal">${goal} · ${L.moves} waterings · ${L.colors} colors</div></div>
@@ -635,7 +701,7 @@ const cellXY = i => { const c = i % 5, r = Math.floor(i / 5); return [PADX + HW 
 const hexPts = (x, y, r) => [-90, -30, 30, 90, 150, 210].map(a => { const t = a * Math.PI / 180; return `${(x + r * Math.cos(t)).toFixed(1)},${(y + r * Math.sin(t)).toFixed(1)}`; }).join(' ');
 const crewOf = slot => E.CREW[S.squad[slot]];
 
-// a simple flower: n petals around a centre. Petal count differs per color so tiles read without hue.
+// a simple flower: n petals around a centre (badges and small decorations).
 function flower(x, y, r, n, fill, center = 'none', op = 1) {
   let h = `<g opacity="${op}">`;
   for (let k = 0; k < n; k++) {
@@ -646,39 +712,76 @@ function flower(x, y, r, n, fill, center = 'none', op = 1) {
   return h + '</g>';
 }
 
+// Every tile is a six-petal flower. Each color also gets its own petal shape,
+// so colors stay readable without relying on hue.
+const PETAL = {
+  hacker:      { shape:'round', w:.46 }, // Bee: wide round petals
+  muscle:      { shape:'point', w:.46 }, // Hedgehog: pointed petals
+  driver:      { shape:'notch', w:.48 }, // Rain Cloud: notched petals
+  safecracker: { shape:'round', w:.30 }, // Butterfly: slim round petals
+  lookout:     { shape:'point', w:.30 }, // Hummingbird: slim pointed petals
+};
+// One petal pointing up from the origin, as cubic segments: [c1, c2, end] in (width, length) units.
+const PETAL_SEGS = {
+  round: [[[-1, -.25], [-1, -1.02], [0, -1]], [[1, -1.02], [1, -.25], [0, 0]]],
+  point: [[[-1, -.35], [-.55, -.78], [0, -1]], [[.55, -.78], [1, -.35], [0, 0]]],
+  notch: [[[-1, -.3], [-1.05, -1], [-.38, -1]], [[-.16, -1], [0, -.92], [0, -.84]], [[0, -.92], [.16, -1], [.38, -1]], [[1.05, -1], [1, -.3], [0, 0]]],
+};
+function petalsPath(x, y, r, id, rot = 0, scale = 1) {
+  const P = PETAL[id] || PETAL.hacker, W = r * P.w * scale, Lg = r * scale, segs = PETAL_SEGS[P.shape];
+  let d = '';
+  for (let k = 0; k < 6; k++) {
+    const a = (k * 60 + rot) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const pt = ([u, v]) => { const px = u * W, py = v * Lg; return `${(x + px * ca - py * sa).toFixed(1)} ${(y + px * sa + py * ca).toFixed(1)}`; };
+    d += `M${x.toFixed(1)} ${y.toFixed(1)}` + segs.map(sg => `C${sg.map(pt).join(' ')}`).join('') + 'Z';
+  }
+  return d;
+}
 function stackSVG(st, x, y, s = 1) {
   let h = ''; const r = 31 * s, th = TH * s;
   st.forEach((t, k) => {
-    const yy = y - k * th, c = crewOf(t.c);
-    h += `<polygon points="${hexPts(x, yy + 3 * s, r)}" fill="${c.dark}"/>`;
-    h += `<polygon points="${hexPts(x, yy, r)}" fill="${c.color}" stroke="${t.g ? '#fff3b0' : c.dark}" stroke-width="${(t.g ? 3 : 1) * s}"/>`;
+    const yy = y - k * th, c = crewOf(t.c), rot = (k & 1) * 30;
+    h += `<path d="${petalsPath(x, yy + 3 * s, r, c.id, rot)}" fill="${c.dark}"/>`;
+    h += `<path d="${petalsPath(x, yy, r, c.id, rot)}" fill="${c.color}" stroke="${t.g ? '#fff3b0' : c.dark}" stroke-width="${(t.g ? 2.6 : .8) * s}" stroke-linejoin="round"/>`;
   });
   if (st.length) {
-    const yy = y - (st.length - 1) * th, tp = st[st.length - 1], c = crewOf(tp.c);
-    h += flower(x, yy, 25 * s, c.petals, 'rgba(255,255,255,.38)');
-    h += `<text class="cnt" x="${x}" y="${yy}" font-size="${17 * s}">${E.topRun(st)}</text>`;
-    if (tp.g) h += `<circle cx="${x + 16 * s}" cy="${yy - 14 * s}" r="${8 * s}" fill="#fff" stroke="#e0a400" stroke-width="1.5"/>` + flower(x + 16 * s, yy - 14 * s, 7.5 * s, 5, '#f2b632', '#e2607a');
+    const k = st.length - 1, yy = y - k * th, tp = st[k], c = crewOf(tp.c), rot = (k & 1) * 30;
+    h += `<path d="${petalsPath(x, yy, r, c.id, rot, .62)}" fill="rgba(255,255,255,.28)"/>`;
+    h += `<circle cx="${x}" cy="${yy}" r="${(r * .38).toFixed(1)}" fill="#fff8e8" stroke="${c.dark}" stroke-width="${1.5 * s}"/>`;
+    h += `<text class="cnt2" x="${x}" y="${yy + .5 * s}" font-size="${16 * s}" fill="${c.dark}">${E.topRun(st)}</text>`;
+    if (tp.g) h += `<circle cx="${x + 17 * s}" cy="${yy - 15 * s}" r="${8 * s}" fill="#fff" stroke="#e0a400" stroke-width="1.5"/>` + flower(x + 17 * s, yy - 15 * s, 7.5 * s, 5, '#f2b632', '#e2607a');
   }
   return h;
 }
+// Blockers sit in the soil like everything else: no hex tiles.
 function blockerSVG(b, x, y) {
-  if (b.t === 'lock') return `<polygon points="${hexPts(x, y + 3, 31)}" fill="#9a7a55"/><polygon points="${hexPts(x, y, 31)}" fill="#c8a77c" stroke="#9a7a55" stroke-width="2"/>
-    <ellipse cx="${x}" cy="${y + 9}" rx="16" ry="5" fill="#8b6a46"/>
+  if (b.t === 'lock') return `<ellipse cx="${x}" cy="${y + 8}" rx="25" ry="13" fill="#7c5335"/><ellipse cx="${x}" cy="${y + 5}" rx="23" ry="11" fill="#946546"/>
     <path d="M${x} ${y + 9} C${x - 4} ${y - 4} ${x - 16} ${y - 8} ${x - 18} ${y - 14} C${x - 9} ${y - 12} ${x - 4} ${y - 6} ${x} ${y + 2}
       C${x + 2} ${y - 10} ${x - 2} ${y - 18} ${x + 1} ${y - 22} C${x + 6} ${y - 14} ${x + 4} ${y - 6} ${x + 2} ${y + 3}
       C${x + 6} ${y - 5} ${x + 13} ${y - 10} ${x + 19} ${y - 11} C${x + 14} ${y - 4} ${x + 8} ${y + 1} ${x + 3} ${y + 9} Z" fill="#5f9a4a" stroke="#3d6b2f" stroke-width="1.5"/>`;
   if (b.t === 'safe') {
-    let pips = ''; for (let k = 0; k < b.max; k++) pips += `<ellipse cx="${x - 10 + k * 10}" cy="${y + 20}" rx="4.5" ry="3" fill="${k < b.hp ? '#5f9a4a' : '#c8a77c'}" stroke="#3d4f2c" stroke-width="1"/>`;
-    return `<polygon points="${hexPts(x, y + 3, 31)}" fill="#3d4f2c"/><polygon points="${hexPts(x, y, 31)}" fill="#6b7f4a" stroke="#3d4f2c" stroke-width="2"/>
+    let pips = ''; for (let k = 0; k < b.max; k++) pips += `<ellipse cx="${x - 10 + k * 10}" cy="${y + 21}" rx="4.5" ry="3" fill="${k < b.hp ? '#5f9a4a' : '#d9c3a5'}" stroke="#3d4f2c" stroke-width="1"/>`;
+    return `<ellipse cx="${x}" cy="${y + 6}" rx="29" ry="20" fill="#3d4f2c"/><ellipse cx="${x}" cy="${y + 2}" rx="28" ry="19" fill="#6b7f4a"/>
+      ${[[-14, -6], [12, -8], [-4, 8], [16, 6], [-18, 6]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="7" fill="#7d9358"/>`).join('')}
       <path d="M${x - 18} ${y + 6} C${x - 10} ${y - 22} ${x + 4} ${y + 8} ${x + 16} ${y - 14} M${x - 16} ${y - 12} C${x - 4} ${y + 6} ${x + 8} ${y - 20} ${x + 18} ${y + 4}" fill="none" stroke="#7a3f3a" stroke-width="4" stroke-linecap="round"/>
       ${[[-11, -5], [2, -3], [11, -8], [-4, 2], [7, 4]].map(([dx, dy]) => `<path d="M${x + dx} ${y + dy} l3 -5 l2 5z" fill="#4a2a2a"/>`).join('')}
       ${flower(x - 1, y - 6, 7, 5, '#f4c7cf', '#f2b632')}${pips}`;
   }
-  if (b.t === 'laser') return `<polygon points="${hexPts(x, y, 31)}" fill="#dceefc" stroke="#8cc6f0" stroke-width="2"/>
+  if (b.t === 'laser') return `<circle cx="${x}" cy="${y}" r="27" fill="#e8f4fd" fill-opacity=".9" stroke="#8cc6f0" stroke-width="2"/>
     <g stroke="#5aa7e0" stroke-width="2.5" stroke-linecap="round">${[0, 60, 120].map(a => `<line x1="${x}" y1="${y - 15}" x2="${x}" y2="${y + 15}" transform="rotate(${a} ${x} ${y})"/>`).join('')}
     ${[0, 60, 120, 180, 240, 300].map(a => `<path d="M${x - 4} ${y - 10} L${x} ${y - 6} L${x + 4} ${y - 10}" fill="none" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g>
     <circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`;
   return '';
+}
+
+// The bed: a grassy rim, one continuous soil surface, and a soft dug-in spot per cell.
+function groundSVG() {
+  const live = []; for (let i = 0; i < E.N; i++) if (!S.cells[i].hole) live.push(cellXY(i));
+  const hexes = (r, attrs) => live.map(([x, y]) => `<polygon points="${hexPts(x, y, r)}" ${attrs}/>`).join('');
+  return `<g stroke-linejoin="round">${hexes(37, 'fill="#6f9e5e" stroke="#6f9e5e" stroke-width="26"')}${hexes(37, 'fill="#9cc48a" stroke="#9cc48a" stroke-width="17"')}</g>
+    <g>${hexes(37, 'fill="#8e6342" stroke="#8e6342" stroke-width="5" stroke-linejoin="round"')}</g>
+    <g transform="translate(0,-2)">${hexes(37.5, 'fill="url(#soil)"')}</g>
+    ${live.map(([x, y]) => `<ellipse cx="${x}" cy="${y + 3}" rx="25" ry="19" fill="url(#spot)"/>`).join('')}`;
 }
 
 function render() {
@@ -686,6 +789,7 @@ function render() {
   let h = '';
   const targetRow = armed && crewOf(armed.slot).id === 'hacker' && hover >= 0 ? E.rowOf(hover) : -1;
   const muscleArea = armed && crewOf(armed.slot).id === 'muscle' && hover >= 0 ? [hover, ...E.NB[hover]] : [];
+  h += groundSVG();
   for (let i = 0; i < E.N; i++) {
     const c = S.cells[i]; if (c.hole) continue;
     const [x, y] = cellXY(i);
@@ -694,7 +798,7 @@ function render() {
     if (drag && hover === i) cls += ' hover';
     if (armed) cls += ' tgt';
     if (E.rowOf(i) === targetRow || muscleArea.includes(i)) cls += ' tgtrow';
-    h += `<polygon class="${cls}" points="${hexPts(x, y, 34)}"/>`;
+    h += `<circle class="${cls}" cx="${x}" cy="${y}" r="29"/>`;
   }
   for (let i = 0; i < E.N; i++) {
     const b = S.cells[i].b; if (!b || b.t !== 'laser') continue;
@@ -710,7 +814,7 @@ function render() {
 
   let t = `<rect x="14" y="${TRAY_Y - 62}" width="372" height="100" rx="26" fill="rgba(255,255,255,.65)" stroke="#ead9c6" stroke-width="2"/>`;
   S.tray.forEach((st, k) => {
-    if (!st || (drag && drag.t === k)) { t += `<polygon points="${hexPts(TRAY_X[k], TRAY_Y, 26)}" fill="none" stroke="#ead9c6" stroke-width="2" stroke-dasharray="5 4"/>`; return; }
+    if (!st || (drag && drag.t === k)) { t += `<circle cx="${TRAY_X[k]}" cy="${TRAY_Y}" r="25" fill="none" stroke="#ead9c6" stroke-width="2" stroke-dasharray="5 4"/>`; return; }
     t += stackSVG(st, TRAY_X[k], TRAY_Y + 8, .85);
   });
   if (S.lookout) {
@@ -721,16 +825,35 @@ function render() {
 
   $('#movesN').textContent = S.moves;
   $('#moves').classList.toggle('low', S.moves <= 3);
-  $('#objs').innerHTML = Object.entries(L.obj).map(([k, n]) => {
-    const v = Math.min(S.prog[k], n);
-    return `<div class="obj ${v >= n ? 'done' : ''}"><span class="ic">${OBJ_META[k].ic}</span>${v >= n ? '✓' : v + '/' + n}</div>`;
-  }).join('');
+  updateObjs();
   $('#crewbar').innerHTML = S.squad.map((ci, s) => {
     const c = E.CREW[ci], off = s >= L.colors, p = Math.round(100 * S.meter[s] / S.cfg.charge), rd = E.ready(S, s);
     return `<button class="crew ${off ? 'off' : ''} ${rd ? 'ready' : ''} ${armed && armed.slot === s ? 'armed' : ''}" data-slot="${s}" style="--c:${c.color};--cd:${c.dark};--p:${p}%">
       <div class="ring"><div class="face">${c.glyph}</div></div><div class="nm">${c.name}</div>
       <div class="st">${off ? 'napping' : rd ? 'TAP!' : S.meter[s] + '/' + S.cfg.charge}</div></button>`;
   }).join('');
+}
+
+// Goal panel: built once per level, then updated in place so progress can animate.
+let objPrev = {};
+function buildObjs() {
+  const L = E.LEVELS[S.li];
+  $('#objs').innerHTML = `<div class="objs-tag">GOAL</div><div class="objs-list n${Object.keys(L.obj).length}">` + Object.entries(L.obj).map(([k, n]) =>
+    `<div class="obj" data-k="${k}"><span class="ic">${OBJ_META[k].ic}</span>
+      <div><div class="ol">${OBJ_META[k].short}</div><div class="ov"><b>0</b><small>/${n}</small></div></div>
+      <div class="obar"><i></i></div><span class="chk">✓</span></div>`).join('') + `</div>`;
+  objPrev = {};
+}
+function updateObjs() {
+  for (const [k, n] of Object.entries(E.LEVELS[S.li].obj)) {
+    const el = $(`#objs .obj[data-k="${k}"]`), v = Math.min(S.prog[k], n);
+    if (!el || objPrev[k] === v) continue;
+    el.querySelector('b').textContent = v;
+    el.querySelector('.obar i').style.width = `${100 * v / n}%`;
+    el.classList.toggle('done', v >= n);
+    if (objPrev[k] !== undefined && v > objPrev[k]) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+    objPrev[k] = v;
+  }
 }
 
 function petalScatter(x, y, col, n = 7) {
@@ -775,6 +898,7 @@ async function play(gen) {
 }
 
 function afterTurn() {
+  if (tut && tut.step === 'wait') { tut.step = 'goal'; return setTimeout(tutShow, 350); }
   const st = E.status(S);
   if (st === 'win') return setTimeout(winModal, 450);
   if (!st) { waitingCrew = false; return; }
@@ -793,9 +917,20 @@ function startLevel(li) {
   $('#gName').textContent = L.name; $('#gSub').textContent = L.boss ? 'Flower show' : `Bed ${li + 1}`;
   $('#gFx').innerHTML = ''; $('#gGhost').innerHTML = '';
   $('#hub').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#banner').classList.add('hidden');
-  render();
+  buildObjs();
+  tut = null;
+  if (li === 0 && !store.tut) tutStart(); else goalModal();
+  render(); tutShow();
 }
-function toHub() { closeModal(); $('#game').classList.add('hidden'); $('#hub').classList.remove('hidden'); renderHub(); }
+function toHub() { tut = null; tutShow(); closeModal(); $('#game').classList.add('hidden'); $('#hub').classList.remove('hidden'); renderHub(); }
+function goalModal() {
+  const L = E.LEVELS[S.li];
+  openModal(`<div class="gstart"><div class="step">${L.boss ? 'Flower show' : `Bed ${S.li + 1}`} · ${L.name}</div><h3>Today's garden</h3>
+    <div class="glist">${Object.entries(L.obj).map(([k, n]) => `<div class="grow"><span class="ic">${OBJ_META[k].ic}</span><span>${cap(OBJ_META[k].label(n))}</span></div>`).join('')}</div>
+    <p>with <b>${L.moves} waterings</b> 💧</p>
+    <div class="btns"><button class="btn" id="gGo">Let's grow!</button></div></div>`);
+  $('#gGo').onclick = closeModal;
+}
 $('#quit').onclick = () => { if (busy) return; confirmModal('Leave this bed?', 'Your progress on this bed will be lost.', 'Leave bed', toHub); };
 
 /* ----- input ----- */
@@ -814,18 +949,20 @@ svg.addEventListener('pointerdown', e => {
     const slot = armed.slot; armed = null; $('#banner').classList.add('hidden');
     return play(E.ability(S, slot, i));
   }
+  if (tut && tut.step !== 'drag') return;
   if (S.moves <= 0) return toast('No water left');
   for (let k = 0; k < 3; k++) {
     if (!S.tray[k]) continue;
     if (Math.abs(p.x - TRAY_X[k]) < 50 && p.y > TRAY_Y - 70 && p.y < TRAY_Y + 45) {
-      drag = { t: k }; svg.setPointerCapture(e.pointerId); moveDrag(p); return;
+      if (tut && k !== tut.tray) return toast('Try the glowing pot first');
+      drag = { t: k }; svg.setPointerCapture(e.pointerId); moveDrag(p); tutDrawBoard(); return;
     }
   }
 });
 function moveDrag(p) {
   const gx = p.x, gy = p.y - 46;
   const i = cellAt(gx, gy);
-  hover = i >= 0 && E.placeable(S, i) ? i : -1;
+  hover = i >= 0 && E.placeable(S, i) && (!tut || i === tut.cell) ? i : -1;
   render();
   $('#gGhost').innerHTML = `<g opacity=".92">${stackSVG(S.tray[drag.t], gx, gy, 1)}</g>`;
 }
@@ -837,13 +974,14 @@ svg.addEventListener('pointermove', e => {
 function endDrag() {
   if (!drag) return;
   const t = drag.t, i = hover; drag = null; hover = -1; $('#gGhost').innerHTML = '';
-  if (i >= 0) play(E.place(S, t, i)); else render();
+  if (i >= 0) { if (tut) { tut.step = 'wait'; tutShow(); } play(E.place(S, t, i)); }
+  else { render(); if (tut) { tutDrawBoard(); toast('Plant it in the glowing spot'); } }
 }
 svg.addEventListener('pointerup', endDrag);
-svg.addEventListener('pointercancel', () => { drag = null; hover = -1; $('#gGhost').innerHTML = ''; render(); });
+svg.addEventListener('pointercancel', () => { drag = null; hover = -1; $('#gGhost').innerHTML = ''; render(); tutDrawBoard(); });
 
 $('#crewbar').addEventListener('click', e => {
-  const b = e.target.closest('.crew'); if (!b || busy || !S) return;
+  const b = e.target.closest('.crew'); if (!b || busy || !S || tut) return;
   const slot = +b.dataset.slot, c = crewOf(slot);
   if (!E.ready(S, slot)) return toast(`${c.name} gets ready when you bloom ${c.name}-colored petals`);
   if (c.target === 'cell') {
@@ -921,14 +1059,100 @@ function failFinal() {
   $('#mHub').onclick = toHub;
 }
 
+/* ----- first-bed tutorial ----- */
+// Steps: 'drag' (scripted first drop) → 'wait' (resolving) → 'goal' (spotlight goals + moves) → 'crew' → done.
+const TUT = {
+  dim: 'rgba(74,42,63,.4)',
+  drag: () => `<div class="ct">Plant your first pot 🌱</div>
+    <p>Drag the <b>glowing pot</b> onto the <b>glowing spot</b>. Same top petals next door means they gather together.</p>`,
+  goal: (L) => { const [k, n] = Object.entries(L.obj)[0];
+    return `<div class="ct">🎯 This is your goal</div>
+    <p>${cap(OBJ_META[k].label(n))} to bring this bed into bloom. That planting already picked <b>${S.prog[k]}</b>!</p>
+    <p>Every planting uses <b>1 watering</b>. You have <b>${S.moves}</b> left 💧</p>`; },
+  crew: () => { const c = crewOf(0);
+    return `<div class="ct">Your garden friends</div>
+    <p>Blooming petals fills the meter of the friend who loves that color. <b style="color:${c.dark}">${c.glyph} ${c.name}</b> is at <b>${S.meter[0]}/${S.cfg.charge}</b>.</p>
+    <p>When a ring fills up, <b>tap</b> them for a helping hand.</p>`; },
+  go: "Let's grow",
+};
+let tut = null;
+function tutStart() {
+  const C = cols => cols.map(c => ({ c, g: false }));
+  const n = S.cfg.clearAt, trayN = Math.max(2, Math.min(6, n - 3)), boardN = n - trayN;
+  S.cells.forEach(c => c.stack = []);
+  const A = E.idx(2, 3), cell = E.idx(2, 4); // A's top run + the tray stack = exactly one clear
+  S.cells[A].stack = C([1, 1, 1, ...Array(boardN).fill(0)]);
+  S.cells[E.idx(0, 1)].stack = C([2, 2, 1]);
+  S.cells[E.idx(4, 1)].stack = C([1, 2, 2]);
+  S.cells[E.idx(0, 4)].stack = C([2, 1, 1]);
+  S.cells[E.idx(4, 4)].stack = C([0, 2, 2, 2]);
+  S.tray = [C([2, 1, 1]), C(Array(trayN).fill(0)), C([1, 1, 2, 2])];
+  tut = { step: 'drag', tray: 1, cell, A };
+}
+function tutDrawBoard() {
+  const g = $('#gTut');
+  if (!tut || tut.step !== 'drag') { g.innerHTML = ''; return; }
+  const [cx, cy] = cellXY(tut.cell), [ax, ay] = cellXY(tut.A), tx = TRAY_X[tut.tray], ty = TRAY_Y;
+  const hole = (x, y, r) => `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
+  const trayBox = `M${tx - 32} ${ty - 66} h64 a18 18 0 0 1 18 18 v72 a18 18 0 0 1 -18 18 h-64 a18 18 0 0 1 -18 -18 v-72 a18 18 0 0 1 18 -18 Z`;
+  let h = `<path d="M0 0 H400 V590 H0 Z ${hole(cx, cy, 36)} ${hole(ax, ay - 16, 40)} ${drag ? '' : trayBox}" fill="${TUT.dim}" fill-rule="evenodd"/>`;
+  h += `<circle class="tut-ring soft" cx="${ax}" cy="${ay - 16}" r="38"/>`;
+  h += `<circle class="tut-ring" cx="${cx}" cy="${cy}" r="33"/>`;
+  if (!drag) {
+    h += `<rect class="tut-ring" x="${tx - 48}" y="${ty - 64}" width="96" height="104" rx="18"/>`;
+    const path = `M${tx} ${ty - 10} Q${(tx + cx) / 2 + 40} ${(ty + cy) / 2} ${cx} ${cy}`;
+    h += `<path d="${path}" fill="none" stroke="${getComputedStyle(document.body).color}" stroke-width="3" stroke-dasharray="6 6" opacity=".8"/>`;
+    h += `<g><text x="-12" y="30" font-size="34">👆</text>
+      <animateMotion dur="2s" repeatCount="indefinite" path="${path}" keyPoints="0;0;1;1" keyTimes="0;.2;.8;1" calcMode="linear"/>
+      <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.15;.85;1"/></g>`;
+  }
+  g.innerHTML = h;
+}
+function coachAt(html, el, place) {
+  const coach = $('#coach'), gr = $('#game').getBoundingClientRect(), r = el.getBoundingClientRect();
+  coach.innerHTML = html; coach.className = place === 'below' ? 'up' : place === 'above' ? 'down' : '';
+  coach.style.top = coach.style.bottom = '';
+  if (place === 'above') coach.style.bottom = `${gr.bottom - r.top + 14}px`;
+  else coach.style.top = `${r.bottom - gr.top + (place === 'below' ? 14 : 6)}px`;
+  coach.style.setProperty('--ax', `${Math.max(24, Math.min(gr.width - 48, r.left + r.width / 2 - gr.left - 12))}px`);
+}
+function tutShow() {
+  document.querySelectorAll('.tut-spot').forEach(e => e.classList.remove('tut-spot'));
+  $('#coach').className = 'hidden'; $('#tutDim').classList.add('hidden');
+  tutDrawBoard();
+  if (!tut || tut.step === 'wait') return;
+  const L = E.LEVELS[S.li], skip = `<button class="skip" id="tSkip">Skip tutorial</button>`;
+  if (tut.step === 'drag') {
+    coachAt(`${skip}${TUT.drag()}`, $('#objs'), 'over');
+  } else if (tut.step === 'goal') {
+    $('#tutDim').classList.remove('hidden');
+    $('#objs').classList.add('tut-spot'); $('#moves').classList.add('tut-spot');
+    coachAt(`${TUT.goal(L)}<div class="cb">${skip}<button class="btn" id="tNext">Got it</button></div>`, $('#objs'), 'below');
+    $('#tNext').onclick = () => { tut.step = 'crew'; tutShow(); };
+  } else if (tut.step === 'crew') {
+    $('#tutDim').classList.remove('hidden');
+    $('#crewbar').classList.add('tut-spot');
+    coachAt(`${TUT.crew()}<div class="cb"><span></span><button class="btn sage" id="tNext">${TUT.go}</button></div>`, $('#crewbar'), 'above');
+    $('#tNext').onclick = tutFinish;
+  }
+  const s = $('#tSkip'); if (s) s.onclick = tutFinish;
+}
+function tutFinish() {
+  store.tut = true; save();
+  const wasDrag = tut && tut.step === 'drag';
+  tut = null; tutShow(); render();
+  if (!wasDrag) afterTurn();
+}
+window.addEventListener('resize', () => { if (tut && !$('#game').classList.contains('hidden')) tutShow(); });
+
 /* ----- how-to-play intro ----- */
-const T = E.CREW.map(c => c.color), TD = E.CREW.map(c => c.dark), TP = E.CREW.map(c => c.petals);
+const T = E.CREW.map(c => c.color), TD = E.CREW.map(c => c.dark);
 function miniStack(x, y, cols, s = .7) {
   let h = '';
-  cols.forEach((c, k) => { const yy = y - k * 3.5;
-    h += `<polygon points="${hexPts(x, yy + 3, 31 * s)}" fill="${TD[c]}"/><polygon points="${hexPts(x, yy, 31 * s)}" fill="${T[c]}" stroke="${TD[c]}"/>`; });
-  const tc = cols[cols.length - 1], ty = y - (cols.length - 1) * 3.5;
-  return h + flower(x, ty, 25 * s, TP[tc], 'rgba(255,255,255,.38)');
+  cols.forEach((c, k) => { const yy = y - k * 3.5, id = E.CREW[c].id, rot = (k & 1) * 30;
+    h += `<path d="${petalsPath(x, yy + 3, 31 * s, id, rot)}" fill="${TD[c]}"/><path d="${petalsPath(x, yy, 31 * s, id, rot)}" fill="${T[c]}" stroke="${TD[c]}" stroke-width=".8"/>`; });
+  const k = cols.length - 1, tc = cols[k], ty = y - k * 3.5;
+  return h + `<path d="${petalsPath(x, ty, 31 * s, E.CREW[tc].id, (k & 1) * 30, .62)}" fill="rgba(255,255,255,.28)"/><circle cx="${x}" cy="${ty}" r="${(31 * s * .38).toFixed(1)}" fill="#fff8e8" stroke="${TD[tc]}" stroke-width="1.2"/>`;
 }
 const arrow = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 30} ${x2} ${y2}" fill="none" stroke="#6b3d5c" stroke-width="3" stroke-dasharray="5 5" marker-end="url(#ah)"/>`;
 const DEFS = `<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b3d5c"/></marker></defs>`;
@@ -940,7 +1164,7 @@ const INTRO = [
       ${miniStack(200, 95, [2, 0, 0, 0])}
       ${miniStack(240, 118, [1, 1, 1])}
       <text x="262" y="40" font-family="Fredoka" font-weight="700" font-size="16" fill="#e2607a">10 = BLOOM!</text>`,
-    body: `<ul><li><b>Drag</b> a pot from the tray onto an empty hex. Each planting uses <b>1 watering</b>.</li>
+    body: `<ul><li><b>Drag</b> a pot from the tray onto an empty spot of soil. Each planting uses <b>1 watering</b>.</li>
       <li>If its <b>top petal color</b> matches a neighbor's, those petals gather together and can set off a chain.</li>
       <li>When <b>10 petals</b> of one color end up on top of a pot, they <b>bloom</b> and clear.</li></ul>` },
   { title: 'Call your garden friends', ill: () => `${E.CREW.slice(0, 4).map((c, k) => {
@@ -973,7 +1197,8 @@ function introModal(page = 0) {
 document.querySelectorAll('.helpbtn').forEach(b => b.onclick = () => { if (!busy) introModal(0); });
 
 renderHub();
-introModal(0);
+// New gardeners learn by doing in bed 1 (tutorial); the rules intro stays one tap away on "?".
+if (store.tut) introModal(0);
 </script>
 </body>
 </html>

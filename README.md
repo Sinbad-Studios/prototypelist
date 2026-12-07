@@ -24,17 +24,19 @@
 
 The site is a Next.js app (deploy on Vercel) backed by Supabase.
 
-- `/` is the prototype list, split into **Testing & approval**, **Approved, moving forward** and **Shelved**. First-time visitors register (name, email, phone, age, gender, country and privacy consent) before they play.
+- `/` is the prototype list. Sticky tabs at the top switch between **Testing & approval**, **Pre-approved**, **Approved, moving forward** and **Shelved**, and a link at the top goes to `/admin`. First-time visitors register (name, email, phone, age, gender, country and privacy consent) before they play.
 - `/play/<slug>` runs a game in a frame and tracks it:
   - time played per session (only while the tab is visible and the player is active)
   - number of sessions
   - the furthest level reached in each session
   - after 5 minutes of play, a 1–5 star rating with suggestions
 - `/admin` is the private dashboard:
+  - unique players (people with at least one session, counted by email) and registered players
   - games ranked by performance
+  - games submitted by each developer, split by status
   - each game broken down by age and gender
   - ratings, suggestions and where players quit
-  - status buttons that move a game between the three sections
+  - status buttons that move a game between the four sections
 
 ### Setup
 

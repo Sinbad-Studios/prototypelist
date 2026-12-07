@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PlayerBar } from '@/components/player/PlayerBar';
+import { StageTabs, type Stage } from '@/components/StageTabs';
 import { STATUSES, type GameStatus } from '@/lib/config';
 import { GAMES, type Game } from '@/lib/games';
 import { getSupabaseServer } from '@/lib/supabase/server';
@@ -37,22 +38,31 @@ function GameCard({ game }: { game: Game }) {
 
 export default async function Home() {
   const status = await loadStatuses();
+  const stages: Stage[] = STATUSES.map((s) => {
+    const games = GAMES.filter((g) => (status[g.slug] ?? 'testing') === s.key);
+    return {
+      key: s.key,
+      label: s.short,
+      count: games.length,
+      content: (
+        <section className={`stage ${s.key}`} aria-labelledby={`stage-${s.key}`}>
+          <h2 className="stage-title" id={`stage-${s.key}`}>{s.label} <span className="count">{games.length}</span></h2>
+          <p className="stage-blurb">{s.blurb}</p>
+          {games.length
+            ? <ul className="cards">{games.map((g) => <GameCard key={g.slug} game={g} />)}</ul>
+            : <p className="empty">No games here yet.</p>}
+        </section>
+      ),
+    };
+  });
   return (
     <main className="list">
-      <h1>Prototype List</h1>
+      <div className="list-head">
+        <h1>Prototype List</h1>
+        <Link className="admin-link" href="/admin">Admin dashboard →</Link>
+      </div>
       <PlayerBar />
-      {STATUSES.map((s) => {
-        const games = GAMES.filter((g) => (status[g.slug] ?? 'testing') === s.key);
-        return (
-          <section key={s.key} className={`stage ${s.key}`} aria-labelledby={`stage-${s.key}`}>
-            <h2 className="stage-title" id={`stage-${s.key}`}>{s.label} <span className="count">{games.length}</span></h2>
-            <p className="stage-blurb">{s.blurb}</p>
-            {games.length
-              ? <ul className="cards">{games.map((g) => <GameCard key={g.slug} game={g} />)}</ul>
-              : <p className="empty">No games here yet.</p>}
-          </section>
-        );
-      })}
+      <StageTabs stages={stages} />
     </main>
   );
 }

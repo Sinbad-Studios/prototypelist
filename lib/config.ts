@@ -11,6 +11,7 @@ export const PRIVACY_CONTACT = process.env.NEXT_PUBLIC_PRIVACY_CONTACT || 'the t
 
 export const STATUSES = [
   { key: 'testing', label: 'Testing & approval', short: 'Testing', blurb: 'Play these and tell us what you think.' },
+  { key: 'preapproved', label: 'Pre-approved', short: 'Pre-approved', blurb: 'Looking promising. Waiting on a final call.' },
   { key: 'approved', label: 'Approved, moving forward', short: 'Approved', blurb: 'These made the cut and are getting built out.' },
   { key: 'shelved', label: 'Shelved', short: 'Shelved', blurb: 'Not moving forward for now. Still playable.' },
 ] as const;

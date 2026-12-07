@@ -80,10 +80,58 @@ table.sim td,table.sim th{padding:4px 6px;border-bottom:1px solid var(--navy2);t
 .moves b{font-family:'Bungee';font-size:24px;display:block}
 .moves span{font-size:9px;font-weight:800;letter-spacing:.1em}
 .moves.low{background:var(--tomato);color:var(--cream);animation:pulse .8s infinite}
-.objs{display:flex;gap:6px;padding:4px 12px;flex-wrap:wrap}
-.obj{display:flex;align-items:center;gap:6px;background:var(--ink);border:2px solid var(--navy3);border-radius:999px;padding:3px 10px 3px 4px;font-weight:800;font-size:13px}
-.obj .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--navy3)}
-.obj.done{border-color:var(--teal);color:var(--teal)}
+/* goal panel */
+.objs{display:flex;align-items:stretch;gap:8px;margin:4px 12px 2px;padding:7px;background:linear-gradient(#2b3463,#1b2140);
+  border:3px solid var(--ink);border-radius:16px;box-shadow:0 0 0 2px var(--mustard) inset,3px 3px 0 var(--ink)}
+.objs-tag{writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Bungee',sans-serif;font-size:11px;letter-spacing:.12em;
+  background:var(--mustard);color:var(--ink);border-radius:8px;padding:6px 3px;text-align:center}
+.objs-list{flex:1;display:flex;gap:6px;min-width:0}
+.obj>div{min-width:0}
+.objs-list.n3 .ol{display:none}
+.objs-list.n3 .obj{column-gap:5px;padding:6px}
+.objs-list.n3 .ic{width:26px;height:26px;font-size:14px}
+.obj{flex:1;min-width:0;position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:7px;row-gap:5px;align-items:center;
+  background:var(--ink);border-radius:12px;padding:6px 8px}
+.obj .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:var(--navy3)}
+.obj .ol{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obj .ov{font-family:'Bungee',sans-serif;font-size:19px;line-height:1.05;white-space:nowrap}
+.obj .ov small{font-size:11px;opacity:.55}
+.obj .obar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--navy3);overflow:hidden}
+.obj .obar i{display:block;height:100%;width:0;background:var(--mustard);border-radius:3px;transition:width .35s ease-out}
+.obj .chk{position:absolute;top:-7px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--ink);
+  border:2px solid var(--ink);font-weight:800;font-size:12px;display:none;place-items:center}
+.obj.done{background:#0f3b38}
+.obj.done .ic{background:var(--teal)} .obj.done .obar i{background:var(--teal)} .obj.done .ov{color:var(--teal)} .obj.done .chk{display:grid}
+.obj.bump{animation:bump .45s ease-out}
+@keyframes bump{35%{transform:scale(1.1)}}
+/* level-start goal card */
+.gstart .step{font-size:11px;font-weight:800;letter-spacing:.2em;opacity:.55;text-transform:uppercase}
+.glist{display:flex;flex-direction:column;gap:8px;margin:12px 0 6px}
+.grow{display:flex;align-items:center;gap:12px;background:#fff8e6;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;
+  font-weight:800;font-size:18px;text-align:left;box-shadow:3px 3px 0 var(--ink)}
+.grow .ic{width:38px;height:38px;flex:none;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-size:20px}
+/* tutorial */
+.vault.start{border-color:var(--mustard);animation:startglow .9s ease-in-out infinite alternate}
+.vault.start .goal::before{content:'START HERE · ';color:var(--mustard);font-weight:800}
+@keyframes startglow{from{box-shadow:3px 3px 0 var(--ink)}to{box-shadow:3px 3px 0 var(--ink),0 0 18px 2px var(--mustard)}}
+#tutDim{position:absolute;inset:0;background:rgba(8,10,22,.72);z-index:20}
+.tut-spot{position:relative;z-index:21;animation:spot 1s ease-in-out infinite alternate}
+@keyframes spot{from{box-shadow:0 0 0 3px var(--gold)}to{box-shadow:0 0 0 5px var(--gold),0 0 26px 8px rgba(255,224,102,.55)}}
+#crewbar.tut-spot{border-radius:16px;background:#1b2140}
+#coach{position:absolute;left:12px;right:12px;z-index:22;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:16px;
+  box-shadow:4px 4px 0 var(--ink);padding:12px 14px;font-size:14px;line-height:1.45}
+#coach .ct{font-family:'Bungee',sans-serif;font-size:17px;margin-bottom:3px}
+#coach p{margin:4px 0}
+#coach>.skip{float:right;margin:0 -4px 0 8px}
+#coach .cb{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+#coach .skip{background:none;border:none;padding:4px;opacity:.6;text-decoration:underline;cursor:pointer;font-size:12px;font-weight:600}
+#coach.up::before,#coach.down::before{content:'';position:absolute;left:var(--ax,50%);width:16px;height:16px;background:var(--cream);
+  border:3px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+#coach.up::before{top:-11px;border-right:none;border-bottom:none}
+#coach.down::before{bottom:-11px;border-left:none;border-top:none}
+.tut-ring{fill:none;stroke:var(--gold);stroke-width:4;animation:tutring .8s ease-in-out infinite alternate}
+.tut-ring.soft{stroke:var(--cream);stroke-dasharray:6 5;stroke-width:2.5}
+@keyframes tutring{to{stroke-opacity:.35;stroke-width:7}}
 .board-wrap{flex:1;min-height:0;position:relative}
 svg#board{width:100%;height:100%;display:block;touch-action:none;user-select:none}
 .crewbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px 14px;background:linear-gradient(transparent,rgba(0,0,0,.35))}
@@ -195,11 +243,14 @@ svg#board{width:100%;height:100%;display:block;touch-action:none;user-select:non
       <svg id="board" viewBox="0 0 400 590">
         <g id="gBoard"></g>
         <g id="gTray"></g>
+        <g id="gTut" style="pointer-events:none"></g>
         <g id="gFx"></g>
         <g id="gGhost" style="pointer-events:none"></g>
       </svg>
     </div>
     <div class="crewbar" id="crewbar"></div>
+    <div id="tutDim" class="hidden"></div>
+    <div id="coach" class="hidden"></div>
   </section>
 
   <div id="toast"></div>
@@ -533,8 +584,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const KEY = 'hexheist.proto.v1';
 const STARTER = [0, 1, 2, 3];
 
-const defaults = () => ({ gems: 30, cash: 0, unlocked: 1, stars: [], squad: STARTER.slice(), cfg: { clearAt: 10, charge: 20 } });
+const defaults = () => ({ gems: 30, cash: 0, unlocked: 1, stars: [], squad: STARTER.slice(), cfg: { clearAt: 10, charge: 20 }, tut: false });
 let store = (() => { try { return Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return defaults(); } })();
+if (store.unlocked > 1) store.tut = true; // players who already cleared vault 1 skip the tutorial
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 
 function toast(msg, ms = 1600) {
@@ -543,18 +595,20 @@ function toast(msg, ms = 1600) {
 }
 
 /* ---------------- HUB ---------------- */
+const HEX_IC = `<svg viewBox="0 0 20 20" width="18" height="18"><polygon points="10,1 18,5.5 18,14.5 10,19 2,14.5 2,5.5" fill="#21b6a8" stroke="#f6ecd6" stroke-width="1.5"/></svg>`;
 const OBJ_META = {
-  tiles: { ic:'▦', label:n => `clear ${n} tiles` },
-  gold:  { ic:'$', label:n => `grab ${n} gold` },
-  locks: { ic:'🔒', label:n => `break ${n} locks` },
-  safes: { ic:'🗄️', label:n => `crack ${n} safe${n > 1 ? 's' : ''}` },
+  tiles: { ic:HEX_IC, short:'Clear tiles', label:n => `clear ${n} tiles` },
+  gold:  { ic:'💰',   short:'Gold tiles',  label:n => `grab ${n} gold tiles` },
+  locks: { ic:'🔒',   short:'Break locks', label:n => `break ${n} locks` },
+  safes: { ic:'🗄️',  short:'Crack safes', label:n => `crack ${n} safe${n > 1 ? 's' : ''}` },
 };
+const cap = s => s[0].toUpperCase() + s.slice(1);
 function renderHub() {
   $('#cash').textContent = store.cash; $('#gems').textContent = store.gems;
   $('#vaults').innerHTML = E.LEVELS.map((L, i) => {
     const locked = i >= store.unlocked, st = store.stars[i] || 0;
     const goal = Object.entries(L.obj).map(([k, n]) => OBJ_META[k].label(n)).join(' · ');
-    return `<button class="vault ${locked ? 'locked' : ''} ${L.boss ? 'boss' : ''}" data-li="${i}">
+    return `<button class="vault ${locked ? 'locked' : ''} ${L.boss ? 'boss' : ''} ${i === 0 && !store.tut ? 'start' : ''}" data-li="${i}">
       <div class="num">${L.boss ? '☠' : i + 1}</div>
       <div class="meta"><div class="nm">${L.name}${L.boss ? ' <small style="color:var(--tomato)">BOSS</small>' : ''}</div>
       <div class="goal">${goal} · ${L.moves} moves · ${L.colors} colors</div></div>
@@ -701,16 +755,35 @@ function render() {
   // HUD
   $('#movesN').textContent = S.moves;
   $('#moves').classList.toggle('low', S.moves <= 3);
-  $('#objs').innerHTML = Object.entries(L.obj).map(([k, n]) => {
-    const v = Math.min(S.prog[k], n);
-    return `<div class="obj ${v >= n ? 'done' : ''}"><span class="ic">${OBJ_META[k].ic}</span>${v >= n ? '✓' : v + '/' + n}</div>`;
-  }).join('');
+  updateObjs();
   $('#crewbar').innerHTML = S.squad.map((ci, s) => {
     const c = E.CREW[ci], off = s >= L.colors, p = Math.round(100 * S.meter[s] / S.cfg.charge), rd = E.ready(S, s);
     return `<button class="crew ${off ? 'off' : ''} ${rd ? 'ready' : ''} ${armed && armed.slot === s ? 'armed' : ''}" data-slot="${s}" style="--c:${c.color};--p:${p}%">
       <div class="ring"><div class="face">${c.glyph}</div></div><div class="nm">${c.name}</div>
       <div class="st">${off ? 'off shift' : rd ? 'TAP!' : S.meter[s] + '/' + S.cfg.charge}</div></button>`;
   }).join('');
+}
+
+// Goal panel: built once per level, then updated in place so progress can animate.
+let objPrev = {};
+function buildObjs() {
+  const L = E.LEVELS[S.li];
+  $('#objs').innerHTML = `<div class="objs-tag">GOAL</div><div class="objs-list n${Object.keys(L.obj).length}">` + Object.entries(L.obj).map(([k, n]) =>
+    `<div class="obj" data-k="${k}"><span class="ic">${OBJ_META[k].ic}</span>
+      <div><div class="ol">${OBJ_META[k].short}</div><div class="ov"><b>0</b><small>/${n}</small></div></div>
+      <div class="obar"><i></i></div><span class="chk">✓</span></div>`).join('') + `</div>`;
+  objPrev = {};
+}
+function updateObjs() {
+  for (const [k, n] of Object.entries(E.LEVELS[S.li].obj)) {
+    const el = $(`#objs .obj[data-k="${k}"]`), v = Math.min(S.prog[k], n);
+    if (!el || objPrev[k] === v) continue;
+    el.querySelector('b').textContent = v;
+    el.querySelector('.obar i').style.width = `${100 * v / n}%`;
+    el.classList.toggle('done', v >= n);
+    if (objPrev[k] !== undefined && v > objPrev[k]) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+    objPrev[k] = v;
+  }
 }
 
 function fx(ev) {
@@ -747,6 +820,7 @@ async function play(gen) {
 }
 
 function afterTurn() {
+  if (tut && tut.step === 'wait') { tut.step = 'goal'; return setTimeout(tutShow, 350); }
   const st = E.status(S);
   if (st === 'win') return setTimeout(winModal, 450);
   if (!st) { waitingCrew = false; return; }
@@ -765,9 +839,21 @@ function startLevel(li) {
   $('#gName').textContent = L.name; $('#gSub').textContent = L.boss ? 'Boss vault' : `Vault ${li + 1}`;
   $('#gFx').innerHTML = ''; $('#gGhost').innerHTML = '';
   $('#hub').classList.add('hidden'); $('#game').classList.remove('hidden'); $('#banner').classList.add('hidden');
-  render();
+  buildObjs();
+  tut = null;
+  if (li === 0 && !store.tut) tutStart(); else goalModal();
+  render(); tutShow();
 }
-function toHub() { closeModal(); $('#game').classList.add('hidden'); $('#hub').classList.remove('hidden'); renderHub(); }
+function toHub() { tut = null; tutShow(); closeModal(); $('#game').classList.add('hidden'); $('#hub').classList.remove('hidden'); renderHub(); }
+
+function goalModal() {
+  const L = E.LEVELS[S.li];
+  openModal(`<div class="gstart"><div class="step">${L.boss ? 'Boss vault' : `Vault ${S.li + 1}`} · ${L.name}</div><h3>The job</h3>
+    <div class="glist">${Object.entries(L.obj).map(([k, n]) => `<div class="grow"><span class="ic">${OBJ_META[k].ic}</span><span>${cap(OBJ_META[k].label(n))}</span></div>`).join('')}</div>
+    <p>within <b>${L.moves} moves</b></p>
+    <div class="btns"><button class="btn tomato" id="gGo">Crack it!</button></div></div>`);
+  $('#gGo').onclick = closeModal;
+}
 $('#quit').onclick = () => { if (busy) return; confirmModal('Abandon heist?', 'You will lose your progress on this vault.', 'Leave vault', toHub); };
 
 /* ----- input ----- */
@@ -786,18 +872,20 @@ svg.addEventListener('pointerdown', e => {
     const slot = armed.slot; armed = null; $('#banner').classList.add('hidden');
     return play(E.ability(S, slot, i));
   }
+  if (tut && tut.step !== 'drag') return;
   if (S.moves <= 0) return toast('No moves left');
   for (let k = 0; k < 3; k++) {
     if (!S.tray[k]) continue;
     if (Math.abs(p.x - TRAY_X[k]) < 50 && p.y > TRAY_Y - 70 && p.y < TRAY_Y + 45) {
-      drag = { t: k }; svg.setPointerCapture(e.pointerId); moveDrag(p); return;
+      if (tut && k !== tut.tray) return toast('Grab the glowing stack first');
+      drag = { t: k }; svg.setPointerCapture(e.pointerId); moveDrag(p); tutDrawBoard(); return;
     }
   }
 });
 function moveDrag(p) {
   const gx = p.x, gy = p.y - 46;
   const i = cellAt(gx, gy);
-  hover = i >= 0 && E.placeable(S, i) ? i : -1;
+  hover = i >= 0 && E.placeable(S, i) && (!tut || i === tut.cell) ? i : -1;
   render();
   $('#gGhost').innerHTML = `<g opacity=".92">${stackSVG(S.tray[drag.t], gx, gy, 1)}</g>`;
 }
@@ -809,13 +897,14 @@ svg.addEventListener('pointermove', e => {
 function endDrag() {
   if (!drag) return;
   const t = drag.t, i = hover; drag = null; hover = -1; $('#gGhost').innerHTML = '';
-  if (i >= 0) play(E.place(S, t, i)); else render();
+  if (i >= 0) { if (tut) { tut.step = 'wait'; tutShow(); } play(E.place(S, t, i)); }
+  else { render(); if (tut) { tutDrawBoard(); toast('Drop it on the glowing hex'); } }
 }
 svg.addEventListener('pointerup', endDrag);
-svg.addEventListener('pointercancel', () => { drag = null; hover = -1; $('#gGhost').innerHTML = ''; render(); });
+svg.addEventListener('pointercancel', () => { drag = null; hover = -1; $('#gGhost').innerHTML = ''; render(); tutDrawBoard(); });
 
 $('#crewbar').addEventListener('click', e => {
-  const b = e.target.closest('.crew'); if (!b || busy || !S) return;
+  const b = e.target.closest('.crew'); if (!b || busy || !S || tut) return;
   const slot = +b.dataset.slot, c = crewOf(slot);
   if (!E.ready(S, slot)) return toast(`${c.name} charges when you clear ${c.name}-colored tiles`);
   if (c.target === 'cell') {
@@ -892,6 +981,92 @@ function failFinal() {
   $('#mHub').onclick = toHub;
 }
 
+/* ----- first-vault tutorial ----- */
+// Steps: 'drag' (scripted first drop) → 'wait' (resolving) → 'goal' (spotlight goals + moves) → 'crew' → done.
+const TUT = {
+  dim: 'rgba(8,10,22,.62)',
+  drag: () => `<div class="ct">Your first move</div>
+    <p>Drag the <b>glowing stack</b> onto the <b>glowing hex</b>. Same top color next door means they slide together.</p>`,
+  goal: (L) => { const [k, n] = Object.entries(L.obj)[0];
+    return `<div class="ct">🎯 This is your goal</div>
+    <p>${cap(OBJ_META[k].label(n))} to crack the vault. That drop already cleared <b>${S.prog[k]}</b>!</p>
+    <p>Every drop costs <b>1 move</b>. You have <b>${S.moves}</b> left, so make them count.</p>`; },
+  crew: () => { const c = crewOf(0);
+    return `<div class="ct">Charge your crew</div>
+    <p>Clearing tiles charges the crew member who owns that color. <b style="color:${c.dark}">${c.name}</b> is at <b>${S.meter[0]}/${S.cfg.charge}</b>.</p>
+    <p>When a ring fills up, <b>tap</b> them for a power move.</p>`; },
+  go: "Let's roll",
+};
+let tut = null;
+function tutStart() {
+  const C = cols => cols.map(c => ({ c, g: false }));
+  const n = S.cfg.clearAt, trayN = Math.max(2, Math.min(6, n - 3)), boardN = n - trayN;
+  S.cells.forEach(c => c.stack = []);
+  const A = E.idx(2, 3), cell = E.idx(2, 4); // A's top run + the tray stack = exactly one clear
+  S.cells[A].stack = C([1, 1, 1, ...Array(boardN).fill(0)]);
+  S.cells[E.idx(0, 1)].stack = C([2, 2, 1]);
+  S.cells[E.idx(4, 1)].stack = C([1, 2, 2]);
+  S.cells[E.idx(0, 4)].stack = C([2, 1, 1]);
+  S.cells[E.idx(4, 4)].stack = C([0, 2, 2, 2]);
+  S.tray = [C([2, 1, 1]), C(Array(trayN).fill(0)), C([1, 1, 2, 2])];
+  tut = { step: 'drag', tray: 1, cell, A };
+}
+function tutDrawBoard() {
+  const g = $('#gTut');
+  if (!tut || tut.step !== 'drag') { g.innerHTML = ''; return; }
+  const [cx, cy] = cellXY(tut.cell), [ax, ay] = cellXY(tut.A), tx = TRAY_X[tut.tray], ty = TRAY_Y;
+  const hole = pts => 'M' + pts.split(' ').join(' L') + ' Z';
+  const trayBox = `M${tx - 32} ${ty - 66} h64 a18 18 0 0 1 18 18 v72 a18 18 0 0 1 -18 18 h-64 a18 18 0 0 1 -18 -18 v-72 a18 18 0 0 1 18 -18 Z`;
+  let h = `<path d="M0 0 H400 V590 H0 Z ${hole(hexPts(cx, cy, 37))} ${hole(hexPts(ax, ay - 16, 40))} ${drag ? '' : trayBox}" fill="${TUT.dim}" fill-rule="evenodd"/>`;
+  h += `<polygon class="tut-ring soft" points="${hexPts(ax, ay - 16, 38)}"/>`;
+  h += `<polygon class="tut-ring" points="${hexPts(cx, cy, 35)}"/>`;
+  if (!drag) {
+    h += `<rect class="tut-ring" x="${tx - 48}" y="${ty - 64}" width="96" height="104" rx="18"/>`;
+    const path = `M${tx} ${ty - 10} Q${(tx + cx) / 2 + 40} ${(ty + cy) / 2} ${cx} ${cy}`;
+    h += `<path d="${path}" fill="none" stroke="${getComputedStyle(document.body).color}" stroke-width="3" stroke-dasharray="6 6" opacity=".8"/>`;
+    h += `<g><text x="-12" y="30" font-size="34">👆</text>
+      <animateMotion dur="2s" repeatCount="indefinite" path="${path}" keyPoints="0;0;1;1" keyTimes="0;.2;.8;1" calcMode="linear"/>
+      <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.15;.85;1"/></g>`;
+  }
+  g.innerHTML = h;
+}
+function coachAt(html, el, place) {
+  const coach = $('#coach'), gr = $('#game').getBoundingClientRect(), r = el.getBoundingClientRect();
+  coach.innerHTML = html; coach.className = place === 'below' ? 'up' : place === 'above' ? 'down' : '';
+  coach.style.top = coach.style.bottom = '';
+  if (place === 'above') coach.style.bottom = `${gr.bottom - r.top + 14}px`;
+  else coach.style.top = `${r.bottom - gr.top + (place === 'below' ? 14 : 6)}px`;
+  coach.style.setProperty('--ax', `${Math.max(24, Math.min(gr.width - 48, r.left + r.width / 2 - gr.left - 12))}px`);
+}
+function tutShow() {
+  document.querySelectorAll('.tut-spot').forEach(e => e.classList.remove('tut-spot'));
+  $('#coach').className = 'hidden'; $('#tutDim').classList.add('hidden');
+  tutDrawBoard();
+  if (!tut || tut.step === 'wait') return;
+  const L = E.LEVELS[S.li], skip = `<button class="skip" id="tSkip">Skip tutorial</button>`;
+  if (tut.step === 'drag') {
+    coachAt(`${skip}${TUT.drag()}`, $('#objs'), 'over');
+  } else if (tut.step === 'goal') {
+    $('#tutDim').classList.remove('hidden');
+    $('#objs').classList.add('tut-spot'); $('#moves').classList.add('tut-spot');
+    coachAt(`${TUT.goal(L)}<div class="cb">${skip}<button class="btn" id="tNext">Got it</button></div>`, $('#objs'), 'below');
+    $('#tNext').onclick = () => { tut.step = 'crew'; tutShow(); };
+  } else if (tut.step === 'crew') {
+    $('#tutDim').classList.remove('hidden');
+    $('#crewbar').classList.add('tut-spot');
+    coachAt(`${TUT.crew()}<div class="cb"><span></span><button class="btn tomato" id="tNext">${TUT.go}</button></div>`, $('#crewbar'), 'above');
+    $('#tNext').onclick = tutFinish;
+  }
+  const s = $('#tSkip'); if (s) s.onclick = tutFinish;
+}
+function tutFinish() {
+  store.tut = true; save();
+  const wasDrag = tut && tut.step === 'drag';
+  tut = null; tutShow(); render();
+  if (!wasDrag) afterTurn();
+}
+window.addEventListener('resize', () => { if (tut && !$('#game').classList.contains('hidden')) tutShow(); });
+
 /* ----- how-to-play intro ----- */
 const T = ['#21b6a8', '#e8553a', '#f08a24', '#8a5cc2'], TD = ['#11766d', '#99301c', '#a35510', '#56367f'];
 function miniStack(x, y, cols, s = .7) {
@@ -943,7 +1118,8 @@ function introModal(page = 0) {
 document.querySelectorAll('.helpbtn').forEach(b => b.onclick = () => { if (!busy) introModal(0); });
 
 renderHub();
-introModal(0);
+// New players learn by doing in vault 1 (tutorial); the rules intro stays one tap away on "?".
+if (store.tut) introModal(0);
 </script>
 </body>
 </html>

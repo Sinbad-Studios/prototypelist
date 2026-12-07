@@ -1,4 +1,4 @@
-// The prototype catalog. Status (testing / approved / shelved) lives in the
+// The prototype catalog. Status (testing / preapproved / approved / shelved) lives in the
 // database; everything shown on the list page lives here.
 export type Game = {
   slug: string;

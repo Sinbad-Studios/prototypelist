@@ -11,10 +11,12 @@ import { setGameStatus, signOut } from './actions';
 
 export type DashboardData = {
   email: string | null;
-  games: { slug: string; title: string; external: boolean; status: GameStatus; inDb: boolean }[];
+  games: { slug: string; title: string; author: string; external: boolean; status: GameStatus; inDb: boolean }[];
   demo: DemoRow[];
   quits: QuitRow[];
   uniquePlayers: number;
+  /** Distinct people (by email) with at least one session. Null until the migration is applied. */
+  playedPlayers: number | null;
   ratings: { game_slug: string; stars: number; suggestion: string | null; created_at: string;
     age: number | null; gender: string | null; country: string | null }[];
   history: { game_slug: string; from_status: GameStatus | null; to_status: GameStatus; note: string | null; changed_at: string }[];
@@ -80,6 +82,11 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const ranked = [...visible].sort((a, b) => sort.dir * (val(a) - val(b)) || a.title.localeCompare(b.title));
   const byScore = [...visible].sort((a, b) => b.score - a.score);
   const open = rows.find((g) => g.slug === openSlug) ?? null;
+  const byDev = useMemo(() => {
+    const m = new Map<string, DashboardData['games']>();
+    for (const g of data.games) m.set(g.author, [...(m.get(g.author) ?? []), g]);
+    return [...m].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  }, [data.games]);
 
   const showTip = (e: React.MouseEvent | React.FocusEvent, title: string, lines: string[]) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -92,6 +99,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
     <main className="admin">
       <header className="top">
         <h1>Playtest dashboard</h1>
+        <Link className="btn" href="/">← Games</Link>
         <span className="who">{data.email}</span>
         <button className="btn" type="button" onClick={() => router.refresh()}>Refresh</button>
         <Link className="btn" href="/admin/users">Admins</Link>
@@ -100,6 +108,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
       </header>
 
       <div className="tiles">
+        <Tile k="Unique players" v={data.playedPlayers == null ? '–' : fmtInt.format(data.playedPlayers)} />
         <Tile k="Registered players" v={fmtInt.format(data.uniquePlayers)} />
         <Tile k="Sessions" v={fmtInt.format(total.sessions)} />
         <Tile k="Hours played" v={total.hours.toFixed(1)} />
@@ -190,6 +199,34 @@ export function Dashboard({ data }: { data: DashboardData }) {
           onTip={showTip}
           onTipEnd={() => setTip(null)}
         />
+      </section>
+
+      <section className="panel" aria-labelledby="dev-h">
+        <h2 id="dev-h">Games by developer</h2>
+        <p className="sub">How many prototypes each developer has submitted, split by status.</p>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th className="l" scope="col">Developer</th>
+                <th scope="col">Games</th>
+                {STATUSES.map((s) => <th key={s.key} scope="col">{s.short}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {byDev.map(([author, games]) => (
+                <tr key={author}>
+                  <th className="l name" scope="row">{author}</th>
+                  <td><b>{games.length}</b></td>
+                  {STATUSES.map((s) => {
+                    const n = games.filter((g) => g.status === s.key).length;
+                    return <td key={s.key} className={n ? undefined : 'muted'}>{n || '–'}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {open && (

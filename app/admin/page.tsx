@@ -23,7 +23,7 @@ export default async function AdminPage() {
   }
 
   const sb = await getSupabaseServer();
-  const [games, demo, quits, players, ratings, history] = await Promise.all([
+  const [games, demo, quits, players, ratings, history, unique] = await Promise.all([
     sb.from('games').select('slug, status, status_note, updated_at'),
     sb.from('admin_game_demo_stats').select('*'),
     sb.from('admin_quit_points').select('*'),
@@ -32,7 +32,11 @@ export default async function AdminPage() {
       .order('created_at', { ascending: false }).limit(2000),
     sb.from('game_status_changes').select('game_slug, from_status, to_status, note, changed_at')
       .order('changed_at', { ascending: false }).limit(500),
+    // Added by migration 20261207000000; until it's applied the tile shows "–".
+    sb.rpc('admin_unique_players'),
   ]);
+  if (unique.error) console.warn('[playtest] admin_unique_players', unique.error.message);
+  const uniqueRow = (unique.data as { registered: number; played: number }[] | null)?.[0];
   const failed = [games, demo, quits, players, ratings, history].find((r) => r.error);
   if (failed?.error) throw new Error(failed.error.message);
 
@@ -40,13 +44,14 @@ export default async function AdminPage() {
   const data: DashboardData = {
     email: who.email,
     games: GAMES.map((g) => ({
-      slug: g.slug, title: g.title, external: g.external,
+      slug: g.slug, title: g.title, author: g.author, external: g.external,
       status: (statusBySlug.get(g.slug)?.status as DashboardData['games'][number]['status']) ?? 'testing',
       inDb: statusBySlug.has(g.slug),
     })),
     demo: (demo.data ?? []) as DemoRow[],
     quits: (quits.data ?? []) as QuitRow[],
     uniquePlayers: new Set((players.data ?? []).map((p) => String(p.email).toLowerCase())).size,
+    playedPlayers: uniqueRow ? Number(uniqueRow.played) : null,
     ratings: (ratings.data ?? []).map((r) => {
       const p = (Array.isArray(r.players) ? r.players[0] : r.players) as { age: number; gender: string; country: string } | null;
       return { game_slug: r.game_slug, stars: r.stars, suggestion: r.suggestion, created_at: r.created_at,
