@@ -3,27 +3,21 @@ import { useRef, useState } from 'react';
 import { Modal } from '@/components/Modal';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { CONSENT_VERSION, PRIVACY_CONTACT } from '@/lib/config';
-import type { Player } from './usePlayer';
+import { signOut, type Player } from './usePlayer';
 
 const AGES = Array.from({ length: 90 - 13 + 1 }, (_, i) => 13 + i);
 const DEFAULT_AGE = '18';
 
-type Field = 'name' | 'email' | 'phone' | 'age' | 'gender' | 'consent';
+type Field = 'name' | 'phone' | 'age' | 'gender' | 'consent';
 type Values = Record<Field, string>;
 
 // Basic checks; the database re-checks the same rules.
-const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 const PHONE_CHARS_RE = /^\+?[0-9\s().-]+$/;
 
 function check(field: Field, v: Values): string {
   switch (field) {
     case 'name':
       return v.name.trim() ? '' : 'Enter your name.';
-    case 'email': {
-      const e = v.email.trim();
-      if (!e) return 'Enter your email address.';
-      return EMAIL_RE.test(e) ? '' : 'That doesn’t look like an email address (e.g. name@example.com).';
-    }
     case 'phone': {
       const p = v.phone.trim();
       if (!p) return ''; // optional
@@ -39,7 +33,7 @@ function check(field: Field, v: Values): string {
       return v.consent ? '' : 'Please agree to the privacy notice to continue.';
   }
 }
-const FIELDS: Field[] = ['name', 'email', 'phone', 'age', 'gender', 'consent'];
+const FIELDS: Field[] = ['name', 'phone', 'age', 'gender', 'consent'];
 
 /** Country from the visitor's IP, via the hosting platform's header (app/api/geo). Null if unknown. */
 async function ipCountry(): Promise<string | null> {
@@ -49,9 +43,12 @@ async function ipCountry(): Promise<string | null> {
   } catch { return null; }
 }
 
-export function RegisterDialog({ userId, onDone }: { userId: string; onDone: (p: Player) => void }) {
+/** Profile for a signed-in account. The email is the account's own and can't be changed here. */
+export function RegisterDialog({ userId, email, defaultName = '', onDone }: {
+  userId: string; email: string; defaultName?: string; onDone: (p: Player) => void;
+}) {
   const [values, setValues] = useState<Values>({
-    name: '', email: '', phone: '', age: DEFAULT_AGE, gender: '', consent: '',
+    name: defaultName, phone: '', age: DEFAULT_AGE, gender: '', consent: '',
   });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [formError, setFormError] = useState('');
@@ -87,7 +84,7 @@ export function RegisterDialog({ userId, onDone }: { userId: string; onDone: (p:
     const { data, error } = await getSupabaseBrowser().from('players').insert({
       id: userId,
       name: values.name.trim(),
-      email: values.email.trim().toLowerCase(),
+      email: email.toLowerCase(),
       phone: values.phone.trim().replace(/\s+/g, ' ') || null,
       age: Number(values.age),
       gender: values.gender,
@@ -110,9 +107,7 @@ export function RegisterDialog({ userId, onDone }: { userId: string; onDone: (p:
           {err('name')}
         </label>
         <label>Email
-          <input {...fieldProps('email')} value={values.email} onChange={(e) => set('email', e.target.value)}
-            type="email" inputMode="email" maxLength={254} autoComplete="email" placeholder="name@example.com" />
-          {err('email')}
+          <input value={email} type="email" readOnly aria-readonly="true" />
         </label>
         <label>Phone number (optional)
           <input {...fieldProps('phone')} value={values.phone} onChange={(e) => set('phone', e.target.value)}
@@ -149,7 +144,10 @@ export function RegisterDialog({ userId, onDone }: { userId: string; onDone: (p:
           </span>
         </label>
         <p className="error" role="alert">{formError}</p>
-        <div className="actions"><button className="btn primary" type="submit" disabled={busy}>Start playing</button></div>
+        <div className="actions">
+          <button className="linkbtn" type="button" onClick={signOut}>Not you? Sign out</button>
+          <button className="btn primary" type="submit" disabled={busy}>Start playing</button>
+        </div>
       </form>
     </Modal>
   );

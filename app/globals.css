@@ -52,34 +52,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stage-title .count { font-size: 13px; font-weight: 600; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; letter-spacing: 0; }
 .stage-blurb { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
 .stage .empty { margin: 0; font-size: 14px; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 14px 20px; }
-.stage.shelved .card { opacity: .72; }
-.stage.shelved .card:hover, .stage.shelved .card:focus-within { opacity: 1; }
+.stage.shelved .app { opacity: .72; }
+.stage.shelved .app:hover, .stage.shelved .app:focus-within { opacity: 1; }
 
-/* Game gallery: screenshot cards, description on hover / keyboard focus. */
-.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease; }
-.card:hover, .card:focus-within { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(0,0,0,.18); }
-.card a { display: block; color: inherit; text-decoration: none; }
-.card a:focus-visible { outline: none; }
-.card:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.card .shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #111; border-bottom: 1px solid var(--line); }
-.card .meta { display: block; padding: 10px 14px 12px; }
-.card h3 { font-size: 16px; margin: 0; line-height: 1.3; }
-.card .byline { display: block; color: var(--muted); font-size: 13px; }
-.card .hover { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 16px; color: #f3f2ee;
-  background: linear-gradient(180deg, rgba(12,12,11,.80), rgba(12,12,11,.94)); backdrop-filter: blur(2px);
-  opacity: 0; transition: opacity .18s ease; overflow: auto; }
-.card:hover .hover, .card a:focus-visible .hover { opacity: 1; }
-.card .hover .category { align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #9ccaf6; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 1px 8px; }
-.card .hover .desc { font-size: 14px; line-height: 1.45; }
-.card .hover .cta { margin-top: auto; align-self: flex-start; font-weight: 600; font-size: 14px; color: var(--accent-fg); background: var(--accent); padding: 6px 14px; border-radius: 8px; }
-/* No hover on touch screens: show the description under the title instead. */
-@media (hover: none) {
-  .card .hover { position: static; opacity: 1; background: none; color: var(--muted); padding: 0 14px 14px; backdrop-filter: none; }
-  .card .hover .category, .card .hover .cta { display: none; }
-  .card .meta { padding-bottom: 6px; }
-}
-@media (prefers-reduced-motion: reduce) { .card, .card .hover { transition: none; } .card:hover, .card:focus-within { transform: none; } }
 
 /* ---------- dialogs ---------- */
 dialog.modal { border: 0; border-radius: 14px; padding: 22px 22px 18px; width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--card); color: var(--fg); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -99,6 +74,22 @@ dialog.modal .lede { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 .form .consent:has([aria-invalid="true"]) { border-color: var(--err); }
 .form .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
 @media (max-width: 420px) { .form .row { grid-template-columns: 1fr; } }
+.form .actions:has(.linkbtn) { justify-content: space-between; align-items: center; }
+.form input[readonly] { color: var(--muted); }
+
+/* sign-in dialog (components/player/AuthDialog.tsx) */
+dialog.modal .sub { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+.btn.google { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border-color: var(--line); font-weight: 600; }
+.or { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: var(--muted); font-size: 12px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 14px; border-bottom: 1px solid var(--line); }
+.tabs button { font: inherit; font-size: 14px; font-weight: 600; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; margin-bottom: -1px; color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+/* player account pages (app/account) */
+.account-card { max-width: 420px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+.account-card h1 { margin: 0 0 6px; font-family: var(--font-display); font-size: 24px; }
+.account-card .lede { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 .stars-pick { display: flex; gap: 6px; justify-content: center; margin: 6px 0 2px; }
 .stars-pick button { font-size: 34px; line-height: 1; padding: 4px 6px; background: none; border: 0; cursor: pointer; color: var(--line); }
 .stars-pick button.on { color: var(--star); }
@@ -171,38 +162,72 @@ body:has(> .sb) {
 .sb-intro { margin: 0; max-width: 34ch; padding-top: .875rem; border-top: 2px solid var(--orange); color: var(--muted); font-size: clamp(1rem, .65vw + .94rem, 1.2rem); line-height: 1.55; }
 .sb .player { margin: 0 0 1.25rem; }
 
-/* Game rows as cards: coloured top strip and category tag, like sinbadstudios.com's game cards. */
-.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
-.app { --a: var(--orange); --b: var(--gold); }
-.app.tone-1 { --a: oklch(.5 .19 257); --b: oklch(.65 .14 220); }
-.app.tone-2 { --a: oklch(.55 .2 310); --b: oklch(.68 .17 340); }
-.app.tone-3 { --a: oklch(.55 .13 154); --b: oklch(.72 .15 130); }
-.app.tone-4 { --a: oklch(.6 .12 200); --b: oklch(.55 .19 257); }
-.app.tone-5 { --a: oklch(.7 .16 60); --b: oklch(.61 .19 37); }
-.app a { position: relative; overflow: hidden; height: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
-  padding: 18px 16px 16px; color: inherit; text-decoration: none; border-radius: 8px;
+/* Tile tokens for the internal site, which isn't wrapped in .sb; they follow its light/dark theme.
+   The public site (.sb) sets its own values. */
+:root {
+  --surface: var(--card); --ink: var(--fg); --orange: oklch(.61 .19 37); --gold: oklch(.78 .17 75);
+  --night: oklch(.13 .04 252); --cream: oklch(.97 .019 88);
+  --font-display: "Arial Rounded MT Bold", "Avenir Next", Avenir, "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+}
+.app-meta { font-size: 12px; color: var(--muted); margin-top: -4px; }
+@media (prefers-reduced-motion: reduce) { .app a, .app-desc { transition: none; } .app a:hover, .app a:focus-visible { transform: none; } }
+
+/* Category filter chips. */
+.cat-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.cat-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in oklch, var(--a) 38%, var(--line)); background: color-mix(in oklch, var(--a) 10%, var(--surface));
+  color: color-mix(in oklch, var(--a) 70%, var(--ink)); font-size: .8rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.cat-chip:first-child { --a: var(--ink); }
+.cat-chip:hover { border-color: color-mix(in oklch, var(--a) 70%, var(--line)); }
+.cat-chip[aria-pressed="true"] { background: var(--a); border-color: var(--a); color: #fff; }
+.cat-chip:first-child[aria-pressed="true"] { background: var(--night); color: var(--cream); }
+.cat-count { font-size: .72rem; opacity: .7; letter-spacing: 0; }
+
+/* Game tiles: coloured top strip and category tag, like sinbadstudios.com's game cards.
+   The description is a tooltip on hovering the icon (or focusing the tile). */
+.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.app, .cat-chip { --a: var(--orange); --b: var(--gold); }
+.app { position: relative; }
+.app.tone-1, .cat-chip.tone-1 { --a: oklch(.5 .19 257); --b: oklch(.65 .14 220); }
+.app.tone-2, .cat-chip.tone-2 { --a: oklch(.55 .2 310); --b: oklch(.68 .17 340); }
+.app.tone-3, .cat-chip.tone-3 { --a: oklch(.55 .13 154); --b: oklch(.72 .15 130); }
+.app.tone-4, .cat-chip.tone-4 { --a: oklch(.6 .12 200); --b: oklch(.55 .19 257); }
+.app.tone-5, .cat-chip.tone-5 { --a: oklch(.7 .16 60); --b: oklch(.61 .19 37); }
+.app:hover, .app:focus-within { z-index: 5; }
+.app a { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  padding: 18px 10px 14px; color: inherit; text-decoration: none; border-radius: 8px;
   background: linear-gradient(180deg, color-mix(in oklch, var(--surface) 94%, var(--a)), var(--surface));
   border: 1px solid color-mix(in oklch, var(--a) 32%, var(--line));
   transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s cubic-bezier(.22,1,.36,1), border-color .18s; }
-.app a::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--a), var(--b)); }
+.app a::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; border-radius: 8px 8px 0 0; background: linear-gradient(90deg, var(--a), var(--b)); }
 .app a:hover, .app a:focus-visible { transform: translateY(-3px); border-color: color-mix(in oklch, var(--a) 58%, var(--line));
-  box-shadow: 0 20px 48px color-mix(in oklch, var(--a) 18%, transparent); }
-.app-icon { width: 80px; height: 80px; border-radius: 22%; display: block; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 6px 16px color-mix(in oklch, var(--a) 22%, transparent); }
-.app-text { display: grid; justify-items: start; gap: 2px; min-width: 0; }
-.app-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 .6rem; margin-bottom: 4px; border-radius: 999px;
+  box-shadow: 0 16px 40px color-mix(in oklch, var(--a) 18%, transparent); }
+.app-icon-wrap { position: relative; display: block; }
+.app-icon { width: 96px; height: 96px; border-radius: 22%; display: block; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 6px 16px color-mix(in oklch, var(--a) 22%, transparent); }
+.app-title { font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; line-height: 1.15; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.app-tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 .55rem; border-radius: 999px; margin-top: auto;
   background: color-mix(in oklch, var(--a) 18%, var(--surface)); color: color-mix(in oklch, var(--a) 74%, var(--ink));
-  border: 1px solid color-mix(in oklch, var(--a) 38%, transparent); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1; }
-.app-title { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1.1; letter-spacing: -.01em; color: var(--ink); }
-.app-meta { font-size: 13px; color: var(--muted); }
-.app-desc { font-size: 14px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; }
-.app-play { font-size: .9375rem; font-weight: 800; color: var(--ink); background: var(--gold); border: 1px solid color-mix(in oklch, var(--gold) 72%, var(--cream));
-  border-radius: 8px; padding: 9px 18px; box-shadow: 0 8px 22px color-mix(in oklch, var(--gold) 22%, transparent); }
-.app a:hover .app-play { background: color-mix(in oklch, var(--gold) 78%, var(--cream)); }
+  border: 1px solid color-mix(in oklch, var(--a) 38%, transparent); font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1;
+  white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.app-desc { position: absolute; left: 50%; top: calc(100% + 10px); width: 240px; max-width: calc(100vw - 16px); translate: calc(-50% + var(--shift, 0px)) 4px; padding: 10px 12px; border-radius: 8px;
+  background: var(--night); color: var(--cream); font-size: 13px; font-weight: 500; line-height: 1.45; text-align: left;
+  box-shadow: 0 14px 34px color-mix(in oklch, var(--night) 35%, transparent); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .15s ease, translate .15s ease, visibility .15s; }
+.app-desc::before { content: ""; position: absolute; left: 50%; top: -6px; width: 12px; height: 12px; translate: calc(-50% - var(--shift, 0px)) 0; rotate: 45deg; background: var(--night); border-radius: 2px; }
+.app a:focus-visible .app-desc { opacity: 1; visibility: visible; translate: calc(-50% + var(--shift, 0px)) 0; }
+/* Hover only where there's a real pointer; on touch a tap just opens the game. */
+@media (hover: hover) { .app-icon-wrap:hover .app-desc { opacity: 1; visibility: visible; translate: calc(-50% + var(--shift, 0px)) 0; } }
 @media (max-width: 520px) {
-  .apps { grid-template-columns: 1fr; }
-  .app a { grid-template-columns: auto 1fr; }
-  .app-icon { width: 64px; height: 64px; }
-  .app-play { display: none; }
+  .apps { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .app a { padding: 14px 6px 10px; }
+  .app-icon { width: 72px; height: 72px; }
+  .app-title { font-size: .9rem; }
+  .app-desc { width: 200px; }
+  .app-tag { font-size: .56rem; letter-spacing: .04em; }
+  /* One swipeable row of chips instead of several wrapped rows. */
+  .cat-filter { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * clamp(1rem, 4vw, 2rem)) 14px; padding: 0 clamp(1rem, 4vw, 2rem) 4px; scrollbar-width: none; }
+  .cat-filter::-webkit-scrollbar { display: none; }
+  .cat-chip { flex: none; }
 }
 
 /* Public play page header in the site's night bar. */

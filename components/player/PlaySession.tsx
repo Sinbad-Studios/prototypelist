@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { Tracker } from '@/lib/tracker';
 import { RatingDialog } from './RatingDialog';
-import { RegisterDialog } from './RegisterDialog';
+import { PlayerGate } from './PlayerBar';
 import { usePlayer } from './usePlayer';
 
 type GameInfo = { slug: string; title: string; src: string; external: boolean };
@@ -59,9 +59,9 @@ export function PlaySession({ game }: { game: GameInfo }) {
         <iframe ref={frame} src={game.src} title={game.title} onLoad={onFrameLoad}
           allow="fullscreen; autoplay; gamepad" allowFullScreen />
       ) : (
-        <div className="msg">{state.status === 'error' ? `Could not start: ${state.message}` : state.status === 'loading' ? 'Loading…' : ''}</div>
+        <div className="msg">{state.status === 'error' ? `Could not start: ${state.message}` : state.status === 'loading' ? 'Loading…' : 'Sign in to play.'}</div>
       )}
-      {state.status === 'unregistered' && <RegisterDialog userId={state.userId} onDone={registered} />}
+      <PlayerGate state={state} onRegistered={registered} />
       {askRating && state.status === 'ready' && (
         <RatingDialog
           name={state.player.name}

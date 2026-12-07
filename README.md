@@ -26,15 +26,16 @@
 The site is a Next.js app (deploy on Vercel) backed by Supabase. One deployment serves two hosts, and `proxy.ts` tells them apart by hostname:
 
 - **Internal site** (any host other than `PUBLIC_HOST`): for the team.
-  - `/` lists every game in sticky tabs: **Testing & approval**, **Pre-approved**, **Approved, moving forward** and **Shelved**. A link at the top goes to `/admin`.
+  - `/` lists every game as icon tiles (with category and author; description on hovering the icon) in sticky tabs: **Testing & approval**, **Pre-approved**, **Approved, moving forward** and **Shelved**. A link at the top goes to `/admin`.
   - `/play/<slug>` runs the game in a frame. Nothing is tracked and there's no registration or rating.
 - **Public site** (`PUBLIC_HOST`): where player feedback happens.
-  - `/` shows **Testing**, **Pre-approved** and **Approved** games as one app-store style list (icon, title, description, Play), with no tabs or status labels. First-time visitors register (name, email, optional phone, age, gender and privacy consent) before they play. Country is taken from Vercel's IP geolocation header, not asked.
+  - `/` shows **Testing**, **Pre-approved** and **Approved** games as one app-store style list (icon, title, description, Play), with no tabs or status labels. Visitors sign in with **Google** or **email + password** (`components/player/AuthDialog.tsx`), then fill in a short profile (name, optional phone, age, gender and privacy consent) before they play. Their email comes from the account. Country is taken from Vercel's IP geolocation header, not asked.
   - `/play/<slug>` runs the game in a frame and tracks it. Shelved games return 404.
     - time played per session (only while the tab is visible and the player is active)
     - number of sessions
     - the furthest level reached in each session
     - after 3 minutes of play (`RATING_AFTER_SECONDS`), a 1–5 star rating with suggestions
+  - `/account/confirm` is where Google sign-in and player email links (confirm account, reset password) come back to. `/account/password` lets players choose a new password.
   - `/admin` and `/auth/*` return 404.
   - These pages live in `app/pub/`. The proxy rewrites to them, and `/pub/*` is never reachable directly.
 - Which statuses are public is set by `PUBLIC_STATUSES` in `lib/site.ts`.
@@ -51,7 +52,11 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase. One deployment 
 ### Setup
 
 1. In the Supabase dashboard, open **SQL Editor** and apply the files in `supabase/migrations/` in filename order.
-2. Turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**. Turning on CAPTCHA protection on the same page is recommended, to block spam sign-ups.
+2. Under **Authentication → Sign In / Providers**:
+   - Keep **Email** on, with **Confirm email** on.
+   - Turn on **Google**. Create an OAuth client (type "Web application") in Google Cloud Console → APIs & Services → Credentials, set its authorized redirect URI to `https://<project-ref>.supabase.co/auth/v1/callback`, and paste the client ID and secret into Supabase.
+   - Turn **Allow anonymous sign-ins** off. A browser still holding an old anonymous session is signed out and asked to sign in.
+   - Turning on CAPTCHA protection is recommended, to block spam sign-ups.
 3. Create an admin user under **Authentication → Users → Add user**, with email and password. Then give that user the admin role in the SQL Editor:
    ```sql
    update auth.users
@@ -60,7 +65,7 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase. One deployment 
    ```
    The role is stored in `app_metadata`, which only SQL or a service key can change, so players can't make themselves admins. It takes effect the next time that user signs in. You only need SQL for the first admin. After that, add the rest at `/admin/users`.
 4. Copy `.env.example` to `.env.local` and fill in the project URL and publishable key. To manage admins from `/admin/users`, also set `SUPABASE_SECRET_KEY` (**Project Settings → API Keys → Secret keys**). It is used only on the server. Never give it a `NEXT_PUBLIC_` name.
-5. Under **Authentication → URL Configuration → Redirect URLs**, add `http://localhost:3001/**` and your internal domain followed by `/**`. Without these, password-reset links won't come back to the app.
+5. Under **Authentication → URL Configuration → Redirect URLs**, add `http://localhost:3001/**`, `http://play.localhost:3001/**`, and your internal and public domains, each followed by `/**`. Without these, Google sign-in and email links won't come back to the app.
 6. Run `npm install` and then `npm run dev`.
 
 ### Internal and public sites locally
@@ -73,7 +78,7 @@ One dev server serves both. Only the hostname differs.
    - `http://play.localhost:3001` for the public site
 3. Chrome and Firefox resolve `*.localhost` on their own. If another browser or tool doesn't, add `127.0.0.1 play.localhost` to `/etc/hosts`.
 
-You'll be a separate anonymous player on each host, and admin sign-in only works on `localhost`. With `PUBLIC_HOST` unset, every host is the internal site.
+Each host has its own sign-in, and admin sign-in only works on `localhost`. With `PUBLIC_HOST` unset, every host is the internal site.
 
 ### Admin accounts and passwords
 
@@ -82,7 +87,7 @@ You'll be a separate anonymous player on each host, and admin sign-in only works
   - Without a temporary password, the new admin sets their own with **Forgot password?**
 - **Remove** takes the admin role away but keeps the account. The change takes effect when their session refreshes, within about an hour. You can't remove yourself.
 - **Forgot password?** on `/admin/login` emails a reset link. The link opens `/auth/confirm`, which signs the user in, and then `/admin/password`, where they set a new password. Signed-in admins can also change their password from the dashboard.
-- Supabase's built-in email only delivers to members of your Supabase organization, and only a few messages an hour. To send reset emails to anyone else, set up custom SMTP under **Authentication → Emails**. Until then, use a temporary password when adding admins.
+- Supabase's built-in email only delivers to members of your Supabase organization, and only a few messages an hour. To send emails to anyone else (admin resets, and player sign-up confirmation and resets), set up custom SMTP under **Authentication → Emails**. Until then, use a temporary password when adding admins. Players can still use Google.
 
 ### Deploy (Vercel)
 
@@ -100,12 +105,13 @@ You'll be a separate anonymous player on each host, and admin sign-in only works
    <script src="/playtest/shim.js" data-game="<slug>"></script>
    ```
 3. Call `window.Playtest?.progress(levelNumber, 'label')` when each level starts, at game over (`'game over'`) and on a win (`'won'`).
-4. Add an entry to `lib/games.ts`, and a screenshot at `public/screenshots/<slug>.jpg` (960×600) for the internal list.
-5. Add an icon for the public list: an `ICONS['<slug>']` entry in `scripts/game-icons.py`, then run `python3 scripts/game-icons.py` to write `public/icons/<slug>.svg`. Any square SVG at that path works too.
+4. Add an entry to `lib/games.ts`.
+5. Add an icon (both lists show icons): an `ICONS['<slug>']` entry in `scripts/game-icons.py`, then run `python3 scripts/game-icons.py` to write `public/icons/<slug>.svg`. Any square SVG at that path works too.
 6. Insert the game's status row in Supabase:
    ```sql
    insert into public.games (slug, title) values ('<slug>', '<Title>');
    ```
+7. Run `npm test`. It checks that every game in `lib/games.ts` has a `public.games` row in a migration (needed for sessions and ratings), an icon, a page that loads the shim with its own slug, and level progress calls (Arkforge imports excepted).
 
 Games hosted elsewhere get `src` set to their URL and `external: true`. They're tracked for time played and ratings, but not for levels.
 
