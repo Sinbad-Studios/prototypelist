@@ -1,0 +1,11 @@
+{
+  "creator": "Arkforge / Anthony Castor",
+  "source": "tools/petalpatch-audio.ts",
+  "format": "Mono PCM16 22050Hz",
+  "originalComposition": true,
+  "files": [
+    "garden-music.wav",
+    "soft-pop.wav",
+    "star-chime.wav"
+  ]
+}

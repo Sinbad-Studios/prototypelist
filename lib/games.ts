@@ -1,3 +1,4 @@
+import ARKFORGE_GAMES from './arkforge-games.json';
 // The prototype catalog. Status (testing / preapproved / approved / shelved) lives in the
 // database; everything shown on the list page lives here.
 export type Game = {
@@ -171,7 +172,8 @@ export const GAMES: Game[] = [
     "description": "Drag to aim and release jelly monsters. Merge jellies of the same type and level, chain combos, and use Swap, Blast, and Freeze to keep descending waves above the danger line.",
     "src": "/games/jellyjam/index.html",
     "external": false
-  }
+  },
+  ...ARKFORGE_GAMES,
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);

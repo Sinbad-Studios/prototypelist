@@ -88,3 +88,11 @@ Games hosted elsewhere get `src` set to their URL and `external: true`. They're 
 
 - **Day-1 / Day-7 return:** the share of players who played the game again exactly 1 (or 7) calendar days (UTC) after their first day with it. A player only counts once that day has passed.
 - **Score:** 40% average rating + 20% day-1 return + 20% day-7 return + 20% average session length. Each part is relative to the best game, and parts nobody has data for yet are left out. Games with fewer than 5 players are flagged as "low sample".
+
+## Arkforge web games
+
+Fourteen browser builds are copied into `public/games/`, with screenshots and entries in `lib/arkforge-games.json`. The normal `npm run build` includes them; no additional build script or external source folder is required.
+
+Apply `supabase/migrations/20261208000000_add_arkforge_web_games.sql` once on the existing database for their status/session/rating rows. Frontend builds do not run SQL migrations.
+
+The game HTML includes the existing playtest shim. Playtime and ratings use the current tracker; these imported releases do not emit per-level progress yet. Buttonwood is excluded for now.

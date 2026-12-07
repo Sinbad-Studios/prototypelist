@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "snugglebox-nook",
+    "title": "Snugglebox Nook",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Pack storybooks, plush friends and cozy treasures into their matching boxes. Clear layered piles across thirty original room-sorting puzzles, keep space in the holding tray and enjoy a quiet, ad-free study nook.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/snugglebox-nook/index.html",
+    "external": false
+  },
+  {
+    "slug": "puddlepatch-rooms",
+    "title": "Puddlepatch Rooms",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Decorate cozy storybook rooms with cheerful furniture, plants and toy friends. Match twenty-five stickers to each scene, collect your decorations and capture a postcard of your finished room.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/puddlepatch-rooms/index.html",
+    "external": false
+  },
+  {
+    "slug": "petalpatch-pals",
+    "title": "Petalpatch Pals",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Match cheerful felt fruits across thirty original puzzles. Earn stars, choose cozy garden styles and finish twelve tasks over three blooming days. Visit Poppy’s flower stand and solve a gentle four-pin greenhouse puzzle.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/petalpatch-pals/index.html",
+    "external": false
+  },
+  {
+    "slug": "pebblepair-picnic",
+    "title": "Pebblepair Picnic",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Meet smiling nature tiles in a cheerful picnic garden. Uncover matching pairs, keep room in the four-slot holder, and explore sixty original solvable layered puzzles.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/pebblepair-picnic/index.html",
+    "external": false
+  },
+  {
+    "slug": "doodlewing-trails",
+    "title": "Doodlewing Trails",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Untangle crayon trails and help every arrow fly free. Explore sixty original solvable puzzles, try a dated Expert daily challenge, and save each adventure separately.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/doodlewing-trails/index.html",
+    "external": false
+  },
+  {
+    "slug": "bubblebud-bay",
+    "title": "Bubblebud Bay",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Match smiling seashells and clear golden sand across thirty original puzzles. Earn coins, adopt six cheerful sea friends and decorate a tiny underwater garden with cuddly coral, plants and toy treasures.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/bubblebud-bay/index.html",
+    "external": false
+  },
+  {
+    "slug": "wispwell-potions",
+    "title": "Wispwell Potions",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Pour cheerful pastel colors between smiling glass bottles. Master sixty original solvable puzzles, keep your progress, and make room with undo, targeted shuffle and extra bottles.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/wispwell-potions/index.html",
+    "external": false
+  },
+  {
+    "slug": "tilehaven-trails",
+    "title": "Tiny Tile Parade",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Meet smiling toy tiles in a soft pastel storybook world. Gather matching triples, keep space in your seven-slot tray, and explore thirty original puzzles across five cheerful destinations.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/tilehaven-trails/index.html",
+    "external": false
+  },
+  {
+    "slug": "prism-foundry",
+    "title": "Prism Foundry",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Make room for smiling jelly blocks on a soft pastel eight-by-eight board. Clear rows and columns, build a scoring chain, and personalize placed blocks with a picture saved on your device.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/prism-foundry/index.html",
+    "external": false
+  },
+  {
+    "slug": "critter-defense",
+    "title": "Critter Defense",
+    "author": "Arkforge",
+    "category": "Strategy",
+    "description": "Place, combine and strengthen your critter defenders. Hold the line as the next wave approaches.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/critter-defense/index.html",
+    "external": false
+  },
+  {
+    "slug": "supermarket-tycoon",
+    "title": "Supermarket Tycoon",
+    "author": "Arkforge",
+    "category": "Simulation",
+    "description": "Get hands-on with a bustling little business. Gather resources, move around your shop and follow the next upgrade.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/supermarket-tycoon/index.html",
+    "external": false
+  },
+  {
+    "slug": "lumber-city",
+    "title": "Lumber City",
+    "author": "Arkforge",
+    "category": "Simulation",
+    "description": "Step into a snowy forest, gather lumber and grow your settlement. Follow the trail from a small camp to a lively town.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/lumber-city/index.html",
+    "external": false
+  },
+  {
+    "slug": "slime-tower",
+    "title": "Slime Tower",
+    "author": "Arkforge",
+    "category": "Arcade",
+    "description": "Climb a bright, bouncy tower of slime, keys and playful platforms. Find your footing and make it to the top.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/slime-tower/index.html",
+    "external": false
+  },
+  {
+    "slug": "arrow-puzzle",
+    "title": "Arrow Puzzle 3D",
+    "author": "Arkforge",
+    "category": "Puzzle",
+    "description": "Turn a maze-covered cube and find the arrows that can escape. Clear the board, one satisfying move at a time.",
+    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "src": "/games/arrow-puzzle/index.html",
+    "external": false
+  }
+]
