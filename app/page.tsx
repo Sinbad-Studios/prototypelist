@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { GameList } from '@/components/GameList';
 import { STATUSES } from '@/lib/config';
-import { PUBLIC_ORIGIN } from '@/lib/site';
+import { publicOrigin } from '@/lib/site';
 
 // Internal preview list: every game in every status, nothing tracked.
 // The public list for players is app/pub/page.tsx.
@@ -9,6 +9,7 @@ import { PUBLIC_ORIGIN } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 export default function Home() {
+  const publicSite = publicOrigin();
   return (
     <main className="list">
       <div className="list-head">
@@ -17,7 +18,7 @@ export default function Home() {
       </div>
       <p className="internal-note">
         Internal preview: plays here aren&apos;t tracked.
-        {PUBLIC_ORIGIN && <> Player feedback happens on the <a href={PUBLIC_ORIGIN}>public site →</a></>}
+        {publicSite && <> Player feedback happens on the <a href={publicSite}>public site →</a></>}
       </p>
       <GameList statuses={STATUSES.map((s) => s.key)} />
     </main>

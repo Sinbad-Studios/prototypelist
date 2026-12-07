@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="sarisaristack-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#f08a24"/></linearGradient></defs><rect width="100" height="100" fill="url(#sarisaristack-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><rect x="20" y="34" width="60" height="52" rx="3" fill="#9a6440" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="25" y="38" width="50" height="44" fill="#6e4329"/>
+<line x1="25" y1="60" x2="75" y2="60" stroke="#c48b5c" stroke-width="4"/>
+<rect x="28" y="46" width="9" height="13" rx="2" fill="#4cc9f0"/><rect x="39" y="46" width="9" height="13" rx="2" fill="#4cc9f0"/><rect x="50" y="46" width="9" height="13" rx="2" fill="#4cc9f0"/>
+<rect x="62" y="44" width="10" height="15" rx="3" fill="#ff6b6b"/>
+<rect x="28" y="67" width="12" height="14" rx="2" fill="#ffe066"/><rect x="43" y="67" width="12" height="14" rx="2" fill="#ffe066"/>
+<rect x="60" y="66" width="12" height="15" rx="2" fill="#80ed99"/>
+<path d="M14 20 H86 V32 Q81 40 76 32 Q71 40 66 32 Q61 40 56 32 Q51 40 46 32 Q41 40 36 32 Q31 40 26 32 Q21 40 14 32Z" fill="#fff" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26 20 V32 Q21 40 14 32 V20Z M46 20 V32 Q41 40 36 32 V20Z M66 20 V32 Q61 40 56 32 V20Z M86 20 V32 Q81 40 76 32 V20Z" fill="#e63946"/>
+<path d="M14 20 H86 V32 Q81 40 76 32 Q71 40 66 32 Q61 40 56 32 Q51 40 46 32 Q41 40 36 32 Q31 40 26 32 Q21 40 14 32Z" fill="none" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>

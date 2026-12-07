@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="jellyjam-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#ffb3c6"/><stop offset="1" stop-color="#e2588f"/></linearGradient></defs><rect width="100" height="100" fill="url(#jellyjam-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><path d="M8 84 Q6 44 38 38 Q70 44 68 84 Q38 92 8 84Z" fill="#7bdff2" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="23" cy="52" rx="6" ry="4" fill="#fff" opacity=".7" transform="rotate(-35 23 52)"/>
+<circle cx="29" cy="62" r="3.4" fill="#22183a"/><circle cx="47" cy="62" r="3.4" fill="#22183a"/><path d="M32 67 Q38 73 44 67" fill="none" stroke="#22183a" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="25" cy="70" r="3.4" fill="#ff8fab" opacity=".7"/><circle cx="51" cy="70" r="3.4" fill="#ff8fab" opacity=".7"/>
+<path d="M38 38 Q36 26 44 22" fill="none" stroke="#22183a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="45" cy="21" r="4" fill="#7bdff2" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 86 Q64 60 79 58 Q94 60 92 86 Q79 90 66 86Z" fill="#ffd166" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="74" cy="70" r="2.2" fill="#22183a"/><circle cx="84" cy="70" r="2.2" fill="#22183a"/><path d="M76 75 Q79 78 82 75" fill="none" stroke="#22183a" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M80 20 Q80 26 86 26 Q80 26 80 32 Q80 26 74 26 Q80 26 80 20Z" fill="#fff"/></svg>

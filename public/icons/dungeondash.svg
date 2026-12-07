@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="dungeondash-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#6b7890"/><stop offset="1" stop-color="#232835"/></linearGradient></defs><rect width="100" height="100" fill="url(#dungeondash-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><path d="M24 86 V46 A26 26 0 0 1 76 46 V86Z" fill="#9aa3b5" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M32 86 V48 A18 18 0 0 1 68 48 V86Z" fill="#141720" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 58 H32 M68 58 H76 M24 72 H32 M68 72 H76 M36 26 L40 32 M64 26 L60 32" stroke="#22183a" stroke-width="2"/>
+<polyline points="38,52 50,64 38,76" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="52,52 64,64 52,76" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>

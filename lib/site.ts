@@ -9,20 +9,22 @@ import type { GameStatus } from './config';
 // is read per call, because proxy.ts runs separately from the app and shouldn't
 // rely on module state.
 
-/** Origin of the public site, linked from the internal list. */
-export const PUBLIC_ORIGIN = process.env.NEXT_PUBLIC_PUBLIC_ORIGIN || '';
-
 /** Statuses shown and playable on the public site. */
 export const PUBLIC_STATUSES: readonly GameStatus[] = ['testing', 'preapproved', 'approved'];
 
-/** Hostname from PUBLIC_HOST, accepting a bare hostname, host:port, or a full URL. */
-function publicHostname(): string {
+/** PUBLIC_HOST as a URL, accepting a bare hostname (https assumed), host:port, or a full URL. */
+function publicURL(): URL | null {
   const v = process.env.PUBLIC_HOST?.trim().toLowerCase();
-  if (!v) return '';
-  try { return new URL(v.includes('://') ? v : `http://${v}`).hostname; } catch { return ''; }
+  if (!v) return null;
+  try { return new URL(v.includes('://') ? v : `https://${v}`); } catch { return null; }
+}
+
+/** Origin of the public site, linked from the internal list. Empty if PUBLIC_HOST is unset. */
+export function publicOrigin(): string {
+  return publicURL()?.origin ?? '';
 }
 
 export function isPublicHost(hostname: string): boolean {
-  const publicHost = publicHostname();
-  return publicHost !== '' && hostname.toLowerCase() === publicHost;
+  const publicHost = publicURL()?.hostname;
+  return !!publicHost && hostname.toLowerCase() === publicHost;
 }

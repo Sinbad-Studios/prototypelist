@@ -28,7 +28,7 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase. One deployment 
   - `/` lists every game in sticky tabs: **Testing & approval**, **Pre-approved**, **Approved, moving forward** and **Shelved**. A link at the top goes to `/admin`.
   - `/play/<slug>` runs the game in a frame. Nothing is tracked and there's no registration or rating.
 - **Public site** (`PUBLIC_HOST`): where player feedback happens.
-  - `/` shows **Testing**, **Pre-approved** and **Approved** games in one grid, with no tabs or status labels. First-time visitors register (name, email, optional phone, age, gender and privacy consent) before they play. Country is taken from Vercel's IP geolocation header, not asked.
+  - `/` shows **Testing**, **Pre-approved** and **Approved** games as one app-store style list (icon, title, description, Play), with no tabs or status labels. First-time visitors register (name, email, optional phone, age, gender and privacy consent) before they play. Country is taken from Vercel's IP geolocation header, not asked.
   - `/play/<slug>` runs the game in a frame and tracks it. Shelved games return 404.
     - time played per session (only while the tab is visible and the player is active)
     - number of sessions
@@ -66,7 +66,7 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase. One deployment 
 
 One dev server serves both. Only the hostname differs.
 
-1. In `.env.local`, set `PUBLIC_HOST=play.localhost` and `NEXT_PUBLIC_PUBLIC_ORIGIN=http://play.localhost:3001`.
+1. In `.env.local`, set `PUBLIC_HOST=http://play.localhost:3001`. Locally it needs the scheme and port; a bare hostname is treated as `https://`.
 2. Run `npm run dev`, then open:
    - `http://localhost:3001` for the internal site
    - `http://play.localhost:3001` for the public site
@@ -87,9 +87,8 @@ You'll be a separate anonymous player on each host, and admin sign-in only works
 
 1. Import the repo in Vercel. It detects Next.js automatically.
 2. Add both domains to the project under **Settings → Domains**: the internal one and the public one.
-3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_PRIVACY_CONTACT` and `SUPABASE_SECRET_KEY` as environment variables. Also add:
-   - `PUBLIC_HOST`: the public hostname, e.g. `play.example.com`
-   - `NEXT_PUBLIC_PUBLIC_ORIGIN`: e.g. `https://play.example.com`, linked from the internal list
+3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_PRIVACY_CONTACT` and `SUPABASE_SECRET_KEY` as environment variables. Also add this one:
+   - `PUBLIC_HOST`: the public hostname, e.g. `play.example.com`. The internal list links to `https://` plus this host.
 4. Under **Authentication → URL Configuration** in Supabase, set the Site URL to the internal domain.
 
 ### Adding a game
@@ -100,8 +99,9 @@ You'll be a separate anonymous player on each host, and admin sign-in only works
    <script src="/playtest/shim.js" data-game="<slug>"></script>
    ```
 3. Call `window.Playtest?.progress(levelNumber, 'label')` when each level starts, at game over (`'game over'`) and on a win (`'won'`).
-4. Add an entry to `lib/games.ts`.
-5. Insert the game's status row in Supabase:
+4. Add an entry to `lib/games.ts`, and a screenshot at `public/screenshots/<slug>.jpg` (960×600) for the internal list.
+5. Add an icon for the public list: an `ICONS['<slug>']` entry in `scripts/game-icons.py`, then run `python3 scripts/game-icons.py` to write `public/icons/<slug>.svg`. Any square SVG at that path works too.
+6. Insert the game's status row in Supabase:
    ```sql
    insert into public.games (slug, title) values ('<slug>', '<Title>');
    ```

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="puddlepatch-rooms-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#bde0fe"/><stop offset="1" stop-color="#5f8fd0"/></linearGradient></defs><rect width="100" height="100" fill="url(#puddlepatch-rooms-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><rect x="58" y="12" width="24" height="18" rx="2" fill="#fff" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62 27 L68 19 L72 24 L75 21 L79 27Z" fill="#80ed99"/>
+<path d="M16 60 Q12 46 20 40 Q22 50 18 60Z M18 60 Q24 44 32 44 Q26 54 22 60Z" fill="#52b788" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M12 60 H28 L26 76 H14Z" fill="#f4a261" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="34" y="30" width="44" height="34" rx="11" fill="#ff8fab" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="28" y="50" width="12" height="28" rx="6" fill="#ff7096" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="72" y="50" width="12" height="28" rx="6" fill="#ff7096" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="38" y="58" width="36" height="14" rx="5" fill="#ffb3c6" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M34 78 V86 M78 78 V86" stroke="#22183a" stroke-width="4" stroke-linecap="round"/></svg>

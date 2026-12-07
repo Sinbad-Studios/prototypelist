@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="prism-foundry-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#a9c8ff"/><stop offset="1" stop-color="#5272e0"/></linearGradient></defs><rect width="100" height="100" fill="url(#prism-foundry-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><rect x="18" y="22" width="22" height="22" rx="5" fill="#ffadad" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40" y="22" width="22" height="22" rx="5" fill="#ffd6a5" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="18" y="44" width="22" height="22" rx="5" fill="#caffbf" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40" y="44" width="22" height="22" rx="5" fill="#9bf6ff" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="62" y="44" width="22" height="22" rx="5" fill="#bdb2ff" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40" y="66" width="22" height="16" rx="5" fill="#ffc6ff" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="46" cy="52" r="2.2" fill="#22183a"/><circle cx="56" cy="52" r="2.2" fill="#22183a"/><path d="M47.5 57 Q51 60.5 54.5 57" fill="none" stroke="#22183a" stroke-width="2.4" stroke-linecap="round"/></svg>

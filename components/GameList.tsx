@@ -47,11 +47,38 @@ export async function GameList({ statuses }: { statuses: readonly GameStatus[] }
   return <StageTabs stages={stages} />;
 }
 
-/** One flat grid of every game in the given statuses, with no tabs or status labels. */
+// Card colour per category, like the coloured cards on sinbadstudios.com.
+const TONES = 6;
+function tone(category: string): number {
+  let h = 0;
+  for (const c of category) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % TONES;
+}
+
+/** App-store style row: icon, category tag, title, author, short description and a Play button. */
+function AppCard({ game }: { game: Game }) {
+  return (
+    <li className={`app tone-${tone(game.category)}`}>
+      <Link href={`/play/${game.slug}`}>
+        {/* Icons live in public/icons/<slug>.svg (square; corners are rounded here). */}
+        <img className="app-icon" src={`/icons/${game.slug}.svg`} alt="" width={88} height={88} loading="lazy" />
+        <span className="app-text">
+          <span className="app-tag">{game.category}</span>
+          <span className="app-title">{game.title}</span>
+          <span className="app-meta">by {game.author}</span>
+          <span className="app-desc">{game.description}</span>
+        </span>
+        <span className="app-play" aria-hidden="true">Play</span>
+      </Link>
+    </li>
+  );
+}
+
+/** One list of every game in the given statuses, as app-store rows, with no tabs or status labels. */
 export async function GameGrid({ statuses }: { statuses: readonly GameStatus[] }) {
   const status = await loadStatuses();
   const games = GAMES.filter((g) => statuses.includes(status[g.slug] ?? DEFAULT_STATUS));
   return games.length
-    ? <ul className="cards">{games.map((g) => <GameCard key={g.slug} game={g} />)}</ul>
+    ? <ul className="apps">{games.map((g) => <AppCard key={g.slug} game={g} />)}</ul>
     : <p className="empty">No games here yet.</p>;
 }

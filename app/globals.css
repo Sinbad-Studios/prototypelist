@@ -116,3 +116,83 @@ dialog.modal .lede { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 .internal-note { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 .internal-note a { color: inherit; }
 .play-shell header .preview-tag { margin-left: auto; color: #9b978e; font-size: 12px; }
+
+/* ---------- public site: styled after sinbadstudios.com ---------- */
+.sb {
+  color-scheme: light;
+  --night: oklch(.13 .04 252); --cream: oklch(.97 .019 88); --cream-muted: oklch(.86 .026 86);
+  --ink: oklch(.16 .042 252); --gold: oklch(.78 .17 75); --primary: oklch(.5 .19 257); --orange: oklch(.61 .19 37);
+  --surface: oklch(.985 .014 91); --surface-warm: oklch(.925 .043 82);
+  --font-display: "Arial Rounded MT Bold", "Avenir Next", Avenir, "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  /* Re-point the shared tokens so the register/rating dialogs and buttons match too. */
+  --bg: oklch(.955 .021 87); --fg: var(--ink); --muted: oklch(.42 .039 246); --card: var(--surface);
+  --line: oklch(.82 .031 88); --field: var(--cream); --accent: var(--primary); --accent-fg: #fff; --err: oklch(.5 .19 27);
+  min-height: 100dvh; color: var(--ink);
+  font-family: "Avenir Next", Avenir, "Segoe UI", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+}
+body:has(> .sb) {
+  background: linear-gradient(135deg, color-mix(in oklch, oklch(.78 .17 75) 11%, transparent) 0 1px, transparent 1px 18px),
+    linear-gradient(180deg, oklch(.955 .021 87), color-mix(in oklch, oklch(.925 .043 82) 42%, oklch(.955 .021 87)));
+  background-attachment: fixed;
+}
+.sb .btn { border-radius: 8px; font-weight: 800; }
+.sb .btn.primary { background: var(--gold); color: var(--ink); border: 1px solid color-mix(in oklch, var(--gold) 72%, var(--cream));
+  box-shadow: 0 12px 34px color-mix(in oklch, var(--gold) 20%, transparent); }
+.sb .btn.primary:hover:not(:disabled) { background: color-mix(in oklch, var(--gold) 78%, var(--cream)); }
+.sb .modal h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -.01em; }
+
+.sb-nav { position: sticky; top: 0; z-index: 20; background: var(--night); border-bottom: 1px solid color-mix(in oklch, var(--cream) 14%, transparent); }
+.sb-nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 1200px; margin: 0 auto; padding: .55rem clamp(1rem, 4vw, 2rem); }
+.sb-brand { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; color: var(--cream); text-decoration: none; }
+.sb-brand:hover { color: var(--gold); }
+.sb-logo { width: 36px; height: 36px; border-radius: 6px; box-shadow: 0 2px 8px color-mix(in oklch, var(--night) 40%, transparent); }
+.sb-wordmark { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; letter-spacing: -.02em; line-height: 1; }
+.sb-gold { color: var(--gold); }
+.sb-nav-label { color: var(--cream-muted); font-size: .9375rem; font-weight: 700; }
+
+.sb-main { max-width: 1200px; margin: 0 auto; padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 4rem; }
+.sb-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; margin-bottom: 1.25rem; }
+.sb-title { margin: 0; font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 4.2rem); font-weight: 800; line-height: .98; color: var(--ink); }
+.sb-intro { margin: 0; max-width: 34ch; padding-top: .875rem; border-top: 2px solid var(--orange); color: var(--muted); font-size: clamp(1rem, .65vw + .94rem, 1.2rem); line-height: 1.55; }
+.sb .player { margin: 0 0 1.25rem; }
+
+/* Game rows as cards: coloured top strip and category tag, like sinbadstudios.com's game cards. */
+.apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
+.app { --a: var(--orange); --b: var(--gold); }
+.app.tone-1 { --a: oklch(.5 .19 257); --b: oklch(.65 .14 220); }
+.app.tone-2 { --a: oklch(.55 .2 310); --b: oklch(.68 .17 340); }
+.app.tone-3 { --a: oklch(.55 .13 154); --b: oklch(.72 .15 130); }
+.app.tone-4 { --a: oklch(.6 .12 200); --b: oklch(.55 .19 257); }
+.app.tone-5 { --a: oklch(.7 .16 60); --b: oklch(.61 .19 37); }
+.app a { position: relative; overflow: hidden; height: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+  padding: 18px 16px 16px; color: inherit; text-decoration: none; border-radius: 8px;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--surface) 94%, var(--a)), var(--surface));
+  border: 1px solid color-mix(in oklch, var(--a) 32%, var(--line));
+  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s cubic-bezier(.22,1,.36,1), border-color .18s; }
+.app a::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--a), var(--b)); }
+.app a:hover, .app a:focus-visible { transform: translateY(-3px); border-color: color-mix(in oklch, var(--a) 58%, var(--line));
+  box-shadow: 0 20px 48px color-mix(in oklch, var(--a) 18%, transparent); }
+.app-icon { width: 80px; height: 80px; border-radius: 22%; display: block; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 6px 16px color-mix(in oklch, var(--a) 22%, transparent); }
+.app-text { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.app-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 .6rem; margin-bottom: 4px; border-radius: 999px;
+  background: color-mix(in oklch, var(--a) 18%, var(--surface)); color: color-mix(in oklch, var(--a) 74%, var(--ink));
+  border: 1px solid color-mix(in oklch, var(--a) 38%, transparent); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1; }
+.app-title { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1.1; letter-spacing: -.01em; color: var(--ink); }
+.app-meta { font-size: 13px; color: var(--muted); }
+.app-desc { font-size: 14px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; }
+.app-play { font-size: .9375rem; font-weight: 800; color: var(--ink); background: var(--gold); border: 1px solid color-mix(in oklch, var(--gold) 72%, var(--cream));
+  border-radius: 8px; padding: 9px 18px; box-shadow: 0 8px 22px color-mix(in oklch, var(--gold) 22%, transparent); }
+.app a:hover .app-play { background: color-mix(in oklch, var(--gold) 78%, var(--cream)); }
+@media (max-width: 520px) {
+  .apps { grid-template-columns: 1fr; }
+  .app a { grid-template-columns: auto 1fr; }
+  .app-icon { width: 64px; height: 64px; }
+  .app-play { display: none; }
+}
+
+/* Public play page header in the site's night bar. */
+.sb .play-shell { background: var(--night); color: var(--cream); }
+.sb .play-shell header { border-bottom-color: color-mix(in oklch, var(--cream) 14%, transparent); padding: 8px clamp(12px, 3vw, 24px); }
+.sb .play-shell header a { color: var(--cream-muted); font-weight: 700; }
+.sb .play-shell header a:hover { color: var(--gold); }
+.sb .play-shell header strong { font-family: var(--font-display); font-weight: 800; color: var(--gold); }
