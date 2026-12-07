@@ -18,5 +18,5 @@ export default async function PreviewPage(props: PageProps<'/play/[slug]'>) {
   const { slug } = await props.params;
   const game = gameBySlug(slug);
   if (!game) notFound();
-  return <PreviewFrame game={{ slug: game.slug, title: game.title, src: game.src, external: game.external }} />;
+  return <PreviewFrame game={{ slug: game.slug, title: game.title, src: game.src, external: game.external, referenceHref: game.reference ? `/references/${game.slug}` : undefined }} />;
 }

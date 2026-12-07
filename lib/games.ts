@@ -1,4 +1,5 @@
 import ARKFORGE_GAMES from './arkforge-games.json';
+import type { GameReference } from './game-reference';
 // The prototype catalog. Status (testing / preapproved / approved / shelved) lives in the
 // database; everything shown on the list page lives here.
 export type Game = {
@@ -12,6 +13,8 @@ export type Game = {
   src: string;
   /** Hosted elsewhere: we can track time played but not levels. */
   external: boolean;
+  /** Original reference identity and documented modification scope, when reviewed. */
+  reference?: GameReference;
 };
 
 export const GAMES: Game[] = [

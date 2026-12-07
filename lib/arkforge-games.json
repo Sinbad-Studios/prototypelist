@@ -7,7 +7,38 @@
     "description": "Pack storybooks, plush friends and cozy treasures into their matching boxes. Clear layered piles across thirty original room-sorting puzzles, keep space in the holding tray and enjoy a quiet, ad-free study nook.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/snugglebox-nook/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Room Sort",
+      "currentListingTitle": "Amochiroom Puzzle: Room Sort",
+      "publisher": "ABF ALPENHOF",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.gamefactory.roomsort",
+      "packageId": "com.gamefactory.roomsort",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "The phone study used the title Room Sort; the same package currently has a longer listing title.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Tap exposed objects into matching category boxes; completed boxes are replaced.",
+        "Five-slot holding tray, overflow loss, zoom and timed star thresholds."
+      ],
+      "modified": [
+        "Independent TypeScript gameplay and 30 authored room-sorting puzzles.",
+        "New childlike title, artwork and audio; local saves and free tools/refills."
+      ],
+      "notReplicatedOrUnverified": [
+        "Original later rooms, exact zoom limits and rewarded-tool outcomes were not fully observed.",
+        "Authored layouts, balancing and free tools are not the original commercial content or economy."
+      ],
+      "evidenceRecords": [
+        "references/room-sort/study.json",
+        "references/room-sort/OBSERVATIONS.md",
+        "projects/snugglebox-nook/README.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "puddlepatch-rooms",
@@ -17,7 +48,39 @@
     "description": "Decorate cozy storybook rooms with cheerful furniture, plants and toy friends. Match twenty-five stickers to each scene, collect your decorations and capture a postcard of your finished room.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/puddlepatch-rooms/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "My Sticker Room - Decor Game",
+      "currentListingTitle": "My Sticker Room - Decor Game",
+      "publisher": "SayGames Ltd",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.playstrom.my.sticker.room",
+      "packageId": "com.playstrom.my.sticker.room",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Drag-and-snap room decoration, staged inventory reveals, tray scrolling and movable wrong drops.",
+        "Outline hints, room panning, completion/postcard flow and next-room progression."
+      ],
+      "modified": [
+        "Independent TypeScript implementation with illustrated paper/sticker presentation and original artwork/music.",
+        "30 authored 25-placement rooms, original rewards, tap-rotation rules and a free decoration editor.",
+        "Browser postcard downloads a PNG rather than opening the Android share chooser."
+      ],
+      "notReplicatedOrUnverified": [
+        "The observed reference introduces 30 pieces in Room 2; our content uses authored 25-placement rooms.",
+        "Full later library, exact 3D collider/rotation behavior and paid VIP/free-room rules are not claimed replicated."
+      ],
+      "evidenceRecords": [
+        "references/my-sticker-room/study.json",
+        "projects/puddlepatch-rooms/README.md",
+        "references/my-sticker-room/HANDOFF.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "petalpatch-pals",
@@ -27,7 +90,38 @@
     "description": "Match cheerful felt fruits across thirty original puzzles. Earn stars, choose cozy garden styles and finish twelve tasks over three blooming days. Visit Poppy’s flower stand and solve a gentle four-pin greenhouse puzzle.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/petalpatch-pals/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Gardenscapes",
+      "currentListingTitle": "Gardenscapes",
+      "publisher": "Playrix",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.playrix.gardenscapes",
+      "packageId": "com.playrix.gardenscapes",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Swap match-3 goals, observed early power behavior, win/star return and garden task/style choices.",
+        "Studied harvest interaction and a four-pin greenhouse pattern inform optional activities."
+      ],
+      "modified": [
+        "Independent TypeScript game, generated felt artwork, new characters/title and original audio.",
+        "30 authored puzzles, 12 garden tasks, three harvest stages and local economy/saves."
+      ],
+      "notReplicatedOrUnverified": [
+        "Commercial campaign, online events, purchases, exact RNG/economy and complete harvest behavior are not replicated.",
+        "Later puzzles, unlock timing and rewards are authored; source study covered early gameplay and selected optional activities."
+      ],
+      "evidenceRecords": [
+        "references/gardenscapes/study.json",
+        "references/gardenscapes/HANDOFF.md",
+        "projects/petalpatch-pals/README.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "pebblepair-picnic",
@@ -37,7 +131,36 @@
     "description": "Meet smiling nature tiles in a cheerful picnic garden. Uncover matching pairs, keep room in the four-slot holder, and explore sixty original solvable layered puzzles.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/pebblepair-picnic/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Vita Mahjong",
+      "currentListingTitle": "Vita Mahjong",
+      "publisher": "Vita Studio.",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.vitastudio.mahjong",
+      "packageId": "com.vitastudio.mahjong",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Select uncovered tiles with a free side, collect into a four-slot holder and clear identical held pairs.",
+        "Observed overflow/revive, undo/hint, result/next flow and reference control anchors."
+      ],
+      "modified": [
+        "Independent TypeScript pair-solitaire model, 60 authored solvable boards and original childlike artwork/audio.",
+        "Authored silhouettes, deal generation, combo timing and free local tool refills."
+      ],
+      "notReplicatedOrUnverified": [
+        "Exact publisher scoring weights, later shuffle/auto-match/clean modes, full library and events remain unverified."
+      ],
+      "evidenceRecords": [
+        "references/vita-mahjong/study.json",
+        "projects/pebblepair-picnic/README.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "doodlewing-trails",
@@ -47,7 +170,37 @@
     "description": "Untangle crayon trails and help every arrow fly free. Explore sixty original solvable puzzles, try a dated Expert daily challenge, and save each adventure separately.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/doodlewing-trails/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Arrow Puzzle: Tap Puzzle Games",
+      "currentListingTitle": "Arrow Puzzle: Tap Puzzle Games",
+      "publisher": "Easybrain",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.easybrain.arrow.puzzle.game",
+      "packageId": "com.easybrain.arrow.puzzle.game",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Tap an arrow body to remove it when its forward path is clear; blocked arrows cost hearts.",
+        "Observed repeated-red-arrow behavior, early level flow, failure/restart and daily-board panning."
+      ],
+      "modified": [
+        "Independent TypeScript puzzle model with new crayon artwork, branding and original audio.",
+        "60 authored campaign puzzles, generated dated Expert boards, separate local saves and free refills/revival."
+      ],
+      "notReplicatedOrUnverified": [
+        "Original hint costs, full daily completion/calendar system, online services and later commercial puzzle library are not replicated."
+      ],
+      "evidenceRecords": [
+        "references/easybrain-arrow/study.json",
+        "references/easybrain-arrow/OBSERVATIONS.md",
+        "projects/doodlewing-trails/README.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "bubblebud-bay",
@@ -57,7 +210,37 @@
     "description": "Match smiling seashells and clear golden sand across thirty original puzzles. Earn coins, adopt six cheerful sea friends and decorate a tiny underwater garden with cuddly coral, plants and toy treasures.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/bubblebud-bay/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Fishdom",
+      "currentListingTitle": "Fishdom",
+      "publisher": "Playrix",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.playrix.fishdomdd.gplay",
+      "packageId": "com.playrix.fishdomdd.gplay",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Observed landscape match-3 gold-tile goals, early power behavior and win/remaining-move celebration.",
+        "Aquarium fish/decor purchasing and direct decoration dragging."
+      ],
+      "modified": [
+        "Independent TypeScript game and generated toy-like sea artwork, title and audio.",
+        "30 authored puzzles, six local fish friends, local progression, rewards, tools and aquarium saves."
+      ],
+      "notReplicatedOrUnverified": [
+        "Full proprietary campaign, later blockers/events/social features, exact scoring/economy and every power combination are not claimed replicated."
+      ],
+      "evidenceRecords": [
+        "references/fishdom/study.json",
+        "references/fishdom/HANDOFF.md",
+        "projects/bubblebud-bay/README.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "wispwell-potions",
@@ -67,7 +250,37 @@
     "description": "Pour cheerful pastel colors between smiling glass bottles. Master sixty original solvable puzzles, keep your progress, and make room with undo, targeted shuffle and extra bottles.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/wispwell-potions/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Magic Sort!",
+      "currentListingTitle": "Magic Sort!",
+      "publisher": "Grand Games A.Ş.",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.grandgames.magicsort",
+      "packageId": "com.grandgames.magicsort",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Four-unit bottles, top-color run pouring, completed-bottle corks and studied early tutorial/completion flow.",
+        "Undo, single-bottle targeted shuffle and extra-bottle interactions informed by measured examples."
+      ],
+      "modified": [
+        "Independent TypeScript model with 60 authored solvable puzzles and original smiling-bottle artwork/title.",
+        "Authored map, bottle layouts, one-puzzle level progression, rewards, deterministic shuffle and free local refills."
+      ],
+      "notReplicatedOrUnverified": [
+        "Only early reference stages/home/settings were studied; hidden-color mechanics, full library, events, exact shuffle randomizer and commercial economy are unverified."
+      ],
+      "evidenceRecords": [
+        "references/magic-sort/study.json",
+        "references/magic-sort/OBSERVATIONS.md",
+        "projects/wispwell-potions/README.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "tilehaven-trails",
@@ -77,7 +290,37 @@
     "description": "Meet smiling toy tiles in a soft pastel storybook world. Gather matching triples, keep space in your seven-slot tray, and explore thirty original puzzles across five cheerful destinations.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/tilehaven-trails/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Triple Tile: Match Puzzle Game",
+      "currentListingTitle": "Triple Tile: Match Puzzle Game",
+      "publisher": "Tripledot Studios Limited",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.tripledot.triple.tile.match.pair.game.three.master.object",
+      "packageId": "com.tripledot.triple.tile.match.pair.game.three.master.object",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Tap uncovered layered tiles into a seven-slot tray; matching triples clear and a full unmatched tray loses.",
+        "Observed control hierarchy, tutorial and basic win/next interaction."
+      ],
+      "modified": [
+        "Independent TypeScript gameplay and generated storybook art under the title Tiny Tile Parade.",
+        "30 authored solvable levels, five original destinations, local saves, stars and free tool budgets."
+      ],
+      "notReplicatedOrUnverified": [
+        "Original full level library, destination rewards, paid/rewarded revive, lives economy and proprietary deal/hint algorithms are not replicated."
+      ],
+      "evidenceRecords": [
+        "references/triple-tile/README.md",
+        "references/triple-tile/HANDOFF.md",
+        "projects/tilehaven-trails/README.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "prism-foundry",
@@ -87,7 +330,36 @@
     "description": "Make room for smiling jelly blocks on a soft pastel eight-by-eight board. Clear rows and columns, build a scoring chain, and personalize placed blocks with a picture saved on your device.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/prism-foundry/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Block Blast Lite",
+      "currentListingTitle": "Block Blast Lite",
+      "publisher": "HungryStudio",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.blockblast.lite",
+      "packageId": "com.blockblast.lite",
+      "implementationType": "Independent TypeScript reconstruction",
+      "linkBasis": "phone-study",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Observed 8×8 board, three fixed-orientation tray pieces, drag placement and simultaneous row/column clearing.",
+        "Measured base and single-line chain scoring sequence; saved round and no-move replay flow."
+      ],
+      "modified": [
+        "Independent TypeScript board/game model and original smiling-jelly artwork/title.",
+        "Authored piece pool/weights, starter layouts, multi-line bonuses and three-miss chain expiry; local picture blocks."
+      ],
+      "notReplicatedOrUnverified": [
+        "Exact proprietary deal/scoring algorithms, complete modes/skins, online/rewarded services and full commercial feature parity are not established."
+      ],
+      "evidenceRecords": [
+        "references/block-blast-lite/OBSERVATIONS.md",
+        "projects/prism-foundry/README.md"
+      ],
+      "suppliedExport": null
+    }
   },
   {
     "slug": "critter-defense",
@@ -97,7 +369,43 @@
     "description": "Place, combine and strengthen your critter defenders. Hold the line as the next wave approaches.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/critter-defense/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Clash of Critters",
+      "currentListingTitle": "Clash of Critters",
+      "publisher": "FARLIGHT",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.farlightgames.pgame.gp",
+      "packageId": "com.farlightgames.pgame.gp",
+      "implementationType": "Supplied playable adaptation",
+      "linkBasis": "embedded-store-link",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Supplied compiled Cocos 2 gameplay and much of its original scene artwork/runtime.",
+        "The supplied five-wave selection, placement, merging, combat, unit reveals and native result animations."
+      ],
+      "modified": [
+        "TypeScript adaptation, local menus/replay and standalone browser/native lifecycle handling.",
+        "New Arkforge title/branding and reviewed logo regions; acquisition/store CTAs removed."
+      ],
+      "notReplicatedOrUnverified": [
+        "This is an adaptation of the supplied playable scenario, not an independently rewritten game or the complete Play Store release.",
+        "Full commercial campaign, multiplayer/services and underlying editable gameplay source are not supplied."
+      ],
+      "evidenceRecords": [
+        "references/critter-defense/provenance.json",
+        "projects/critter-defense/README.md",
+        "branding/cleanup/README.md",
+        "shared/standalone.ts"
+      ],
+      "suppliedExport": {
+        "sha256": "877ffe98672b9f1e61002eff8982a71d7b24a91026d3ca484b030d706e1009d6",
+        "bytes": 4755521,
+        "exportLabel": "12475c9fc14d62fcd5c275d7fa1b21cb2ae4b589.html"
+      }
+    }
   },
   {
     "slug": "supermarket-tycoon",
@@ -107,7 +415,41 @@
     "description": "Get hands-on with a bustling little business. Gather resources, move around your shop and follow the next upgrade.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/supermarket-tycoon/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Supermarket Tycoon Empire",
+      "currentListingTitle": "Supermarket Tycoon Empire",
+      "publisher": "Sopot Studios",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.supermarkettycoon.idle",
+      "packageId": "com.supermarkettycoon.idle",
+      "implementationType": "Supplied playable adaptation",
+      "linkBasis": "embedded-store-link",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Supplied Three.js simulation runtime, scenario assets, movement and resource/upgrade tutorial."
+      ],
+      "modified": [
+        "TypeScript adaptation, build-time decoding for local assets, local completion/replay and menus.",
+        "Arkforge title/branding, reviewed publisher-logo replacements and removal of acquisition/endcard routing."
+      ],
+      "notReplicatedOrUnverified": [
+        "Content/progression is limited to the supplied playable scenario; not the complete commercial game.",
+        "The underlying supplied gameplay runtime is compiled code, not a fully authored editable implementation."
+      ],
+      "evidenceRecords": [
+        "references/supermarket-tycoon/provenance.json",
+        "projects/supermarket-tycoon/README.md",
+        "branding/cleanup/README.md"
+      ],
+      "suppliedExport": {
+        "sha256": "6787870bed346e40fb36bd72ff17c26fdb7c2a4936ac37dfc27701dd719a7317",
+        "bytes": 2162473,
+        "exportLabel": "355d0142661b35716acbb98e00fc3c62f0716db1.html"
+      }
+    }
   },
   {
     "slug": "lumber-city",
@@ -117,7 +459,41 @@
     "description": "Step into a snowy forest, gather lumber and grow your settlement. Follow the trail from a small camp to a lively town.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/lumber-city/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Whiteout Survival",
+      "currentListingTitle": "Whiteout Survival",
+      "publisher": "Century Games PTE. LTD.",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.gof.global",
+      "packageId": "com.gof.global",
+      "implementationType": "Supplied playable adaptation",
+      "linkBasis": "source-branding",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Reference association comes from the reviewed Whiteout Survival branding atlas, not an embedded Play Store URL.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Supplied compiled Cocos 3 snow-town scenario, scene artwork, movement, lumber gathering and construction tutorial."
+      ],
+      "modified": [
+        "TypeScript adaptation, local result/replay and menus, with acquisition hooks suppressed.",
+        "Reviewed Whiteout Survival logo atlas and engine splash replaced with Arkforge artwork."
+      ],
+      "notReplicatedOrUnverified": [
+        "The supplied ad scenario is not the full Whiteout Survival app or evidence of its complete feature set.",
+        "No full proprietary campaign/backend or editable original gameplay source is delivered."
+      ],
+      "evidenceRecords": [
+        "references/lumber-city/provenance.json",
+        "projects/lumber-city/README.md",
+        "branding/cleanup/README.md"
+      ],
+      "suppliedExport": {
+        "sha256": "23e847bc32c8c68e8b6ac8c7e3e1778db2d0357d16c4da5ab6b9ee07cb996103",
+        "bytes": 4971613,
+        "exportLabel": "9c8761a3af5b8a859cf9c82244e3b788aba18be9.html"
+      }
+    }
   },
   {
     "slug": "slime-tower",
@@ -127,7 +503,42 @@
     "description": "Climb a bright, bouncy tower of slime, keys and playful platforms. Find your footing and make it to the top.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/slime-tower/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Slime Tower supplied playable",
+      "currentListingTitle": null,
+      "publisher": null,
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=com.gt.keyboard.hero.run.parkour.asmr",
+      "packageId": "com.gt.keyboard.hero.run.parkour.asmr",
+      "implementationType": "Supplied playable adaptation",
+      "linkBasis": "embedded-store-link",
+      "verificationStatus": "embedded-link-not-primary-verified",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Keep the original embedded destination for traceability. Do not relabel the tower scenario as a verified port of that listing.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Supplied Three.js tower/climbing runtime and scene assets, joystick/jump/view controls and supplied fall/checkpoint behavior."
+      ],
+      "modified": [
+        "Disabled the supplied 20-second ad cutoff; replaced store/endcard interactions with local replay.",
+        "Added Arkforge title/menus and removed reviewed CSULAB/soap branding islands without replacing the rest of those atlases."
+      ],
+      "notReplicatedOrUnverified": [
+        "The embedded store destination is associated with Keyboard Hero Run Parkour ASMR in secondary indexes; direct Google Play verification was unavailable.",
+        "A store destination does not establish that the supplied tower scenario matches the marketed game. Full title/feature equivalence is unverified.",
+        "Underlying gameplay remains a supplied compiled runtime, not a complete independently authored implementation."
+      ],
+      "evidenceRecords": [
+        "references/slime-tower/provenance.json",
+        "projects/slime-tower/README.md",
+        "branding/cleanup/README.md"
+      ],
+      "suppliedExport": {
+        "sha256": "03ac8420683654f74a4f7a1ec5b4fe3cd79724a3e9b7d7aca09053b61a725e0f",
+        "bytes": 1805123,
+        "exportLabel": "e88490e059ec03857f24dfea1da168f59ce313cb.html"
+      }
+    }
   },
   {
     "slug": "arrow-puzzle",
@@ -137,6 +548,41 @@
     "description": "Turn a maze-covered cube and find the arrows that can escape. Clear the board, one satisfying move at a time.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
     "src": "/games/arrow-puzzle/index.html",
-    "external": false
+    "external": false,
+    "reference": {
+      "originalTitle": "Arrow Pro 3D (supplied export title)",
+      "currentListingTitle": "Cube Topia 3D",
+      "publisher": "Iridium Mobile Team",
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=arrow.cube.escape3d",
+      "packageId": "arrow.cube.escape3d",
+      "implementationType": "Supplied playable adaptation",
+      "linkBasis": "embedded-store-link",
+      "verificationStatus": "primary-listing-checked",
+      "checkedOn": "2026-12-07",
+      "identityNote": "Play Store package identity checked against the recorded reference.",
+      "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
+      "preserved": [
+        "Supplied React/Three.js cube runtime, scene assets, one 50-arrow board, rotation and three-life rules.",
+        "Replay uses the supplied engine reset; the original board label is Level 17."
+      ],
+      "modified": [
+        "Removed acquisition banner, analytics/store routing and replaced acquisition artwork with Arkforge branding.",
+        "Added TypeScript adaptation, local menus/result/replay and new title."
+      ],
+      "notReplicatedOrUnverified": [
+        "The source export title is Arrow Pro 3D, while its linked package currently lists as Cube Topia 3D; no independent title-history verification is claimed.",
+        "Only the supplied board/scenario is delivered; not the full commercial campaign or fully authored editable gameplay source."
+      ],
+      "evidenceRecords": [
+        "references/arrow-puzzle/provenance.json",
+        "projects/arrow-puzzle/README.md",
+        "branding/cleanup/README.md"
+      ],
+      "suppliedExport": {
+        "sha256": "cd514a1867b3e6906afa40ca3b98057bc075def01e4ef767c492a2da861e8b34",
+        "bytes": 1140058,
+        "exportLabel": "f625f7cd19fc7c5e4ba0fd466b53ec845ef76d3b.html"
+      }
+    }
   }
 ]

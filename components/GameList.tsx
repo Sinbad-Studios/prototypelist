@@ -20,6 +20,7 @@ function GameCard({ game }: { game: Game }) {
           <span className="cta">Play →</span>
         </span>
       </Link>
+      {game.reference && <p className="reference-link"><Link href={`/references/${game.slug}`}>Reference &amp; modifications</Link></p>}
     </li>
   );
 }

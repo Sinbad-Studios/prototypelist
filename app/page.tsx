@@ -16,6 +16,7 @@ export default function Home() {
         <h1>Prototype List</h1>
         <Link className="admin-link" href="/admin">Admin dashboard →</Link>
       </div>
+      <p><Link href="/references">Game references &amp; modification metadata</Link></p>
       <p className="internal-note">
         Internal preview: plays here aren&apos;t tracked.
         {publicSite && <> Player feedback happens on the <a href={publicSite}>public site →</a></>}

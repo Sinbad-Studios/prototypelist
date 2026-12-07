@@ -120,3 +120,11 @@ Fourteen browser builds are copied into `public/games/`, with screenshots and en
 Apply `supabase/migrations/20261208000000_add_arkforge_web_games.sql` once on the existing database for their status/session/rating rows. Frontend builds do not run SQL migrations.
 
 The game HTML includes the existing playtest shim. Playtime and ratings use the current tracker; these imported releases do not emit per-level progress yet. Buttonwood is excluded for now.
+
+### Reference and modification metadata
+
+On the internal preview host, open `/references` or use **Reference & modifications** on an imported game card. Each record includes the reference title, Play Store package/link, link evidence, what was retained, what was modified/authored and what is missing or unverified. `/references/data` downloads the same records as JSON. The source is the `reference` field in `lib/arkforge-games.json`; no new database migration is required for these fields.
+
+The records distinguish nine independently authored reconstructions from five adaptations retaining supplied compiled playable content. They do not assign an invented copying percentage or imply full commercial-app parity. Original export SHA-256 fingerprints identify the five supplied scenarios. Slime Tower's embedded store destination could not be verified directly on Google Play, and the Arrow Pro 3D source title differs from its currently linked Cube Topia 3D listing; these limitations are visible in the metadata.
+
+Reference review routes are internal-only, like the existing admin/auth separation; they are not displayed on the public playtest host. Original publisher/title names appear in these provenance records, not as replacements for our game branding. Gameplay assets and runtime bytes are unchanged by this metadata update.

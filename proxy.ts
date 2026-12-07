@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
   if (isPublicHost(host)) {
     // Admin and auth live only on the internal host. A 404 (not a redirect)
     // keeps the internal address off the public site.
-    if (/^\/(admin|auth)(\/|$)/.test(pathname)) return new NextResponse('Not found', { status: 404 });
+    if (/^\/(admin|auth|references)(\/|$)/.test(pathname)) return new NextResponse('Not found', { status: 404 });
     if (pathname === '/' || pathname.startsWith('/play/')) {
       rewriteTo = request.nextUrl.clone();
       rewriteTo.pathname = '/pub' + (pathname === '/' ? '' : pathname);
