@@ -43,7 +43,7 @@ async function ipCountry(): Promise<string | null> {
   } catch { return null; }
 }
 
-/** Profile for a signed-in account. The email is the account's own and can't be changed here. */
+/** Profile for a signed-in account. The email isn't asked: it's saved from the account. */
 export function RegisterDialog({ userId, email, defaultName = '', onDone }: {
   userId: string; email: string; defaultName?: string; onDone: (p: Player) => void;
 }) {
@@ -105,9 +105,6 @@ export function RegisterDialog({ userId, email, defaultName = '', onDone }: {
           <input {...fieldProps('name')} value={values.name} onChange={(e) => set('name', e.target.value)}
             maxLength={100} autoComplete="name" autoFocus />
           {err('name')}
-        </label>
-        <label>Email
-          <input value={email} type="email" readOnly aria-readonly="true" />
         </label>
         <label>Phone number (optional)
           <input {...fieldProps('phone')} value={values.phone} onChange={(e) => set('phone', e.target.value)}

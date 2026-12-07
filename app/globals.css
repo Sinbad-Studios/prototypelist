@@ -75,7 +75,6 @@ dialog.modal .lede { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 .form .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
 @media (max-width: 420px) { .form .row { grid-template-columns: 1fr; } }
 .form .actions:has(.linkbtn) { justify-content: space-between; align-items: center; }
-.form input[readonly] { color: var(--muted); }
 
 /* sign-in dialog (components/player/AuthDialog.tsx) */
 dialog.modal .sub { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
