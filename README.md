@@ -53,7 +53,7 @@ The site is a Next.js app (deploy on Vercel) backed by Supabase. One deployment 
 
 1. In the Supabase dashboard, open **SQL Editor** and apply the files in `supabase/migrations/` in filename order.
 2. Under **Authentication → Sign In / Providers**:
-   - Keep **Email** on, with **Confirm email** on.
+   - Keep **Email** on, with **Confirm email** off for now, so players can sign up and play right away without an email round trip. If you turn it on later (after setting up SMTP), sign-up shows a "check your email" step and the link returns through `/account/confirm`.
    - Turn on **Google**. Create an OAuth client (type "Web application") in Google Cloud Console → APIs & Services → Credentials, set its authorized redirect URI to `https://<project-ref>.supabase.co/auth/v1/callback`, and paste the client ID and secret into Supabase.
    - Turn **Allow anonymous sign-ins** off. A browser still holding an old anonymous session is signed out and asked to sign in.
    - Turning on CAPTCHA protection is recommended, to block spam sign-ups.
