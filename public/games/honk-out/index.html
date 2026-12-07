@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honk Out</title>
+<!-- playtest tracking: no-op unless served by the prototype-list site -->
+<script src="/playtest/shim.js" data-game="honk-out"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, punchy, plain words
+   IDEA: animal riders wait at a pick-up stop while their cars sit in a traffic jam
+   PICTURE: the animal line, the parking slots and the jammed lot, all on one screen
+   COLOUR and TYPE: deep navy glass shell, candy animal colours (cat orange, dog blue, duck yellow, frog green, bunny pink, panda purple), coral accent; Outfit throughout
+   LAYOUT: one glass phone; HUD, coach line, board, power-ups */
+:root{color-scheme:dark;--bg:#0b0d1f;--ink:#f3f4ff;--soft:#a7add6;--glass:rgba(20,24,52,.8);--line:rgba(255,255,255,.12);--hot:#ff4d6d;--acc:#ffb020;--go:linear-gradient(135deg,#ff7a59,#ff3d8b);--ok:#22c55e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(60vw 60vw at 10% 0%,rgba(124,58,237,.55),transparent 60%),radial-gradient(55vw 55vw at 100% 30%,rgba(255,61,139,.4),transparent 60%),radial-gradient(60vw 60vw at 40% 110%,rgba(14,165,233,.4),transparent 60%),var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.band{padding:clamp(12px,3vw,28px) 10px;min-height:100vh;display:grid;place-items:center}
+.phone{width:100%;max-width:clamp(300px,calc((100vh - 250px)/1.7 + 28px),460px);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:34px;padding:14px 12px 12px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 6px rgba(255,255,255,.03),0 0 80px rgba(255,61,139,.18)}
+.hud{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px}
+.lvl{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--go);box-shadow:0 6px 20px rgba(255,61,139,.45);line-height:1}
+.lvl small{font-size:10px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.08em}.lvl b{font-size:22px;font-weight:800}
+.goal{display:grid;gap:5px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffb020,#ff3d8b);box-shadow:0 0 12px rgba(255,120,80,.8);transition:width .3s}
+.goal span{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.coins{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 10px;font-weight:800;font-variant-numeric:tabular-nums}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe27a,#f5a400);box-shadow:0 0 10px rgba(255,190,40,.7)}
+.coach{display:flex;align-items:center;gap:10px;margin:10px 0;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:14px;font-weight:600;min-height:44px;transition:background .25s,border-color .25s}
+.coach .dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#0ea5e9);font-weight:800;font-size:14px}
+.coach.warn{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.5)}.coach.warn .dot{background:var(--acc);color:#2a1d00}
+.coach.bad{background:rgba(255,77,109,.13);border-color:rgba(255,77,109,.55)}.coach.bad .dot{background:var(--hot)}
+.coach.good{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5)}.coach.good .dot{background:var(--ok)}
+button{font:600 15px Outfit,sans-serif;border:0;border-radius:16px;padding:10px 14px;min-height:44px;cursor:pointer;color:#fff;background:var(--go);box-shadow:0 8px 22px rgba(255,61,139,.35)}
+button:active{transform:translateY(1px) scale(.98)}
+button.alt{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--line)}
+button.ghost{background:transparent;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
+button.round{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:18px;font-weight:800;box-shadow:none;background:rgba(255,255,255,.1)}
+button.plus{min-height:30px;width:30px;padding:0;border-radius:50%;font-size:20px;line-height:1;box-shadow:none}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+.board{position:relative;border-radius:24px;overflow:hidden;background:#161a33;box-shadow:inset 0 0 0 1px var(--line)}
+#cv{display:block;width:100%;aspect-ratio:400/680;touch-action:manipulation;cursor:pointer}
+.mode{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(10,12,30,.88);backdrop-filter:blur(8px);color:#fff;border-radius:14px;padding:8px 10px;display:none;align-items:center;justify-content:space-between;gap:8px;font-weight:600;border:1px solid var(--line)}
+.mode.on{display:flex}.mode button{min-height:34px;padding:4px 12px}
+.pw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.pw button{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);position:relative;font-size:14px}
+.pw button[aria-pressed=true]{background:linear-gradient(135deg,#7c3aed,#0ea5e9);box-shadow:0 8px 20px rgba(14,165,233,.35)}
+.pw svg{width:22px;height:22px;flex:none}
+.badge{position:absolute;top:-7px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:var(--hot);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 12px rgba(255,77,109,.7)}
+.badge.ad{background:var(--acc);color:#2a1d00;box-shadow:0 0 12px rgba(255,176,32,.6)}
+.banner{margin-top:12px;border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;color:#fff;font-size:14px;min-height:46px}
+.banner small{opacity:.8;font-size:11px;margin-left:auto;white-space:nowrap}.banner b{font-size:15px}
+.ov{position:fixed;inset:0;background:rgba(5,6,18,.6);backdrop-filter:blur(6px);display:none;place-items:center;padding:14px;z-index:20}.ov.open{display:grid}
+.sheet{background:linear-gradient(160deg,#1c2150,#12152f);color:var(--ink);border:1px solid var(--line);border-radius:28px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(124,58,237,.25);max-height:92vh;overflow:auto}
+.sheet h3{font:800 28px/1.1 Outfit,sans-serif;margin:0 0 8px;background:linear-gradient(90deg,#ffd166,#ff5c8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sheet p{margin:6px 0;color:var(--soft)}
+.sheet .col{display:grid;gap:10px;margin-top:16px}
+.rules{display:grid;gap:10px;margin-top:12px;text-align:left}
+.rule{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:8px}
+.rule canvas{width:120px;height:72px;border-radius:12px;background:#1a1f3d;display:block}
+.rule b{display:block;font-size:15px}.rule span{font-size:13px;color:var(--soft)}
+.stars{font-size:42px;letter-spacing:6px;color:#ffd166;text-shadow:0 0 18px rgba(255,209,102,.7)}.stars .off{color:rgba(255,255,255,.15);text-shadow:none}
+.stats{display:flex;justify-content:center;gap:10px;margin:10px 0}.stats div{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-width:84px}.stats b{display:block;font-size:20px}.stats small{color:var(--soft);font-size:12px}
+.packs{display:grid;gap:10px;margin-top:12px;text-align:left}
+.pack{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:16px;padding:10px 12px}
+.pack div{flex:1}.pack b{display:block}.pack small{color:var(--soft)}
+.tag{display:inline-block;background:var(--hot);color:#fff;border-radius:8px;font-size:11px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.ad{border-radius:20px;overflow:hidden;color:#fff;text-align:center;padding:34px 18px;position:relative}
+.ad .spon{position:absolute;top:10px;left:12px;font-size:12px;background:rgba(0,0,0,.35);border-radius:6px;padding:2px 8px}
+.ad .brand{font:800 30px/1.1 Outfit,sans-serif}.ad .line{font-size:18px;opacity:.95;margin-top:6px}
+.ad .logo{width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.25);margin:0 auto 14px;display:grid;place-items:center;font:800 40px Outfit,sans-serif}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,24,52,.95);border:1px solid var(--line);color:#fff;border-radius:14px;padding:10px 16px;font-weight:600;z-index:30;display:none;max-width:90vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.on{display:block}
+@media(max-width:420px){.phone{border-radius:26px;padding:10px 8px 8px}.pw button span.nm{display:none}.rule{grid-template-columns:96px 1fr}.rule canvas{width:96px;height:58px}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main class="band" aria-label="Honk Out">
+  <div class="phone">
+    <div class="hud">
+      <div class="lvl"><small>Lv</small><b id="lvl">1</b></div>
+      <div class="goal"><div class="bar"><i id="bar"></i></div><span id="goalText"></span></div>
+      <span class="coins"><span class="coin" aria-hidden="true"></span><span id="coins"></span><button class="plus" type="button" data-act="shop" aria-label="Open shop">+</button></span>
+      <button class="round" type="button" data-act="help" aria-label="How to play">?</button>
+    </div>
+    <div class="coach" id="coach" role="status"><span class="dot" id="coachDot">i</span><span id="coachText"></span></div>
+    <div class="board">
+      <canvas id="cv" aria-label="Game board: animal line, parking slots and the jammed lot"></canvas>
+      <div class="mode" id="mode"><span id="modeText"></span><button type="button" class="alt" data-act="cancelMode">Cancel</button></div>
+    </div>
+    <div class="pw" id="pw"></div>
+    <div class="banner" id="banner"></div>
+  </div>
+</main>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const AN=[
+  {k:'cat',name:'Cat',color:'#ff8a1f',fur:'#ffb066',print:'whiskers'},
+  {k:'dog',name:'Dog',color:'#3d8bff',fur:'#c68b59',print:'paw'},
+  {k:'duck',name:'Duck',color:'#f2b800',fur:'#ffe14d',print:'feather'},
+  {k:'frog',name:'Frog',color:'#16b364',fur:'#86e07a',print:'lily pad'},
+  {k:'bunny',name:'Bunny',color:'#ff4f9a',fur:'#f7eef3',print:'carrot'},
+  {k:'panda',name:'Panda',color:'#8b5cf6',fur:'#ffffff',print:'bamboo'}];
+const VEH={car:{len:2,seats:3},van:{len:2,seats:4},bus:{len:3,seats:6}};
+const WW=400,WH=680,QY=60,ROADY=122,ST=138,SH=104,SW=WW/6,SLOTY=ST+SH/2-10,BC=30,MAXS=6,LS=380,OX=10,OY=WH-LS-8,SLOT_PRICE=49;
+const PW={hint:{name:'Hint',price:60,desc:'Shows the best car to tap next.'},tow:{name:'Tow',price:150,desc:'Lifts any car, even a blocked one, straight to a slot.'},flip:{name:'Flip',price:100,desc:'Turns a car around to face the other way.'}};
+const PACKS=[
+  {id:'slot',label:'Extra parking slot',slot:true,price:SLOT_PRICE,desc:'Opens one locked slot for every level.'},
+  {id:'c300',label:'Pocket of coins',coins:300,price:49},
+  {id:'c1000',label:'Bag of coins',coins:1000,price:149,tag:'Popular'},
+  {id:'noads',label:'Remove ads',noAds:true,price:199,desc:'No banners or interstitials. Rewarded ads stay optional.'},
+  {id:'starter',label:'Starter bundle',coins:1000,noAds:true,items:3,price:299,tag:'One time',desc:'Remove ads, 1,000 coins and 3 of every power-up.'}];
+const ADS=[{brand:'SunnyBite Snacks',line:'Crunch happens.',c1:'#ffb400',c2:'#ff5a5f',l:'S'},{brand:'Zoomly Rides',line:'Get there happier.',c1:'#5c7cfa',c2:'#20c997',l:'Z'},{brand:'Puddle Paint Co.',line:'Colour outside the lines.',c1:'#f06595',c2:'#845ef7',l:'P'}];
+const ICON={
+  hint:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+  tow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v9"/><path d="M12 11a4 4 0 1 1-4 4"/><path d="M5 2h14"/></svg>',
+  flip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>'};
+
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const P=store.get('ho4-p',null)||{level:1,coins:150,inv:{hint:2,tow:1,flip:1},slots:4,noAds:false,starter:false,seenHelp:false};
+const save=()=>store.set('ho4-p',P);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cellsOf(c){const o=[];for(let i=0;i<c.len;i++)o.push(c.ori==='h'?[c.x+i,c.y]:[c.x,c.y+i]);return o}
+function pathCells(c,n){
+  const o=[];
+  if(c.ori==='h'){if(c.dir>0)for(let x=c.x+c.len;x<n;x++)o.push([x,c.y]);else for(let x=c.x-1;x>=0;x--)o.push([x,c.y])}
+  else{if(c.dir>0)for(let y=c.y+c.len;y<n;y++)o.push([c.x,y]);else for(let y=c.y-1;y>=0;y--)o.push([c.x,y])}
+  return o;
+}
+function occMap(cars){const m=new Map();for(const c of cars)for(const [x,y] of cellsOf(c))m.set(x+','+y,c);return m}
+function firstBlock(c,cars,n){const m=occMap(cars.filter(o=>o!==c)),p=pathCells(c,n);for(let i=0;i<p.length;i++){const w=m.get(p[i][0]+','+p[i][1]);if(w)return {dist:i,what:w}}return null}
+function freeCars(cars,n){return cars.filter(c=>!firstBlock(c,cars,n))}
+function solve(cars,n){let rem=[...cars],r=0;while(rem.length){const f=freeCars(rem,n);if(!f.length)return {stuck:rem,rounds:r};rem=rem.filter(c=>!f.includes(c));r++}return {stuck:[],rounds:r}}
+function build(rand,n,target){
+  const grid=Array.from({length:n},()=>Array(n).fill(0));let cars=[],id=1;
+  for(let a=0;a<target*40&&cars.length<target;a++){
+    const r=rand(),type=r<0.2?'bus':r<0.42?'van':'car',len=VEH[type].len,ori=rand()<0.5?'h':'v';
+    const x=Math.floor(rand()*(ori==='h'?n-len+1:n)),y=Math.floor(rand()*(ori==='v'?n-len+1:n));
+    const c={id:id++,x,y,len,ori,dir:rand()<0.5?1:-1,type,seats:VEH[type].seats};
+    const cs=cellsOf(c);if(cs.some(([cx,cy])=>grid[cy][cx]))continue;
+    cs.forEach(([cx,cy])=>grid[cy][cx]=c.id);cars.push(c);
+  }
+  const flipped=new Set();
+  for(let g=0;g<300;g++){
+    const {stuck}=solve(cars,n);if(!stuck.length)break;
+    const c=stuck[Math.floor(rand()*stuck.length)];
+    if(!flipped.has(c.id)){c.dir*=-1;flipped.add(c.id)}else cars=cars.filter(o=>o!==c);
+  }
+  return cars;
+}
+// The line is shuffled only within small groups of the release order, so 4 slots always suffice.
+function makeQueue(cars,n,rand,lv){
+  const order=[];let rem=[...cars];
+  while(rem.length){const f=freeCars(rem,n),c=f[Math.floor(rand()*f.length)];order.push(c);rem=rem.filter(o=>o!==c)}
+  const k=lv<=2?1:lv<6?2:3,q=[];
+  for(let i=0;i<order.length;i+=k){
+    const grp=order.slice(i,i+k).flatMap(c=>Array.from({length:c.seats},()=>c.a));
+    for(let j=grp.length-1;j>0;j--){const r=Math.floor(rand()*(j+1));[grp[j],grp[r]]=[grp[r],grp[j]]}
+    for(const a of grp)q.push({a,ph:rand()*6});
+  }
+  return q;
+}
+function genLevel(lv){
+  const rand=mulberry(lv*7919+29),n=Math.min(5+Math.floor((lv-1)/3),8);
+  const target=Math.round(n*n*(0.24+Math.min(lv,25)*0.006)),want=Math.min(2+Math.floor(lv/3),7);
+  let best=null;
+  for(let t=0;t<50;t++){
+    const cars=build(rand,n,target),d=solve(cars,n).rounds;
+    if(!best||d>best.d||(d===best.d&&cars.length>best.cars.length))best={cars,d};
+    if(d>=want&&cars.length>=target*0.8)break;
+  }
+  const D=Math.min(2+Math.floor((lv-1)/2),AN.length),cars=best.cars;
+  for(const c of cars){c.a=Math.floor(rand()*D);c.color=AN[c.a].color}
+  return {n,cars,D,queue:makeQueue(cars,n,rand,lv)};
+}
+
+let G=null,overlay=null,adTimer=null;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+let X=ctx;
+const openCount=()=>Math.min(MAXS,P.slots+G.extra);
+function startLevel(){
+  const L=genLevel(P.level);
+  G={lv:P.level,n:L.n,cell:LS/(L.n+2),D:L.D,cars:L.cars,queue:L.queue,total:L.queue.length,boarded:0,departed:0,bays:Array(MAXS).fill(null),extra:0,movers:[],walkers:[],
+    anims:[],parts:[],pops:[],free:[],bad:null,hand:null,idle:0,mode:null,done:false,winT:0,stuckT:0,boardCd:0.6,helped:0,lowWarned:false,ad:ADS[P.level%ADS.length]};
+  window.Playtest?.progress(P.level,'level start');
+  refreshFree();render();
+  coach(P.level===1?'Tap a glowing car with the same print as the first animal in line.':`${G.total} animals need a ride. Match each one to its car.`);
+  if(!P.seenHelp)openSheet('help');
+}
+function refreshFree(){G.free=freeCars(G.cars,G.n)}
+function coach(text,tone=''){const c=$('coach');c.className='coach'+(tone?' '+tone:'');$('coachDot').textContent=tone==='bad'?'!':tone==='warn'?'!':tone==='good'?'✓':'i';$('coachText').textContent=text;clearTimeout(coach.h);if(tone)coach.h=setTimeout(()=>{if(G&&!G.done)coach(G.queue.length?`Next up: ${AN[G.queue[0].a].name}. Find the ${AN[G.queue[0].a].print} car.`:'Almost there!')},3200)}
+
+function center(c){const cell=G.cell;return {x:OX+(1+c.x+(c.ori==='h'?c.len/2:0.5))*cell,y:OY+(1+c.y+(c.ori==='v'?c.len/2:0.5))*cell}}
+function angle(c){return c.ori==='h'?(c.dir>0?0:Math.PI):(c.dir>0?Math.PI/2:-Math.PI/2)}
+const slotX=i=>SW*(i+0.5);
+const qSpot=i=>({x:30+i*38,y:QY});
+
+function makeMover(car,pts,o){
+  const p=[];for(const q of pts){const l=p[p.length-1];if(!l||Math.hypot(q.x-l.x,q.y-l.y)>0.01)p.push(q)}
+  const lens=p.slice(1).map((q,i)=>Math.hypot(q.x-p[i].x,q.y-p[i].y));
+  return {car,pts:p,lens,total:lens.reduce((a,b)=>a+b,0),d:0,ang:o.ang,...o};
+}
+function posAt(m){
+  let d=m.d;
+  for(let i=0;i<m.lens.length;i++){
+    if(d<=m.lens[i]||i===m.lens.length-1){const k=clamp(d/m.lens[i],0,1),a=m.pts[i],b=m.pts[i+1];return {x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,seg:i,k,last:i===m.lens.length-1}}
+    d-=m.lens[i];
+  }
+}
+// Forward out of the jam, round the ring road to the top, then up into the slot.
+function arrivePath(c,bi){
+  const cell=G.cell,p=center(c),Lx=OX+cell/2,Rx=OX+LS-cell/2,Ty=OY+cell/2,By=OY+LS-cell/2,bx=slotX(bi),pts=[p];
+  if(c.ori==='h'){const sx=c.dir>0?Rx:Lx;pts.push({x:sx,y:p.y},{x:sx,y:Ty})}
+  else if(c.dir<0)pts.push({x:p.x,y:Ty});
+  else{const sx=bx<OX+LS/2?Lx:Rx;pts.push({x:p.x,y:By},{x:sx,y:By},{x:sx,y:Ty})}
+  pts.push({x:clamp(bx,Lx,Rx),y:Ty},{x:bx,y:SLOTY});
+  return pts;
+}
+function freeSlot(){const n=openCount();for(let i=0;i<n;i++)if(!G.bays[i])return i;return -1}
+function sendToSlot(c,lift){
+  const bi=freeSlot(),b={car:c,seats:c.seats,riders:0,pending:0,state:'arriving',wait:0.35};
+  G.bays[bi]=b;G.cars=G.cars.filter(o=>o!==c);if(G.hand&&G.hand.car===c)G.hand=null;refreshFree();
+  G.movers.push(makeMover(c,lift?[center(c),{x:slotX(bi),y:SLOTY}]:arrivePath(c,bi),{kind:'arrive',b,lift,v:lift?380:560,ang:angle(c)}));
+  const left=openCount()-G.bays.slice(0,openCount()).filter(Boolean).length;
+  if(left===1&&G.cars.length&&!G.lowWarned){G.lowWarned=true;coach('Only 1 slot left! Pick a car that fits the line.','warn')}
+  if(left>1)G.lowWarned=false;
+}
+function depart(i){
+  const b=G.bays[i],x=slotX(i);G.bays[i]=null;G.departed++;
+  G.movers.push(makeMover(b.car,[{x,y:SLOTY},{x,y:ROADY},{x:WW+70,y:ROADY}],{kind:'leave',v:430,ang:-Math.PI/2}));
+  addCoins(b.seats);G.pops.push({x,y:SLOTY-30,text:'+'+b.seats,t:0,col:'#ffd166'});
+  for(let k=0;k<12;k++){const a=rnd(0,Math.PI*2),v=rnd(40,120);G.parts.push({x,y:SLOTY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:rnd(0.4,0.8),col:i%2?'#ffd166':b.car.color,r:rnd(1.5,3)})}
+  if(G.departed===1&&G.lv<=2)coach('Full car! It drives off and frees the slot.','good');
+  render();
+}
+
+function tapCar(c){
+  if(G.done||G.anims.some(a=>a.car===c))return;
+  G.idle=0;G.hand=null;
+  if(G.mode==='flip'){useItem('flip');G.anims.push({type:'flip',car:c,t:0,dur:0.35});c.dir*=-1;G.mode=null;refreshFree();coach('Flipped! Its arrow now points the other way.','good');return render()}
+  if(freeSlot()<0){G.bad={car:c,t:0.5};return coach('All open slots are taken. Fill a parked car first, or open a slot.','warn')}
+  if(G.mode==='tow'){useItem('tow');G.mode=null;sendToSlot(c,true);return render()}
+  const blk=firstBlock(c,G.cars,G.n);
+  if(!blk){sendToSlot(c,false);return render()}
+  G.anims.push({type:'bump',car:c,t:0,dur:0.38,d:blk.dist+0.2});
+  G.bad={car:blk.what,t:0.7};
+  const p=center(c);G.pops.push({x:p.x,y:p.y-10,text:'HONK!',t:0,col:'#ff4d6d'});
+  coach('Blocked! A car is in the way. Only glowing cars can drive out.','bad');
+}
+function useItem(k){P.inv[k]=Math.max(0,P.inv[k]-1);G.helped++;save()}
+function bestCar(){
+  if(!G.free.length)return null;
+  const want=G.queue.length?G.queue[0].a:-1,needed=new Set(G.queue.slice(0,8).map(q=>q.a));
+  return G.free.find(c=>c.a===want&&!G.bays.some(b=>b&&b.car.a===want&&b.seats-b.riders-b.pending>0))||G.free.find(c=>c.a===want)||G.free.find(c=>needed.has(c.a))||G.free[0];
+}
+function pressPower(k){
+  if(G.done)return;
+  if(G.mode===k){G.mode=null;return render()}
+  if(!P.inv[k])return openSheet('buy',k);
+  if(k==='hint'){const c=bestCar();if(!c)return toast('No car can drive out right now. Try Tow.');useItem('hint');G.hand={car:c,t:4};coach('Tap the car with the pulsing ring.')}
+  else G.mode=k;
+  render();
+}
+function addCoins(n){P.coins+=n;save()}
+function spend(n){if(P.coins<n)return false;P.coins-=n;save();return true}
+function openExtraSlot(){if(openCount()<MAXS){G.extra++;G.helped++;toast(`Slot ${openCount()} is open for this level.`)}render()}
+function buySlot(){if(P.slots>=MAXS)return;P.slots++;save();toast(`Demo purchase: slot ${P.slots} unlocked for good for ₱${SLOT_PRICE}. No payment was taken.`);render()}
+// Second chance: send the fullest parked car off early to free its slot. Costs a
+// star like the other helpers, so it is a rescue and not a free win.
+function rescueDepart(){
+  let bi=-1;
+  G.bays.forEach((b,i)=>{if(b&&b.state==='parked'&&(bi<0||b.riders>G.bays[bi].riders))bi=i});
+  if(bi<0){toast('No parked car is ready to leave yet.');return false}
+  const b=G.bays[bi];
+  G.helped++;
+  depart(bi);
+  toast(`The ${AN[b.car.a].name} car drove off early. Slot ${bi+1} is free.`);
+  return true;
+}
+
+function canBoard(a){return G.bays.some(b=>b&&b.car.a===a&&b.seats-b.riders-b.pending>0)}
+function stuckKind(){
+  if(!G.queue.length||G.movers.some(m=>m.kind==='arrive')||G.walkers.length||G.anims.length||canBoard(G.queue[0].a))return null;
+  if(freeSlot()<0)return 'jam';
+  if(G.cars.length&&!G.free.length)return 'gridlock';
+  return null;
+}
+function board(){
+  const a=G.queue[0].a;let bi=-1;
+  G.bays.forEach((b,i)=>{if(b&&b.state==='parked'&&b.car.a===a&&b.seats-b.riders-b.pending>0&&(bi<0||b.riders+b.pending>G.bays[bi].riders+G.bays[bi].pending))bi=i});
+  if(bi<0)return;
+  const b=G.bays[bi],s=qSpot(0);b.pending++;
+  G.walkers.push({q:G.queue.shift(),b,bi,from:s,t:0,dur:0.42});
+  G.boardCd=0.15;
+}
+
+function win(){
+  const stars=G.helped===0?3:G.helped<=2?2:1,reward=30+P.level*3+stars*10;
+  window.Playtest?.progress(P.level,'won');
+  for(let i=0;i<90;i++)G.parts.push({x:rnd(0,WW),y:rnd(-40,0),vx:rnd(-30,30),vy:rnd(60,160),life:0,max:rnd(1.6,2.6),col:AN[i%AN.length].color,r:rnd(2,4),conf:true,rot:rnd(0,6)});
+  setTimeout(()=>openSheet('win',{stars,reward}),900);
+}
+function nextLevel(){
+  const showInter=!P.noAds&&P.level%3===0;
+  P.level++;save();closeSheet();
+  if(showInter)showAd('inter',()=>startLevel());else startLevel();
+}
+function showAd(kind,onDone,onSkip){
+  const ad=ADS[Math.floor(Math.random()*ADS.length)],len=kind==='rew'?5:3;let left=len;
+  overlay={type:'ad'};$('ov').classList.add('open');
+  const paint=()=>{
+    $('sheet').innerHTML=`<div class="ad" style="background:linear-gradient(135deg,${ad.c1},${ad.c2})"><span class="spon">Sponsored · demo ad</span><div class="logo">${ad.l}</div><div class="brand">${ad.brand}</div><div class="line">${ad.line}</div></div>
+    <p>${kind==='rew'?(left>0?`Reward in ${left}s`:'Reward unlocked'):(left>0?`You can close this in ${left}s`:'Thanks for watching')}</p>
+    <div class="col">${kind==='rew'?`<button type="button" data-act="adClaim" ${left>0?'disabled':''}>Claim reward</button><button type="button" class="ghost" data-act="adSkip">Skip, no reward</button>`:`<button type="button" data-act="adClose" ${left>0?'disabled':''}>Close ad</button>`}</div>`;
+  };
+  overlay.finish=(ok)=>{clearInterval(adTimer);overlay=null;$('ov').classList.remove('open');if(kind==='rew'&&ok)onDone();if(kind==='rew'&&!ok&&onSkip)onSkip();if(kind==='inter')onDone();render()};
+  paint();clearInterval(adTimer);adTimer=setInterval(()=>{left--;paint();if(left<=0)clearInterval(adTimer)},1000);
+}
+function buyPack(id){
+  const p=PACKS.find(x=>x.id===id);if(!p)return;
+  if(p.slot){buySlot();return openSheet('shop')}
+  if(p.id==='starter'&&P.starter)return;
+  if(p.noAds&&P.noAds&&!p.coins)return;
+  if(p.coins)addCoins(p.coins);
+  if(p.noAds)P.noAds=true;
+  if(p.items)for(const k in P.inv)P.inv[k]+=p.items;
+  if(p.id==='starter')P.starter=true;
+  save();render();toast(`Demo purchase: ${p.label} for ₱${p.price}. No payment was taken.`);openSheet('shop');
+}
+const RULES=[
+  {t:'Animals wait in line',d:'Each animal rides only in the car with its print: cat whiskers, dog paw, duck feather and more.',pic:'match'},
+  {t:'Free the traffic jam',d:'Tap a car to drive it out. It goes the way its arrow points, only if nothing blocks it. Glowing cars can move.',pic:'jam'},
+  {t:'Park, board, go',d:'Cars park in the slots up top. Matching animals hop in. A full car drives away and frees its slot.',pic:'park'},
+  {t:'4 free slots',d:'Two more slots are locked. Open one with an ad for this level, or unlock it for good. If every slot fills with no match, you are stuck!',pic:'slots'}];
+function openSheet(type,arg){
+  overlay={type,arg};$('ov').classList.add('open');let h='';
+  const locked=MAXS-openCount();
+  if(type==='help')h=`<h3>How to play</h3><div class="rules">${RULES.map((r,i)=>`<div class="rule"><canvas width="240" height="144" data-pic="${r.pic}"></canvas><div><b>${i+1}. ${r.t}</b><span>${r.d}</span></div></div>`).join('')}</div><div class="col"><button type="button" data-act="helpDone">Let's go!</button></div>`;
+  if(type==='win'){const {stars,reward}=arg;h=`<h3>Everyone's on board!</h3><div class="stars">${[1,2,3].map(i=>i<=stars?'★':'<span class="off">★</span>').join('')}</div><div class="stats"><div><b>${G.boarded}</b><small>animals</small></div><div><b>${G.departed}</b><small>rides</small></div><div><b>+${reward}</b><small>coins</small></div></div><p>${stars<3?'Win with no help for 3 stars.':'Perfect, no help needed!'}</p><div class="col"><button type="button" data-act="winAd">Watch ad · get ${reward*2} coins</button><button type="button" class="alt" data-act="winCollect">Collect ${reward}</button></div>`}
+  if(type==='jam'){const an=AN[G.queue[0].a];const canSend=G.bays.some(b=>b&&b.state==='parked');h=`<h3>Parking full!</h3><p>No parked car has room for the ${an.name}. ${locked?'Open another slot, or wave a car off early.':'Every slot is open already — but you can still wave a car off early.'}</p><div class="col">${canSend?`<button type="button" data-act="jamAd">Watch ad · send a car off now</button>`:''}${locked?`<button type="button" class="alt" data-act="slotAd">Watch ad · open slot ${openCount()+1}</button><button type="button" class="alt" data-act="slotBuy">Unlock slot ${openCount()+1} for good · ₱${SLOT_PRICE}</button>`:''}<button type="button" class="ghost" data-act="restart">Restart level</button></div><p class="meta" style="color:var(--soft);font-size:13px">Sending a car off early costs one star.</p>`}
+  if(type==='slot')h=locked?`<h3>Slot ${openCount()+1} is locked</h3><p>You start with 4 free slots. Open up to 2 more for extra room.</p><div class="col"><button type="button" data-act="slotAd">Watch ad · open for this level</button><button type="button" class="alt" data-act="slotBuy">Unlock for good · ₱${SLOT_PRICE} (demo)</button><button type="button" class="ghost" data-act="close">Not now</button></div>`:`<h3>All slots open</h3><div class="col"><button type="button" data-act="close">OK</button></div>`;
+  if(type==='gridlock')h=`<h3>Total gridlock!</h3><p>No car can drive out. Tow one straight to a slot.</p><div class="col"><button type="button" data-act="gridAd">Watch ad · free tow</button>${P.inv.tow?`<button type="button" class="alt" data-act="gridUse">Use a Tow (${P.inv.tow} left)</button>`:`<button type="button" class="alt" data-act="gridBuy" ${P.coins<PW.tow.price?'disabled':''}>${PW.tow.price} coins · Tow</button>`}<button type="button" class="ghost" data-act="restart">Restart level</button></div>`;
+  if(type==='buy'){const k=arg;h=`<h3>${PW[k].name}</h3><p>${PW[k].desc}</p><div class="col"><button type="button" data-act="buyAd" data-v="${k}">Watch ad · get 1 free</button><button type="button" class="alt" data-act="buyCoins" data-v="${k}" ${P.coins<PW[k].price?'disabled':''}>${PW[k].price} coins</button><button type="button" class="ghost" data-act="close">Not now</button></div>`}
+  if(type==='shop')h=`<h3>Shop</h3><p>Demo store. Nothing is charged.</p><div class="packs">${PACKS.map(p=>{const owned=(p.id==='starter'&&P.starter)||(p.id==='noads'&&P.noAds)||(p.slot&&P.slots>=MAXS);return `<div class="pack"><div><b>${p.label}${p.tag?`<span class="tag">${p.tag}</span>`:''}</b><small>${p.slot?`${p.desc} ${P.slots}/${MAXS} owned.`:p.desc||`${p.coins.toLocaleString()} coins`}</small></div><button type="button" class="${owned?'ghost':''}" data-act="pack" data-v="${p.id}" ${owned?'disabled':''}>${owned?'Owned':'₱'+p.price}</button></div>`}).join('')}</div><div class="col"><button type="button" data-act="freeCoins">Watch ad · +40 coins</button><button type="button" class="ghost" data-act="close">Close</button></div>`;
+  $('sheet').innerHTML=h;
+  if(type==='help')document.querySelectorAll('.rule canvas').forEach(drawRulePic);
+}
+function closeSheet(){overlay=null;$('ov').classList.remove('open');G.stuckT=0;render()}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2800)}
+const act={
+  shop:()=>openSheet('shop'),
+  help:()=>openSheet('help'),
+  helpDone:()=>{P.seenHelp=true;save();closeSheet()},
+  close:()=>closeSheet(),
+  cancelMode:()=>{G.mode=null;render()},
+  power:k=>pressPower(k),
+  winCollect:()=>{addCoins(overlay.arg.reward);nextLevel()},
+  winAd:()=>{const arg=overlay.arg;closeSheet();showAd('rew',()=>{addCoins(arg.reward*2);nextLevel()},()=>openSheet('win',arg))},
+  restart:()=>{window.Playtest?.progress(P.level,'game over');closeSheet();startLevel()},
+  slotAd:()=>{const from=overlay.type;closeSheet();showAd('rew',openExtraSlot,()=>openSheet(from))},
+  slotBuy:()=>{buySlot();closeSheet()},
+  jamAd:()=>{closeSheet();showAd('rew',()=>{rescueDepart();render()},()=>openSheet('jam'))},
+  gridAd:()=>{closeSheet();showAd('rew',()=>{P.inv.tow++;save();G.mode='tow';render()},()=>openSheet('gridlock'))},
+  gridUse:()=>{closeSheet();G.mode='tow';render()},
+  gridBuy:()=>{if(spend(PW.tow.price)){P.inv.tow++;save();closeSheet();G.mode='tow';render()}},
+  buyAd:k=>{closeSheet();showAd('rew',()=>{P.inv[k]++;save();toast(`+1 ${PW[k].name}`)})},
+  buyCoins:k=>{if(spend(PW[k].price)){P.inv[k]++;save();closeSheet();toast(`Bought 1 ${PW[k].name}`)}},
+  pack:id=>buyPack(id),
+  freeCoins:()=>{closeSheet();showAd('rew',()=>{addCoins(40);toast('+40 coins')})},
+  adClaim:()=>overlay&&overlay.finish&&overlay.finish(true),
+  adSkip:()=>overlay&&overlay.finish&&overlay.finish(false),
+  adClose:()=>overlay&&overlay.finish&&overlay.finish(true),
+};
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;
+  const f=act[b.dataset.act];if(f)f(b.dataset.v);
+});
+function render(){
+  $('lvl').textContent=P.level;
+  $('bar').style.width=(G.boarded/G.total*100)+'%';
+  $('goalText').textContent=`${G.boarded} / ${G.total} animals on board`;
+  $('coins').textContent=P.coins.toLocaleString();
+  $('pw').innerHTML=Object.keys(PW).map(k=>`<button type="button" data-act="power" data-v="${k}" aria-pressed="${G.mode===k}" aria-label="${PW[k].name}, ${P.inv[k]} left">${ICON[k]}<span class="nm">${PW[k].name}</span><span class="badge${P.inv[k]?'':' ad'}">${P.inv[k]||'+'}</span></button>`).join('');
+  $('mode').classList.toggle('on',!!G.mode);
+  $('modeText').textContent=G.mode==='tow'?'Tap any car to lift it to a slot':G.mode==='flip'?'Tap a car to turn it around':'';
+  const b=$('banner');
+  if(P.noAds){b.style.display='none'}else{b.style.display='flex';b.style.background=`linear-gradient(90deg,${G.ad.c1},${G.ad.c2})`;b.innerHTML=`<b>${G.ad.brand}</b><span>${G.ad.line}</span><small>Demo banner ad</small>`}
+}
+
+function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
+function ell(x,y,rx,ry,rot=0){X.beginPath();X.ellipse(x,y,rx,ry,rot,0,Math.PI*2);X.fill()}
+function circ(x,y,r){X.beginPath();X.arc(x,y,r,0,Math.PI*2);X.fill()}
+function shade(hx,a){const n=parseInt(hx.slice(1),16),f=a<0?0:255,t=Math.abs(a);const c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(f-v)*t));return `rgb(${c.join(',')})`}
+// Animal print stamped on its vehicle roof.
+function drawPrint(a,x,y,s,col,back){
+  X.save();X.translate(x,y);
+  X.fillStyle='rgba(0,0,0,.2)';circ(0,0,s*1.45);
+  X.fillStyle=col;X.strokeStyle=col;X.lineCap='round';X.lineJoin='round';X.lineWidth=Math.max(1.2,s*0.2);
+  const k=AN[a].k;
+  if(k==='cat'){X.beginPath();X.moveTo(-s*0.22,-s*0.12);X.lineTo(s*0.22,-s*0.12);X.lineTo(0,s*0.15);X.closePath();X.fill();for(const sd of [-1,1])for(const dy of [-0.3,0.05,0.4]){X.beginPath();X.moveTo(sd*s*0.3,dy*s*0.5);X.lineTo(sd*s*1.05,dy*s*1.1);X.stroke()}}
+  if(k==='dog'){ell(0,s*0.32,s*0.48,s*0.38);for(const [dx,dy] of [[-0.6,-0.2],[-0.22,-0.62],[0.22,-0.62],[0.6,-0.2]])circ(dx*s,dy*s,s*0.2)}
+  if(k==='duck'){X.save();X.rotate(0.5);X.beginPath();X.moveTo(0,-s);X.quadraticCurveTo(s*0.75,-s*0.1,0,s*0.85);X.quadraticCurveTo(-s*0.75,-s*0.1,0,-s);X.fill();X.strokeStyle=back;X.lineWidth=Math.max(1,s*0.12);X.beginPath();X.moveTo(0,-s*0.7);X.lineTo(0,s*1.1);X.stroke();X.restore()}
+  if(k==='frog'){X.beginPath();X.moveTo(0,0);X.arc(0,0,s*0.85,-Math.PI/2+0.45,-Math.PI/2-0.45+Math.PI*2);X.closePath();X.fill();X.strokeStyle=back;X.lineWidth=Math.max(1,s*0.1);for(const ang of [0.6,1.6,2.6,3.6,4.6]){X.beginPath();X.moveTo(0,0);X.lineTo(Math.cos(ang-Math.PI/2)*s*0.6,Math.sin(ang-Math.PI/2)*s*0.6);X.stroke()}}
+  if(k==='bunny'){X.beginPath();X.moveTo(-s*0.38,-s*0.3);X.lineTo(s*0.38,-s*0.3);X.lineTo(0,s*1.05);X.closePath();X.fill();for(const dx of [-0.32,0,0.32]){X.beginPath();X.moveTo(0,-s*0.35);X.lineTo(dx*s,-s*1.05);X.stroke()}}
+  if(k==='panda'){X.save();X.rotate(0.35);rr(-s*0.22,-s*1.05,s*0.44,s*2.1,s*0.15);X.fill();X.fillStyle=back;X.fillRect(-s*0.24,-s*0.38,s*0.48,s*0.1);X.fillRect(-s*0.24,s*0.32,s*0.48,s*0.1);X.fillStyle=col;ell(s*0.55,-s*0.4,s*0.38,s*0.14,-0.6);X.restore()}
+  X.restore();
+}
+function drawAnimal(a,x,y,r,t=0){
+  const A=AN[a],k=A.k,f=A.fur;X.save();X.translate(x,y);
+  X.fillStyle='rgba(0,0,0,.28)';ell(0,r*1.15,r*0.85,r*0.25);
+  X.fillStyle=A.color;rr(-r*0.62,r*0.35,r*1.24,r*0.8,r*0.38);X.fill();
+  const eye=(ex,ey,s=0.11)=>{X.fillStyle='#1b1b2b';circ(ex*r,ey*r,s*r);X.fillStyle='#fff';circ(ex*r+s*r*0.35,ey*r-s*r*0.35,s*r*0.35)};
+  if(k==='cat'){for(const sd of [-1,1]){X.fillStyle=f;X.beginPath();X.moveTo(sd*r*0.85,-r*0.35);X.lineTo(sd*r*0.62,-r*1.15);X.lineTo(sd*r*0.12,-r*0.8);X.fill();X.fillStyle='#ff9fb3';X.beginPath();X.moveTo(sd*r*0.68,-r*0.5);X.lineTo(sd*r*0.58,-r*0.92);X.lineTo(sd*r*0.32,-r*0.72);X.fill()}
+    X.fillStyle=f;circ(0,-r*0.1,r);eye(-0.36,-0.15);eye(0.36,-0.15);X.fillStyle='#ff7a93';X.beginPath();X.moveTo(-r*0.12,r*0.1);X.lineTo(r*0.12,r*0.1);X.lineTo(0,r*0.24);X.fill();
+    X.strokeStyle='rgba(90,50,20,.6)';X.lineWidth=1;for(const sd of [-1,1])for(const dy of [0.12,0.28]){X.beginPath();X.moveTo(sd*r*0.25,r*dy);X.lineTo(sd*r*0.95,r*(dy-0.08+dy*0.3));X.stroke()}}
+  if(k==='dog'){X.fillStyle='#8a5a35';ell(-r*0.85,-r*0.05,r*0.3,r*0.6,0.3);ell(r*0.85,-r*0.05,r*0.3,r*0.6,-0.3);X.fillStyle=f;circ(0,-r*0.1,r);X.fillStyle='#f1d3b3';ell(0,r*0.3,r*0.45,r*0.33);eye(-0.36,-0.2);eye(0.36,-0.2);X.fillStyle='#1b1b2b';ell(0,r*0.16,r*0.16,r*0.11);X.fillStyle='#ff7a93';ell(0,r*0.48,r*0.1,r*0.08)}
+  if(k==='duck'){X.fillStyle=f;circ(0,-r*0.1,r);X.strokeStyle=f;X.lineWidth=2;X.beginPath();X.moveTo(0,-r*1.05);X.quadraticCurveTo(r*0.25,-r*1.35,r*0.1,-r*1.4);X.stroke();eye(-0.36,-0.25);eye(0.36,-0.25);X.fillStyle='#ff9f1c';ell(0,r*0.25,r*0.48,r*0.2);X.fillStyle='#e27d00';ell(0,r*0.33,r*0.36,r*0.08)}
+  if(k==='frog'){X.fillStyle=f;ell(0,-r*0.05,r*1.08,r*0.85);for(const sd of [-1,1]){X.fillStyle=f;circ(sd*r*0.5,-r*0.72,r*0.36);X.fillStyle='#fff';circ(sd*r*0.5,-r*0.74,r*0.25);X.fillStyle='#1b1b2b';circ(sd*r*0.5,-r*0.72,r*0.13)}
+    X.strokeStyle='#0d6b3a';X.lineWidth=1.6;X.beginPath();X.arc(0,r*0.05,r*0.45,0.25,Math.PI-0.25);X.stroke();X.fillStyle='rgba(255,120,150,.5)';circ(-r*0.68,r*0.15,r*0.13);circ(r*0.68,r*0.15,r*0.13)}
+  if(k==='bunny'){for(const sd of [-1,1]){X.fillStyle=f;ell(sd*r*0.36,-r*1.15,r*0.24,r*0.62,sd*0.12);X.fillStyle='#ffb3c8';ell(sd*r*0.36,-r*1.12,r*0.11,r*0.45,sd*0.12)}X.fillStyle=f;circ(0,-r*0.1,r);eye(-0.36,-0.15);eye(0.36,-0.15);X.fillStyle='#ff7a93';ell(0,r*0.15,r*0.12,r*0.08);X.fillStyle='rgba(255,120,150,.45)';circ(-r*0.62,r*0.15,r*0.14);circ(r*0.62,r*0.15,r*0.14)}
+  if(k==='panda'){X.fillStyle='#1b1b2b';circ(-r*0.7,-r*0.78,r*0.3);circ(r*0.7,-r*0.78,r*0.3);X.fillStyle=f;circ(0,-r*0.1,r);X.fillStyle='#1b1b2b';ell(-r*0.38,-r*0.12,r*0.22,r*0.29,0.5);ell(r*0.38,-r*0.12,r*0.22,r*0.29,-0.5);X.fillStyle='#fff';circ(-r*0.36,-r*0.16,r*0.07);circ(r*0.36,-r*0.16,r*0.07);X.fillStyle='#1b1b2b';ell(0,r*0.2,r*0.14,r*0.1)}
+  X.restore();
+}
+function drawVeh(c,x,y,ang,cell,o={}){
+  const L=c.len*cell-cell*0.18,Wd=cell*0.72,sc=o.s||1,now=performance.now();
+  X.save();X.translate(x,y);X.rotate(ang);X.scale(sc,sc);X.globalAlpha=o.a??1;
+  X.fillStyle='rgba(0,0,0,.35)';rr(-L/2+2,-Wd/2+4,L,Wd,Wd*0.3);X.fill();
+  if(o.free){X.save();X.shadowColor='#fff';X.shadowBlur=12+6*Math.sin(now/260);X.fillStyle='rgba(255,255,255,.9)';rr(-L/2-1.5,-Wd/2-1.5,L+3,Wd+3,Wd*0.34);X.fill();X.restore()}
+  const g=X.createLinearGradient(0,-Wd/2,0,Wd/2);g.addColorStop(0,shade(c.color,0.3));g.addColorStop(0.5,c.color);g.addColorStop(1,shade(c.color,-0.3));
+  X.fillStyle=g;rr(-L/2,-Wd/2,L,Wd,c.type==='car'?Wd*0.32:Wd*0.18);X.fill();
+  let roof=-L*0.04,ax=L*0.36;
+  if(c.type==='car'){const cw=L*0.46,cx0=-cw/2-L*0.06;X.fillStyle=shade(c.color,-0.15);rr(cx0,-Wd*0.38,cw,Wd*0.76,Wd*0.22);X.fill();X.fillStyle='#bfe6ff';rr(cx0+cw-Wd*0.22,-Wd*0.32,Wd*0.18,Wd*0.64,3);X.fill();X.fillStyle='#9ccfee';rr(cx0+2,-Wd*0.3,Wd*0.12,Wd*0.6,3);X.fill();roof=cx0+cw*0.42}
+  if(c.type==='van'){X.fillStyle=shade(c.color,0.18);rr(-L/2+3,-Wd*0.38,L*0.66,Wd*0.76,4);X.fill();X.fillStyle='#bfe6ff';rr(L/2-L*0.24,-Wd*0.36,L*0.09,Wd*0.72,3);X.fill();roof=-L*0.17;ax=L/2-cell*0.18}
+  if(c.type==='bus'){X.fillStyle=shade(c.color,0.2);rr(-L/2+4,-Wd*0.3,L-14,Wd*0.6,4);X.fill();X.fillStyle='#bfe6ff';for(let wx=-L/2+6;wx<L/2-14;wx+=cell*0.36){X.fillRect(wx,-Wd/2+1.2,cell*0.24,2.4);X.fillRect(wx,Wd/2-3.6,cell*0.24,2.4)}rr(L/2-6,-Wd*0.38,4,Wd*0.76,2);X.fill();roof=-L*0.12;ax=L/2-cell*0.36}
+  X.fillStyle='#fffbe0';X.fillRect(L/2-2.5,-Wd/2+2,2.5,Wd*0.18);X.fillRect(L/2-2.5,Wd/2-2-Wd*0.18,2.5,Wd*0.18);
+  X.fillStyle='#ff3355';X.fillRect(-L/2,-Wd/2+2,2,Wd*0.16);X.fillRect(-L/2,Wd/2-2-Wd*0.16,2,Wd*0.16);
+  if(!o.noArrow){X.strokeStyle='#fff';X.lineWidth=Math.max(2,cell*0.08);X.lineCap='round';X.lineJoin='round';X.beginPath();X.moveTo(ax-Wd*0.12,-Wd*0.22);X.lineTo(ax+Wd*0.1,0);X.lineTo(ax-Wd*0.12,Wd*0.22);X.stroke()}
+  if(o.bad){X.strokeStyle=`rgba(255,77,109,${0.6+0.4*Math.sin(now/60)})`;X.lineWidth=3;rr(-L/2-2,-Wd/2-2,L+4,Wd+4,Wd*0.34);X.stroke()}
+  X.restore();
+  X.globalAlpha=o.a??1;drawPrint(c.a,x+Math.cos(ang)*roof*sc,y+Math.sin(ang)*roof*sc,cell*0.19*sc,'#fff',c.color);X.globalAlpha=1;
+}
+function drawStage(now){
+  X.fillStyle='#161a33';X.fillRect(0,0,WW,WH);
+  const sky=X.createLinearGradient(0,0,0,110);sky.addColorStop(0,'#2a2560');sky.addColorStop(1,'#33306e');X.fillStyle=sky;X.fillRect(0,0,WW,110);
+  X.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<10;i++)X.fillRect(i*40+6,QY+22,28,4);
+  X.fillStyle='#ffd166';X.font='800 10px Outfit,sans-serif';X.textAlign='right';X.fillText('PICK-UP LINE',WW-10,16);
+  X.fillStyle='#10132a';X.fillRect(0,110,WW,24);X.strokeStyle='rgba(255,209,102,.5)';X.lineWidth=1.5;X.setLineDash([10,8]);X.beginPath();X.moveTo(0,ROADY);X.lineTo(WW,ROADY);X.stroke();X.setLineDash([]);
+  X.fillStyle='#1f2448';X.fillRect(0,134,WW,OY-134);
+  const open=openCount();
+  for(let i=0;i<MAXS;i++){
+    const x=i*SW+4,w=SW-8,y=ST,h=SH,locked=i>=open;
+    X.fillStyle=locked?'rgba(255,255,255,.03)':'rgba(255,255,255,.06)';rr(x,y,w,h,12);X.fill();
+    X.strokeStyle=locked?'rgba(255,176,32,.55)':'rgba(255,255,255,.22)';X.lineWidth=1.5;X.setLineDash(locked?[]:[5,4]);rr(x,y,w,h,12);X.stroke();X.setLineDash([]);
+    if(locked){const cx=x+w/2,cy=y+h/2-8;X.fillStyle='#ffb020';rr(cx-9,cy-2,18,14,3);X.fill();X.strokeStyle='#ffb020';X.lineWidth=2.5;X.beginPath();X.arc(cx,cy-2,6,Math.PI,0);X.stroke();
+      X.fillStyle='rgba(255,176,32,.18)';rr(cx-22,cy+22,44,18,9);X.fill();X.fillStyle='#ffd166';X.font='800 10px Outfit,sans-serif';X.textAlign='center';X.fillText('UNLOCK',cx,cy+35)}
+    else if(!G.bays[i]){X.fillStyle='rgba(255,255,255,.18)';X.font='800 22px Outfit,sans-serif';X.textAlign='center';X.fillText('P',x+w/2,y+h/2);X.font='600 10px Outfit,sans-serif';X.fillText('slot '+(i+1),x+w/2,y+h/2+16)}
+  }
+  X.fillStyle='#262b52';rr(OX,OY,LS,LS,26);X.fill();
+  const cell=G.cell;X.fillStyle='#1a1e3e';rr(OX+cell*0.1,OY-2,LS-cell*0.2,cell*0.6,8);X.fill();
+  X.strokeStyle='rgba(255,209,102,.35)';X.lineWidth=1.5;X.setLineDash([8,7]);rr(OX+cell*0.5,OY+cell*0.5,LS-cell,LS-cell,cell*0.35);X.stroke();X.setLineDash([]);
+  X.fillStyle='#30365f';rr(OX+cell,OY+cell,G.n*cell,G.n*cell,10);X.fill();
+  X.fillStyle='rgba(255,255,255,.04)';for(let i=0;i<G.n;i++)for(let j=0;j<G.n;j++)if((i+j)%2)X.fillRect(OX+cell*(1+i),OY+cell*(1+j),cell,cell);
+}
+function drawSlotsCars(){
+  G.bays.forEach((b,i)=>{
+    if(!b||b.state==='arriving')return;const x=slotX(i);
+    drawVeh(b.car,x,SLOTY,-Math.PI/2,BC,{noArrow:true});
+    const n=b.seats,sp=Math.min(9,(SW-14)/n),x0=x-(n-1)*sp/2;
+    for(let s=0;s<n;s++){X.beginPath();X.arc(x0+s*sp,ST+SH-9,3.2,0,Math.PI*2);if(s<b.riders){X.fillStyle=b.car.color;X.fill()}X.strokeStyle='rgba(255,255,255,.7)';X.lineWidth=1.2;X.stroke()}
+  });
+}
+function drawQueue(now){
+  const max=9,vis=G.queue.slice(0,max);
+  for(let i=vis.length-1;i>=0;i--){const s=qSpot(i),q=vis[i],bob=Math.sin(now/300+q.ph)*1.5;
+    if(i===0){X.save();X.shadowColor=AN[q.a].color;X.shadowBlur=16;X.strokeStyle=AN[q.a].color;X.lineWidth=2.5;X.beginPath();X.arc(s.x,s.y+2,21,0,Math.PI*2);X.stroke();X.restore()}
+    drawAnimal(q.a,s.x,s.y+bob,i===0?15:13)}
+  if(G.queue.length){const q=G.queue[0];X.fillStyle='#fff';rr(8,QY-48,44,14,7);X.fill();X.fillStyle='#1b1b2b';X.font='800 9px Outfit,sans-serif';X.textAlign='center';X.fillText('NEXT',30,QY-38)}
+  if(G.queue.length>max){X.fillStyle='rgba(255,255,255,.12)';rr(WW-46,QY-12,40,24,12);X.fill();X.fillStyle='#fff';X.font='800 12px Outfit,sans-serif';X.textAlign='center';X.fillText('+'+(G.queue.length-max),WW-26,QY+4)}
+}
+function draw(now){
+  if(!G)return;
+  const Wc=cv.clientWidth;if(!Wc)return;
+  const dpr=Math.min(devicePixelRatio||1,2),Hc=Wc*WH/WW;
+  if(cv.width!==Math.round(Wc*dpr)||cv.height!==Math.round(Hc*dpr)){cv.width=Math.round(Wc*dpr);cv.height=Math.round(Hc*dpr)}
+  X=ctx;const k=Wc/WW*dpr;ctx.setTransform(k,0,0,k,0,0);
+  drawStage(now);
+  const cell=G.cell,busy=new Set(G.anims.map(a=>a.car)),freeSet=new Set(G.free);
+  for(const c of G.cars){if(busy.has(c))continue;const p=center(c);drawVeh(c,p.x,p.y,angle(c),cell,{free:freeSet.has(c),bad:G.bad&&G.bad.car===c})}
+  for(const a of G.anims){
+    const c=a.car,p=center(c),ang=angle(c),fx=Math.cos(ang),fy=Math.sin(ang),kk=clamp(a.t/a.dur,0,1);
+    if(a.type==='bump'){const e=Math.sin(kk*Math.PI)*(kk<0.5?1:0.7),d=a.d*cell*e*0.9;drawVeh(c,p.x+fx*d,p.y+fy*d,ang,cell)}
+    if(a.type==='flip')drawVeh(c,p.x,p.y,ang+Math.PI*(1-kk),cell);
+  }
+  drawSlotsCars();
+  for(const m of G.movers){if(m.kind!=='arrive')continue;const p=posAt(m),tk=clamp(m.d/m.total,0,1),kk=m.lift?tk:(p.last?p.k:0);
+    drawVeh(m.car,p.x,p.y-(m.lift?Math.sin(tk*Math.PI)*24:0),m.ang,lerp(cell,BC,kk),{s:m.lift?1+Math.sin(tk*Math.PI)*0.25:1})}
+  drawQueue(now);
+  for(const w of G.walkers){const kk=clamp(w.t/w.dur,0,1),tx=slotX(w.bi),ty=SLOTY;drawAnimal(w.q.a,lerp(w.from.x,tx,kk),lerp(w.from.y,ty,kk)-Math.sin(kk*Math.PI)*28,15*(1-kk*0.45))}
+  for(const m of G.movers){if(m.kind!=='leave')continue;const p=posAt(m);drawVeh(m.car,p.x,p.y,m.ang,BC,{noArrow:true})}
+  if(G.hand&&G.cars.includes(G.hand.car)){const p=center(G.hand.car),r=cell*0.9+Math.sin(now/180)*4;X.strokeStyle='#ffd166';X.lineWidth=3;X.shadowColor='#ffd166';X.shadowBlur=14;X.beginPath();X.arc(p.x,p.y,r,0,Math.PI*2);X.stroke();X.shadowBlur=0;X.fillStyle='#ffd166';rr(p.x-18,p.y-r-22,36,17,8);X.fill();X.fillStyle='#2a1d00';X.font='800 11px Outfit,sans-serif';X.textAlign='center';X.fillText('TAP',p.x,p.y-r-9.5)}
+  for(const p of G.parts){const f=1-p.life/p.max;X.globalAlpha=Math.min(1,f*1.5);X.fillStyle=p.col;if(p.conf){X.save();X.translate(p.x,p.y);X.rotate(p.rot+p.life*6);X.fillRect(-p.r,-p.r*0.5,p.r*2,p.r);X.restore()}else circ(p.x,p.y,p.r)}
+  X.globalAlpha=1;X.textAlign='center';X.lineJoin='round';
+  for(const q of G.pops){const t=q.t,y=q.y-t*26,s=t<0.15?0.6+t/0.15*0.5:1.1-Math.min(t,0.6)*0.15;X.globalAlpha=1-Math.max(0,(t-0.6)/0.4);X.font=`800 ${Math.round(16*s)}px Outfit,sans-serif`;X.lineWidth=4;X.strokeStyle='rgba(10,12,30,.9)';X.strokeText(q.text,q.x,y);X.fillStyle=q.col;X.fillText(q.text,q.x,y)}
+  X.globalAlpha=1;
+}
+function drawRulePic(el){
+  const c=el.getContext('2d');X=c;c.setTransform(2,0,0,2,0,0);c.fillStyle='#1a1f3d';c.fillRect(0,0,120,72);const pic=el.dataset.pic;
+  if(pic==='match'){drawAnimal(0,24,32,13);c.strokeStyle='#ffd166';c.lineWidth=2;c.beginPath();c.moveTo(44,36);c.lineTo(58,36);c.moveTo(53,31);c.lineTo(58,36);c.lineTo(53,41);c.stroke();drawVeh({a:0,color:AN[0].color,type:'car',len:2},88,36,0,22)}
+  if(pic==='jam'){c.fillStyle='#30365f';c.fillRect(6,8,108,56);drawVeh({a:1,color:AN[1].color,type:'car',len:2},36,24,0,20,{bad:true});drawVeh({a:2,color:AN[2].color,type:'car',len:2},78,26,Math.PI/2,20);drawVeh({a:3,color:AN[3].color,type:'car',len:2},44,52,Math.PI,20,{free:true})}
+  if(pic==='park'){c.strokeStyle='rgba(255,255,255,.3)';c.setLineDash([4,3]);rr(70,6,34,60,8);c.stroke();c.setLineDash([]);drawVeh({a:4,color:AN[4].color,type:'car',len:2},87,36,-Math.PI/2,20,{noArrow:true});drawAnimal(4,22,40,11);drawAnimal(4,46,26,9)}
+  if(pic==='slots'){for(let i=0;i<6;i++){const x=6+i*18.5,lock=i>=4;c.fillStyle=lock?'rgba(255,176,32,.15)':'rgba(255,255,255,.08)';rr(x,16,15,40,5);c.fill();c.strokeStyle=lock?'#ffb020':'rgba(255,255,255,.3)';c.lineWidth=1;c.stroke();if(lock){c.fillStyle='#ffb020';c.fillRect(x+4,36,7,6);c.strokeStyle='#ffb020';c.lineWidth=1.5;c.beginPath();c.arc(x+7.5,36,2.6,Math.PI,0);c.stroke()}else{c.fillStyle='rgba(255,255,255,.35)';c.font='800 9px Outfit,sans-serif';c.textAlign='center';c.fillText('P',x+7.5,40)}}c.fillStyle='#ffd166';c.font='800 9px Outfit,sans-serif';c.textAlign='center';c.fillText('4 FREE',42,68);c.fillText('+2',93,68)}
+  X=ctx;
+}
+function stepMovers(dt){
+  const keep=[];
+  for(const m of G.movers){
+    m.d+=m.v*dt;
+    const p=posAt(m),a=m.pts[p.seg],b=m.pts[p.seg+1],target=m.lift?-Math.PI/2:Math.atan2(b.y-a.y,b.x-a.x);
+    let diff=target-m.ang;diff=Math.atan2(Math.sin(diff),Math.cos(diff));m.ang+=diff*Math.min(1,dt*(m.lift?5:16));
+    if(m.d<m.total){keep.push(m);continue}
+    if(m.kind==='arrive')m.b.state='parked';
+  }
+  G.movers=keep;
+}
+function tick(dt){
+  if(!G)return;
+  for(const p of G.parts){p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.conf){p.vx*=0.95;p.vy*=0.95}}G.parts=G.parts.filter(p=>p.life<p.max);
+  for(const q of G.pops)q.t+=dt;G.pops=G.pops.filter(q=>q.t<1);
+  if(G.bad){G.bad.t-=dt;if(G.bad.t<=0)G.bad=null}
+  if(G.hand){G.hand.t-=dt;if(G.hand.t<=0)G.hand=null}
+  for(const a of G.anims)a.t+=dt;G.anims=G.anims.filter(a=>a.t<a.dur);
+  if(overlay)return;
+  stepMovers(dt);
+  for(const w of G.walkers)w.t+=dt;
+  for(const w of G.walkers.filter(w=>w.t>=w.dur)){w.b.riders++;w.b.pending--;G.boarded++;render()}
+  G.walkers=G.walkers.filter(w=>w.t<w.dur);
+  G.bays.forEach((b,i)=>{if(b&&b.state==='parked'&&b.riders===b.seats){b.wait-=dt;if(b.wait<=0)depart(i)}});
+  G.boardCd-=dt;
+  if(G.queue.length&&G.boardCd<=0)board();
+  if(G.done)return;
+  if(!G.cars.length&&!G.movers.length&&!G.walkers.length&&!G.queue.length&&G.bays.every(b=>!b)){G.winT+=dt;if(G.winT>0.3){G.done=true;coach('Everyone is on board!','good');win()}return}
+  G.idle+=dt;
+  if(G.lv<=2&&G.idle>4&&!G.hand&&!G.mode&&G.queue.length){const c=bestCar();if(c&&freeSlot()>=0)G.hand={car:c,t:3}}
+  const st=stuckKind();G.stuckT=st?G.stuckT+dt:0;
+  if(st&&G.stuckT>0.7){G.stuckT=0;openSheet(st)}
+}
+cv.addEventListener('click',ev=>{
+  if(overlay||!G)return;
+  const r=cv.getBoundingClientRect(),k=r.width/WW,x=(ev.clientX-r.left)/k,y=(ev.clientY-r.top)/k;
+  if(y>=ST&&y<=ST+SH){const i=Math.floor(x/SW);if(i>=openCount())openSheet('slot');return}
+  const cell=G.cell,gx=Math.floor((x-OX)/cell)-1,gy=Math.floor((y-OY)/cell)-1;
+  const c=G.cars.find(c=>cellsOf(c).some(([a,b])=>a===gx&&b===gy));
+  if(c)tapCar(c);
+});
+
+startLevel();
+let last=performance.now();
+function loop(now){const dt=Math.min((now-last)/1000,0.05);last=now;tick(dt);draw(now);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

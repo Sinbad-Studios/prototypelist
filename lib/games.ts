@@ -176,6 +176,26 @@ export const GAMES: Game[] = [
     "src": "/games/jellyjam/index.html",
     "external": false
   },
+  {
+    "slug": "honk-out",
+    "title": "Honk Out",
+    "author": "kvillafranca",
+    "category": "Sort Puzzle",
+    "description": "A parking-jam puzzle. Animal riders queue at a pick-up stop while their cars sit gridlocked in the lot. Tap a car to drive it out along its arrow, park it in one of your limited slots, and let the animals whose print matches climb aboard. A full car drives off and frees its slot.",
+    "notes": "Procedurally generated levels, so replayability comes from new animal prints and vehicle types. Demo economy is already wired in: shop with coin packs, a permanently unlocked extra parking slot, remove-ads and a starter bundle; rewarded ads for Hint, Tow and Flip power-ups, double level rewards and free coins; a rewarded second chance that waves a parked car off early when parking fills up; banner ad plus an interstitial every third level.",
+    "src": "/games/honk-out/index.html",
+    "external": false
+  },
+  {
+    "slug": "floor-boss",
+    "title": "Floor Boss",
+    "author": "kvillafranca",
+    "category": "Management Sim",
+    "description": "An office management sim on a floor of department rooms. Requests arrive tagged by department and one tap hands each job to the fastest free person in that room. You cannot see inside a room from the corridor, so staff report their own progress and the lazy ones pad it: walk in to verify everyone at once, or audit one worker for the real figure. Hit the day's quota to get promoted up a job ladder with no top.",
+    "notes": "The hook is reported versus verified progress, and verifying costs the manager's own time, which competes with reviewing finished work before it ships. Five named levels from Junior Supervisor to Executive, then generated tiers forever with rising quotas. Demo economy: remove ads, cash packs, an assistant manager that auto-verifies every room each morning and halves review time, a hot-desk licence for more staff per room, four rewarded boosts (floor sweep, rush a job, buy time, temp worker) and a once-per-company second chance.",
+    "src": "/games/floor-boss/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES,
 ];
 

@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d20">
+<title>Floor Boss</title>
+<!-- playtest tracking: no-op unless served by the prototype-list site -->
+<script src="/playtest/shim.js" data-game="floor-boss"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: retro arcade office sim, cheeky and lively
+   IDEA: a 16-bit office floor of separate department rooms, seen from above
+   PICTURE: a corridor with doors; you cannot see inside a room until you walk in
+   COLOUR and TYPE: midnight console housing, warm office pixels, gold and coral accents
+   LAYOUT: screen first with status beside it, staff, approvals and log below; stacked on phones */
+:root{color-scheme:dark;--bg:#14142b;--panel:#24244a;--deep:#1a1a38;--ink:#f4f1de;--soft:#aeaad0;--edge:#08081a;--line:#3b3b6d;--acc:#ffcd38;--hot:#ff4f6d;--ok:#3ddc97;--warn:#ff9f1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.15 VT323,ui-monospace,monospace;overflow-x:clip}
+header.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px max(3vw,12px);background:#0d0d20;border-bottom:4px solid var(--edge)}
+header h1{font:16px/1.2 "Press Start 2P",monospace;color:var(--acc);margin:0;text-shadow:3px 3px 0 #b23a48}
+header .rank{font:9px/1.5 "Press Start 2P",monospace;color:var(--ok);margin:0 auto 0 0}
+.stat{display:grid}.stat small{font-size:17px;color:var(--soft)}.stat b{font:12px/1.5 "Press Start 2P",monospace;white-space:nowrap}
+.rep{width:92px;height:10px;background:#000;border:2px solid var(--line);margin-top:2px}.rep i{display:block;height:100%;background:var(--ok)}
+.quo{width:92px;height:10px;background:#000;border:2px solid var(--line);margin-top:2px}.quo i{display:block;height:100%;background:var(--acc)}
+button{font:10px/1.3 "Press Start 2P",monospace;color:var(--edge);background:var(--acc);border:0;padding:9px 10px;min-height:38px;cursor:pointer;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),0 0 0 2px var(--edge)}
+button:active{transform:translate(1px,1px)}
+button.ghost{background:var(--line);color:var(--ink)}
+button.hot{background:var(--hot);color:#fff}
+button.ok{background:var(--ok);color:var(--edge)}
+.spd button[aria-pressed=true],#mute[aria-pressed=true]{background:var(--ok)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.spd{display:flex;gap:6px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px max(3vw,12px);max-width:1500px;margin:0 auto}
+.screen{position:relative;border:4px solid var(--edge);box-shadow:0 0 0 4px var(--line),8px 8px 0 4px var(--edge);background:#000;line-height:0}
+#cv{width:100%;aspect-ratio:384/216;image-rendering:pixelated;display:block;cursor:pointer;touch-action:manipulation}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+.hint{font-size:19px;color:var(--soft);margin:14px 0 0}
+.hint b{color:var(--acc);font-weight:400}
+.col{display:grid;gap:14px;align-content:start}
+.lower{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+.box{background:var(--panel);border:3px solid var(--edge);box-shadow:inset 0 0 0 2px var(--line);padding:12px}
+.box h2{font:11px/1.5 "Press Start 2P",monospace;color:var(--acc);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.box h2 small{font:17px VT323,monospace;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.it{background:var(--deep);border:2px solid var(--line);padding:8px;display:grid;gap:4px}
+li.it.sel{border-color:var(--ok)}
+li.it.urgent{border-color:var(--hot)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font:8px/1 "Press Start 2P",monospace;padding:4px 6px;background:var(--c);color:#fff;white-space:nowrap}
+.tag{font:8px/1 "Press Start 2P",monospace;padding:4px 6px;white-space:nowrap;border:2px solid currentColor}
+.tag.unver{color:var(--warn)}
+.tag.ver{color:var(--ok)}
+.tag.lie{color:var(--hot)}
+.meta{color:var(--soft);font-size:18px}
+.flag{color:var(--hot);font-size:18px}
+.late{color:var(--hot)}
+.empty{color:var(--soft);font-size:18px;margin:0}
+.log{font-size:18px;color:var(--soft);gap:2px}.log li:first-child{color:var(--ink)}
+.bar{height:10px;background:#000;border:2px solid var(--line);margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
+.bar.two{position:relative}.bar.two i.claim{position:absolute;inset:0;height:100%;background:repeating-linear-gradient(45deg,#ff4f6d 0 3px,transparent 3px 6px)}
+.ov{position:fixed;inset:0;background:rgba(5,5,15,.78);display:none;place-items:center;padding:14px;z-index:10}.ov.open{display:grid}
+.modal{background:var(--panel);border:4px solid var(--edge);box-shadow:0 0 0 4px var(--acc);max-width:560px;width:100%;padding:20px;max-height:92vh;overflow:auto}
+.modal h3{font:15px/1.5 "Press Start 2P",monospace;color:var(--acc);margin:0 0 12px}
+.modal h4{font:11px/1.5 "Press Start 2P",monospace;color:var(--ok);margin:14px 0 6px}
+.modal ul{list-style:square;padding-left:22px;gap:6px;margin:10px 0}
+.modal .row{margin-top:14px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin:10px 0}.sum span:nth-child(even){text-align:right;color:var(--acc);white-space:nowrap}
+.lvl{display:grid;gap:6px;margin:10px 0}
+.lvl div{background:var(--deep);border:2px solid var(--line);padding:8px}
+.lvl b{color:var(--acc)}
+/* demo banner ad: deliberately in the way, so Remove ads has a point */
+.adbar{flex:none;display:flex;align-items:center;gap:9px;color:#fff;padding:7px 10px;min-height:42px;
+  border:3px solid var(--edge);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);cursor:pointer}
+.adbar[hidden]{display:none}
+.adbar .lg{flex:none;width:26px;height:26px;display:grid;place-items:center;background:rgba(255,255,255,.28);
+  font:11px/1 "Press Start 2P",monospace}
+.adbar b{font:9px/1.4 "Press Start 2P",monospace}
+.adbar span.ln{font-size:17px;opacity:.95}
+.adbar .x{margin-left:auto;font:8px/1 "Press Start 2P",monospace;background:rgba(0,0,0,.35);padding:5px 6px;white-space:nowrap}
+.adbig{position:relative;border:3px solid var(--edge);padding:26px 14px;text-align:center;color:#fff;margin-bottom:12px}
+.adbig .spon{position:absolute;top:6px;left:8px;font:7px/1 "Press Start 2P",monospace;background:rgba(0,0,0,.4);padding:4px 6px}
+.adbig .logo{width:58px;height:58px;margin:0 auto 10px;display:grid;place-items:center;background:rgba(255,255,255,.28);
+  font:22px/1 "Press Start 2P",monospace}
+.adbig .brand{font:14px/1.4 "Press Start 2P",monospace}
+.adbig .line{font-size:20px;opacity:.95;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:none;max-width:92vw;
+  background:var(--deep);border:3px solid var(--acc);box-shadow:0 0 0 3px var(--edge);color:var(--ink);
+  padding:10px 14px;font:19px/1.3 VT323,monospace;text-align:center}
+.toast.on{display:block}
+.toast.bad{border-color:var(--hot)}
+/* tab bar: only used on narrow screens, hidden on desktop */
+.tabs{display:none;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 6px}
+.tabs button{flex:1;padding:9px 4px;min-height:42px;position:relative;background:var(--line);color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--edge)}
+.tabs .bdg{position:absolute;top:2px;right:3px;min-width:16px;height:16px;border-radius:8px;background:var(--hot);
+  color:#fff;font:8px/16px "Press Start 2P",monospace;text-align:center;padding:0 3px}
+/* wrapper is transparent on desktop so the two-column grid is unchanged */
+.panels{display:contents}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){
+  /* App shell: the page itself never scrolls. Header, office view and tabs are
+     fixed furniture; only the active panel scrolls, inside its own box. */
+  html{height:100%}
+  /* body is the shell: header fixed, main takes the rest, nothing else scrolls */
+  body{font-size:19px;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;
+    padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;padding:7px;max-width:none}
+  header.top{gap:6px 12px;padding:7px 9px;flex:none}
+  header h1{font-size:13px;width:auto}
+  header .rank{width:auto;margin:0 auto 0 0;font-size:8px}
+  .stat{display:flex;align-items:baseline;gap:4px}
+  .stat small{display:none}
+  .stat b{font-size:10px}
+  .rep,.quo{width:52px;height:8px;margin-top:0}
+  #mute{display:none}
+  main>section{flex:none;display:flex;flex-direction:column;gap:7px}
+  .screen{box-shadow:0 0 0 2px var(--line),3px 3px 0 2px var(--edge)}
+  .hint{display:none}
+  .tabs{display:flex;position:static;padding:0}
+  .panels{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;gap:7px;padding-bottom:4px}
+  .col,.lower{display:contents}
+  /* one panel at a time, so you are never scrolling past panels you did not open */
+  [data-pane]{display:none}
+  [data-pane].on{display:block}
+  .box{padding:8px}
+  .box h2{font-size:9px;margin:0 0 7px}
+  .box h2 small{font-size:15px}
+  button{font-size:9px;min-height:40px}
+  ul{gap:6px}
+  li.it{padding:7px;gap:2px}
+  li.it b{font-size:19px}
+  .meta{font-size:16px;line-height:1.22}
+  .bar{height:8px;margin-top:4px}
+  li.it .row button{min-height:36px;padding:6px 9px;font-size:8px}
+  .chip,.tag{font-size:7px;padding:3px 5px}
+  .modal{padding:14px;border-width:3px}
+  .modal h3{font-size:12px;line-height:1.6}
+  .modal h4{font-size:10px}
+  .modal ul{padding-left:18px}
+  .sum{font-size:18px}
+  .spd button{padding:7px 6px;min-height:34px}
+  .log{font-size:16px}
+}
+@media(max-width:420px){
+  header h1{display:none}
+  .stat b{font-size:9px}
+  .rep,.quo{width:44px}
+  .tabs button{font-size:8px;padding:8px 2px}
+  button{font-size:8px}
+}
+/* guided first-run tutorial: a thin bar, so the game stays playable behind it */
+.tut{flex:none;display:flex;align-items:center;gap:9px;background:var(--deep);
+  border:3px solid var(--acc);box-shadow:0 0 0 2px var(--edge);padding:8px 10px}
+.tut[hidden]{display:none}
+.tut .n{flex:none;font:8px/1.3 "Press Start 2P",monospace;color:var(--edge);background:var(--acc);padding:4px 5px}
+.tut p{margin:0;flex:1;font-size:18px;line-height:1.2}
+.tut p b{color:var(--acc);font-weight:400}
+.tut button{flex:none;min-height:34px;padding:6px 8px;font-size:8px}
+.tut.done{border-color:var(--ok)}
+.tut.done .n{background:var(--ok)}
+@media(hover:none){
+  /* no hover tooltips on touch, so lean on the name labels in the panels */
+  .plot:active,li.it:active{filter:brightness(1.12)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>FLOOR BOSS</h1>
+  <p class="rank" id="rank"></p>
+  <div class="stat"><small>Day</small><b id="day"></b></div>
+  <div class="stat"><small>Time</small><b id="clock"></b></div>
+  <div class="stat"><small>Cash</small><b id="cash"></b></div>
+  <div class="stat"><small>Quota</small><b id="quov"></b><div class="quo"><i id="quob"></i></div></div>
+  <div class="stat"><small>Reputation</small><b id="repv"></b><div class="rep"><i id="repb"></i></div></div>
+  <div class="spd" id="spd"></div>
+  <button id="mute" type="button" aria-pressed="false">Sound</button>
+</header>
+<main>
+  <section>
+    <div class="screen"><canvas id="cv" aria-label="Pixel office floor split into department rooms. Tap a door to walk in, tap a worker to audit them."></canvas></div>
+    <p class="hint">Tap a <b>door</b> to walk into that department. You only see the truth in the room you are standing in — everywhere else you get what staff <b>report</b>. Tap a worker to <b>audit</b> them.</p>
+    <nav class="tabs" id="tabs" aria-label="Panels">
+      <button type="button" data-tab="floor" aria-pressed="true">Floor</button>
+      <button type="button" data-tab="work" aria-pressed="false">Work<span class="bdg" id="bdgWork" hidden></span></button>
+      <button type="button" data-tab="staff" aria-pressed="false">Staff</button>
+      <button type="button" data-tab="more" aria-pressed="false">More<span class="bdg" id="bdgMore" hidden></span></button>
+    </nav>
+    <div class="tut" id="tut" hidden>
+      <span class="n" id="tutN"></span>
+      <p id="tutText"></p>
+      <button type="button" class="ghost" data-act="tutSkip">Skip</button>
+    </div>
+  </section>
+  <div class="adbar" id="adbar" hidden></div>
+  <div class="panels">
+  <aside class="col">
+    <div class="box" data-pane="floor"><h2>You</h2><div id="mgr"></div></div>
+    <div class="box" data-pane="work"><h2>Inbox <small>tap to start a job</small></h2><ul id="inbox"></ul></div>
+    <div class="box" data-pane="work"><h2>Your tray <small>finished work</small></h2><ul id="review"></ul></div>
+  </aside>
+  <div class="lower">
+    <div class="box" data-pane="staff"><h2>Staff <small id="staffsub"></small></h2><ul id="staff"></ul></div>
+    <div class="box" data-pane="more"><h2>Approvals <small>needs your decision</small></h2><ul id="appr"></ul></div>
+    <div class="box" data-pane="more"><h2>Candidates <small>new each day</small></h2><ul id="cands"></ul></div>
+    <div class="box" data-pane="more"><h2>Office log</h2><ul class="log" id="log"></ul></div>
+  </div>
+  </div>
+</main>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ============ world geometry ============
+   A corridor across the middle. Five department rooms plus your own office open
+   onto it through doors. Nobody can see into a room from the corridor, which is
+   the whole point: reported status is not verified status. */
+const LW=384,LH=216,DAY=540,SPEEDS=[0,1,2,4],WALK=55,MWALK=88;
+const CORR_Y=120,CTOP=110,CBOT=130,COLX=[2,130,258],ROOM_W=124;
+const DEPTS={
+  IT:        {c:'#7b5cc4',t:['Reset locked user accounts','Patch the office server','Fix the shared printer','Set up a new laptop','Restore a deleted folder']},
+  Marketing: {c:'#d63384',t:['Design a social media post','Write the monthly newsletter','Compile the ad campaign report','Update the product brochure','Brief the photo shoot']},
+  Accounting:{c:'#2e86ab',t:['Reconcile bank statements','Process payroll','Prepare monthly invoices','Encode expense receipts','Close the quarter books']},
+  HR:        {c:'#d39b00',t:['Screen applicant resumes','Prepare an onboarding kit','Update leave records','Draft the new policy memo','Run the exit interview']},
+  Sales:     {c:'#e4572e',t:['Call 20 warm leads','Prepare a client quotation','Follow up overdue proposals','Update the sales pipeline','Close the Lopez account']}
+};
+const ORDER=['IT','Marketing','Accounting','HR','Sales'];
+function mkRoom(key,row,col,boss){
+  const x0=COLX[col],y0=row?CBOT:34,y1=row?208:CTOP,x1=x0+ROOM_W;
+  const r={key,boss,row,col,x0,y0,x1,y1,
+    door:{x:x0+62,y:row?CBOT:CTOP},
+    inner:{x:x0+62,y:row?CBOT+10:CTOP-10},
+    cab:{x:x0+104,y:y0+(row?22:18)},
+    desks:[]};
+  if(!boss) for(const dy of [y0+22,y0+52]) for(const dx of [x0+10,x0+66]) r.desks.push({x:dx,y:dy});
+  return r;
+}
+const ROOMS=[
+  mkRoom('IT',0,0),mkRoom('Marketing',0,1),mkRoom('Accounting',0,2),
+  mkRoom('HR',1,0),mkRoom('Sales',1,1),mkRoom('Boss',1,2,true)
+];
+const RM=k=>ROOMS.find(r=>r.key===k);
+const BOSS=RM('Boss');
+const BDESK={x:BOSS.x0+34,y:BOSS.y0+34};
+const MHOME={x:BDESK.x+18,y:BDESK.y-6},TRAY={x:BDESK.x+40,y:BDESK.y+16};
+const COFFEE={x:366,y:CORR_Y},REST={x:8,y:CORR_Y};
+
+/* ============ the level ladder, from your guide, continuing forever ============ */
+const BASE=[
+  {title:'Junior Supervisor',quota:5, rooms:1,per:3,note:'One department, few employees.',
+   duties:['Approve simple requests.','Assign basic employee tasks.','Complete daily reports.']},
+  {title:'Team Manager',quota:12,rooms:2,per:3,note:'More employees and deadlines.',
+   duties:['Handle multiple employee requests.','Meet department quotas.','Resolve employee conflicts.']},
+  {title:'Department Manager',quota:20,rooms:3,per:3,note:'Multiple simultaneous objectives.',
+   duties:['Manage several teams.','Handle urgent projects.','Balance budgets and productivity.']},
+  {title:'Floor Boss',quota:35,rooms:4,per:4,note:'Competing priorities and limited resources.',
+   duties:['Manage multiple departments.','Handle unexpected problems.','Maintain employee satisfaction.']},
+  {title:'Executive',quota:50,rooms:5,per:4,note:'Complex management and strategic decisions.',
+   duties:['Oversee multiple office floors.','Approve major company decisions.','Manage business expansion.']}
+];
+const ABOVE=['Senior Executive','Regional Director','VP of Operations','Chief Operating Officer','Chief Executive'];
+function roman(n){const T=[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const [v,c] of T)while(n>=v){s+=c;n-=v}return s}
+function level(n){
+  if(n<=5) return Object.assign({n},BASE[n-1]);
+  const o=n-5;
+  const title=o<=ABOVE.length?ABOVE[o-1]:ABOVE[ABOVE.length-1]+' '+roman(o-ABOVE.length+1);
+  return {n,title,quota:50+12*o,rooms:5,per:4,
+    note:'Everything at once, and the board is watching.',
+    duties:['Hold the floor together at '+(50+12*o)+' tasks a day.','Keep every department verified.','Decide fast, decide right.']};
+}
+// which systems are live at a given level
+const HAS={conflicts:2,urgent:3,incidents:4,decisions:5};
+function has(k){return S.level>=HAS[k]}
+function openRooms(){return ORDER.slice(0,level(S.level).rooms)}
+function maxStaff(){return level(S.level).rooms*perNow()}
+/* Supply has to exceed the quota or the level is unwinnable: aim for about 1.6
+   requests per required delivery, spread across the 540-minute day. */
+function taskGap(){return DAY/(level(S.level).quota*1.6)}
+function openCap(){return clamp(Math.round(level(S.level).quota*0.6),6,22)}
+
+/* ============ small helpers ============ */
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const peso=n=>(n<0?'-₱':'₱')+Math.abs(Math.round(n)).toLocaleString();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const NAMES=['Ana Reyes','Marco Santos','Liza Cruz','Paolo Garcia','Jen Bautista','Rico Mendoza','Bea Ramos','Carlo Flores','Mae Torres','Josh Navarro','Kat Villanueva','Ben Aquino','Rose Dizon','Nico Castillo','Trish Lim','Dan Ocampo','Iris Tan','Leo Pascual','Gina Uy','Tom Salazar','Joy Manalo','Vic Herrera','Pia Soriano','Ken Robles','Eli Mercado','Fay Gonzales','Hugo Lazaro','Mina Padilla'];
+const SKIN=['#f2c9a0','#e0ac69','#c68642','#8d5524','#ffdbac'],HAIR=['#2b1b17','#4a2c1d','#151515','#7b4a2a','#c4733b','#4b4b4b','#e8c95a'];
+const SLACK=['sleep','phone','coffee','chat'];
+const CAUGHT={sleep:'asleep at their desk',phone:'scrolling on their phone',coffee:'loitering at the coffee machine',chat:'gossiping instead of working',wander:'wandering the corridor'};
+const SEEN={idle:'At desk, no task',work:'Working at a desk',sleep:'Asleep at desk',phone:'On their phone',chatted:'Stuck in a chat',fetch:'Walking to the files',rummage:'At the filing cabinet',sit:'Walking to a desk',deliver:'Carrying work to you',signoff:'Getting a sign-off',signing:'Waiting for a sign-off',back:'Walking back',toCoffee:'Heading for coffee',coffee:'At the coffee machine',toChat:'Wandering over to chat',chat:'Chatting at a desk',toRest:'Heading out',rest:'Out of the office',arrive:'Arriving',leaving:'Leaving',argue:'Arguing with a coworker'};
+
+let S,M,uid=1,animT=0,muted=store.get('fb-muted')==='1';
+const W=()=>(S.day-1)*DAY+S.m;
+function clock(m){const t=9*60+Math.floor(m),h=Math.floor(t/60),mm=String(t%60).padStart(2,'0');return `${(h-1)%12+1}:${mm} ${h<12?'AM':'PM'}`}
+function due(abs){const d=Math.floor(abs/DAY)+1,m=abs%DAY;return (d===S.day?'today ':d===S.day+1?'tomorrow ':`day ${d} `)+clock(m)}
+function stars(sk){const n=Math.round(clamp((sk-0.55)/0.75*5,1,5));return '★'.repeat(n)+'☆'.repeat(5-n)}
+const task=id=>S.tasks.find(t=>t.id===id),emp=id=>S.emps.find(e=>e.id===id);
+function say(msg){S.log.unshift(`${clock(Math.min(S.m,DAY))} ${msg}`);S.log.length=Math.min(S.log.length,9)}
+// the office log lives behind a tab on a phone, so urgent feedback also pops up
+let toastT=null;
+function toast(msg,bad){
+  say(msg);
+  const el=document.getElementById('toast');
+  if(!el)return;
+  el.textContent=msg;
+  el.className='toast on'+(bad?' bad':'');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{el.className='toast'},2600);
+}
+
+let ac=null;
+function beep(type){
+  if(muted)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const P={give:[660,990,0.08],drop:[520,780,0.1],caught:[880,220,0.35],ship:[784,1175,0.15],day:[392,784,0.4],hire:[523,1046,0.15],lvl:[523,1568,0.5],bad:[300,120,0.3]}[type];
+    const o=ac.createOscillator(),gn=ac.createGain(),n=ac.currentTime;
+    o.type='square';o.frequency.setValueAtTime(P[0],n);o.frequency.exponentialRampToValueAtTime(P[1],n+P[2]);
+    gn.gain.setValueAtTime(0.05,n);gn.gain.exponentialRampToValueAtTime(0.001,n+P[2]);
+    o.connect(gn);gn.connect(ac.destination);o.start(n);o.stop(n+P[2]+0.02);
+  }catch(e){}
+}
+
+/* ============ routing: rooms, doors, one corridor ============ */
+function roomAt(p){
+  for(const r of ROOMS){
+    if(p.x>r.x0&&p.x<r.x1&&p.y>r.y0-1&&p.y<r.y1+1) return r;
+  }
+  return null;
+}
+function route(f,t){
+  const rf=roomAt(f),rt=roomAt(t),p=[];
+  if(rf&&rf!==rt){p.push({x:rf.door.x,y:rf.inner.y},{x:rf.door.x,y:CORR_Y})}
+  else if(!rf) p.push({x:f.x,y:CORR_Y});
+  if(rt&&rt!==rf){p.push({x:rt.door.x,y:CORR_Y},{x:rt.door.x,y:rt.inner.y})}
+  else if(!rt) p.push({x:t.x,y:CORR_Y});
+  p.push({x:t.x,y:t.y});
+  return p;
+}
+function moveEnt(o,sp,rs){
+  if(!o.path.length)return;
+  let d=sp*rs;o.walkT+=rs;
+  while(d>0&&o.path.length){
+    const p=o.path[0],dx=p.x-o.x,dy=p.y-o.y,L=Math.hypot(dx,dy);
+    if(Math.abs(dx)>Math.abs(dy)){o.dir='side';o.face=dx>0?1:-1}else if(L>0)o.dir=dy<0?'up':'down';
+    if(L<=d){o.x=p.x;o.y=p.y;o.path.shift();d-=L}else{o.x+=dx/L*d;o.y+=dy/L*d;d=0}
+  }
+  if(!o.path.length&&o.arrive){const a=o.arrive;o.arrive=null;o===M?mArrive(a):arrived(o,a)}
+}
+
+/* ============ desks ============ */
+function deskPt(c){const r=RM(c.room),d=r.desks[c.i];return {x:d.x+18,y:d.y-6}}
+function sidePt(c){const r=RM(c.room),d=r.desks[c.i];return {x:d.x+46,y:d.y-4}}
+function deskTaken(room,i,except){
+  return S.emps.some(e=>e!==except&&e.act!=='leaving'&&((e.home.room===room&&e.home.i===i)||(e.cur&&e.cur.room===room&&e.cur.i===i)));
+}
+function freeDeskIn(room,except){
+  const r=RM(room);
+  for(let i=0;i<r.desks.length;i++) if(!deskTaken(room,i,except)) return i;
+  return -1;
+}
+function roomHasSpace(k){
+  const n=S.emps.filter(e=>e.act!=='leaving'&&e.home.room===k).length;
+  return n<perNow()&&freeDeskIn(k)>=0;
+}
+// prefer a specific department when hiring for one that has nobody in it
+function freeHome(pref){
+  if(pref&&openRooms().includes(pref)&&roomHasSpace(pref)) return {room:pref,i:freeDeskIn(pref)};
+  for(const k of openRooms()) if(roomHasSpace(k)) return {room:k,i:freeDeskIn(k)};
+  return null;
+}
+
+/* ============ people ============ */
+function usedNames(){return new Set([...S.emps,...S.cands].map(x=>x.name))}
+function mkPerson(dept){
+  const used=usedNames(),free=NAMES.filter(n=>!used.has(n));
+  const name=free.length?pick(free):'Temp '+uid;
+  const skill=rnd(0.6,1.3),dil=rnd(0.15,0.95),seen=dil+rnd(-0.22,0.22);
+  const imp=seen>0.75?'Sharp and eager in the interview':seen>0.55?'Gave solid answers':seen>0.38?'A bit vague about past work':'Checked their phone during the interview';
+  return {id:uid++,name,dept:dept||pick(openRooms()),skill,dil,imp,
+    salary:Math.round((330+skill*330+rnd(-40,40))/10)*10,skin:pick(SKIN),hair:pick(HAIR)};
+}
+function hire(c,seated,pref){
+  const home=freeHome(pref);
+  if(!home) return null;
+  c.dept=home.room;
+  const e=Object.assign(c,{home,cur:{...home},task:null,needFetch:false,carry:false,doneTask:null,
+    partner:null,chatWith:null,backFrom:null,signTo:null,morale:70,warned:0,watchUntil:0,timer:0,
+    path:[],arrive:null,dir:'down',face:1,walkT:0,bang:0,startle:0,
+    lastSeen:-9999,claimPad:0,lies:0,audits:0});
+  if(seated){const s=deskPt(home);Object.assign(e,{x:s.x,y:s.y,pose:'seated',act:'idle'})}
+  else{Object.assign(e,{x:REST.x,y:REST.y,pose:'stand',act:'arrive'});goTo(e,deskPt(home),'desk')}
+  S.emps.push(e);return e;
+}
+
+/* ============ tasks ============ */
+function newTask(force){
+  const rooms=openRooms();
+  const own=S.emps.filter(e=>e.act!=='leaving').map(e=>e.dept);
+  const dept=force||(own.length&&Math.random()<0.8?pick(own):pick(rooms));
+  const work=Math.round(rnd(38,92));
+  const urgent=has('urgent')&&Math.random()<0.18;
+  // a sign-off errand makes the worker physically cross the floor into another department
+  let signoff=null;
+  if(rooms.length>1&&Math.random()<(S.level>=3?0.34:0.18)){
+    const others=rooms.filter(r=>r!==dept);
+    if(others.length) signoff=pick(others);
+  }
+  const mult=urgent?rnd(1.0,1.4):rnd(2.0,3.0);
+  S.tasks.push({id:uid++,dept,title:pick(DEPTS[dept].t),work,done:0,total:0,slack:0,urgent,signoff,
+    reward:Math.round((work+40)*rnd(5.5,7.5)*(urgent?1.6:1)/10)*10,
+    deadline:Math.round(W()+work*Math.max(mult-0.05*(S.level-1),0.9)+(urgent?60:150)),
+    status:'open',assignee:null,errors:false,rework:false});
+}
+
+/* ============ approvals: the "approve simple requests" duty ============ */
+const SIMPLE=[
+  {k:'leave',  text:n=>`${n} is asking for a day of leave.`,          yes:{cash:0,  mor:12, rep:0}, no:{mor:-14,rep:0}},
+  {k:'expense',text:n=>`${n} filed an expense claim for office supplies.`,yes:{cash:-420,mor:6,rep:0}, no:{mor:-9, rep:0}},
+  {k:'overtime',text:n=>`${n} wants paid overtime to clear a backlog.`,yes:{cash:-650,mor:8, rep:3}, no:{mor:-8, rep:-2}},
+  {k:'training',text:n=>`${n} requests a training course.`,            yes:{cash:-900,mor:10,rep:0,skill:0.08}, no:{mor:-7,rep:0}}
+];
+const BIG=[
+  {k:'campaign',text:()=>'The board wants a company-wide ad campaign approved.',yes:{cash:-4200,rep:12},no:{rep:-5}},
+  {k:'expansion',text:()=>'Open a new wing: more desks, more payroll.',          yes:{cash:-6000,rep:9},no:{rep:-4}},
+  {k:'audit',   text:()=>'An external audit wants three days of records.',       yes:{cash:-1800,rep:7},no:{rep:-11}},
+  {k:'raise',   text:()=>'The whole floor is asking for a pay review.',          yes:{cash:-2500,mor:20,rep:4},no:{mor:-22,rep:-3}}
+];
+function newAppr(big){
+  const pool=big?BIG:SIMPLE,def=pick(pool);
+  const who=big?null:pick(S.emps.filter(e=>e.act!=='leaving'));
+  if(!big&&!who) return;
+  S.appr.push({id:uid++,k:def.k,big:!!big,who:who?who.id:null,
+    text:def.text(who?who.name:''),yes:def.yes,no:def.no,
+    deadline:Math.round(W()+rnd(120,300))});
+}
+function decide(a,yes){
+  const o=yes?a.yes:a.no;
+  if(o.cash) S.cash+=o.cash;
+  if(o.rep) S.rep=clamp(S.rep+o.rep,0,100);
+  const who=a.who?emp(a.who):null;
+  if(o.mor){
+    if(who) who.morale=clamp(who.morale+o.mor,0,100);
+    else for(const e of S.emps) e.morale=clamp(e.morale+o.mor,0,100);
+  }
+  if(o.skill&&who) who.skill+=o.skill;
+  S.appr=S.appr.filter(x=>x!==a);
+  S.stats.decided++;
+  say(`${yes?'Approved':'Declined'}: ${a.text}`);
+  beep(yes?'give':'drop');
+}
+
+/* ============ demo ads and purchases ============
+   Nothing is ever charged: this is a mock storefront for testing the economy.
+   Purchases persist on the device, rewarded boosts reset each day. */
+const ADS=[
+  {brand:'SunnyBite Snacks',line:'Crunch happens.',c1:'#ffb400',c2:'#ff5a5f',l:'S'},
+  {brand:'Zoomly Rides',line:'Get there happier.',c1:'#5c7cfa',c2:'#20c997',l:'Z'},
+  {brand:'DeskFlow Pro',line:'Meetings that actually end.',c1:'#0ea5e9',c2:'#22c55e',l:'D'},
+  {brand:'Puddle Paint Co.',line:'Colour outside the lines.',c1:'#f06595',c2:'#845ef7',l:'P'}
+];
+const PACKS=[
+  {id:'noads', label:'Remove ads',       price:199,desc:'No banner and no between-day ads. Rewarded ads stay optional.'},
+  {id:'cash1', label:'Petty cash',       price:49, cash:6000, desc:'6,000 straight into the company account.'},
+  {id:'cash2', label:'War chest',        price:149,cash:22000,tag:'Popular',desc:'22,000 to ride out a bad week.'},
+  {id:'assist',label:'Assistant manager',price:299,desc:'Verifies every room for you each morning, and your reviews take 8 minutes instead of 15.'},
+  {id:'hotdesk',label:'Hot-desk licence',price:149,desc:'One more usable desk in every department room.'},
+  {id:'starter',label:'Starter bundle',  price:399,cash:12000,tag:'One time',desc:'Remove ads, 12,000 cash and the assistant manager.'}
+];
+const BOOSTS={
+  sweep:{name:'Floor sweep', desc:'Verify every worker in every room at once.'},
+  rush: {name:'Rush a job',  desc:'Add 45% progress to your least finished job.'},
+  time: {name:'Buy time',    desc:'Push every accepted deadline back 90 minutes.'},
+  temp: {name:'Temp worker', desc:'A free extra pair of hands until 6 PM.'}
+};
+let IAP=(()=>{try{return JSON.parse(store.get('fb-iap'))||{}}catch(e){return {}}})();
+function saveIAP(){store.set('fb-iap',JSON.stringify(IAP))}
+function perNow(){return Math.min(4,level(S.level).per+(IAP.hotdesk?1:0))}
+function reviewMins(){return IAP.assistant?8:15}
+
+function sweepAll(quiet){
+  for(const e of S.emps){e.lastSeen=W();e.watchUntil=W()+60}
+  if(!quiet)say('Floor swept. Every worker verified.');
+}
+function applyBoost(k){
+  if(k==='sweep'){sweepAll();toast('Everyone verified.')}
+  else if(k==='rush'){
+    const live=S.emps.filter(e=>e.task).map(e=>task(e.task)).filter(Boolean);
+    if(!live.length){toast('No job in progress to rush.',true);return}
+    const t=live.sort((a,b)=>(a.done/a.work)-(b.done/b.work))[0];
+    t.done=Math.min(t.work-1,t.done+t.work*0.45);
+    toast('Rushed "'+t.title+'".');
+  }
+  else if(k==='time'){
+    let n=0;
+    for(const t of S.tasks) if(['doing','ready','carrying','reviewing'].includes(t.status)){t.deadline+=90;n++}
+    toast(n?`Pushed ${n} deadline${n>1?'s':''} back 90 minutes.`:'Nothing accepted to extend.',!n);
+  }
+  else if(k==='temp'){
+    const counts={};
+    for(const t of S.tasks) if(t.status==='open') counts[t.dept]=(counts[t.dept]||0)+1;
+    const dept=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||openRooms()[0];
+    const c=mkPerson(dept);
+    const e=hire(c,false,dept);
+    if(!e){toast('No free desk for a temp.',true);return}
+    e.temp=true;e.salary=0;e.dil=0.82;
+    toast(`${e.name} is temping in ${e.dept} until 6 PM.`);
+  }
+  else if(k==='chance'){
+    S.rep=Math.max(S.rep,25);S.cash=Math.max(S.cash,2000);S.usedChance=true;
+    say('Sponsor stepped in. Reputation and cash topped up.');
+  }
+  if(S.ads)S.ads.used[k]=true;
+}
+let adToken=0;
+function showAd(kind,boost){
+  const tok=++adToken;                     // so a stale timer cannot ready a later ad
+  S.modal={type:'ad',kind,boost,ad:pick(ADS),ready:false,tok};
+  setTimeout(()=>{
+    if(S.modal&&S.modal.type==='ad'&&S.modal.tok===tok){S.modal.ready=true;render()}
+  },3000);
+}
+function buyPack(id){
+  const p=PACKS.find(x=>x.id===id);
+  if(!p)return;
+  if(p.id==='noads'&&IAP.noAds)return;
+  if(p.id==='assist'&&IAP.assistant)return;
+  if(p.id==='hotdesk'&&IAP.hotdesk)return;
+  if(p.id==='starter'&&IAP.starter)return;
+  if(p.id==='noads'||p.id==='starter')IAP.noAds=true;
+  if(p.id==='assist'||p.id==='starter')IAP.assistant=true;
+  if(p.id==='hotdesk')IAP.hotdesk=true;
+  if(p.id==='starter')IAP.starter=true;
+  if(p.cash){S.cash+=p.cash;say(`Bought ${p.label}: ${peso(p.cash)} added.`)}
+  saveIAP();
+  toast(`Demo purchase: ${p.label} for ${p.price}. No payment was taken.`);
+}
+
+/* ============ guided tutorial ============
+   Each step waits for the player to actually do the thing, so it teaches by
+   doing rather than with a wall of text. Skippable at any point, and it only
+   appears on a first run unless replayed from the Floor panel. */
+const TUT=[
+  {t:'Open the <b>Work</b> tab and tap <b>Start it</b> on any job.',
+   hint:'work',done:()=>S.emps.some(e=>e.task)},
+  {t:'They are fetching the folder from that department\'s cabinet. Watch the screen until they sit and type.',
+   done:()=>S.emps.some(e=>e.act==='work')},
+  {t:'From the corridor you only see what staff <b>report</b>. Tap a department room on screen to walk inside.',
+   hint:'floor',done:()=>{const r=roomAt(M);return !!r&&!r.boss}},
+  {t:'Everyone in this room is now <b>VERIFIED</b>. Tap a worker on screen, or <b>Audit</b> in the Staff tab, to see real progress.',
+   hint:'staff',done:()=>S.stats.audits>0},
+  {t:'Finished work reaches your tray. <b>Review</b> catches mistakes; <b>Ship now</b> is faster but risks reputation.',
+   hint:'work',done:()=>S.stats.delivered>0},
+  {t:'Staff requests sit in <b>More</b>. Approve or decline one — ignoring them costs reputation.',
+   hint:'more',done:()=>S.stats.decided>0},
+  {t:'That is the loop. Hit the day\'s quota to get promoted. Miss it three days running and you are demoted.',
+   last:true,done:()=>false}
+];
+function tutOn(){return !!S.tut&&S.tut.step<TUT.length}
+function startTut(){S.tut={step:0};setPane('work');renderTut()}
+function endTut(){S.tut=null;store.set('fb-tut','1');renderTut()}
+function checkTut(){
+  if(!tutOn())return;
+  if(TUT[S.tut.step].done()){
+    S.tut.step++;
+    if(S.tut.step>=TUT.length){endTut();return}
+    const n=TUT[S.tut.step];
+    if(n.hint)setPane(n.hint);
+    beep('give');
+  }
+}
+function renderTut(){
+  const bar=document.getElementById('tut');
+  if(!bar)return;
+  if(!tutOn()){bar.hidden=true;return}
+  const s=TUT[S.tut.step];
+  bar.hidden=false;
+  bar.className='tut'+(s.last?' done':'');
+  document.getElementById('tutN').textContent=s.last?'OK':(S.tut.step+1)+'/'+(TUT.length-1);
+  document.getElementById('tutText').innerHTML=s.t;
+  const b=bar.querySelector('button');
+  if(b)b.textContent=s.last?'Got it':'Skip';
+}
+
+/* ============ day / level ============ */
+function newGame(){
+  S={level:1,day:1,m:0,cash:7500,rep:60,emps:[],tasks:[],cands:[],appr:[],speed:1,
+     modal:{type:'intro'},nextTask:14,nextAppr:60,log:[],tut:null,confirm:null,
+     ads:{used:{}},pending:null,usedChance:false,
+     stats:null,hover:null,hoverDoor:null,delivered:0,missedDays:0,incident:null,queue:[]};
+  M={x:MHOME.x,y:MHOME.y,path:[],arrive:null,dir:'down',face:1,walkT:0,pose:'seated',
+     act:'home',target:null,goRoom:null,reviewId:null,rt:0,start:0,until:0};
+  for(let i=0;i<3;i++) hire(mkPerson('IT'),true);
+  if(S.emps[2]) S.emps[2].dil=rnd(0.12,0.28);
+  startDay();
+}
+function startDay(){
+  const L=level(S.level);
+  S.m=0;S.delivered=0;S.cands=[];S.appr=[];S.incident=null;S.queue=[];
+  for(let i=0;i<3;i++){const c=mkPerson();if(c)S.cands.push(c)}
+  S.stats={earned:0,delivered:0,caught:0,failed:0,lies:0,decided:0,audits:0};
+  const seed=Math.min(8,3+Math.floor(L.quota/6));
+  for(let i=0;i<seed;i++) newTask();
+  S.nextTask=taskGap()*rnd(0.4,0.8);
+  S.nextAppr=rnd(30,80);
+  for(const e of S.emps) e.lastSeen=-9999;
+  S.ads={used:{}};
+  window.Playtest?.progress(S.level,'level start');
+  say(`Day ${S.day} begins. Quota ${L.quota} tasks.`);
+  if(IAP.assistant){sweepAll(true);say('Your assistant checked every room before you arrived.')}
+}
+function endDay(){
+  S.m=DAY;
+  const L=level(S.level);
+  const pay=S.emps.filter(e=>e.act!=='leaving').reduce((a,e)=>a+e.salary,0);
+  S.cash-=pay;
+  // unanswered approvals cost you
+  let ignored=0;
+  for(const a of S.appr){ignored++;S.rep=clamp(S.rep-2,0,100);for(const e of S.emps)e.morale=clamp(e.morale-4,0,100)}
+  S.appr=[];
+  // the office is shut overnight, so accepted work cannot expire while nobody
+  // is here to do it: every live commitment rolls to tomorrow morning
+  const morning=S.day*DAY+120;
+  for(const t of S.tasks)
+    if(['doing','ready','carrying','reviewing'].includes(t.status)) t.deadline=Math.max(t.deadline,morning);
+  for(const e of [...S.emps]){
+    if(e.act==='leaving'){S.emps=S.emps.filter(x=>x!==e);continue}
+    if(e.temp){                                  // temps go home at 6 PM
+      const dt0=task(e.doneTask);if(dt0&&dt0.status==='carrying')dt0.status='ready';
+      for(const t0 of S.tasks) if(t0.assignee===e.id){t0.assignee=null;t0.status='open'}
+      S.emps=S.emps.filter(x=>x!==e);say(`${e.name}'s temp shift ended.`);continue;
+    }
+    const t=task(e.doneTask);if(t&&t.status==='carrying')t.status='ready';
+    Object.assign(e,{doneTask:null,partner:null,chatWith:null,needFetch:false,carry:false,
+      arrive:null,backFrom:null,signTo:null,cur:{...e.home},morale:clamp(e.morale+4,0,100)});
+    sit(e);
+  }
+  Object.assign(M,{path:[],arrive:null,target:null,goRoom:null});mArrive('home');
+  const met=S.delivered>=L.quota;
+  if(met) S.missedDays=0; else S.missedDays++;
+  const summary={type:'day',pay,met,ignored};
+  beep(met?'lvl':'day');
+  // an ad between days, unless it has been bought off
+  if(!IAP.noAds&&S.day%2===0){S.pending=summary;showAd('inter')}
+  else S.modal=summary;
+}
+
+/* ============ movement intents ============ */
+function goTo(e,pt,arr){e.pose='stand';e.path=route(e,pt);e.arrive=arr}
+function goBack(e){e.backFrom=e.act;e.act='back';goTo(e,deskPt(e.cur||e.home),'desk')}
+function startFetch(e){
+  e.needFetch=false;e.act='fetch';
+  const t=task(e.task);
+  const room=t?t.dept:e.home.room;
+  goTo(e,RM(room).cab,'cabinet');
+}
+function sit(e){
+  const s=deskPt(e.cur||e.home);
+  Object.assign(e,{pose:'seated',x:s.x,y:s.y,path:[],carry:false,dir:'down'});
+  if(e.task&&e.needFetch)return startFetch(e);
+  e.act=e.task?'work':'idle';
+}
+function endChat(e){
+  const p=emp(e.partner);
+  if(p&&p.act==='chatted'&&p.chatWith===e.id){p.act=p.task?'work':'idle';p.chatWith=null}
+  e.partner=null;
+}
+function arrived(e,a){
+  if(a==='cabinet'){e.act='rummage';e.timer=3;e.dir='up';return}
+  if(a==='desk'){sit(e);return}
+  if(a==='tray'){
+    const t=task(e.doneTask);
+    if(t&&t.status==='carrying'){t.status='ready';say(`${e.name} dropped “${t.title}” in your tray.`);beep('drop')}
+    e.doneTask=null;e.carry=false;e.cur={...e.home};e.act='deliver';goBack(e);return;
+  }
+  if(a==='sign'){
+    e.act='signing';e.timer=rnd(4,7);e.dir='up';return;
+  }
+  if(a==='coffee'){e.act='coffee';e.dir='up';return}
+  if(a==='chat'){
+    const p=emp(e.partner);
+    if(p&&p.pose==='seated'&&(p.act==='work'||p.act==='idle')){p.act='chatted';p.chatWith=e.id;e.act='chat';e.dir='side';e.face=-1}
+    else{e.partner=null;e.act='chat';goBack(e)}
+    return;
+  }
+  if(a==='rest'){e.pose='gone';e.act='rest';e.timer=rnd(4,9);return}
+  if(a==='out'){S.emps=S.emps.filter(x=>x!==e);return}
+}
+
+/* ============ slacking ============ */
+function startSlack(e){
+  const r=Math.random(),late=S.m>300;
+  const mates=S.emps.filter(o=>o!==e&&o.pose==='seated'&&(o.act==='work'||o.act==='idle'));
+  let k=r<(late?0.32:0.2)?'sleep':r<0.5?'phone':r<0.7?'coffee':'chat';
+  if(k==='chat'&&!mates.length)k='phone';
+  e.timer=rnd(15,42);
+  if(k==='sleep'||k==='phone'){e.act=k;return}
+  if(k==='coffee'){e.act='toCoffee';goTo(e,{x:COFFEE.x+Math.round(rnd(-10,4)),y:COFFEE.y},'coffee');return}
+  const p=pick(mates);e.partner=p.id;e.act='toChat';goTo(e,sidePt(p.cur||p.home),'chat');
+}
+function maybeSlack(e,gm,mult){
+  const watched=W()<e.watchUntil||inSameRoom(e);
+  const h=(1-e.dil)*0.012*mult*(watched?0.12:1)*(1+(50-e.morale)/100)*(S.m>300?1.3:1)*(1+0.05*S.level);
+  if(Math.random()<h*gm)startSlack(e);
+  else if(Math.random()<0.003*gm){e.act='toRest';goTo(e,REST,'rest')}
+}
+function finish(t,e){
+  const ratio=t.slack/Math.max(t.total,1),match=e.dept===t.dept?1:0.6;
+  t.errors=Math.random()<clamp(0.55-0.3*e.skill*match-0.3*e.dil+ratio*0.5,0.05,0.9);
+  t.status='carrying';t.by=e.name;t.assignee=null;e.task=null;e.doneTask=t.id;e.carry=true;
+  // the worker hit the promise; reviewing and shipping is your admin time, so
+  // the clock is not allowed to run out while it sits in your tray
+  t.deadline=Math.max(t.deadline,Math.round(W()+150));
+  if(t.signoff&&RM(t.signoff)){
+    e.act='signoff';e.signTo=t.signoff;
+    const r=RM(t.signoff),i=freeDeskIn(t.signoff,e);
+    goTo(e,i>=0?sidePt({room:t.signoff,i}):r.inner,'sign');
+    say(`${e.name} is taking “${t.title}” to ${t.signoff} for a sign-off.`);
+  }else{
+    e.act='deliver';goTo(e,{x:TRAY.x+Math.round(rnd(-6,6)),y:TRAY.y},'tray');
+  }
+}
+function tickEmp(e,gm){
+  const t=e.task&&task(e.task);
+  if(t){
+    t.total+=gm;
+    if(SLACK.includes(e.act)||['chatted','toChat','toCoffee','argue'].includes(e.act)||(e.act==='back'&&SLACK.includes(e.backFrom)))t.slack+=gm;
+  }
+  switch(e.act){
+    case 'idle':
+      if(e.task&&e.needFetch)return startFetch(e);
+      if(e.task){e.act='work';return}
+      maybeSlack(e,gm,3);break;
+    case 'work':{
+      if(!t){e.act='idle';return}
+      const match=e.dept===t.dept?1:0.6;
+      const inRight=roomAt(e)&&roomAt(e).key===t.dept?1:0.75;
+      t.done+=e.skill*match*inRight*gm*(0.7+e.morale/180);
+      if(t.done>=t.work)return finish(t,e);
+      maybeSlack(e,gm,1);break;
+    }
+    case 'sleep':case 'phone':if((e.timer-=gm)<=0)e.act=e.task?'work':'idle';break;
+    case 'coffee':if((e.timer-=gm)<=0)goBack(e);break;
+    case 'chat':if((e.timer-=gm)<=0){endChat(e);goBack(e)}break;
+    case 'argue':if((e.timer-=gm)<=0){e.act=e.task?'work':'idle';e.partner=null}break;
+    case 'signing':if((e.timer-=gm)<=0){
+      const d=task(e.doneTask);
+      if(d) say(`${e.signTo} signed off “${d.title}”.`);
+      e.signTo=null;e.act='deliver';goTo(e,{x:TRAY.x+Math.round(rnd(-6,6)),y:TRAY.y},'tray');
+    }break;
+    case 'rummage':if((e.timer-=gm)<=0){
+      e.carry=!!e.task;
+      const t2=task(e.task);
+      if(t2){
+        // work happens in the task's own department room
+        let i=(t2.dept===e.home.room)?e.home.i:freeDeskIn(t2.dept,e);
+        if(i<0){e.cur={...e.home};say(`No free desk in ${t2.dept}. ${e.name} is working from their own desk.`)}
+        else e.cur={room:t2.dept,i};
+      }else e.cur={...e.home};
+      e.act='sit';goTo(e,deskPt(e.cur),'desk');
+    }break;
+    case 'rest':if((e.timer-=gm)<=0){Object.assign(e,{pose:'stand',x:REST.x,y:REST.y});goBack(e)}break;
+  }
+}
+
+/* ============ delivery, review, failure ============ */
+function deliver(t,reviewed){
+  let pay=t.reward*(0.6+S.rep/125);
+  if(t.errors){pay*=0.4;S.rep-=7;say(`Client found mistakes in “${t.title}”. Paid only ${peso(pay)}.`)}
+  else{S.rep+=reviewed?3:2;say(`Delivered “${t.title}” for ${peso(pay)}.`)}
+  S.rep=clamp(S.rep,0,100);S.cash+=pay;S.stats.earned+=pay;S.stats.delivered++;S.delivered++;
+  t.status='delivered';beep('ship');
+}
+function reviewDone(t){
+  if(t.errors){
+    t.status='open';t.done=Math.round(t.work*0.6);t.total=0;t.slack=0;t.errors=false;t.rework=true;
+    // back on the menu, so it gets a fresh offer window rather than the old promise
+    t.deadline=Math.round(W()+rnd(180,300));
+    say(`Review found mistakes in “${t.title}” by ${t.by}. Back to the inbox for rework.`);
+  }else deliver(t,true);
+}
+function failTask(t){
+  for(const e of S.emps){
+    if(e.task===t.id){e.task=null;e.needFetch=false;if(e.act==='rummage'){e.act='fetch';goBack(e)}}
+    if(e.doneTask===t.id){e.doneTask=null;e.carry=false;if(e.act==='signing'||e.act==='signoff'){e.signTo=null;goBack(e)}}
+  }
+  if(M.reviewId===t.id){M.reviewId=null;if(M.act==='review')M.act='home'}
+  // A request you never accepted costs nothing: the inbox is a menu, not a debt.
+  // Only work you took on and then dropped damages your reputation.
+  const never=t.status==='open';   // unassigned: you never committed to it
+  t.status='failed';
+  if(!never){S.rep=clamp(S.rep-5,0,100);S.stats.failed++}
+  say(never?`Client withdrew “${t.title}” — nobody picked it up.`:`Missed the deadline on “${t.title}”.`);
+}
+
+/* ============ what you actually know about your staff ============
+   Truth is only available where you are standing. Everywhere else you see what
+   the worker reports, and a lazy worker reports optimistically. */
+function inSameRoom(e){
+  const re=roomAt(e),rm=roomAt(M);
+  return !!(re&&rm&&re===rm);
+}
+function verified(e){return inSameRoom(e)||W()-e.lastSeen<75}
+function realPct(e){const t=task(e.task);return t?clamp(t.done/t.work,0,1):0}
+function claimPct(e){
+  const t=task(e.task);
+  if(!t) return 0;
+  return clamp(realPct(e)+(1-e.dil)*0.42,0,0.99);
+}
+// Only call it padding once they have genuinely had the work a while. Optimism
+// in the first few minutes is not a lie.
+function padded(e){
+  const t=task(e.task);
+  return !!t&&t.total>25&&claimPct(e)-realPct(e)>0.18;
+}
+function report(e){
+  if(verified(e)) return {act:e.act,pct:realPct(e),true_:true};
+  const lazy=e.dil<0.55;
+  if(SLACK.includes(e.act)||['chatted','toChat','toCoffee','argue'].includes(e.act))
+    return {act:lazy?'work':e.act,pct:claimPct(e),true_:false};
+  return {act:e.act,pct:lazy?claimPct(e):realPct(e),true_:false};
+}
+
+/* ============ walking the floor ============ */
+function tpt(e){
+  if(e.pose==='seated')return sidePt(e.cur||e.home);
+  if(e.pose==='gone')return {x:REST.x+12,y:REST.y};
+  return {x:Math.round(clamp(e.x+(e.x>300?-11:11),8,376)),y:Math.round(e.y)};
+}
+function mRoute(pt){return route(M,pt)}
+function mHome(){
+  if(M.pose==='seated')return mArrive('home');
+  M.path=mRoute(MHOME);M.arrive='home';M.pose='stand';
+}
+function check(e){
+  if(!e||e.act==='leaving'||M.act==='check'||M.act==='review')return;
+  M.act='check';M.target=e.id;M.goRoom=null;M.rt=0;M.path=mRoute(tpt(e));M.pose='stand';M.arrive='target';
+}
+function walkToRoom(key){
+  if(M.act==='check'||M.act==='review')return;
+  const r=RM(key);
+  if(!r||!openRooms().includes(key)&&!r.boss)return;
+  M.act='tour';M.goRoom=key;M.target=null;M.path=mRoute(r.inner);M.pose='stand';M.arrive='room';
+}
+function noticed(e){
+  e.startle=animT;
+  if(e.act==='phone'){e.act=e.task?'work':'idle';return}
+  if(e.act==='chat')endChat(e);
+  goBack(e);
+}
+// seeing a room reveals everyone in it at once
+function sweepRoom(r,exceptId){
+  if(!r||r.boss)return;
+  const here=S.emps.filter(e=>e.act!=='leaving'&&roomAt(e)===r);
+  for(const e of here){
+    if(e.id===exceptId)continue;                 // the one you came to audit is handled separately
+    const wander=['toChat','toCoffee'].includes(e.act)||(e.act==='back'&&SLACK.includes(e.backFrom));
+    const slacking=SLACK.includes(e.act)||wander;
+    const lied=!verified(e)&&padded(e);
+    e.lastSeen=W();
+    if(slacking){S.queue.push({id:e.id,kind:wander?'wander':e.act});continue}
+    if(lied){
+      e.lies++;S.stats.lies++;
+      say(`${e.name} reported ${Math.round(claimPct(e)*100)}% on “${task(e.task).title}” but is only at ${Math.round(realPct(e)*100)}%.`);
+    }
+    e.watchUntil=W()+90;
+  }
+  if(S.queue.length&&!S.modal){const q=S.queue.shift();const e=emp(q.id);if(e){e.bang=animT;beep('caught');S.stats.caught++;S.modal={type:'caught',id:e.id,kind:q.kind}}}
+  if(here.length) say(`Walked into ${r.key}. ${here.length} ${here.length===1?'person':'people'} verified.`);
+  else say(`Walked into ${r.key}. Nobody there.`);
+}
+function audit(e){
+  if(!e)return;
+  e.lastSeen=W();e.audits++;S.stats.audits++;
+  const wander=['toChat','toCoffee'].includes(e.act)||(e.act==='back'&&SLACK.includes(e.backFrom));
+  if(SLACK.includes(e.act)||wander){
+    S.stats.caught++;e.bang=animT;beep('caught');S.modal={type:'caught',id:e.id,kind:wander?'wander':e.act};return;
+  }
+  if(e.act==='argue'){const o=emp(e.partner);S.modal={type:'conflict',a:e.id,b:o?o.id:null};return}
+  if(e.act==='rest'||e.act==='toRest'||(e.act==='back'&&e.backFrom==='rest')){say(`${e.name} was on a restroom break.`);return}
+  if(e.act==='chatted'){const o=emp(e.chatWith);say(`${e.name} was cornered by ${o?o.name:'a coworker'}.`);return}
+  const t=task(e.task);
+  if(t){
+    const real=Math.round(realPct(e)*100),cl=Math.round(claimPct(e)*100);
+    if(padded(e)){e.lies++;S.stats.lies++;say(`${e.name} claims ${cl}% on “${t.title}”. Real progress: ${real}%.`);beep('bad')}
+    else say(`${e.name} is genuinely working. “${t.title}” at ${real}%.`);
+  }else say(`${e.name} has no task and is sitting idle.`);
+  e.morale=clamp(e.morale-3,0,100);e.watchUntil=W()+90;
+}
+function mArrive(a){
+  if(a==='home'){
+    Object.assign(M,{pose:'seated',x:MHOME.x,y:MHOME.y,path:[],dir:'down',goRoom:null});
+    if(M.reviewId&&task(M.reviewId)){M.act='review';M.start=W();M.until=W()+reviewMins()}
+    else{M.act='home';M.reviewId=null}
+    return;
+  }
+  if(a==='target'){const e=emp(M.target);sweepRoom(roomAt(M),M.target);audit(e);M.act='idleFloor';M.target=null;return}
+  if(a==='room'){sweepRoom(RM(M.goRoom));M.act='idleFloor';return}
+}
+function tickMgr(rs){
+  if(M.act==='check'){
+    const e=emp(M.target);
+    if(!e||e.act==='leaving'){M.act='idleFloor';M.target=null;return}
+    M.rt-=rs;
+    if(M.rt<=0&&M.path.length){
+      M.rt=0.3;const tp=tpt(e),end=M.path[M.path.length-1];
+      if(Math.hypot(tp.x-end.x,tp.y-end.y)>10){M.path=mRoute(tp);M.arrive='target'}
+    }
+  }
+  // slackers in the room you are entering may spot you first
+  if((M.act==='check'||M.act==='tour')&&M.path.length){
+    for(const e of S.emps){
+      if(!['phone','chat','coffee'].includes(e.act))continue;
+      if(Math.hypot(M.x-e.x,M.y-e.y)<62&&Math.random()<0.3*rs)noticed(e);
+    }
+  }
+  if(M.act==='review'&&W()>=M.until){const t=task(M.reviewId);M.reviewId=null;M.act='home';if(t)reviewDone(t)}
+  if(S.queue.length&&!S.modal){
+    const q=S.queue.shift(),e=emp(q.id);
+    if(e&&(SLACK.includes(e.act)||q.kind==='wander')){e.bang=animT;beep('caught');S.stats.caught++;S.modal={type:'caught',id:e.id,kind:q.kind}}
+  }
+}
+
+/* ============ complications by level ============ */
+function startConflict(){
+  const pool=S.emps.filter(e=>e.pose==='seated'&&['work','idle'].includes(e.act));
+  if(pool.length<2)return;
+  const a=pick(pool),mates=pool.filter(o=>o!==a&&o.home.room===a.home.room);
+  const b=mates.length?pick(mates):pool.find(o=>o!==a);
+  if(!b)return;
+  for(const p of [a,b]){p.act='argue';p.timer=rnd(40,90);p.morale=clamp(p.morale-6,0,100)}
+  a.partner=b.id;b.partner=a.id;
+  say(`${a.name} and ${b.name} are arguing in ${a.home.room}.`);
+}
+const INCIDENTS=[
+  {k:'server',room:'IT',       text:'The office server is down. IT work has stalled.'},
+  {k:'printer',room:'Marketing',text:'The large-format printer jammed. Marketing is blocked.'},
+  {k:'books',room:'Accounting',text:'The ledger will not balance. Accounting is blocked.'},
+  {k:'leak',room:'HR',         text:'A policy draft leaked. HR is firefighting.'},
+  {k:'crm',room:'Sales',       text:'The CRM is locked out. Sales cannot log calls.'}
+];
+function startIncident(){
+  if(S.incident)return;
+  const avail=INCIDENTS.filter(i=>openRooms().includes(i.room));
+  if(!avail.length)return;
+  const i=pick(avail);
+  S.incident={k:i.k,room:i.room,text:i.text,until:W()+rnd(90,160)};
+  say('PROBLEM: '+i.text);
+  beep('bad');
+  newTask(i.room);
+}
+
+/* ============ main step ============ */
+function step(rs){
+  const gm=rs*3;S.m+=gm;
+  for(const e of [...S.emps]){moveEnt(e,WALK,rs);if(S.emps.includes(e))tickEmp(e,gm)}
+  moveEnt(M,MWALK,rs);tickMgr(rs);
+  for(const t of S.tasks)if(['open','doing','ready','carrying','reviewing'].includes(t.status)&&W()>t.deadline)failTask(t);
+  S.tasks=S.tasks.filter(t=>t.status!=='failed'&&t.status!=='delivered');
+  for(const a of [...S.appr])if(W()>a.deadline){S.appr=S.appr.filter(x=>x!==a);S.rep=clamp(S.rep-2,0,100);say(`No answer on: ${a.text}`)}
+
+  if(S.incident&&W()>S.incident.until){say(`${S.incident.room} is back to normal.`);S.incident=null}
+
+  const L=level(S.level);
+  S.nextTask-=gm;
+  if(S.nextTask<=0){
+    if(S.tasks.filter(t=>t.status==='open').length<openCap())newTask();
+    S.nextTask=taskGap()*rnd(0.75,1.3);
+  }
+  S.nextAppr-=gm;
+  if(S.nextAppr<=0){
+    if(S.appr.length<4)newAppr(has('decisions')&&Math.random()<0.3);
+    S.nextAppr=rnd(90,190);
+  }
+  if(has('conflicts')&&Math.random()<0.00035*gm*S.level&&!S.emps.some(e=>e.act==='argue'))startConflict();
+  if(has('incidents')&&Math.random()<0.0004*gm)startIncident();
+
+  if(S.rep<=0&&!S.modal){window.Playtest?.progress(S.level,'game over');S.modal={type:'over',why:'Your reputation hit zero. Clients have stopped calling.'}}
+  if(S.m>=DAY&&!S.modal)endDay();
+}
+
+/* ============ commands ============ */
+function fire(e,why){
+  if(!e)return;
+  for(const t of S.tasks)if(t.assignee===e.id){t.assignee=null;t.status='open'}
+  const dt=task(e.doneTask);if(dt&&dt.status==='carrying')dt.status='ready';
+  endChat(e);
+  for(const o of S.emps)if(o.partner===e.id){o.partner=null;if(['chat','toChat','argue'].includes(o.act))goBack(o)}
+  Object.assign(e,{task:null,needFetch:false,carry:false,doneTask:null,act:'leaving',chatWith:null,signTo:null});
+  if(e.pose==='gone')S.emps=S.emps.filter(x=>x!==e);else goTo(e,REST,'out');
+  S.confirm=null;say(`${e.name}: ${why}`);
+}
+/* ---- auto-assignment ----
+   Tapping a job picks the worker itself: the job's own department first, the
+   fastest free pair of hands inside it, and anyone mid-slack goes last. */
+function effRate(e,t){
+  return e.skill*(e.dept===t.dept?1:0.6)*(0.7+e.morale/180);
+}
+function available(t,anyDept){
+  return S.emps.filter(e=>
+    e.act!=='leaving'&&e.pose!=='gone'&&!e.task&&!e.doneTask&&
+    (anyDept||e.dept===t.dept));
+}
+function pickFor(t,anyDept){
+  const pool=available(t,anyDept);
+  if(!pool.length)return null;
+  const busyish=e=>SLACK.includes(e.act)||['toChat','toCoffee','argue','toRest','rest'].includes(e.act)?1:0;
+  return pool.slice().sort((a,b)=>{
+    const d=busyish(a)-busyish(b);
+    if(d)return d;
+    return effRate(b,t)-effRate(a,t);
+  })[0];
+}
+function startTask(id){
+  const t=task(+id);
+  if(!t||t.status!=='open')return;
+  const own=pickFor(t,false);
+  if(own)return give(own,t);
+  const roster=S.emps.filter(e=>e.act!=='leaving'&&e.dept===t.dept);
+  if(!roster.length){
+    // nobody works in that department at all: the only fix is hiring one
+    const outsider=pickFor(t,true);
+    S.modal={type:'needhire',dept:t.dept,taskId:t.id,alt:outsider?outsider.id:null};
+    beep('bad');return;
+  }
+  toast(`All ${roster.length} ${t.dept} staff are busy. Finish something first, or hire another.`,true);
+}
+function give(e,t){
+  if(!e||!t||e.task||e.act==='leaving')return;
+  if(S.incident&&S.incident.room===t.dept&&t.title!==DEPTS[t.dept].t[0]){
+    // blocked room still accepts work, it just crawls
+  }
+  e.task=t.id;e.needFetch=true;t.assignee=e.id;t.status='doing';
+  // An open request's date is only how long the client waits for an answer.
+  // Accepting it sets the delivery promise, measured from now, so clearing a
+  // stale inbox item is not an automatic reputation hit.
+  // The promise is based on how fast THIS worker actually goes. Assigning
+  // outside a department costs you time, not an automatic failure.
+  const left=Math.max(t.work-t.done,8);
+  const rate=Math.max(0.25,e.skill*(e.dept===t.dept?1:0.6)*0.95*(0.7+e.morale/180));
+  const eta=left/rate;
+  t.deadline=Math.round(W()+eta*(t.urgent?rnd(1.2,1.5):rnd(1.5,1.9))+70);
+  // a slacker or a wanderer gets pulled back to work by the assignment itself
+  if(e.act==='idle'&&e.pose==='seated')startFetch(e);
+  else if(SLACK.includes(e.act)||['toChat','toCoffee'].includes(e.act)){
+    if(['chat','toChat'].includes(e.act))endChat(e);
+    e.act='idle';e.timer=0;
+    if(e.pose==='seated')startFetch(e);else goBack(e);
+  }
+  const where=t.dept===e.dept?'their own room':`the ${t.dept} room`;
+  say(`Gave “${t.title}” to ${e.name} — heading to ${where}. Promised ${due(t.deadline)}.`);
+  beep('give');
+}
+const act={
+  speed:v=>{S.speed=+v},
+  start:()=>{S.modal=null},
+  take:id=>startTask(id),
+  check:id=>check(emp(+id)),
+  shop:()=>{S.modal={type:'shop'}},
+  buy:id=>{buyPack(id);S.modal={type:'shop'}},
+  boost:k=>{
+    if(!BOOSTS[k])return;
+    if(S.ads&&S.ads.used[k]){toast(`${BOOSTS[k].name} already used today.`,true);return}
+    showAd('rew',k);
+  },
+  adDone:()=>{
+    const Mo=S.modal;
+    if(!Mo||Mo.type!=='ad'||!Mo.ready)return;
+    if(Mo.kind==='rew'&&Mo.boost)applyBoost(Mo.boost);
+    S.modal=Mo.kind==='inter'?(S.pending||null):null;
+    S.pending=null;
+  },
+  adSkip:()=>{
+    const Mo=S.modal;
+    if(!Mo||Mo.type!=='ad')return;
+    S.modal=Mo.kind==='inter'?(S.pending||null):null;
+    S.pending=null;
+  },
+  chance:()=>{showAd('rew','chance')},
+  tutStart:()=>{S.modal=null;startTut()},
+  tutSkip:()=>{endTut();toast('Tutorial off. Replay it from the Floor panel.')},
+  tutReplay:()=>{startTut()},
+  sendAlt:()=>{
+    const t=task(S.modal.taskId),e=emp(S.modal.alt);
+    if(t&&e){give(e,t);say(`${e.name} is covering ${t.dept} work from ${e.dept}. It will take longer.`)}
+    S.modal=null;
+  },
+  hireFor:id=>{
+    const Mo=S.modal,dept=Mo&&Mo.dept,tid=Mo&&Mo.taskId;
+    const c=S.cands.find(x=>x.id===+id);
+    if(!c||S.emps.length>=maxStaff()||S.cash<c.salary)return;
+    const e=hire(c,false,dept);
+    if(!e){toast('No free desk in '+dept+'.',true);return}
+    S.cash-=c.salary;S.cands=S.cands.filter(x=>x!==c);
+    say(`Hired ${c.name} into ${e.dept}. Fee ${peso(c.salary)}.`);beep('hire');
+    S.modal=null;
+    if(tid)startTask(tid);          // hand them the job they were hired for
+  },
+  room:k=>walkToRoom(k),
+  home:()=>{if(M.act!=='check'&&M.act!=='review'){M.act='goHome';mHome()}},
+  fire:id=>{S.confirm=S.confirm===+id?null:+id},
+  fireYes:id=>fire(emp(+id),'Let go. Walking out.'),
+  review:id=>{const t=task(+id);if(!t||M.act==='check'||M.reviewId)return;M.reviewId=t.id;t.status='reviewing';if(M.pose==='seated')mArrive('home');else{M.act='goHome';mHome()}},
+  ship:id=>{const t=task(+id);if(t&&t.status==='ready')deliver(t,false);S.tasks=S.tasks.filter(x=>x.status!=='delivered')},
+  hire:id=>{
+    const c=S.cands.find(x=>x.id===+id);
+    if(!c||S.emps.length>=maxStaff()||S.cash<c.salary)return;
+    const e=hire(c,false);
+    if(!e){say('Every desk in every open department is taken.');return}
+    S.cash-=c.salary;S.cands=S.cands.filter(x=>x!==c);
+    say(`Hired ${c.name} into ${c.dept}. Fee ${peso(c.salary)}.`);beep('hire');
+  },
+  yes:id=>{const a=S.appr.find(x=>x.id===+id);if(a)decide(a,true)},
+  no:id=>{const a=S.appr.find(x=>x.id===+id);if(a)decide(a,false)},
+  warn:()=>{
+    const e=emp(S.modal.id);
+    if(e){
+      e.dil=Math.min(0.95,e.dil+0.15);e.morale=clamp(e.morale-10,0,100);e.warned++;e.watchUntil=W()+120;
+      if(e.act==='sleep'||e.act==='phone')e.act=e.task?'work':'idle';
+      else{if(['chat','toChat'].includes(e.act))endChat(e);if(e.act!=='back')goBack(e);e.backFrom='scolded'}
+      say(`Warned ${e.name} (warning ${e.warned}).`);
+    }
+    S.modal=null;
+  },
+  fireCaught:()=>{fire(emp(S.modal.id),'Caught slacking and let go.');S.modal=null},
+  mediate:()=>{
+    const a=emp(S.modal.a),b=emp(S.modal.b);
+    for(const p of [a,b])if(p){p.act=p.task?'work':'idle';p.partner=null;p.morale=clamp(p.morale+14,0,100)}
+    S.rep=clamp(S.rep+1,0,100);say('Mediated the argument. Both back to work.');S.modal=null;
+  },
+  sideWith:v=>{
+    const a=emp(S.modal.a),b=emp(S.modal.b),win=v==='a'?a:b,lose=v==='a'?b:a;
+    if(win){win.act=win.task?'work':'idle';win.partner=null;win.morale=clamp(win.morale+10,0,100)}
+    if(lose){lose.act=lose.task?'work':'idle';lose.partner=null;lose.morale=clamp(lose.morale-16,0,100);lose.dil=Math.max(0.1,lose.dil-0.05)}
+    say(`Took ${win?win.name:'one side'}'s side.`);S.modal=null;
+  },
+  nextDay:()=>{
+    if(!S.modal||S.modal.type!=='day')return;          // guard a double tap
+    if(S.cash<0){window.Playtest?.progress(S.level,'game over');S.modal={type:'over',why:`Payroll left you at ${peso(S.cash)}. The company is bankrupt.`};return}
+    const met=S.modal.met;
+    S.modal=null;
+    if(met){S.level++;S.day++;S.modal={type:'promo'};beep('lvl');return}
+    if(S.missedDays>=3&&S.level>1){S.level--;S.missedDays=0;S.day++;S.modal={type:'demote'};beep('bad');return}
+    S.day++;startDay();
+  },
+  afterPromo:()=>{if(!S.modal)return;S.modal=null;startDay()},
+  restart:()=>newGame()
+};
+
+/* ============ rendering ============ */
+const off=document.createElement('canvas');off.width=LW;off.height=LH;
+const g=off.getContext('2d');
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function mix(a,b,t){const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
+function text(s,x,y,c){g.font='8px "Press Start 2P",monospace';g.textBaseline='top';g.fillStyle=c;g.fillText(s,x,y)}
+
+function drawFloorBase(){
+  R(0,0,LW,LH,'#1b2033');
+  // corridor
+  for(let x=0;x<LW;x+=12){const alt=(x/12)%2;R(x,CTOP,12,CBOT-CTOP,alt?'#6b7391':'#626a87')}
+  R(0,CTOP-2,LW,2,'#0e1120');R(0,CBOT,LW,2,'#0e1120');
+  R(0,0,LW,30,'#e6d6b6');R(0,0,LW,4,'#b89f78');R(0,28,LW,3,'#6b4f3a');
+  const sky=S.m<330?'#8fd3ff':mix('#8fd3ff','#ff9a6b',clamp((S.m-330)/210,0,1));
+  for(const wx of [40,96,236,300]){
+    R(wx-1,5,24,18,'#6b4f3a');R(wx,6,22,16,sky);
+    const cxp=wx+((animT*1.5+wx*7)%30)-6;R(clamp(cxp,wx,wx+16),10,6,2,'#fff');
+    R(wx+10,6,2,16,'#6b4f3a');R(wx,13,22,1,'#6b4f3a');
+  }
+  R(166,7,15,15,'#2b2b3b');R(167,8,13,13,'#fffbe8');
+  const hr=(9+S.m/60)%12/12*Math.PI*2,mn=(S.m%60)/60*Math.PI*2;
+  for(let r=1;r<=3;r++)R(173+Math.round(Math.sin(hr)*r),14-Math.round(Math.cos(hr)*r),1,1,'#222');
+  for(let r=1;r<=5;r++)R(173+Math.round(Math.sin(mn)*r),14-Math.round(Math.cos(mn)*r),1,1,'#d62839');
+  // restroom + coffee at the corridor ends
+  R(0,CTOP+2,7,16,'#7a4b2a');R(1,CTOP+4,5,12,'#94603a');R(5,CORR_Y,1,2,'#ffd54a');
+  R(356,CTOP+3,16,15,'#2e2e3e');R(358,CTOP+5,12,6,'#4a4a5e');R(360,CTOP+13,8,5,'#151520');
+  R(368,CTOP+6,2,2,Math.floor(animT*2)%2?'#ff4f6d':'#7a1f2e');
+}
+function drawRoom(r){
+  const open=r.boss||openRooms().includes(r.key);
+  const w=r.x1-r.x0,h=r.y1-r.y0;
+  if(!open){
+    for(let y=r.y0;y<r.y1;y+=6)for(let x=r.x0;x<r.x1;x+=6){const a=((x+y)/6)%2;R(x,y,6,6,a?'#20243a':'#1b1f33')}
+    R(r.x0,r.y0,w,2,'#2b3150');R(r.x0,r.y1-2,w,2,'#2b3150');
+    R(r.x0,r.y0,2,h,'#2b3150');R(r.x1-2,r.y0,2,h,'#2b3150');
+    const need=ORDER.indexOf(r.key)+1;
+    text(r.key.toUpperCase(),r.x0+8,r.y0+h/2-14,'#4a5278');
+    text('LVL '+need,r.x0+8,r.y0+h/2-2,'#39405f');
+    return;
+  }
+  const c=r.boss?'#3a2e4e':DEPTS[r.key].c;
+  for(let y=r.y0;y<r.y1;y+=12)for(let x=r.x0;x<r.x1;x+=12){
+    const alt=((x/12)+(y/12))%2;R(x,y,12,12,alt?'#8e97b5':'#848da9');
+  }
+  // walls, with the doorway cut out
+  const dx=r.door.x;
+  R(r.x0,r.y0,w,3,'#3b3f5c');R(r.x0,r.y1-3,w,3,'#3b3f5c');
+  R(r.x0,r.y0,3,h,'#3b3f5c');R(r.x1-3,r.y0,3,h,'#3b3f5c');
+  const wy=r.row?r.y0:r.y1-3;
+  R(dx-11,wy,22,3,'#8e97b5');
+  R(dx-13,wy-(r.row?2:0),2,5,'#2a2d44');R(dx+11,wy-(r.row?2:0),2,5,'#2a2d44');
+  // name plate over the door, on the corridor side
+  const plate=r.boss?'BOSS':r.key.toUpperCase();
+  const pw=plate.length*8+6,px=clamp(dx-pw/2,r.x0,r.x1-pw);
+  const py=r.row?r.y0-10:r.y1+1;
+  R(px,py,pw,9,'#141a2c');R(px,py,pw,1,c);
+  text(plate,px+3,py+1,S.hoverDoor===r.key?'#ffcd38':'#cfd6ee');
+  if(S.incident&&S.incident.room===r.key&&Math.floor(animT*2)%2)R(px-4,py,3,9,'#ff4f6d');
+  if(r.boss){
+    R(BDESK.x,BDESK.y,52,11,'#6d4024');R(BDESK.x,BDESK.y,52,1,'#8c5a36');R(BDESK.x,BDESK.y+11,52,6,'#4e2c18');
+    R(BDESK.x+6,BDESK.y+2,14,7,'#3a3a3a');
+    const n=Math.min(S.tasks.filter(t=>t.status==='ready'||t.status==='reviewing').length,5);
+    for(let i=0;i<n;i++)R(BDESK.x+34,BDESK.y+7-i*2,12,2,i%2?'#ffd23f':'#f4b400');
+    R(BDESK.x+26,BDESK.y+13,14,3,'#d4af37');
+    drawPlant(r.x1-14,r.y1-8);
+  }else{
+    // filing cabinet
+    const cb=r.cab;
+    R(cb.x-9,cb.y-16,20,20,'#4b5468');R(cb.x-8,cb.y-15,18,18,'#8e9aaf');
+    for(let i=0;i<3;i++){R(cb.x-6,cb.y-13+i*6,14,4,'#7b879c');R(cb.x-1,cb.y-12+i*6,4,1,'#dfe4ec')}
+    const open2=S.tasks.filter(t=>t.status==='open'&&t.dept===r.key).length;
+    for(let i=0;i<Math.min(open2,5);i++)R(cb.x-7+i*3,cb.y-19+(i%2),3,4,i%2?'#ffd23f':'#f4b400');
+    text(r.key.slice(0,3).toUpperCase(),r.x0+6,r.y0+5,'#5b6286');
+  }
+}
+function drawPlant(x,y){R(x-3,y-6,7,6,'#a0522d');R(x-3,y-6,7,1,'#c26a3d');const s=Math.round(Math.sin(animT*1.5+x)*1);R(x-4+s,y-13,3,7,'#3c8d4a');R(x+1+s,y-15,3,9,'#4caf50');R(x-1,y-17+s,2,10,'#2e7d32')}
+function drawDesk(room,i,owner){
+  const d=RM(room).desks[i];
+  R(d.x,d.y,36,12,'#c08a5a');R(d.x,d.y,36,1,'#dba878');R(d.x,d.y+12,36,6,'#8a5a36');
+  R(d.x+1,d.y+18,2,2,'#5a3a22');R(d.x+33,d.y+18,2,2,'#5a3a22');
+  R(d.x+2,d.y-7,11,9,'#2f2f42');R(d.x+3,d.y-6,9,7,'#55556f');R(d.x+6,d.y+2,4,2,'#2f2f42');
+  R(d.x+14,d.y+3,11,3,'#e6e6e6');
+  if(owner&&owner.pose==='seated'&&owner.act==='work')R(d.x+13,d.y-6,1,7,Math.floor(animT*3+i)%2?'#7fdbff':'#5fc3ef');
+  if(owner&&owner.task&&!owner.needFetch&&owner.pose==='seated')R(d.x+27,d.y+2,7,6,'#ffd23f');
+  if(owner)R(d.x+30,d.y-2,3,3,'#fff');
+}
+function pal(e){return e===M?{skin:'#f2c9a0',hair:'#3b2a20',shirt:'#eeeeee',pants:'#1d1d2b',tie:1}
+  :{skin:e.skin,hair:e.hair,shirt:(DEPTS[e.dept]||{c:'#888'}).c,pants:'#2b2d42'}}
+function drawStand(o){
+  const p=pal(o),fx=Math.round(o.x),fy=Math.round(o.y),mv=o.path.length>0,f=mv?Math.floor(o.walkT*8)%2:0,b=mv&&f?-1:0;
+  g.globalAlpha=0.25;R(fx-4,fy-1,9,2,'#000');g.globalAlpha=1;
+  R(fx-3,fy-5,2,f?4:5,p.pants);R(fx+1,fy-5,2,f?5:4,p.pants);R(fx-3,fy-1-(f?1:0),2,1,'#111');R(fx+1,fy-1-(f?0:1),2,1,'#111');
+  R(fx-4,fy-11+b,9,6,p.shirt);if(p.tie)R(fx,fy-11+b,1,4,'#d62839');
+  R(fx-5,fy-11+b,1,5,p.shirt);R(fx+4,fy-11+b,1,5,p.shirt);R(fx-5,fy-6+b,1,1,p.skin);R(fx+4,fy-6+b,1,1,p.skin);
+  R(fx-3,fy-18+b,7,7,p.skin);
+  if(o.dir==='up')R(fx-3,fy-19+b,7,6,p.hair);
+  else{R(fx-3,fy-19+b,7,3,p.hair);if(o.dir==='side')R(o.face>0?fx-3:fx+2,fy-16+b,2,3,p.hair);else{R(fx-3,fy-16+b,1,2,p.hair);R(fx+3,fy-16+b,1,2,p.hair)}}
+  const blink=(animT+(o.id||0)*0.7)%3.5<0.12;
+  if(!blink&&o.dir==='down'){R(fx-2,fy-15+b,1,1,'#222');R(fx+2,fy-15+b,1,1,'#222')}
+  if(!blink&&o.dir==='side')R(fx+(o.face>0?2:-2),fy-15+b,1,1,'#222');
+  if(o.carry)R(fx+(o.face>0?3:-6),fy-9+b,4,5,'#ffd23f');
+  if(o.act==='coffee')R(fx+4,fy-9,2,3,'#fff');
+  o.hb={x:fx-6,y:fy-20,w:13,h:21};
+}
+function drawSeat(o,bx,by){
+  const p=pal(o),a=o.act,f=Math.floor(animT*7+(o.id||0))%2;
+  if(a==='sleep'){R(bx-4,by-5,9,5,p.shirt);o.hb={x:bx-6,y:by-12,w:13,h:13};return}
+  R(bx-4,by-7,9,7,p.shirt);if(p.tie)R(bx,by-7,1,4,'#d62839');
+  R(bx-3,by-14,7,7,p.skin);R(bx-3,by-15,7,3,p.hair);R(bx-3,by-12,1,2,p.hair);R(bx+3,by-12,1,2,p.hair);
+  const blink=(animT+(o.id||0)*0.7)%3.5<0.12;
+  if(a==='phone'){R(bx-2,by-10,1,1,'#222');R(bx+2,by-10,1,1,'#222');R(bx-2,by-4,5,4,'#222');R(bx-1,by-3,3,2,f?'#7ff':'#4dd')}
+  else{
+    const ex=a==='chatted'?1:0;
+    if(!blink){R(bx-2+ex,by-11,1,1,'#222');R(bx+2+ex,by-11,1,1,'#222')}
+    R(bx-5,by-6,1,5,p.shirt);R(bx+4,by-6,1,5,p.shirt);
+    const typing=a==='work'||(o===M&&M.act==='review');
+    R(bx-5,by-1-(typing&&f?1:0),1,1,p.skin);R(bx+4,by-1-(typing&&!f?1:0),1,1,p.skin);
+    if(o===M&&M.act==='review')R(bx-3,by-3,7,3,'#fff');
+  }
+  o.hb={x:bx-6,y:by-16,w:13,h:17};
+}
+function zz(x,y,s){R(x,y,s,1,'#cfe8ff');for(let i=1;i<s-1;i++)R(x+s-1-i,y+i,1,1,'#cfe8ff');R(x,y+s-1,s,1,'#cfe8ff')}
+function bubble(x,y,kind){
+  R(x-7,y-9,15,8,'#111');R(x-6,y-8,13,6,'#fff');R(x-1,y-1,3,2,'#111');R(x,y-2,1,2,'#fff');
+  if(kind==='dots'){const n=Math.floor(animT*3)%4;for(let i=0;i<Math.max(n,1);i++)R(x-3+i*3,y-6,2,2,'#333')}
+  else if(kind==='heart'){R(x-2,y-7,2,1,'#ff4f6d');R(x+1,y-7,2,1,'#ff4f6d');R(x-2,y-6,5,1,'#ff4f6d');R(x-1,y-5,3,1,'#ff4f6d');R(x,y-4,1,1,'#ff4f6d')}
+  else if(kind==='angry'){R(x-3,y-7,2,2,'#ff4f6d');R(x+1,y-7,2,2,'#ff4f6d');R(x-1,y-5,3,1,'#ff4f6d')}
+  else{R(x,y-7,1,3,'#d62839');R(x,y-3,1,1,'#d62839')}
+}
+function headTop(o){
+  if(o.pose==='seated'){
+    if(o===M)return {x:MHOME.x,y:BDESK.y-15};
+    const c=o.cur||o.home,d=RM(c.room).desks[c.i];
+    return {x:d.x+18,y:d.y-16};
+  }
+  return {x:Math.round(o.x),y:Math.round(o.y)-20};
+}
+function draw(){
+  drawFloorBase();
+  const L=[];
+  for(const r of ROOMS) L.push({z:r.y0-6,f:()=>drawRoom(r)});
+  for(const r of ROOMS){
+    if(r.boss||!openRooms().includes(r.key))continue;
+    for(let i=0;i<r.desks.length;i++){
+      const o=S.emps.find(e=>e.act!=='leaving'&&e.pose==='seated'&&(e.cur||e.home).room===r.key&&(e.cur||e.home).i===i);
+      L.push({z:r.desks[i].y+18,f:()=>drawDesk(r.key,i,o)});
+    }
+  }
+  for(const e of S.emps){
+    e.hb=null;if(e.pose==='gone')continue;
+    if(e.pose==='seated'){const c=e.cur||e.home,d=RM(c.room).desks[c.i];L.push({z:d.y-1,f:()=>drawSeat(e,d.x+18,d.y+1)})}
+    else L.push({z:e.y,f:()=>drawStand(e)});
+  }
+  L.push(M.pose==='seated'?{z:BDESK.y-1,f:()=>drawSeat(M,MHOME.x,BDESK.y+1)}:{z:M.y,f:()=>drawStand(M)});
+  L.sort((a,b)=>a.z-b.z);for(const o of L)o.f();
+
+  // who each open job would go to, so the floor shows who is next up
+  const nextUp=new Set();
+  for(const t of S.tasks) if(t.status==='open'){const w=pickFor(t,false);if(w)nextUp.add(w.id)}
+  for(const e of S.emps){
+    if(e.pose==='gone')continue;
+    const h=headTop(e);
+    if(e.act==='sleep'){
+      const c=e.cur||e.home,d=RM(c.room).desks[c.i],bx=d.x+18,by=d.y+1;
+      R(bx-4,by-4,8,5,e.skin);R(bx-4,by-5,8,2,e.hair);
+      const k=(animT*0.8+e.id*0.3)%1;zz(bx+5,by-8-Math.round(k*8),3);zz(bx+9,by-14-Math.round(k*6),4);
+    }
+    if(e.act==='argue'&&Math.floor(animT/0.7)%2===0)bubble(h.x,h.y,'angry');
+    if(e.act==='chat'&&Math.floor(animT/1.1)%2===0)bubble(h.x,h.y,e.id%3?'dots':'heart');
+    if(e.act==='chatted'&&Math.floor(animT/1.1)%2===1)bubble(h.x,h.y,'dots');
+    if(e.act==='coffee'){const k=(animT*1.2)%1;R(Math.round(e.x)+5,Math.round(e.y)-11-Math.round(k*4),1,1,'#fff')}
+    if(e.act==='rummage'&&Math.floor(animT*4)%2)R(Math.round(e.x)-1,Math.round(e.y)-23,3,2,'#ffd23f');
+    if(e.act==='signing'&&Math.floor(animT*2)%2)R(h.x-3,h.y-7,7,2,'#ffd23f');
+    if(animT-e.startle<1.2&&animT>=e.startle)R(h.x+5,h.y+1,2,3,'#7fd3ff');
+    if(animT-e.bang<2&&animT>=e.bang)bubble(h.x,h.y,'bang');
+    // unverified staff wear a question mark: you are trusting a report, not your eyes
+    if(!verified(e)&&!['leaving','arrive'].includes(e.act)&&Math.floor(animT*1.5)%2)
+      {R(h.x-1,h.y-7,3,1,'#ff9f1c');R(h.x+1,h.y-6,1,1,'#ff9f1c');R(h.x,h.y-5,1,1,'#ff9f1c');R(h.x,h.y-3,1,1,'#ff9f1c')}
+    // a green tick marks whoever would pick up the next job in their department
+    if(!e.task&&!e.doneTask&&!['leaving'].includes(e.act)&&nextUp.has(e.id)&&Math.floor(animT*3)%2)
+      {R(h.x-3,h.y-9,2,2,'#3ddc97');R(h.x-1,h.y-7,2,2,'#3ddc97');R(h.x+1,h.y-11,2,2,'#3ddc97')}
+    if(S.hover===e.id){
+      const nm=e.name.split(' ')[0],w=nm.length*8+4,x=clamp(h.x-w/2,1,LW-w-1);
+      R(x,h.y-12,w,11,'#111');text(nm,x+2,h.y-10,'#ffcd38');
+    }
+  }
+  if(M.act==='review'){const p=clamp((W()-M.start)/(M.until-M.start),0,1);R(MHOME.x-14,BDESK.y-24,28,4,'#111');R(MHOME.x-13,BDESK.y-23,Math.round(26*p),2,'#ffcd38')}
+  if((M.act==='check'||M.act==='tour')&&M.path.length){const h=headTop(M);R(h.x-1,h.y-6,3,1,'#ffcd38');R(h.x+1,h.y-5,1,1,'#ffcd38');R(h.x,h.y-4,1,1,'#ffcd38');R(h.x,h.y-2,1,1,'#ffcd38')}
+  cx.imageSmoothingEnabled=false;cx.drawImage(off,0,0,cv.width,cv.height);
+}
+function fit(){const dpr=Math.min(devicePixelRatio||1,2),w=cv.clientWidth;cv.width=Math.max(LW,Math.round(w*dpr));cv.height=Math.round(cv.width*LH/LW)}
+function toLogical(ev){const r=cv.getBoundingClientRect();return {x:(ev.clientX-r.left)/r.width*LW,y:(ev.clientY-r.top)/r.height*LH}}
+function hitEmp(p){
+  const hs=S.emps.filter(e=>e.hb&&e.act!=='leaving'&&p.x>=e.hb.x&&p.x<=e.hb.x+e.hb.w&&p.y>=e.hb.y&&p.y<=e.hb.y+e.hb.h);
+  return hs.sort((a,b)=>b.y-a.y)[0];
+}
+function hitDoor(p){
+  for(const r of ROOMS){
+    if(!r.boss&&!openRooms().includes(r.key))continue;
+    const py=r.row?r.y0-11:r.y1;
+    if(Math.abs(p.x-r.door.x)<16&&p.y>py-2&&p.y<py+13) return r;
+    if(p.x>r.x0&&p.x<r.x1&&p.y>r.y0&&p.y<r.y1) return r;
+  }
+  return null;
+}
+cv.addEventListener('pointermove',ev=>{
+  const p=toLogical(ev),e=hitEmp(p);
+  S.hover=e?e.id:null;
+  const d=e?null:hitDoor(p);
+  S.hoverDoor=d?d.key:null;
+});
+cv.addEventListener('pointerleave',()=>{S.hover=null;S.hoverDoor=null});
+cv.addEventListener('click',ev=>{
+  if(S.modal)return;
+  const p=toLogical(ev),e=hitEmp(p);
+  if(e){ check(e); render(); return }        // assignment is automatic now, so a tap always audits
+  const r=hitDoor(p);
+  if(r){ r.boss?act.home():walkToRoom(r.key); render() }
+});
+
+/* ---- phone panels ---- */
+let pane='floor';
+function setPane(p){
+  pane=p;
+  for(const el of document.querySelectorAll('[data-pane]')) el.classList.toggle('on',el.dataset.pane===p);
+  for(const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-pressed',String(b.dataset.tab===p));
+}
+document.getElementById('adbar').addEventListener('click',()=>{
+  if(!S.modal){S.modal={type:'shop'};render()}
+});
+document.getElementById('tabs').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-tab]');
+  if(b)setPane(b.dataset.tab);
+});
+setPane('floor');
+
+/* ============ panels ============ */
+const $=id=>document.getElementById(id);
+function statusLine(e){
+  const rp=report(e),t=task(e.task);
+  const label=SEEN[rp.act]||'At a desk';
+  const where=roomAt(e);
+  const pct=t?Math.round(rp.pct*100):null;
+  const tag=rp.true_?'<span class="tag ver">VERIFIED</span>'
+    :`<span class="tag unver">REPORTED</span>`;
+  const real=t&&rp.true_?Math.round(realPct(e)*100):null;
+  let bar='';
+  if(t){
+    bar=`<div class="bar two"><i style="width:${pct}%"></i>${!rp.true_?`<i class="claim" style="width:${pct}%"></i>`:''}</div>`;
+  }
+  return `<span class="meta">${tag} ${esc(label)}${where?' · '+esc(where.key)+' room':''}</span>
+    ${t?`<span class="meta">${esc(t.title)} <b>${pct}%</b>${rp.true_?'':' (their word)'}</span>${bar}`:''}
+    ${e.lies?`<span class="flag">Padded progress ${e.lies}x</span>`:''}`;
+}
+function render(){
+  const L=level(S.level);
+  $('rank').textContent=`LVL ${S.level} — ${L.title.toUpperCase()}`;
+  $('day').textContent=S.day;$('clock').textContent=clock(Math.min(S.m,DAY));
+  $('cash').textContent=peso(S.cash);$('cash').style.color=S.cash<0?'#ff4f6d':'';
+  $('quov').textContent=`${S.delivered}/${L.quota}`;
+  $('quob').style.width=clamp(S.delivered/L.quota*100,0,100)+'%';
+  $('quob').style.background=S.delivered>=L.quota?'#3ddc97':'#ffcd38';
+  $('repv').textContent=Math.round(S.rep)+'/100';$('repb').style.width=S.rep+'%';
+  $('spd').innerHTML=SPEEDS.map(v=>`<button type="button" data-act="speed" data-v="${v}" aria-pressed="${S.speed===v}">${v?v+'x':'Pause'}</button>`).join('');
+  const busy=M.act==='check'||M.act==='review';
+  const tgt=emp(M.target),rt=task(M.reviewId),here=roomAt(M);
+  const rooms=openRooms();
+  $('mgr').innerHTML=
+    (M.act==='check'?`Walking over to ${esc(tgt?tgt.name:'')}…`
+    :M.act==='review'?`Reviewing “${esc(rt?rt.title:'')}”<div class="bar"><i style="width:${clamp((W()-M.start)/(M.until-M.start)*100,0,100)}%"></i></div>`
+    :M.act==='tour'?`Walking to the ${esc(M.goRoom)} room…`
+    :M.act==='goHome'?(rt?`Heading back to review “${esc(rt.title)}”…`:'Heading back to your office…')
+    :here&&!here.boss?`Standing in <b>${esc(here.key)}</b>. Everyone here is verified.`
+    :'At your desk. You cannot see inside the rooms from here.')
+    +`<div class="row" style="margin-top:8px">${rooms.map(k=>`<button type="button" class="${here&&here.key===k?'ok':'ghost'}" data-act="room" data-v="${k}" ${busy?'disabled':''}>${k}</button>`).join('')}
+      <button type="button" data-act="home" ${busy?'disabled':''}>Office</button></div>`
+    +`<div class="row" style="margin-top:8px">
+      <button type="button" class="ok" data-act="shop">Shop &amp; boosts</button>
+      ${tutOn()?'':'<button type="button" class="ghost" data-act="tutReplay">Tutorial</button>'}</div>`
+    +(S.incident?`<p class="flag">${esc(S.incident.text)}</p>`:'');
+  // most actionable first, so the visible top of the list is the part that matters
+  const open=S.tasks.filter(t=>t.status==='open')
+    .sort((a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||a.deadline-b.deadline);
+  $('inbox').innerHTML=open.length?open.map(t=>{
+    const who=pickFor(t,false);
+    const roster=S.emps.filter(e=>e.act!=='leaving'&&e.dept===t.dept).length;
+    return `<li class="it${t.urgent?' urgent':''}">
+    <div class="row"><span class="chip" style="--c:${DEPTS[t.dept].c}">${t.dept}</span>
+      <b style="flex:1">${esc(t.title)}</b>
+      <button type="button" data-act="take" data-v="${t.id}">${who?'Start it':'Who?'}</button></div>
+    <span class="meta">${peso(t.reward)} · ${Math.round((t.work-t.done)/6)/10}h · ${t.urgent?'<span class="flag">URGENT </span>':''}${t.rework?'<span class="flag">rework </span>':''}${t.signoff?t.signoff+' sign-off · ':''}${who?'for '+esc(who.name.split(' ')[0]):(roster?'<span class="flag">all '+t.dept+' busy</span>':'<span class="flag">hire '+t.dept+'</span>')}</span></li>`;
+  }).join('')
+    :`<p class="empty">Inbox clear. Requests keep arriving.</p>`;
+  const ready=S.tasks.filter(t=>t.status==='ready'||t.status==='reviewing');
+  $('review').innerHTML=ready.length?ready.map(t=>`<li class="it">
+    <div class="row"><b style="flex:1">${esc(t.title)}</b>
+      ${t.status==='reviewing'?'<span class="meta">Reviewing…</span>'
+      :`<button type="button" data-act="review" data-v="${t.id}" ${M.act==='check'||M.reviewId?'disabled':''}>Review</button><button type="button" class="ghost" data-act="ship" data-v="${t.id}">Ship</button>`}</div>
+    <span class="meta">by ${esc(t.by)} · ${peso(t.reward)} · due ${due(t.deadline)}</span></li>`).join('')
+    :`<p class="empty">Nothing yet. Workers carry finished files to your office.</p>`;
+  const staff=S.emps.filter(e=>e.act!=='leaving');
+  $('staffsub').textContent=`${staff.length}/${maxStaff()} · ${rooms.length} room${rooms.length>1?'s':''} open`;
+  $('staff').innerHTML=staff.length?staff.map(e=>`<li class="it">
+    <div class="row"><b>${esc(e.name)}</b><span class="chip" style="--c:${DEPTS[e.dept].c}">${e.dept}</span></div>
+    <span class="meta">${stars(e.skill)} · ${peso(e.salary)}/day · morale ${Math.round(e.morale)}${e.warned?` · ${e.warned} warning${e.warned>1?'s':''}`:''}</span>
+    ${statusLine(e)}
+    <div class="row"><button type="button" data-act="check" data-v="${e.id}" ${busy?'disabled':''}>Audit</button>
+      ${S.confirm===e.id?`<button type="button" class="hot" data-act="fireYes" data-v="${e.id}">Confirm</button>`:''}
+      <button type="button" class="ghost" data-act="fire" data-v="${e.id}">${S.confirm===e.id?'Keep':'Let go'}</button></div></li>`).join('')
+    :`<p class="empty">Nobody works here. Hire someone.</p>`;
+  $('appr').innerHTML=S.appr.length?S.appr.map(a=>`<li class="it${a.big?' urgent':''}">
+    <b>${a.big?'<span class="flag">BOARD · </span>':''}${esc(a.text)}</b>
+    <div class="row"><span class="meta" style="flex:1">by ${due(a.deadline)}${a.yes.cash?` · ${peso(-a.yes.cash)}`:''}</span>
+      <button type="button" class="ok" data-act="yes" data-v="${a.id}">Approve</button>
+      <button type="button" class="ghost" data-act="no" data-v="${a.id}">Decline</button></div></li>`).join('')
+    :`<p class="empty">Nothing waiting on you.</p>`;
+  const full=S.emps.length>=maxStaff();
+  $('cands').innerHTML=S.cands.length?S.cands.map(c=>`<li class="it">
+    <div class="row"><b style="flex:1">${esc(c.name)}</b>
+      <button type="button" data-act="hire" data-v="${c.id}" ${full||S.cash<c.salary?'disabled':''}>${full?'Desks full':`Hire ${peso(c.salary)}`}</button></div>
+    <span class="meta">${stars(c.skill)} · ${peso(c.salary)}/day · ${c.imp}</span></li>`).join('')
+    :`<p class="empty">No more candidates today.</p>`;
+  $('log').innerHTML=S.log.map(l=>`<li>${esc(l)}</li>`).join('');
+  $('mute').setAttribute('aria-pressed',String(!muted));$('mute').textContent=muted?'Sound off':'Sound on';
+  // tab badges: what needs a tap on a phone, where the panel may be hidden
+  const bw=open.length+ready.length,bm=S.appr.length;
+  const bdgW=$('bdgWork'),bdgM=$('bdgMore');
+  bdgW.textContent=bw>9?'9+':String(bw);bdgW.hidden=!bw;
+  bdgM.textContent=bm>9?'9+':String(bm);bdgM.hidden=!bm;
+  // banner ad, rotating every few in-game minutes, gone once bought off
+  const bar=$('adbar');
+  if(IAP.noAds){bar.hidden=true}
+  else{
+    const a=ADS[Math.floor(S.day*2+S.m/180)%ADS.length];
+    bar.hidden=false;
+    bar.style.background=`linear-gradient(90deg,${a.c1},${a.c2})`;
+    const sig=a.brand;
+    if(bar.dataset.sig!==sig){
+      bar.dataset.sig=sig;
+      bar.innerHTML=`<span class="lg">${a.l}</span><b>${esc(a.brand)}</b>
+        <span class="ln">${esc(a.line)}</span><span class="x">Remove ads</span>`;
+    }
+  }
+  checkTut();renderTut();
+  renderModal();
+}
+function renderModal(){
+  const Mo=S.modal,ov=$('ov');ov.classList.toggle('open',!!Mo);
+  if(!Mo){$('modal').innerHTML='';return}        // clear, so closed modals keep no live buttons
+  const L=level(S.level);
+  let h='';
+  if(Mo.type==='intro')h=`<h3>Level 1 — Junior Supervisor</h3>
+    <p>Run the floor. Hit the day's quota and you get promoted. The ladder has no top.</p>
+    ${store.get('fb-tut')==='1'?'':'<p class="meta">First time? Take the six-step walkthrough.</p>'}
+    <ul>
+      <li>Tap <b>Start it</b> on a request. The job goes to the fastest free person <b>in that department</b> automatically — you never pick. They walk to that department's room, take the folder from its cabinet and work there.</li>
+      <li>If nobody in your office works in that department, you are told to <b>hire</b> one before the job can start.</li>
+      <li><b>You cannot see inside a room from the corridor.</b> The staff panel shows what people <i>report</i>. Tap a door to walk in — everyone in that room is verified at once.</li>
+      <li>Lazy staff pad their numbers. Someone reporting 80% may be at 30%. Tap a worker to <b>audit</b> them and see the real figure.</li>
+      <li>Finished folders are carried to your office. <b>Review</b> them to catch mistakes, or ship and risk the client noticing.</li>
+      <li>Quota today: <b>${L.quota} delivered tasks</b>. Payroll is at 6 PM. Miss quota three days running and you get demoted.</li>
+    </ul>
+    <div class="row"><button type="button" class="hot" data-act="tutStart">Show me how</button>
+    <button type="button" class="ghost" data-act="start">Skip the tutorial</button></div>`;
+  if(Mo.type==='caught'){
+    const e=emp(Mo.id);
+    h=e?`<h3>Caught!</h3><p><b>${esc(e.name)}</b> (${e.dept}) was ${CAUGHT[Mo.kind]}.${e.warned?` They already have ${e.warned} warning${e.warned>1?'s':''}.`:''}</p>
+      ${e.task?`<p class="meta">They were reporting ${Math.round(claimPct(e)*100)}% on “${esc(task(e.task).title)}”. Real progress: ${Math.round(realPct(e)*100)}%.</p>`:''}
+      <div class="row"><button type="button" class="hot" data-act="warn">Give a warning</button><button type="button" class="ghost" data-act="fireCaught">Let them go</button></div>`
+      :`<h3>Caught!</h3><div class="row"><button type="button" data-act="start">Back to work</button></div>`;
+  }
+  if(Mo.type==='ad'){
+    const a=Mo.ad,rew=Mo.kind==='rew'?(Mo.boost==='chance'?{name:'Second chance',desc:'Reputation back to 25 and cash topped up.'}:BOOSTS[Mo.boost]):null;
+    h=`<div class="adbig" style="background:linear-gradient(135deg,${a.c1},${a.c2})">
+        <span class="spon">Sponsored</span>
+        <div class="logo">${a.l}</div>
+        <div class="brand">${esc(a.brand)}</div>
+        <div class="line">${esc(a.line)}</div>
+      </div>
+      ${rew?`<h4>Reward: ${esc(rew.name)}</h4><p>${esc(rew.desc)}</p>`:'<p class="meta">Between-day break.</p>'}
+      <div class="row">
+        <button type="button" class="hot" data-act="adDone" ${Mo.ready?'':'disabled'}>${Mo.ready?(rew?'Claim reward':'Continue'):'Please wait 3s'}</button>
+        ${Mo.kind==='inter'?'<button type="button" class="ghost" data-act="adSkip">Skip</button>':'<button type="button" class="ghost" data-act="adSkip">No thanks</button>'}
+      </div>
+      <p class="meta">Demo ad. Nothing is tracked and nothing is charged.</p>`;
+  }
+  if(Mo.type==='shop'){
+    h=`<h3>Shop</h3><p>Demo store — nothing is ever charged.</p>
+      <h4>Today's boosts · watch an ad</h4>
+      <div class="list">${Object.entries(BOOSTS).map(([k,b])=>{
+        const used=S.ads&&S.ads.used[k];
+        return `<div class="item${used?' no':''}"><span class="em">&#9205;</span>
+          <div><b>${b.name}</b><small>${b.desc}</small></div>
+          <button class="${used?'ghost':'ok'}" data-act="boost" data-v="${k}" ${used?'disabled':''}>${used?'Used':'Watch'}</button></div>`;
+      }).join('')}</div>
+      <h4>One-off purchases</h4>
+      <div class="list">${PACKS.map(p=>{
+        const owned=(p.id==='noads'&&IAP.noAds)||(p.id==='assist'&&IAP.assistant)||(p.id==='hotdesk'&&IAP.hotdesk)||(p.id==='starter'&&IAP.starter);
+        return `<div class="item${owned?' no':''}"><span class="em">&#128179;</span>
+          <div><b>${p.label}${p.tag?` <span class="chip" style="--c:var(--hot)">${p.tag}</span>`:''}</b><small>${p.desc}</small></div>
+          <button class="${owned?'ghost':'go'}" data-act="buy" data-v="${p.id}" ${owned?'disabled':''}>${owned?'Owned':p.price}</button></div>`;
+      }).join('')}</div>
+      <div class="row"><button type="button" class="ghost" data-act="start">Back to the floor</button></div>`;
+  }
+  if(Mo.type==='needhire'){
+    const t=task(Mo.taskId),alt=Mo.alt?emp(Mo.alt):null;
+    const pool=S.cands.filter(c=>S.cash>=c.salary);
+    const full=S.emps.length>=maxStaff();
+    const space=roomHasSpace(Mo.dept);
+    h=`<h3>No ${esc(Mo.dept)} staff</h3>
+      <p>${t?'“'+esc(t.title)+'” is '+esc(Mo.dept)+' work':'That job is '+esc(Mo.dept)+' work'}, and nobody in your office works in ${esc(Mo.dept)}.</p>
+      <h4>You must hire for ${esc(Mo.dept)}</h4>
+      ${full?`<p class="flag">Every desk is taken (${S.emps.length}/${maxStaff()}). Let someone go, or reach the next level for more desks.</p>`
+        :!space?`<p class="flag">The ${esc(Mo.dept)} room is full. Let one of its staff go first.</p>`
+        :pool.length?`<div class="list">${pool.map(c=>`<div class="item"><span class="em">&#128100;</span>
+            <div><b>${esc(c.name)}</b><small>${stars(c.skill)} &middot; ${peso(c.salary)}/day &middot; ${esc(c.imp)}</small></div>
+            <button class="go" data-act="hireFor" data-v="${c.id}">Hire into ${esc(Mo.dept)}</button></div>`).join('')}</div>
+          <p class="meta">Hiring fee equals one day of salary. They walk in and pick the job up.</p>`
+        :`<p class="flag">No candidate you can afford today. Cash ${peso(S.cash)}.</p>`}
+      ${alt?`<h4>Or cover it from another department</h4>
+        <p class="meta">${esc(alt.name)} from ${esc(alt.dept)} is free, but out-of-department work runs at about 60% speed.</p>
+        <div class="row"><button type="button" class="ghost" data-act="sendAlt">Send ${esc(alt.name.split(' ')[0])} anyway</button></div>`:''}
+      <div class="row"><button type="button" class="ghost" data-act="start">Leave it in the inbox</button></div>`;
+  }
+  if(Mo.type==='conflict'){
+    const a=emp(Mo.a),b=emp(Mo.b);
+    h=`<h3>Argument in ${esc(a?a.dept:'the office')}</h3>
+      <p><b>${esc(a?a.name:'Someone')}</b> and <b>${esc(b?b.name:'a coworker')}</b> have stopped working to argue.</p>
+      <div class="row"><button type="button" class="ok" data-act="mediate">Mediate · both calm down</button></div>
+      <div class="row"><button type="button" class="ghost" data-act="sideWith" data-v="a">Side with ${esc(a?a.name.split(' ')[0]:'A')}</button>
+      <button type="button" class="ghost" data-act="sideWith" data-v="b">Side with ${esc(b?b.name.split(' ')[0]:'B')}</button></div>`;
+  }
+  if(Mo.type==='day'){
+    const s=S.stats;
+    h=`<h3>Day ${S.day} is over</h3>
+      <div class="sum">
+        <span>Quota</span><span>${S.delivered} / ${L.quota} ${Mo.met?'✔':'✘'}</span>
+        <span>Deadlines missed</span><span>${s.failed}</span>
+        <span>Slackers caught</span><span>${s.caught}</span>
+        <span>Padded reports found</span><span>${s.lies}</span>
+        <span>Approvals decided</span><span>${s.decided}${Mo.ignored?` (${Mo.ignored} ignored)`:''}</span>
+        <span>Earned today</span><span>${peso(s.earned)}</span>
+        <span>Payroll</span><span>${peso(-Mo.pay)}</span>
+        <span>Cash now</span><span>${peso(S.cash)}</span>
+        <span>Reputation</span><span>${Math.round(S.rep)}</span>
+      </div>
+      <p>${Mo.met?'Quota met. Promotion incoming.':`Quota missed by ${L.quota-S.delivered}. ${S.missedDays>=3?'That is three in a row.':`Strike ${S.missedDays} of 3.`}`}</p>
+      <div class="row"><button type="button" class="hot" data-act="nextDay">${S.cash<0?'See what happens':'Continue'}</button></div>`;
+  }
+  if(Mo.type==='promo'){
+    const N=level(S.level);
+    h=`<h3>Promoted — Level ${S.level}</h3>
+      <p><b>${esc(N.title)}</b></p>
+      <div class="lvl">
+        <div><b>Quota</b> ${N.quota} tasks a day</div>
+        <div><b>Floor</b> ${N.rooms} department${N.rooms>1?'s':''} open · up to ${maxStaff()} staff</div>
+        ${N.duties.map(d=>`<div>${esc(d)}</div>`).join('')}
+        <div class="meta">${esc(N.note)}</div>
+      </div>
+      <div class="row"><button type="button" class="hot" data-act="afterPromo">Start day ${S.day}</button></div>`;
+  }
+  if(Mo.type==='demote'){
+    const N=level(S.level);
+    h=`<h3>Demoted</h3><p>Three days under quota. You are back to <b>${esc(N.title)}</b> (level ${S.level}).</p>
+      <p class="meta">Quota ${N.quota} a day.</p>
+      <div class="row"><button type="button" class="hot" data-act="afterPromo">Start day ${S.day}</button></div>`;
+  }
+  if(Mo.type==='over')h=`<h3>Game over</h3><p>${esc(Mo.why)}</p>
+    <p>You reached <b>level ${S.level} — ${esc(L.title)}</b> and lasted <b>${S.day}</b> day${S.day>1?'s':''}.</p>
+    ${S.usedChance?'':`<h4>One way out</h4><p class="meta">A sponsor will bail you out once per company: reputation back to 25, cash topped up to 2,000.</p>
+      <div class="row"><button type="button" class="ok" data-act="chance">Watch an ad to continue</button></div>`}
+    <div class="row"><button type="button" class="hot" data-act="restart">Start a new company</button></div>`;
+  $('modal').innerHTML=h;
+}
+
+let down=false;
+addEventListener('pointerdown',()=>{down=true});
+addEventListener('pointerup',()=>{down=false});addEventListener('pointercancel',()=>{down=false});
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;
+  const f=act[b.dataset.act];if(!f)return;
+  if(S.modal&&!b.closest('#modal')&&b.dataset.act!=='speed')return;
+  f(b.dataset.v);down=false;render();
+});
+$('mute').addEventListener('click',()=>{muted=!muted;store.set('fb-muted',muted?'1':'0');render()});
+
+const ro=new ResizeObserver(fit);ro.observe(cv);
+newGame();fit();render();
+let last=performance.now(),acc=0;
+function loop(now){
+  const dt=Math.min((now-last)/1000,0.1);last=now;
+  if(!S.modal&&S.speed){animT+=dt*S.speed;let rs=dt*S.speed;while(rs>0&&!S.modal){const d=Math.min(rs,0.25);step(d);rs-=d}}
+  draw();
+  acc+=dt;if(acc>0.2&&!down){acc=0;render()}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
