@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100a19">
+  <meta name="description" content="Deadstep is a swipe-driven tactical dungeon roguelike. Fight through ten rooms and face the Slime King.">
+  <title>DEADSTEP | Forgotten Ruins</title>
+  <script src="/playtest/shim.js" data-game="deadstep"></script>
+  <link rel="icon" type="image/png" href="assets/knight.png">
+  <link rel="preload" as="image" href="assets/forgotten-ruins.jpg">
+  <link rel="preload" as="image" href="assets/knight.png">
+  <link rel="preload" as="image" href="assets/slime.png">
+  <link rel="stylesheet" href="styles/main.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <main id="app"></main>
+  <dialog id="overlay" aria-labelledby="dialog-title"></dialog>
+  <div id="notice" role="status" aria-live="polite" popover="manual"></div>
+  <noscript>Enable JavaScript to play Deadstep.</noscript>
+</body>
+</html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="deadstep-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#694d88"/><stop offset="1" stop-color="#251633"/></linearGradient></defs><rect width="100" height="100" fill="url(#deadstep-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><path d="M21 82 V43 A29 29 0 0 1 79 43 V82Z" fill="#b68fbb" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M31 82 V44 A19 19 0 0 1 69 44 V82Z" fill="#422b54" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M23 47 H30 M70 47 H77 M24 62 H30 M70 62 H77" fill="none" stroke="#6e5181" stroke-width="3"/>
+<path d="M50 43 L57 51 V66 H43 V51Z" fill="#e2e5f2" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M38 67 H62 M50 67 V78" fill="none" stroke="#ffce70" stroke-width="4" stroke-linecap="round"/>
+<path d="M65 21 Q65 28 72 28 Q65 28 65 35 Q65 28 58 28 Q65 28 65 21Z" fill="#ffce70"/></svg>

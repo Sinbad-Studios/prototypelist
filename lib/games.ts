@@ -43,18 +43,18 @@ export const GAMES: Game[] = [
     "title": "Fishapocalypse",
     "author": "jameroluke",
     "category": "Action",
-    "description": "A 2D fishing action game built in Unity. Guide your grapple through the water, reel in your catch, and shoot airborne fish to earn coins for upgrades.",
-    "src": "https://jameroluke.github.io/Fishapocalypse/",
-    "external": true
+    "description": "Steer your hook past underwater debris, reel in your catch, and shoot airborne fish. Spend your earnings on gear and reach the bottom to unlock new fishing maps.",
+    "src": "/games/fishapocalypse/index.html",
+    "external": false
   },
   {
     "slug": "grimatch",
     "title": "Grimatch",
     "author": "jameroluke",
     "category": "Match-3",
-    "description": "A dark fantasy match-3 dungeon crawler built in Unity. Match swords, shields, magic and food to fight enemies and survive. Choose dungeon routes, collect treasure, and manage your lantern energy before time runs out.",
-    "src": "https://jameroluke.github.io/Grimatch/",
-    "external": true
+    "description": "Match swords, shields, magic and food to survive a dungeon expedition. Choose a route, collect relics, and keep your lantern lit as you push toward the final boss or extract early.",
+    "src": "/games/grimatch/index.html",
+    "external": false
   },
   {
     "slug": "lockhunt",
@@ -135,7 +135,7 @@ export const GAMES: Game[] = [
     "title": "Flip Happens",
     "author": "jameroluke",
     "category": "Match-3",
-    "description": "Flip one tile or drag through touching tiles of the same type to flip them together. Line up three or more to trigger cascades, earn bombs with bigger matches, and complete level goals before your moves run out.",
+    "description": "Flip one tile or drag through touching tiles of the same type to flip them together. Line up three or more to trigger cascades and complete level goals before you run out of moves. Spend stars from your best level ratings to restore arcade rooms.",
     "src": "/games/fliphappens/index.html",
     "external": false
   },
@@ -144,7 +144,7 @@ export const GAMES: Game[] = [
     "title": "Mutiny",
     "author": "jameroluke",
     "category": "Match-3",
-    "description": "Slide rows and columns to match tiles, bank abilities to clear obstacles, and collect DNA to mutate as you outrun lab security. Spend credits between runs on permanent upgrades.",
+    "description": "Outrun lab security in an endless chase. Slide rows and columns to match tiles, bank abilities to clear obstacles, and collect DNA to mutate. Spend credits between runs on permanent upgrades.",
     "src": "/games/mutiny/index.html",
     "external": false
   },
@@ -203,6 +203,15 @@ export const GAMES: Game[] = [
     "category": "Management Sim",
     "description": "Time your taps to pick up jeepney passengers and earn tips. Spend fares on upgrades, hire a conductor, and unlock routes around the Philippines. Open a franchise to earn more on future trips.",
     "src": "/games/parapo/index.html",
+    "external": false
+  },
+  {
+    "slug": "deadstep",
+    "title": "Deadstep",
+    "author": "jameroluke",
+    "category": "Roguelite",
+    "description": "Swipe to move and fight through ten tactical dungeon rooms. Choose upgrades during each run, buy permanent talents between runs, and face the Slime King in the Forgotten Ruins.",
+    "src": "/games/deadstep/index.html",
     "external": false
   },
   ...ARKFORGE_GAMES,

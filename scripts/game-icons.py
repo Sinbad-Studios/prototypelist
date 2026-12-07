@@ -329,6 +329,14 @@ ICONS['arrow-puzzle'] = (('#56d0f5', '#3a4fd9'), f'''
 <path d="M76 54 L92 46" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>
 <path d="M90 40 L96 44 L90 52Z" fill="#ffd23f"/>''')
 
+ICONS['deadstep'] = (('#694d88', '#251633'), f'''
+<path d="M21 82 V43 A29 29 0 0 1 79 43 V82Z" fill="#b68fbb" {S}/>
+<path d="M31 82 V44 A19 19 0 0 1 69 44 V82Z" fill="#422b54" {S}/>
+<path d="M23 47 H30 M70 47 H77 M24 62 H30 M70 62 H77" fill="none" stroke="#6e5181" stroke-width="3"/>
+<path d="M50 43 L57 51 V66 H43 V51Z" fill="#e2e5f2" {S}/>
+<path d="M38 67 H62 M50 67 V78" fill="none" stroke="#ffce70" stroke-width="4" stroke-linecap="round"/>
+{sparkle(65, 28, 7, '#ffce70')}''')
+
 ICONS['parapo'] = (('#55c5ed', '#5270a3'), f'''
 <path d="M25 53 V33 Q25 28 32 28 H66 Q74 28 76 36 L81 52Z" fill="#ffe6a1" {S}/>
 <path d="M30 36 H42 V49 H30Z M47 36 H59 V49 H47Z M64 36 H72 L76 49 H64Z" fill="#486785" {S}/>

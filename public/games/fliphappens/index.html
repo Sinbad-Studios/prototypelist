@@ -287,10 +287,90 @@ h1, h2, .brand b, .tip h3 { font-weight: 850; letter-spacing: -.045em; }
 }
 @media(prefers-reduced-motion:reduce){.demo-ad-art span{animation:none}}
 
+.arcade-button{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:9px 11px;border:1px solid #d5fa494d;border-radius:10px;background:#d5fa4910;color:var(--accent);font-size:13px;font-weight:700}
+.arcade-button:hover{background:#d5fa4924}
+.arcade-star-count{background:#d5fa4922;padding:3px 5px;border-radius:5px;font-variant-numeric:tabular-nums}
+.modal.arcade-modal{width:min(100%,760px);padding:28px;text-align:left;background:radial-gradient(ellipse at 50% 0,#6195402e,transparent 58%),#172b39}
+.arcade-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:7px 34px 10px 0}
+.arcade-heading h2{font-size:clamp(30px,5.3vw,48px);line-height:1;margin:0}
+.arcade-bank{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 5px;flex-shrink:0;padding:6px 10px;border:1px solid #d5fa4940;border-radius:9px;background:#d5fa4910;color:var(--accent);text-align:center}
+.arcade-bank strong{font-size:20px;font-variant-numeric:tabular-nums}
+.arcade-bank small{grid-column:span 2;color:var(--muted);font-size:11px}
+.arcade-modal p.arcade-intro{max-width:520px;margin:0 0 17px;line-height:1.5}
+.arcade-progress{color:var(--muted);font-size:12px;font-weight:600}
+.arcade-progress progress{display:block;width:100%;height:8px;margin-top:7px;accent-color:var(--accent);border-radius:8px;overflow:hidden;background:#091924}
+.arcade-progress progress::-webkit-progress-bar{background:#091924;border-radius:8px}
+.arcade-progress progress::-webkit-progress-value{background:var(--accent);border-radius:8px}
+.arcade-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:17px;background:#102330;border:1px solid #a0d4db30;border-radius:15px;padding:13px}
+.arcade-feature-copy{padding:4px 2px 0}
+.arcade-feature h3{font-size:23px;line-height:1.1;margin:0 0 6px}
+.arcade-reward{display:block;font-size:12px;line-height:1.45;color:var(--muted)}
+.arcade-upgrades{list-style:none;padding:0;margin:9px 0 4px}
+.arcade-upgrade{display:grid;grid-template-columns:17px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:33px;padding:4px 3px;border-top:1px solid #a0d4db28;font-size:13px}
+.arcade-upgrade small{display:block;color:var(--muted);font-size:10px}
+.arcade-upgrade.locked,.arcade-upgrade b{color:var(--muted)}
+.arcade-upgrade.next,.arcade-upgrade.next b,.arcade-upgrade.restored .upgrade-state{color:var(--accent)}
+.upgrade-state{text-align:center;font-size:17px;font-weight:700}
+.arcade-feature button.primary{margin:6px 0 0;padding:9px 12px;font-size:13px}
+.arcade-feature button.primary:disabled{opacity:1;background:#263e4b;color:#c8dce3;box-shadow:none}
+.arcade-modal p.arcade-notice{max-width:none;margin:8px 0;color:var(--accent);font-size:13px;min-height:20px;line-height:1.5}
+.arcade-modal p.arcade-notice:empty{min-height:0;margin:0 0 12px}
+.arcade-rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.arcade-room{background:#112431;border:1px solid #a0d4db30;border-radius:11px;overflow:hidden}
+.arcade-room.current{border-color:#d5fa4970}
+.arcade-room-copy{display:grid;gap:4px;padding:8px;font-size:11px;color:var(--muted);line-height:1.3}
+.arcade-room-status{font-weight:700}
+.arcade-room.current .arcade-room-status,.arcade-room.restored .arcade-room-status{color:var(--accent)}
+.arcade-room h3{font-size:14px;color:#f5fbfe;line-height:1.15;margin:0}
+.arcade-frame{margin-top:3px;padding:5px 4px;background:#294451;border:1px solid #a0d4db40;border-radius:6px;font-size:11px;font-weight:700}
+.arcade-frame[aria-pressed="true"]{background:#d5fa4921;border-color:#d5fa4960;color:var(--accent)}
+.arcade-actions{display:flex;gap:9px;margin-top:7px}
+.arcade-actions .secondary{font-size:13px;padding:10px}
+.modal p.arcade-win-note{color:var(--accent);font-weight:700;margin:-8px auto 13px}
+
+[data-room="lobby"],body[data-arcade-theme="lobby"]{--room-light:#62eac3;--room-shadow:#295a62}
+[data-room="cabinet-row"],body[data-arcade-theme="cabinet-row"]{--room-light:#ca9bff;--room-shadow:#523d70}
+[data-room="prize-counter"],body[data-arcade-theme="prize-counter"]{--room-light:#ffc275;--room-shadow:#664c37}
+[data-room="main-stage"],body[data-arcade-theme="main-stage"]{--room-light:#90cdff;--room-shadow:#365680}
+body[data-arcade-theme]:not([data-arcade-theme=""]) .board-shell{background:linear-gradient(145deg,var(--room-shadow),#142b38);border-color:var(--room-light);box-shadow:0 24px 80px #030a1055,0 0 26px color-mix(in srgb,var(--room-light) 22%,transparent)}
+.arcade-art{position:relative;isolation:isolate;height:184px;overflow:hidden;border-radius:9px;background:linear-gradient(#131f34 0 71%,#101b26 71%);display:flex;align-items:flex-end;justify-content:center;gap:5%;padding:0 7% 10%}
+.arcade-art.compact{min-height:65px;height:65px;border-radius:0;padding-bottom:8%}
+.arcade-art-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 53%,var(--room-shadow),transparent 68%);z-index:-1;opacity:.38}
+.arcade-art-trim{position:absolute;top:14%;left:12%;right:12%;height:2px;background:#4d596b}
+.arcade-art-floor{position:absolute;inset:73% -40% -68%;z-index:-1;background:repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 25px),repeating-linear-gradient(0deg,#ffffff14 0 1px,transparent 1px 13px),#111e2c;transform:perspective(80px) rotateX(36deg);transform-origin:top}
+.arcade-cabinet{position:relative;background:#242d44;border:1px solid #556278;border-radius:9% 9% 5% 5%;width:25%;height:61%;max-width:75px;box-shadow:0 4px 10px #060d1a80}
+.arcade-cabinet.center{width:29%;height:72%;max-width:87px}
+.arcade-cabinet::before{content:"";position:absolute;inset:8% 15% auto;height:11%;border-radius:2px;background:#566178}
+.arcade-cabinet::after{content:"";position:absolute;inset:26% 13% auto;height:34%;border-radius:11%;background:#07131e;border:1px solid #586380}
+.arcade-cabinet i,.arcade-cabinet b{position:absolute;top:70%;height:5%;background:#566178;border-radius:2px}
+.arcade-cabinet i{left:17%;width:25%}
+.arcade-cabinet b{right:17%;width:13%}
+.arcade-art[data-built="1"] .arcade-cabinet.center::after,.arcade-art[data-built="2"] .arcade-cabinet::after,.arcade-art[data-built="3"] .arcade-cabinet::after{background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 4px),var(--room-light);box-shadow:0 0 12px var(--room-shadow)}
+.arcade-art[data-built="2"] .arcade-art-glow,.arcade-art[data-built="3"] .arcade-art-glow{opacity:1}
+.arcade-art[data-built="3"] .arcade-art-trim,.arcade-art[data-built="3"] .arcade-cabinet::before{background:var(--room-light);box-shadow:0 0 12px var(--room-light)}
+.arcade-art[data-room="lobby"] .arcade-art-trim{left:36%;right:36%;height:6%;border-radius:99px}
+.arcade-art[data-room="prize-counter"] .arcade-cabinet.side{height:42%;width:29%}
+.arcade-art[data-room="prize-counter"] .arcade-cabinet.center{width:35%;height:60%}
+.arcade-art[data-room="main-stage"] .arcade-art-trim{left:30%;right:30%;height:6%;border-radius:3px 3px 60% 60%}
+
+@media(max-width:560px){
+ .overlay:has(.arcade-modal){padding:12px}
+ .modal.arcade-modal{padding:17px}
+ .arcade-feature{grid-template-columns:1fr;gap:8px}
+ .arcade-feature>.arcade-art{height:105px;padding-bottom:4%}
+ .arcade-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ .arcade-button{font-size:12px;gap:4px;padding:7px 6px}
+ .arcade-star-count{padding:3px 4px}
+}
+@media(max-width:360px){
+ #shopTop{font-size:0;padding:7px 4px}
+ #shopTop span{font-size:12px}
+ .arcade-heading{margin-right:27px}
+}
+
 </style>
-  
-  
-  
 <script src="/playtest/shim.js" data-game="fliphappens"></script>
 </head>
 <body>
@@ -302,6 +382,7 @@ h1, h2, .brand b, .tip h3 { font-weight: 850; letter-spacing: -.045em; }
     <div class="header-actions">
       <span class="subtle">One flip can change everything.</span>
       <button class="text-btn" id="levelsTop">Level select</button>
+      <button class="arcade-button" id="arcadeTop" aria-label="Arcade, 0 stars available">Arcade <span class="arcade-star-count" aria-hidden="true">★ <b id="arcadeStars">0</b></span></button>
       <button class="wallet-button" id="shopTop" aria-label="Shop and demo coins">Shop <span>✦ <b id="walletBalance">250</b></span></button>
       <button class="icon-btn" id="settingsTop" aria-label="Settings">⚙</button>
     </div>
@@ -640,6 +721,12 @@ const Economy = (() => {
       return true;
     }
 
+    credit(amount) {
+      if (this._busy || !positiveSafeInteger(amount) || !canAdd(this.coins, amount)) return false;
+      this.coins += amount;
+      return true;
+    }
+
     cancel(id) {
       if (this._busy || !this.pending || this.pending.id !== id) return false;
       this.pending.status = 'cancelled';
@@ -658,13 +745,130 @@ const Economy = (() => {
 if (typeof module !== 'undefined') module.exports = Economy;
 
 </script>
+<script id="progression">
+'use strict';
+
+// Cosmetic arcade restoration spends the player's existing best-rating stars.
+// Only completed upgrade count is saved; all balances are derived from ratings.
+const Progression = (() => {
+  const ROOMS = Object.freeze([
+    {
+      id: 'lobby', title: 'Lobby', reward: 100,
+      upgrades: [
+        { title: 'Polish the floor', cost: 1 },
+        { title: 'Repaint the walls', cost: 1 },
+        { title: 'Light the welcome sign', cost: 2 }
+      ]
+    },
+    {
+      id: 'cabinet-row', title: 'Cabinet Row', reward: 150,
+      upgrades: [
+        { title: 'Refresh the cabinet art', cost: 1 },
+        { title: 'Restore the marquee lights', cost: 2 },
+        { title: 'Add a neon floor strip', cost: 2 }
+      ]
+    },
+    {
+      id: 'prize-counter', title: 'Prize Counter', reward: 200,
+      upgrades: [
+        { title: 'Refinish the counter', cost: 1 },
+        { title: 'Dress the prize display', cost: 2 },
+        { title: 'Light the prize wall', cost: 3 }
+      ]
+    },
+    {
+      id: 'main-stage', title: 'Main Stage', reward: 300,
+      upgrades: [
+        { title: 'Set the spotlights', cost: 2 },
+        { title: 'Hang the arcade banner', cost: 2 },
+        { title: 'Power the main screen', cost: 2 }
+      ]
+    }
+  ].map(room => Object.freeze({
+    ...room,
+    upgrades: Object.freeze(room.upgrades.map(upgrade => Object.freeze(upgrade)))
+  })));
+
+  const UPGRADES = ROOMS.flatMap((room, roomIndex) =>
+    room.upgrades.map((upgrade, upgradeIndex) => ({
+      roomIndex, upgradeIndex, title: upgrade.title, cost: upgrade.cost
+    })));
+
+  function getProgress(stars, snapshot) {
+    const earnedStars = Array.isArray(stars) ? stars.slice(0, 8).reduce((sum, rating) =>
+      sum + (Number.isInteger(rating) && rating >= 0 && rating <= 3 ? rating : 0), 0) : 0;
+    const savedCount = snapshot && typeof snapshot === 'object' ? snapshot.completed : 0;
+    const requested = Number.isInteger(savedCount) && savedCount >= 0 ?
+      Math.min(savedCount, UPGRADES.length) : 0;
+
+    // A malformed save cannot claim cosmetic upgrades that its ratings never funded.
+    let completed = 0, spentStars = 0;
+    while (completed < requested && spentStars + UPGRADES[completed].cost <= earnedStars) {
+      spentStars += UPGRADES[completed].cost;
+      completed++;
+    }
+    const availableStars = earnedStars - spentStars;
+    let offset = 0;
+    const rooms = ROOMS.map(room => {
+      const start = offset;
+      offset += room.upgrades.length;
+      return {
+        id: room.id, title: room.title, reward: room.reward,
+        status: completed >= offset ? 'restored' : completed >= start ? 'current' : 'locked',
+        upgrades: room.upgrades.map((upgrade, index) => ({
+          title: upgrade.title, cost: upgrade.cost,
+          status: start + index < completed ? 'restored' : start + index === completed ? 'next' : 'locked'
+        }))
+      };
+    });
+    const nextUpgrade = UPGRADES[completed];
+    return {
+      earnedStars, spentStars, availableStars, completed,
+      totalUpgrades: UPGRADES.length, rooms,
+      next: nextUpgrade ? { ...nextUpgrade, affordable: nextUpgrade.cost <= availableStars } : null
+    };
+  }
+
+  function restoreNext(stars, snapshot, expectedCompleted) {
+    const progress = getProgress(stars, snapshot);
+    if (!Number.isInteger(expectedCompleted) || expectedCompleted !== progress.completed ||
+      !progress.next || !progress.next.affordable) return null;
+    const next = progress.next;
+    const room = ROOMS[next.roomIndex];
+    return {
+      snapshot: { completed: progress.completed + 1 },
+      coins: next.upgradeIndex === room.upgrades.length - 1 ? room.reward : 0
+    };
+  }
+
+  return { ROOMS, getProgress, restoreNext };
+})();
+
+if (typeof module !== 'undefined') module.exports = Progression;
+
+</script>
 <script id="app">
 (()=>{'use strict';
-const $=id=>document.getElementById(id),STORE='flip-happens-v1',LEGACY_STORE='wedding-escape-v1';let save={unlocked:0,stars:[],sound:true,music:false,current:null,economy:null};
-try{const s=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem(LEGACY_STORE));if(s&&typeof s==='object'){save.unlocked=Math.max(0,Math.min(7,Math.floor(Number(s.unlocked)||0)));save.stars=Array.isArray(s.stars)?s.stars.slice(0,8).map(n=>Math.max(0,Math.min(3,Number(n)||0))):[];save.sound=s.sound!==false;save.music=s.music===true;save.current=s.current;save.economy=s.economy;}}catch{}
+const $=id=>document.getElementById(id),STORE='flip-happens-v1',LEGACY_STORE='wedding-escape-v1';
+const save={unlocked:0,stars:[],sound:true,music:false,current:null,economy:null,arcade:null,arcadeTheme:''};
+try {
+ const stored=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem(LEGACY_STORE));
+ if (stored&&typeof stored==='object') {
+  save.unlocked=Math.max(0,Math.min(Engine.levels.length-1,Math.floor(Number(stored.unlocked)||0)));
+  save.stars=Array.isArray(stored.stars)?stored.stars.slice(0,Engine.levels.length).map(star=>Math.max(0,Math.min(3,Math.trunc(Number(star)||0)))):[];
+  save.sound=stored.sound!==false;
+  save.music=stored.music===true;
+  save.current=stored.current;
+  save.economy=stored.economy;
+  save.arcade=stored.arcade;
+  save.arcadeTheme=stored.arcadeTheme;
+ }
+} catch {}
+save.arcade={completed:Progression.getProgress(save.stars,save.arcade).completed};
 const wallet=new Economy.Wallet(save.economy||{});
 let game=new Engine.Game(),epoch=0,paused=true,selection=[],pointer=null,modalKind='',lastFocus=null,hintTimer,settingsReturn='menu',armedSkill=null;let audio,musicTimer,noteIndex=0;
 let gameStarted=false,shopReturn='menu',adReturn='shop',receiptReturn='shop',receiptText='',adTimer=null;
+let arcadeReturn='menu', winRating=null;
 const svg=(name,body)=>`<svg class="piece" data-art="${name}" viewBox="0 0 50 50" aria-hidden="true">${body}</svg>`;
 // Two tile families. Each transformation pair shares identical geometry.
 const square=(base,shadow,shine)=>svg('square',`<rect x="6" y="9" width="38" height="37" rx="10" fill="${shadow}"/><rect x="6" y="4" width="38" height="37" rx="10" fill="${base}"/><rect x="11" y="9" width="28" height="27" rx="6" fill="none" stroke="${shine}" stroke-width="2" opacity=".65"/><path d="M14 12h13" stroke="${shine}" stroke-width="3" stroke-linecap="round"/>`);
@@ -682,7 +886,7 @@ const skillIcons={
 };
 $('pairs').innerHTML=icons[0]+'<span>↔</span>'+icons[1]+'<span style="width:9px"></span>'+icons[2]+'<span>↔</span>'+icons[3];
 function renderWallet() {$('walletBalance').textContent=wallet.coins.toLocaleString();$('shopTop').setAttribute('aria-label',`Shop, ${wallet.coins} demo coins`);}
-function persist(){save.economy=wallet.snapshot();renderWallet();try{localStorage.setItem(STORE,JSON.stringify(save));}catch{}}
+function persist(){save.economy=wallet.snapshot();renderWallet();renderArcadeStatus();try{localStorage.setItem(STORE,JSON.stringify(save));}catch{}}
 function snapshot(){if(['ready','lost'].includes(game.state)){save.current={level:game.level,board:game.board.slice(),moves:game.moves,collected:game.collected.slice(),score:game.score,skills:{...game.skills},moveAdUsed:game.moveAdUsed,state:game.state};persist();}}
 function initAudio(){try{audio??=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();}catch{}}
 function tone(freq,duration=.12,vol=.07,type='sine'){if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration);}
@@ -734,12 +938,101 @@ function armSkill(kind) {
  if(rect.top<0||rect.bottom>innerHeight)$('board').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 function status(text){$('status').innerHTML=text;}
+function arcadeProgress() {
+ return Progression.getProgress(save.stars,save.arcade);
+}
+function renderArcadeStatus() {
+ const progress=arcadeProgress();
+ $('arcadeStars').textContent=progress.availableStars;
+ $('arcadeTop').setAttribute('aria-label',`Arcade, ${progress.availableStars} ${progress.availableStars===1?'star':'stars'} available`);
+ const featured=progress.rooms.find(room=>room.id===save.arcadeTheme&&room.status==='restored');
+ document.body.dataset.arcadeTheme=featured?.id||'';
+}
+function showArcade() {
+ if (modalKind!=='arcade') arcadeReturn=modalKind||'game';
+ openModal('arcade');
+}
+function arcadeArtwork(room,compact=false) {
+ const built=room.upgrades.filter(upgrade=>upgrade.status==='restored').length;
+ return `<div class="arcade-art${compact?' compact':''}" data-room="${room.id}" data-built="${built}" aria-hidden="true">
+  <div class="arcade-art-trim"></div><div class="arcade-art-glow"></div>
+  <div class="arcade-cabinet side"></div>
+  <div class="arcade-cabinet center"><i></i><b></b></div>
+  <div class="arcade-cabinet side"></div><div class="arcade-art-floor"></div>
+ </div>`;
+}
+function arcadeMarkup() {
+ const progress=arcadeProgress();
+ const next=progress.next;
+ const current=next?progress.rooms[next.roomIndex]:progress.rooms.at(-1);
+ const missing=next?next.cost-progress.availableStars:0;
+ const instructions=next
+  ? 'Spend stars earned from puzzles to restore the arcade. Improve your best rating on a level to earn more stars.'
+  : 'Every room is restored. Choose any completed room to change your game board’s frame.';
+ const roomCards=progress.rooms.map(room=>{
+  const restored=room.status==='restored';
+  const active=room.status==='current';
+  const selected=save.arcadeTheme===room.id;
+  const label=restored?'Restored':active?'In progress':'Locked';
+  return `<article class="arcade-room ${room.status}" data-room="${room.id}">
+   ${arcadeArtwork(room,true)}
+   <div class="arcade-room-copy"><span class="arcade-room-status">${label}</span><h3>${room.title}</h3>
+   <span>${restored?`${room.reward} demo coins earned`:`${room.reward} demo coins on completion`}</span>
+   ${restored?`<button type="button" class="arcade-frame" data-arcade-frame="${room.id}" aria-label="Use ${room.title} frame" aria-pressed="${selected}">${selected?'Frame in use':'Use frame'}</button>`:''}
+   </div></article>`;
+ }).join('');
+ const upgradeRows=next?current.upgrades.map(upgrade=>`<li class="arcade-upgrade ${upgrade.status}"><span class="upgrade-state" aria-hidden="true">${upgrade.status==='restored'?'✓':upgrade.status==='next'?'›':'·'}</span><span>${upgrade.title}${upgrade.status==='restored'?'<small>Restored</small>':''}</span><b>${upgrade.cost} ★</b></li>`).join(''):'';
+ const action=next?`<button type="button" class="primary" data-restore="${progress.completed}" ${next.affordable?'':'disabled'}>${next.affordable?`Restore for ${next.cost} ★`:`Earn ${missing} more ${missing===1?'star':'stars'}`}</button>`:'';
+ return `<button type="button" class="close" id="close" aria-label="Close arcade">×</button>
+  <div class="arcade-heading"><h2>Restore the arcade</h2><div class="arcade-bank"><span aria-hidden="true">★</span><strong>${progress.availableStars}</strong><small>available stars</small></div></div>
+  <p class="arcade-intro">${instructions}</p>
+  <div class="arcade-progress"><span>${progress.completed} of ${progress.totalUpgrades} upgrades restored</span><progress max="${progress.totalUpgrades}" value="${progress.completed}" aria-label="Arcade restoration progress"></progress></div>
+  <div class="arcade-feature" data-room="${current.id}">${arcadeArtwork(current)}<div class="arcade-feature-copy">
+   <h3>${next?current.title:'Arcade restored'}</h3>
+   ${next?`<span class="arcade-reward">Finish this room to earn ${current.reward} demo coins and unlock its frame.</span><ul class="arcade-upgrades">${upgradeRows}</ul>${action}`:'<span class="arcade-reward">All four rooms and board frames are unlocked.</span>'}
+  </div></div>
+  <p class="arcade-notice" id="arcadeNotice" role="status"></p>
+  <div class="arcade-rooms" aria-label="Arcade rooms">${roomCards}</div>
+  <div class="arcade-actions">${btn('Level select','arcadeLevels')}${btn('Back','arcadeBack')}</div>`;
+}
+function restoreArcade(expectedCompleted) {
+ if (modalKind!=='arcade') return;
+ const previous=arcadeProgress();
+ const result=Progression.restoreNext(save.stars,save.arcade,expectedCompleted);
+ if (!result) return;
+ if (result.coins&&!wallet.credit(result.coins)) {
+  $('arcadeNotice').textContent='The reward could not be added to your coin balance. No stars were spent.';
+  return;
+ }
+ const room=previous.rooms[previous.next.roomIndex];
+ save.arcade=result.snapshot;
+ persist();
+ const message=result.coins?`${room.title} restored. +${result.coins} demo coins and a new board frame.`:`${previous.next.title} restored.`;
+ sfx('clear');
+ openModal('arcade');
+ $('arcadeNotice').textContent=message;
+ const nextButton=$('modal').querySelector('[data-restore]:not(:disabled)');
+ (nextButton||$('arcadeLevels')).focus({preventScroll:true});
+}
+function selectArcadeFrame(id) {
+ if (modalKind!=='arcade'||!arcadeProgress().rooms.some(room=>room.id===id&&room.status==='restored')) return;
+ save.arcadeTheme=save.arcadeTheme===id?'':id;
+ persist();
+ for (const button of $('modal').querySelectorAll('[data-arcade-frame]')) {
+  const active=button.dataset.arcadeFrame===save.arcadeTheme;
+  button.setAttribute('aria-pressed',String(active));
+  button.textContent=active?'Frame in use':'Use frame';
+ }
+ $('arcadeNotice').textContent=save.arcadeTheme?'Board frame equipped.':'Default board frame restored.';
+}
 function canAddLevelMoves() {return gameStarted&&['ready','lost'].includes(game.state);}
 function canWatchMoveAd() {return canAddLevelMoves()&&!game.moveAdUsed;}
 function grantLevelMoves(amount,fromAd=false) {
+ const wasLost=game.state==='lost';
  if (!canAddLevelMoves()||(fromAd&&game.moveAdUsed)||!game.addMoves(amount)) return false;
  if (fromAd) game.moveAdUsed=true;
  renderBoard();renderHUD();status(`<b>+${amount} moves.</b> Keep flipping.`);snapshot();
+ if (wasLost) window.Playtest?.progress(game.level+1, 'level '+(game.level+1));
  return true;
 }
 function showShop() {
@@ -898,10 +1191,15 @@ function finishTurn(total,earned,usedSkill=false) {
  renderHUD();
  if (result === 'won') {
   status('<b>Targets cleared!</b> - Level complete');
-  save.stars[game.level] = Math.max(save.stars[game.level]||0, game.moves>=game.config.moves*.45?3:game.moves>=game.config.moves*.2?2:1);
-  save.unlocked = Math.min(7, Math.max(save.unlocked, game.level+1));
+  const rating=game.moves>=game.config.moves*.45?3:game.moves>=game.config.moves*.2?2:1;
+  const previousBest=save.stars[game.level]||0;
+  const previousUnlock=save.unlocked;
+  save.stars[game.level]=Math.max(previousBest,rating);
+  save.unlocked=Math.min(Engine.levels.length-1,Math.max(previousUnlock,game.level+1));
+  winRating={rating,gained:save.stars[game.level]-previousBest,unlocked:save.unlocked>previousUnlock};
   save.current = null;
   persist();
+  renderHUD();
   sfx('win');
   window.Playtest?.progress(game.level+1, 'won');
   openModal('win');
@@ -942,7 +1240,7 @@ async function useSkill(kind,index) {
 function start(level,resume=false) {
  epoch++;stopAdTimer();if(wallet.pending)wallet.cancel(wallet.pending.id);
  disarmSkill();$('blastEffect').className='blast-effect';cancel();clearHints();
- game=new Engine.Game(level);gameStarted=true;
+ game=new Engine.Game(level);gameStarted=true;winRating=null;
  window.Playtest?.progress(level+1, 'level '+(level+1));
  const s=save.current;
  if(resume&&s&&s.level===level&&s.board?.length===49&&s.board.every(t=>Number.isInteger(t)&&t>=0&&t<4)&&Number.isInteger(s.moves)&&s.moves>=0&&s.moves<=99999&&Array.isArray(s.collected)&&s.collected.length===4&&s.collected.every(n=>Number.isInteger(n)&&n>=0)&&!Engine.groups(s.board,7).length) {
@@ -952,7 +1250,10 @@ function start(level,resume=false) {
  }
  paused=false;$('overlay').hidden=true;modalKind='';renderBoard();renderHUD();
  status('Tap to flip. <b>Line up 3+ to make it happen.</b>');snapshot();syncMusic();
- if(game.state==='lost')openModal('lose');else $('pause').focus();
+ if (game.state==='lost') {
+  window.Playtest?.progress(game.level+1, 'game over');
+  openModal('lose');
+ } else $('pause').focus();
 }
 function resumeGame() {
  if(game.state==='won'){openModal('win');return;}
@@ -960,6 +1261,11 @@ function resumeGame() {
  paused=false;$('overlay').hidden=true;modalKind='';syncMusic();renderSkills();lastFocus?.focus();
 }
 function closeModal() {
+ if (modalKind==='arcade') {
+  if (arcadeReturn==='game') resumeGame();
+  else openModal(arcadeReturn);
+  return;
+ }
  if(modalKind==='purchase'){openModal('shop');return;}
  if(modalKind==='ad'){openModal(adReturn);return;}
  if(modalKind==='receipt'){if(receiptReturn==='game')resumeGame();else openModal('shop');return;}
@@ -977,17 +1283,46 @@ function continueChoices() {
  return `<div class="continue-options"><button class="primary" id="watchContinue" ${!canWatchMoveAd()?'disabled':''}>${game.moveAdUsed?'Ad continue used':'▶ Watch demo ad · +5 moves'}</button><button class="secondary" id="buyContinue" ${wallet.coins<75?'disabled':''}>+5 moves · 75 demo coins</button><button class="text-btn" id="shop">Shop & rewards</button></div>`;
 }
 const btn=(label,id,primary=false)=>`<button class="${primary?'primary':'secondary'}" id="${id}">${label}</button>`;
-function openModal(kind){if(kind!=='ad')stopAdTimer();if(!['ad','purchase'].includes(kind)&&wallet.pending)wallet.cancel(wallet.pending.id);disarmSkill();cancel();clearHints();if(['settings','help'].includes(kind)&&kind!==modalKind)settingsReturn=modalKind||'game';if($('overlay').hidden)lastFocus=document.activeElement;paused=true;modalKind=kind;syncMusic();const m=$('modal');m.classList.toggle('shop-modal',kind==='shop');m.setAttribute('aria-label',({shop:'Demo shop',purchase:'Simulated purchase',ad:'Simulated rewarded ad',receipt:'Demo reward'})[kind]||'Game menu');let html='';const close='<button class="close" id="close" aria-label="Close">×</button>';
-if(kind==='menu'){html='<span class="crest">↻</span><div class="eyebrow" style="margin-top:20px">Flip. Match. Repeat.</div><h2>Flip<br><i>Happens.</i></h2><p>A little strategy. A little chaos.<br>One flip can change everything.</p>'+btn(save.current?'Continue playing':'Start flipping','play',true)+btn('Choose a level','choose')+btn('Shop & rewards','shop')+'<div class="menu-bottom"><button id="help">How to play</button><button id="settings">Settings</button></div>';}
-if(kind==='levels'){html='<div class="eyebrow">Level select</div><h2>Pick your next flip.</h2><p>Eight levels. Four tile types. Endless possibilities.</p><div class="level-grid">'+Engine.levels.map((l,i)=>`<button class="level-button ${i===save.unlocked?'current':''}" data-level="${i}" ${i>save.unlocked?'disabled':''} aria-label="Level ${i+1}, ${l.name}${i>save.unlocked?', locked':''}">${i>save.unlocked?'▣':i+1}<small>${save.stars[i]?'★'.repeat(save.stars[i]):i>save.unlocked?'Locked':'Play'}</small></button>`).join('')+'</div>'+btn('Main menu','menu');}
-if(kind==='pause'){html='<span class="crest">II</span><div class="eyebrow" style="margin-top:20px">Time out</div><h2>Hold that flip.</h2><p>Your next big move can wait.</p>'+btn('Back to the game','resume',true)+btn('Restart level','retry')+btn('Choose a level','choose')+btn('Shop & rewards','shop')+'<div class="menu-bottom"><button id="settings">Settings</button><button id="menu">Main menu</button></div>';}
+function resultGoals() {
+ return `<div class="result-goals">${Object.entries(game.config.goals).map(([type,target])=>`<span>${icons[type]}${Math.min(target,game.collected[type])}/${target}</span>`).join('')}</div>`;
+}
+function winMarkup() {
+ const finalLevel=game.level===Engine.levels.length-1;
+ const {rating,gained,unlocked}=winRating;
+ const progress=arcadeProgress();
+ const arcadeReady=progress.next?.affordable;
+ const starMessage=gained
+  ? `+${gained} ${gained===1?'arcade star':'arcade stars'} earned`
+  : 'Best rating kept. Beat it to earn more arcade stars.';
+ const arcadeLabel=arcadeReady?'Restore the next upgrade':'Open the arcade';
+ return `<span class="crest">✦</span><div class="eyebrow">Level ${game.level+1} · ${game.config.name}</div>
+  <h2>${finalLevel?'You made it happen!':'Flip, yeah!'}</h2>
+  <p>${unlocked?'Next level unlocked.':'Level complete.'}</p>
+  <div class="star-reward" aria-label="${rating} out of 3 stars">${'★'.repeat(rating)}<span style="opacity:.15">${'★'.repeat(3-rating)}</span></div>
+  <p>${game.score} points · ${game.moves} moves to spare</p><p class="arcade-win-note">${starMessage}</p>${resultGoals()}
+  ${btn(finalLevel?'Level select':'Next level','next',true)}${btn(arcadeLabel,'arcade')}${btn('Play again','retry')}${btn('Choose a level','choose')}${btn('Main menu','menu')}`;
+}
+function openModal(kind){if(kind!=='ad')stopAdTimer();if(!['ad','purchase'].includes(kind)&&wallet.pending)wallet.cancel(wallet.pending.id);disarmSkill();cancel();clearHints();if(['settings','help'].includes(kind)&&kind!==modalKind)settingsReturn=modalKind||'game';if($('overlay').hidden)lastFocus=document.activeElement;const changed=modalKind!==kind;paused=true;modalKind=kind;syncMusic();const m=$('modal');m.classList.toggle('shop-modal',kind==='shop');m.classList.toggle('arcade-modal',kind==='arcade');m.setAttribute('aria-label',({arcade:'Arcade restoration',shop:'Demo shop',purchase:'Simulated purchase',ad:'Simulated rewarded ad',receipt:'Demo reward'})[kind]||'Game menu');let html='';const close='<button class="close" id="close" aria-label="Close">×</button>';
+if(kind==='menu'){html='<span class="crest">↻</span><div class="eyebrow" style="margin-top:20px">Flip. Match. Repeat.</div><h2>Flip<br><i>Happens.</i></h2><p>A little strategy. A little chaos.<br>One flip can change everything.</p>'+btn(save.current?'Continue playing':'Start flipping','play',true)+btn('Choose a level','choose')+btn('Restore the arcade','arcade')+btn('Shop & rewards','shop')+'<div class="menu-bottom"><button id="help">How to play</button><button id="settings">Settings</button></div>';}
+if(kind==='levels'){html='<div class="eyebrow">Level select</div><h2>Pick your next flip.</h2><p>Replay levels to improve your best rating and earn arcade stars.</p><div class="level-grid">'+Engine.levels.map((l,i)=>`<button class="level-button ${i===save.unlocked?'current':''}" data-level="${i}" ${i>save.unlocked?'disabled':''} aria-label="Level ${i+1}, ${l.name}${i>save.unlocked?', locked':save.stars[i]?', '+save.stars[i]+' out of 3 stars':''}">${i>save.unlocked?'▣':i+1}<small>${save.stars[i]?'★'.repeat(save.stars[i]):i>save.unlocked?'Locked':'Play'}</small></button>`).join('')+'</div>'+btn('Restore the arcade','arcade')+btn('Main menu','menu');}
+if(kind==='pause'){html='<span class="crest">II</span><div class="eyebrow" style="margin-top:20px">Time out</div><h2>Hold that flip.</h2><p>Your next big move can wait.</p>'+btn('Back to the game','resume',true)+btn('Restart level','retry')+btn('Choose a level','choose')+btn('Restore the arcade','arcade')+btn('Shop & rewards','shop')+'<div class="menu-bottom"><button id="settings">Settings</button><button id="menu">Main menu</button></div>';}
 if(kind==='settings'){html=close+'<div class="eyebrow">Your setup</div><h2>Play it your way.</h2><p>Set the sound. Find your flow.</p><div class="setting">Sound effects<button class="switch" id="sound" aria-pressed="'+save.sound+'">'+(save.sound?'On':'Off')+'</button></div><div class="setting">Background music<button class="switch" id="music" aria-pressed="'+save.music+'">'+(save.music?'On':'Off')+'</button></div><p style="margin-top:20px;font-size:12px">Your levels and settings are saved on this browser.</p>'+btn('Done','done',true);}
-if(kind==='help'){html=close+'<div class="eyebrow">How to play</div><h2>Learn the flip side.</h2><p>Tap one tile, or drag through identical tiles touching up, down, left or right. Release to transform the selection for <b>one move</b>.</p><div class="pairs" style="justify-content:center">'+icons[0]+'↔'+icons[1]+' &nbsp; '+icons[2]+'↔'+icons[3]+'</div><p>Straight rows or columns of <b>3 or more</b> identical tiles clear automatically. Bent clusters alone do not count. Overlapping valid lines clear together. If no match forms, the flipped tiles return to their original types; the flip still uses one move. Falling tiles can create free cascades. Match a straight line of 4 to earn a Vertical bomb. Match 5 or more, or crossing valid lines, to earn a Pulse bomb. Select an earned skill, then tap a tile: Vertical clears its column; Pulse clears a 3 by 3 area. Skills cost no moves. Cascades can earn more skills. Complete every collection goal before your moves run out.</p><p style="font-size:12px">Release outside the board to cancel. Keyboard: arrows to navigate, Space to select a path, Enter to transform, Escape to cancel.</p>'+btn('Got it','done',true);}
-if(kind==='win'||kind==='lose'){const won=kind==='win';html='<span class="crest">'+(won?'✦':'↻')+'</span><div class="eyebrow" style="margin-top:20px">LEVEL '+(game.level+1)+' · '+game.config.name+'</div><h2>'+(won?(game.level===7?'You made it happen!':'Flip, yeah!'):'Flips happen.')+'</h2><p>'+(won?'Targets cleared. Next challenge unlocked.':'Out of moves. Try a new angle and give it another flip.')+'</p>'+(won?'<div class="star-reward">'+'★'.repeat(save.stars[game.level])+'<span style="opacity:.15">'+'★'.repeat(3-save.stars[game.level])+'</span></div><p>'+game.score+' points · '+game.moves+' moves to spare</p>':'')+'<div class="result-goals">'+Object.entries(game.config.goals).map(([t,n])=>'<span>'+icons[t]+Math.min(n,game.collected[t])+'/'+n+'</span>').join('')+'</div>'+(won?'':continueChoices())+btn(won?(game.level===7?'Level select':'Next level'):'Try again',won?'next':'retry',won)+(won?btn('Play again','retry'):'')+btn('Choose a level','choose')+btn('Main menu','menu');}
+if(kind==='help'){html=close+'<div class="eyebrow">How to play</div><h2>Learn the flip side.</h2><p>Tap one tile, or drag through identical tiles touching up, down, left or right. Release to transform the selection for <b>one move</b>.</p><div class="pairs" style="justify-content:center">'+icons[0]+'↔'+icons[1]+' &nbsp; '+icons[2]+'↔'+icons[3]+'</div><p>Straight rows or columns of <b>3 or more</b> identical tiles clear automatically. Bent clusters alone do not count. Overlapping valid lines clear together. If no match forms, the flipped tiles return to their original types; the flip still uses one move. Falling tiles can create free cascades. Match a straight line of 4 to earn a Vertical bomb. Match 5 or more, or crossing valid lines, to earn a Pulse bomb. Select an earned skill, then tap a tile: Vertical clears its column; Pulse clears a 3 by 3 area. Skills cost no moves. Cascades can earn more skills. Complete every collection goal before your moves run out.</p><p>Spend stars from your best level ratings to restore arcade rooms. Finished rooms earn demo coins and unlock new board frames.</p><p style="font-size:12px">Release outside the board to cancel. Keyboard: arrows to navigate, Space to select a path, Enter to transform, Escape to cancel.</p>'+btn('Got it','done',true);}
+if(kind==='arcade') html=arcadeMarkup();
+if(kind==='win') html=winMarkup();
+if(kind==='lose') {
+ html=`<span class="crest">↻</span><div class="eyebrow">Level ${game.level+1} · ${game.config.name}</div><h2>Flips happen.</h2><p>Out of moves. Try a new angle and give it another flip.</p>${resultGoals()}`+continueChoices()+btn('Try again','retry')+btn('Choose a level','choose')+btn('Main menu','menu');
+}
 const commerce=commerceMarkup(kind);if(commerce!==null)html=commerce;
-$('overlay').hidden=false;m.innerHTML=html;const on=(id,fn)=>m.querySelector('#'+id)?.addEventListener('click',fn);on('play',()=>{const s=save.current;start(s&&s.level<=save.unlocked?s.level:save.unlocked,!!s);});on('choose',()=>openModal('levels'));on('menu',()=>openModal('menu'));on('shop',showShop);on('settings',()=>openModal('settings'));on('help',()=>openModal('help'));on('retry',()=>start(game.level));on('resume',closeModal);on('close',closeModal);on('done',closeModal);on('next',()=>game.level===7?openModal('levels'):start(game.level+1));on('sound',()=>{save.sound=!save.sound;persist();openModal('settings');sfx('select');});on('music',()=>{save.music=!save.music;initAudio();persist();openModal('settings');});m.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>start(Number(b.dataset.level))));wireCommerce(kind);m.querySelector('.primary:not(:disabled),button:not(:disabled)')?.focus();}
+$('overlay').hidden=false;m.innerHTML=html;if(changed)$('overlay').scrollTop=0;const on=(id,fn)=>m.querySelector('#'+id)?.addEventListener('click',fn);on('play',()=>{const s=save.current;start(s&&s.level<=save.unlocked?s.level:save.unlocked,!!s);});on('choose',()=>openModal('levels'));on('menu',()=>openModal('menu'));on('shop',showShop);on('arcade',showArcade);on('arcadeBack',closeModal);on('arcadeLevels',()=>openModal('levels'));on('settings',()=>openModal('settings'));on('help',()=>openModal('help'));on('retry',()=>start(game.level));on('resume',closeModal);on('close',closeModal);on('done',closeModal);on('next',()=>game.level===Engine.levels.length-1?openModal('levels'):start(game.level+1));on('sound',()=>{save.sound=!save.sound;persist();openModal('settings');sfx('select');});on('music',()=>{save.music=!save.music;initAudio();persist();openModal('settings');});m.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>start(Number(b.dataset.level))));wireCommerce(kind);
+m.querySelector('[data-restore]')?.addEventListener('click',event=>restoreArcade(Number(event.currentTarget.dataset.restore)));
+for(const button of m.querySelectorAll('[data-arcade-frame]'))button.onclick=()=>selectArcadeFrame(button.dataset.arcadeFrame);
+const focus=m.querySelector('.primary:not(:disabled)')||m.querySelector('button:not(:disabled)');
+focus?.focus({preventScroll:true});
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(armedSkill){disarmSkill();status('Skill cancelled - No charge used');return;}if(!$('overlay').hidden)closeModal();else if(pointer===null)openModal('pause');}if(e.key==='Tab'&&!$('overlay').hidden){const els=[...$('modal').querySelectorAll('button:not(:disabled)')],first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
 $('shopTop').onclick=showShop;
+$('arcadeTop').onclick=showArcade;
 $('pause').onclick=()=>openModal('pause');$('settingsTop').onclick=()=>openModal('settings');$('brand').onclick=()=>openModal('menu');$('levelsTop').onclick=()=>openModal('levels');$('restart').onclick=()=>{if(!paused&&game.state==='ready')openModal('pause');};$('hint').onclick=()=>{if(paused||game.state!=='ready')return;disarmSkill();clearHints();const path=Engine.hint(game.board,game.config.width);if(path){path.forEach(i=>$('board').children[i].classList.add('hint'));status('<b>Try flipping the glowing tile'+(path.length>1?'s':'')+'.</b> · Hints use no moves');hintTimer=setTimeout(clearHints,4000);}else status('Flip a tile to bring its paired type closer.');};
 $('cancelSkill').onclick=()=>{disarmSkill();status('Skill cancelled - No charge used');};
 $('board').addEventListener('pointerleave',clearSkillPreview);

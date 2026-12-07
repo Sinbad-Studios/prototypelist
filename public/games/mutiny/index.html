@@ -604,6 +604,7 @@ const LabCore = (() => {
       if (this.state !== 'playing' || wasShuffling || this.board.phase === 'shuffle') return;
 
       const before = this.distance;
+      const previousBand = this.band;
       const cost = this.cost();
       const type = this.obstacle.type;
       let cleared = false;
@@ -640,6 +641,8 @@ const LabCore = (() => {
         this.obstacle = this.spawn();
         this.onEvent('cleared', this.lastCleared.verb);
       }
+      const band = this.band;
+      if (band > previousBand) this.onEvent('band', band);
       if (this.gap === 0) {
         this.state = 'captured';
         this.onEvent('captured');
@@ -1040,7 +1043,6 @@ const LabArt = (() => {
   const preview = new Puzzle(() => {}, () => {});
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let run = null;
-  let trackedBand = 0; // playtest: last reported difficulty band (1-based)
   let gesture = null;
   let keyboard = null;
   let renderKey = '';
@@ -1178,7 +1180,6 @@ const LabArt = (() => {
     cancelGesture();
     closeDialog();
     run = new Run(save, onEvent);
-    trackedBand = 1;
     window.Playtest?.progress(1, 'band 1 (0 m)');
     feedback = { text: '', until: 0 };
     sceneEffect = null;
@@ -1204,6 +1205,10 @@ const LabArt = (() => {
   }
 
   function onEvent(event, data) {
+    if (event === 'band') {
+      window.Playtest?.progress(data + 1, `band ${data + 1} (${data * config.difficultyStep} m)`);
+      return;
+    }
     audio.play(event, data?.combo);
     if (event === 'snap') return;
     if (event === 'match') {
@@ -1211,10 +1216,6 @@ const LabArt = (() => {
       else showFeedback('Match!', .5);
     }
     if (event === 'shuffle') showFeedback('Reshuffling…', .75);
-    if (event === 'cleared' && run && run.band + 1 > trackedBand) {
-      trackedBand = run.band + 1;
-      window.Playtest?.progress(trackedBand, `band ${trackedBand} (${run.band * config.difficultyStep} m)`);
-    }
     if (event === 'cleared') {
       showFeedback(data, .9);
       sceneEffect = { time: .7, color: '#d5ee7e' };
