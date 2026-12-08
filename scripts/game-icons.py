@@ -349,6 +349,14 @@ ICONS['parapo'] = (('#55c5ed', '#5270a3'), f'''
 <circle cx="84" cy="56" r="4" fill="#fff5d8" {S}/>
 <path d="M42 56 H64" stroke="#fff5d8" stroke-width="3" stroke-linecap="round"/>''')
 
+ICONS['emojiblitz'] = (('#a36bff', '#35236b'), f'''
+<path d="M12 52 H25 M9 63 H22 M66 73 H86" stroke="#6bffe3" stroke-width="4" stroke-linecap="round"/>
+<circle cx="44" cy="52" r="25" fill="#ffd23f" {S}/>
+<circle cx="35" cy="49" r="3" fill="{OL}"/>
+<circle cx="52" cy="49" r="3" fill="{OL}"/>
+<path d="M34 58 Q44 69 54 58" fill="none" {S}/>
+<path d="M77 15 L65 40 H75 L68 56 L91 30 H80 L86 15Z" fill="#6bffe3" {S}/>''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'

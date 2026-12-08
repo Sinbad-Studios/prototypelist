@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="emojiblitz-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#a36bff"/><stop offset="1" stop-color="#35236b"/></linearGradient></defs><rect width="100" height="100" fill="url(#emojiblitz-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><path d="M12 52 H25 M9 63 H22 M66 73 H86" stroke="#6bffe3" stroke-width="4" stroke-linecap="round"/>
+<circle cx="44" cy="52" r="25" fill="#ffd23f" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="35" cy="49" r="3" fill="#22183a"/>
+<circle cx="52" cy="49" r="3" fill="#22183a"/>
+<path d="M34 58 Q44 69 54 58" fill="none" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M77 15 L65 40 H75 L68 56 L91 30 H80 L86 15Z" fill="#6bffe3" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>

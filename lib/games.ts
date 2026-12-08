@@ -214,6 +214,15 @@ export const GAMES: Game[] = [
     "src": "/games/deadstep/index.html",
     "external": false
   },
+  {
+    "slug": "emojiblitz",
+    "title": "Emoji Blitz",
+    "author": "mikerenevo",
+    "category": "Bullet Heaven",
+    "description": "Dodge emoji hordes while your hero fires automatically. Collect XP, choose roguelike upgrades mid-run, and defeat bosses to rescue friends. Spend earned coins on permanent upgrades.",
+    "src": "/games/emojiblitz/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES,
 ];
 

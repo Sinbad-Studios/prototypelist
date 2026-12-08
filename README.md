@@ -21,6 +21,7 @@
 | 17 | Jelly Jam | mikerenevo | Merge Puzzle | Drag to aim and release jelly monsters. Merge jellies of the same type and level, chain combos, and use Swap, Blast, and Freeze to keep descending waves above the danger line. | | `/play/jellyjam` on the playtest site |
 | 18 | Para Po! • Jeepney Tycoon | mikerenevo | Management Sim | Time your taps to pick up jeepney passengers and earn tips. Spend fares on upgrades, hire a conductor, and unlock routes around the Philippines. Open a franchise to earn more on future trips. | | `/play/parapo` on the playtest site |
 | 19 | Deadstep | jameroluke | Roguelite | Swipe to move and fight through ten tactical dungeon rooms. Choose upgrades during each run, buy permanent talents between runs, and face the Slime King in the Forgotten Ruins. | | `/play/deadstep` on the playtest site |
+| 20 | Emoji Blitz | mikerenevo | Bullet Heaven | Dodge emoji hordes while your hero fires automatically. Collect XP, choose roguelike upgrades mid-run, and defeat bosses to rescue friends. Spend earned coins on permanent upgrades. | | `/play/emojiblitz` on the playtest site |
 
 ## Playtest backend
 
