@@ -223,6 +223,15 @@ export const GAMES: Game[] = [
     "src": "/games/emojiblitz/index.html",
     "external": false
   },
+  {
+    "slug": "deepdig",
+    "title": "Deep Dig",
+    "author": "mikerenevo",
+    "category": "Roguelite",
+    "description": "Dig for ore, chain TNT blasts, and avoid lava before your energy runs out. Choose perks as you reach new depths and spend your haul on permanent upgrades for the next run.",
+    "src": "/games/deepdig/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES,
 ];
 

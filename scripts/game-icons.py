@@ -357,6 +357,13 @@ ICONS['emojiblitz'] = (('#a36bff', '#35236b'), f'''
 <path d="M34 58 Q44 69 54 58" fill="none" {S}/>
 <path d="M77 15 L65 40 H75 L68 56 L91 30 H80 L86 15Z" fill="#6bffe3" {S}/>''')
 
+ICONS['deepdig'] = (('#984bee', '#2b1a4a'), f'''
+<path d="M11 75 L32 59 L59 69 L83 57 L99 73 V100 H1 V84Z" fill="#55346f" {S}/>
+<path d="M68 73 L77 65 L86 73 L77 88Z" fill="#71eed7" {S}/>
+<path d="M20 81 L57 35 L66 42 L30 88 Q26 92 20 87Z" fill="#e79859" {S}/>
+<path d="M24 23 Q46 14 67 29 Q84 41 89 62 L76 55 Q68 43 57 36 Q42 26 24 23Z" fill="#f9d569" {S}/>
+{sparkle(24, 47, 6, '#fff0a8')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'
