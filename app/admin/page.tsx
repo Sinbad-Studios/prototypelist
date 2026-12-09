@@ -23,7 +23,7 @@ export default async function AdminPage() {
   }
 
   const sb = await getSupabaseServer();
-  const [games, demo, quits, players, ratings, history, unique] = await Promise.all([
+  const [games, demo, quits, players, ratings, history, unique, favorites] = await Promise.all([
     sb.from('games').select('slug, status, status_note, updated_at'),
     sb.from('admin_game_demo_stats').select('*'),
     sb.from('admin_quit_points').select('*'),
@@ -34,8 +34,11 @@ export default async function AdminPage() {
       .order('changed_at', { ascending: false }).limit(500),
     // Added by migration 20261207000000; until it's applied the tile shows "–".
     sb.rpc('admin_unique_players'),
+    // Added by migration 20261209040000; until it's applied favorites show "–".
+    sb.from('admin_game_favorites').select('game_slug, favorites'),
   ]);
   if (unique.error) console.warn('[playtest] admin_unique_players', unique.error.message);
+  if (favorites.error) console.warn('[playtest] admin_game_favorites', favorites.error.message);
   const uniqueRow = (unique.data as { registered: number; played: number }[] | null)?.[0];
   const failed = [games, demo, quits, players, ratings, history].find((r) => r.error);
   if (failed?.error) throw new Error(failed.error.message);
@@ -58,6 +61,8 @@ export default async function AdminPage() {
         age: p?.age ?? null, gender: p?.gender ?? null, country: p?.country ?? null };
     }),
     history: (history.data ?? []) as DashboardData['history'],
+    favorites: favorites.error ? null
+      : Object.fromEntries((favorites.data ?? []).map((f) => [f.game_slug as string, Number(f.favorites)])),
   };
   return <Dashboard data={data} />;
 }

@@ -20,18 +20,22 @@ export type DashboardData = {
   ratings: { game_slug: string; stars: number; suggestion: string | null; created_at: string;
     age: number | null; gender: string | null; country: string | null }[];
   history: { game_slug: string; from_status: GameStatus | null; to_status: GameStatus; note: string | null; changed_at: string }[];
+  /** Players who favorited each game, by slug. Null until the migration is applied. */
+  favorites: Record<string, number> | null;
 };
 
-type Row = DashboardData['games'][number] & { m: Metrics; score: number };
-type SortKey = 'score' | 'players' | 'perPlayer' | 'avgMin' | 'hours' | 'd1' | 'd7' | 'stars';
+type Row = DashboardData['games'][number] & { m: Metrics; score: number; favorites: number | null };
+type SortKey = 'score' | 'players' | 'perPlayer' | 'avgMin' | 'hours' | 'd1' | 'd7' | 'stars' | 'favorites';
 type Dim = 'age' | 'gender';
 
 const COLS: [SortKey, string][] = [
   ['score', 'Score'], ['players', 'Players'], ['perPlayer', 'Sessions / player'], ['avgMin', 'Avg session'],
-  ['hours', 'Hours'], ['d1', 'D1'], ['d7', 'D7'], ['stars', 'Rating'],
+  ['hours', 'Hours'], ['d1', 'D1'], ['d7', 'D7'], ['stars', 'Rating'], ['favorites', 'Favorites'],
 ];
 const statusLabel = (s: GameStatus) => STATUSES.find((x) => x.key === s)!.short;
 const fmtInt = new Intl.NumberFormat();
+/** Tooltip: favorites as a share of the game's players. */
+const favShare = (g: Row) => (g.favorites && g.m.players ? `${pct(g.favorites / g.m.players)} of players favorited it` : undefined);
 const genderLabel = Object.fromEntries(GENDERS.map((g) => [g.key, g.label])) as Record<string, string>;
 
 // Sequential blue ramp (100 → 700). Dark mode runs it the other way so "low" recedes into the surface.
@@ -73,12 +77,13 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const rows: Row[] = useMemo(() => {
     const withM = data.games.map((g) => ({ ...g, m: sum(data.demo.filter((r) => r.game_slug === g.slug)) }));
     const sc = scores(withM.map((g) => g.m));
-    return withM.map((g, i) => ({ ...g, score: sc[i] }));
+    return withM.map((g, i) => ({ ...g, score: sc[i], favorites: data.favorites ? (data.favorites[g.slug] ?? 0) : null }));
   }, [data]);
   const total = useMemo(() => sum(data.demo), [data.demo]);
+  const totalFavorites = data.favorites ? Object.values(data.favorites).reduce((n, v) => n + v, 0) : null;
 
   const visible = rows.filter((g) => filter === 'all' || g.status === filter);
-  const val = (g: Row) => (sort.key === 'score' ? g.score : g.m[sort.key]) ?? -Infinity;
+  const val = (g: Row) => (sort.key === 'score' ? g.score : sort.key === 'favorites' ? g.favorites : g.m[sort.key]) ?? -Infinity;
   const ranked = [...visible].sort((a, b) => sort.dir * (val(a) - val(b)) || a.title.localeCompare(b.title));
   const byScore = [...visible].sort((a, b) => b.score - a.score);
   const open = rows.find((g) => g.slug === openSlug) ?? null;
@@ -114,6 +119,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
         <Tile k="Hours played" v={total.hours.toFixed(1)} />
         <Tile k="Ratings" v={fmtInt.format(total.rc)} />
         <Tile k="Avg rating" v={total.stars == null ? '–' : `${total.stars.toFixed(2)} ★`} />
+        <Tile k="Favorites" v={totalFavorites == null ? '–' : fmtInt.format(totalFavorites)} />
       </div>
 
       <section className="panel" aria-labelledby="rank-h">
@@ -165,6 +171,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
                     <td title={`${m.d1r} of ${m.d1e} eligible players`}>{m.d1 == null ? '–' : pct(m.d1)}</td>
                     <td title={`${m.d7r} of ${m.d7e} eligible players`}>{m.d7 == null ? '–' : pct(m.d7)}</td>
                     <td>{m.stars == null ? '–' : `${m.stars.toFixed(2)} ★ `}{m.rc > 0 && <span className="muted">({m.rc})</span>}</td>
+                    <td title={favShare(g)}>{g.favorites == null ? '–' : fmtInt.format(g.favorites)}</td>
                     <td className="l"><span className={`status ${g.status}`}>{statusLabel(g.status)}</span></td>
                   </tr>
                 );
@@ -354,6 +361,7 @@ function Detail({ game, data, dark, metric, onClose, onTip, onTipEnd }: {
           <Tile k="Avg session" v={m.avgMin == null ? '–' : `${m.avgMin.toFixed(1)} min`} />
           <Tile k="D1 / D7" v={`${m.d1 == null ? '–' : pct(m.d1)} / ${m.d7 == null ? '–' : pct(m.d7)}`} />
           <Tile k="Rating" v={m.stars == null ? '–' : `${m.stars.toFixed(2)} ★ (${m.rc})`} />
+          <Tile k="Favorites" v={game.favorites == null ? '–' : fmtInt.format(game.favorites)} />
         </div>
 
         <section className="panel statusbox">
