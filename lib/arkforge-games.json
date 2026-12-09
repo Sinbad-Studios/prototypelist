@@ -38,7 +38,8 @@
         "projects/snugglebox-nook/README.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "puddlepatch-rooms",
@@ -80,7 +81,8 @@
         "references/my-sticker-room/HANDOFF.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "petalpatch-pals",
@@ -121,7 +123,8 @@
         "projects/petalpatch-pals/README.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "pebblepair-picnic",
@@ -160,7 +163,8 @@
         "projects/pebblepair-picnic/README.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "doodlewing-trails",
@@ -200,7 +204,8 @@
         "projects/doodlewing-trails/README.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "bubblebud-bay",
@@ -240,7 +245,8 @@
         "projects/bubblebud-bay/README.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "wispwell-potions",
@@ -280,7 +286,8 @@
         "projects/wispwell-potions/README.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "tilehaven-trails",
@@ -320,7 +327,8 @@
         "projects/tilehaven-trails/README.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "prism-foundry",
@@ -359,7 +367,8 @@
         "projects/prism-foundry/README.md"
       ],
       "suppliedExport": null
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "critter-defense",
@@ -405,7 +414,8 @@
         "bytes": 4755521,
         "exportLabel": "12475c9fc14d62fcd5c275d7fa1b21cb2ae4b589.html"
       }
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "supermarket-tycoon",
@@ -449,7 +459,8 @@
         "bytes": 2162473,
         "exportLabel": "355d0142661b35716acbb98e00fc3c62f0716db1.html"
       }
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "lumber-city",
@@ -493,7 +504,8 @@
         "bytes": 4971613,
         "exportLabel": "9c8761a3af5b8a859cf9c82244e3b788aba18be9.html"
       }
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "slime-tower",
@@ -538,7 +550,8 @@
         "bytes": 1805123,
         "exportLabel": "e88490e059ec03857f24dfea1da168f59ce313cb.html"
       }
-    }
+    },
+    "hideStudioBranding": true
   },
   {
     "slug": "arrow-puzzle",
@@ -583,6 +596,7 @@
         "bytes": 1140058,
         "exportLabel": "f625f7cd19fc7c5e4ba0fd466b53ec845ef76d3b.html"
       }
-    }
+    },
+    "hideStudioBranding": true
   }
 ]

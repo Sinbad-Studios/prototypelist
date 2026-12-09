@@ -6,7 +6,7 @@ import { GAMES, type Game } from '@/lib/games';
 
 /** The plain fields a tile needs (client components take serializable props). */
 function tileOf(g: Game, withAuthor: boolean): AppGame {
-  return { slug: g.slug, title: g.title, category: g.category, description: g.description, ...(withAuthor && { author: g.author }) };
+  return { slug: g.slug, title: g.title, category: g.category, description: g.description, ...(withAuthor && !g.hideStudioBranding && { author: g.author }) };
 }
 
 /** Games grouped into one tab per status, for only the statuses given. */

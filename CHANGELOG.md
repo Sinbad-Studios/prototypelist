@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-09 - Temporarily hide studio branding for client review
+
+- Hide imported-game studio bylines and neutralize studio-name mentions in rendered comparison metadata; retain provenance in source records.
+- Hide studio/copyright artwork in loading screens, menus and game canvases with transparent same-size delivery assets. Replace reviewed studio-only embedded Lumber/Arrow images without changing gameplay logic or mixed gameplay atlases.
+- Remove studio publisher/copyright HTML metadata from these client copies. Preserve game titles, third-party notices, saves, original source projects and the separate HTML delivery folder.
+- Temporary presentation change: revert this commit to restore the client's prior branding.
+
 ## 2026-12-07 - Add reference and modification disclosures
 
 - Add original/reference titles, Play Store package links, evidence basis and listing verification status to all fourteen imported game records.

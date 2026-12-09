@@ -44,7 +44,7 @@ export default async function AdminPage() {
   const data: DashboardData = {
     email: who.email,
     games: GAMES.map((g) => ({
-      slug: g.slug, title: g.title, author: g.author, external: g.external,
+      slug: g.slug, title: g.title, author: g.hideStudioBranding ? 'Prototype team' : g.author, external: g.external,
       status: (statusBySlug.get(g.slug)?.status as DashboardData['games'][number]['status']) ?? 'testing',
       inDb: statusBySlug.has(g.slug),
     })),

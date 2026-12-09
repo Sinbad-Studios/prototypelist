@@ -15,6 +15,8 @@ export type Game = {
   external: boolean;
   /** Original reference identity and documented modification scope, when reviewed. */
   reference?: GameReference;
+  /** Temporary client-review presentation flag; provenance remains recorded. */
+  hideStudioBranding?: boolean;
 };
 
 export const GAMES: Game[] = [
@@ -241,7 +243,11 @@ export const GAMES: Game[] = [
     "src": "/games/hordessurvivor/index.html",
     "external": false
   },
-  ...ARKFORGE_GAMES,
+  ...ARKFORGE_GAMES.map(game => ({
+    ...game,
+    // Temporary review presentation only; keep original provenance in JSON.
+    reference: game.hideStudioBranding ? { ...game.reference, modified: game.reference.modified.map(text => text.replaceAll('Arkforge', 'studio')) } : game.reference,
+  })),
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);
