@@ -1,6 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { usePlayer } from '@/components/player/usePlayer';
+import { useFavorites } from '@/components/player/useFavorites';
+import { favoritesFirst } from '@/lib/favorites';
 
 export type AppGame = { slug: string; title: string; category: string; description: string; author?: string };
 
@@ -25,7 +28,7 @@ function keepTipOnScreen(wrap: HTMLElement | null) {
 }
 
 /** App-store style tile: icon, title, optional author and category tag. The description shows on hovering the icon. */
-export function AppCard({ game }: { game: AppGame }) {
+export function AppCard({ game, favorite = false }: { game: AppGame; favorite?: boolean }) {
   const descId = `desc-${game.slug}`;
   return (
     <li className={`app tone-${tone(game.category)}`}>
@@ -36,6 +39,7 @@ export function AppCard({ game }: { game: AppGame }) {
           <img className="app-icon" src={`/icons/${game.slug}.svg`} alt="" width={112} height={112} loading="lazy" />
           <span className="app-desc" id={descId} role="tooltip">{game.description}</span>
         </span>
+        {favorite && <span className="app-fav" title="Favorite"><span aria-hidden="true">★</span><span className="sr-only"> Favorite</span></span>}
         <span className="app-title">{game.title}</span>
         {game.author && <span className="app-meta">by {game.author}</span>}
         <span className="app-tag">{game.category}</span>
@@ -44,13 +48,15 @@ export function AppCard({ game }: { game: AppGame }) {
   );
 }
 
-/** Category filter chips above a grid of game tiles. */
+/** Category filter chips above a grid of game tiles; the signed-in player's favorites come first. */
 export function AppGrid({ games }: { games: AppGame[] }) {
   const [category, setCategory] = useState<string | null>(null);
+  const { state } = usePlayer();
+  const { favorites } = useFavorites(state.status === 'ready' ? state.userId : null);
   const counts = new Map<string, number>();
   for (const g of games) counts.set(g.category, (counts.get(g.category) ?? 0) + 1);
   const categories = [...counts.keys()].sort((a, b) => a.localeCompare(b));
-  const shown = category ? games.filter((g) => g.category === category) : games;
+  const shown = favoritesFirst(category ? games.filter((g) => g.category === category) : games, favorites);
 
   if (!games.length) return <p className="empty">No games here yet.</p>;
   return (
@@ -66,7 +72,7 @@ export function AppGrid({ games }: { games: AppGame[] }) {
           </button>
         ))}
       </div>
-      <ul className="apps">{shown.map((g) => <AppCard key={g.slug} game={g} />)}</ul>
+      <ul className="apps">{shown.map((g) => <AppCard key={g.slug} game={g} favorite={favorites.has(g.slug)} />)}</ul>
     </>
   );
 }

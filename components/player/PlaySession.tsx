@@ -5,6 +5,7 @@ import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { Tracker } from '@/lib/tracker';
 import { RatingDialog } from './RatingDialog';
 import { PlayerGate } from './PlayerBar';
+import { useFavorites } from './useFavorites';
 import { usePlayer } from './usePlayer';
 
 type GameInfo = { slug: string; title: string; src: string; external: boolean };
@@ -17,6 +18,8 @@ export function PlaySession({ game }: { game: GameInfo }) {
 
   const ready = state.status === 'ready' || state.status === 'disabled';
   const userId = state.status === 'ready' ? state.userId : null;
+  const { favorites, toggle } = useFavorites(userId);
+  const favorite = favorites.has(game.slug);
 
   // Start tracking once we know who is playing.
   useEffect(() => {
@@ -54,6 +57,12 @@ export function PlaySession({ game }: { game: GameInfo }) {
       <header>
         <Link href="/">← All games</Link>
         <strong>{game.title}</strong>
+        {userId && (
+          <button type="button" className="play-fav" aria-pressed={favorite} onClick={() => void toggle(game.slug)}
+            title={favorite ? 'Remove from favorites' : 'Add to favorites'}>
+            {favorite ? '★ Favorite' : '☆ Favorite'}
+          </button>
+        )}
         <a className="play-random" href={`/play/random?not=${encodeURIComponent(game.slug)}`}>🎲 Play another random game</a>
       </header>
       {ready ? (
