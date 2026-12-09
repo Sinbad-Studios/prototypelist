@@ -23,6 +23,7 @@
 | 19 | Deadstep | jameroluke | Roguelite | Swipe to move and fight through ten tactical dungeon rooms. Choose upgrades during each run, buy permanent talents between runs, and face the Slime King in the Forgotten Ruins. | | `/play/deadstep` on the playtest site |
 | 20 | Emoji Blitz | mikerenevo | Bullet Heaven | Dodge emoji hordes while your hero fires automatically. Collect XP, choose roguelike upgrades mid-run, and defeat bosses to rescue friends. Spend earned coins on permanent upgrades. | | `/play/emojiblitz` on the playtest site |
 | 21 | Deep Dig | mikerenevo | Roguelite | Dig for ore, chain TNT blasts, and avoid lava before your energy runs out. Choose perks as you reach new depths and spend your haul on permanent upgrades for the next run. | | `/play/deepdig` on the playtest site |
+| 22 | Hordes Survivor | acaparas-ai | Bullet Heaven | Survive endless monster hordes while your hero attacks automatically. Collect XP, level up, and pick upgrades to last as long as you can. | | `/play/hordessurvivor` on the playtest site |
 
 ## Playtest backend
 

@@ -232,6 +232,15 @@ export const GAMES: Game[] = [
     "src": "/games/deepdig/index.html",
     "external": false
   },
+  {
+    "slug": "hordessurvivor",
+    "title": "Hordes Survivor",
+    "author": "acaparas-ai",
+    "category": "Bullet Heaven",
+    "description": "Survive endless monster hordes while your hero attacks automatically. Collect XP, level up, and pick upgrades to last as long as you can.",
+    "src": "/games/hordessurvivor/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES,
 ];
 

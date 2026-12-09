@@ -364,6 +364,18 @@ ICONS['deepdig'] = (('#984bee', '#2b1a4a'), f'''
 <path d="M24 23 Q46 14 67 29 Q84 41 89 62 L76 55 Q68 43 57 36 Q42 26 24 23Z" fill="#f9d569" {S}/>
 {sparkle(24, 47, 6, '#fff0a8')}''')
 
+ICONS['hordessurvivor'] = (('#ff5a4e', '#3a0f2a'), f'''
+<circle cx="18" cy="30" r="10" fill="#9b6bff" {S}/>
+<circle cx="84" cy="36" r="10" fill="#9b6bff" {S}/>
+<circle cx="20" cy="80" r="10" fill="#9b6bff" {S}/>
+<circle cx="82" cy="82" r="10" fill="#9b6bff" {S}/>
+<path d="M14 30 H16 M20 30 H22 M80 36 H82 M86 36 H88 M16 80 H18 M22 80 H24 M78 82 H80 M84 82 H86" stroke="{OL}" stroke-width="3" stroke-linecap="round"/>
+<path d="M50 10 L58 22 V62 H42 V22Z" fill="#e3edf5" {S}/>
+<path d="M30 62 H70 V70 H30Z" fill="#ffd23f" {S}/>
+<path d="M45 70 H55 V86 H45Z" fill="#a0603a" {S}/>
+<circle cx="50" cy="90" r="5" fill="#ffd23f" {S}/>
+{sparkle(66, 20, 6)}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'
