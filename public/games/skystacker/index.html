@@ -15,7 +15,7 @@ button{font:inherit;font-weight:700;color:#fff;border:0;border-radius:1em;backgr
 button:active{transform:translateY(.22em);box-shadow:0 .06em 0 #b34a0c,0 .2em .5em rgba(0,0,0,.3),inset 0 .12em 0 rgba(255,255,255,.4)}
 button.alt{background:linear-gradient(#8fd8ff,#3c8df0);box-shadow:0 .28em 0 #1f4f9a,0 .5em 1em rgba(0,0,0,.35),inset 0 .12em 0 rgba(255,255,255,.45)}
 #home{background:linear-gradient(rgba(20,10,60,.55),rgba(20,10,60,0) 45%,rgba(20,10,60,.6));justify-content:flex-start;gap:.5em}
-h1{margin:.6em 0 0;font-size:3em;line-height:.95;text-align:center;text-shadow:0 .08em 0 rgba(30,10,80,.35),0 .2em .6em rgba(0,0,0,.35)}
+h1{margin:.1em 0 0;font-size:3em;line-height:.95;text-align:center;text-shadow:0 .08em 0 rgba(30,10,80,.35),0 .2em .6em rgba(0,0,0,.35)}
 h1 span{background:linear-gradient(#fff3a0,#ffb400);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .08em 0 rgba(120,60,0,.5))}
 .pill{background:rgba(22,12,52,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:2em;padding:.25em .85em;font-weight:700;white-space:nowrap;box-shadow:inset 0 0 0 .08em rgba(255,255,255,.16),0 .2em .7em rgba(0,0,0,.25)}
 .bests{display:flex;gap:.5em}
@@ -37,10 +37,16 @@ h1 span{background:linear-gradient(#fff3a0,#ffb400);-webkit-background-clip:text
 #enew{display:none;color:#4a2a00;background:linear-gradient(#ffe066,#ffb400);border-radius:1em;padding:.2em .8em;font-weight:700;animation:pulse .5s infinite alternate}
 #end .btns{display:flex;gap:.7em;margin-top:.6em}
 #mute{position:absolute;right:.6em;top:.6em;padding:.2em .5em;z-index:5}
+.brand{display:flex;flex-direction:column;align-items:center;margin-top:.4em}
+.brand img{width:4.6em;height:4.6em;filter:drop-shadow(0 .2em .5em rgba(0,0,0,.45))}
+.brand small{font-size:.7em;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-top:-.1em}
+.ecredit{display:flex;align-items:center;gap:.4em;margin-top:.8em;font-size:.75em;opacity:.8}
+.ecredit img{width:2em;height:2em}
 </style></head><body><div id="g">
 <canvas id="cv"></canvas>
 <div id="hud"><div id="sc">0</div><div id="fl"></div><div id="fx"></div></div>
 <div class="ov" id="home">
+<div class="brand"><img src="/brand/sinbad-logo.webp" alt="Sinbad Studios"><small>Sinbad Studios presents</small></div>
 <h1>Sky<br><span>Stacker</span></h1>
 <div class="bests"><div class="pill" id="bpw">⚡ Best 0</div><div class="pill" id="bcl">🏛 Best 0</div></div>
 <div id="modes">
@@ -60,6 +66,7 @@ h1 span{background:linear-gradient(#fff3a0,#ffb400);-webkit-background-clip:text
 <div id="enew">NEW BEST!</div>
 <div class="pill" id="ebest">Best 0</div>
 <div class="btns"><button id="retry">↻ Retry</button><button id="tohome" class="alt">Home</button></div>
+<div class="ecredit"><img src="/brand/sinbad-logo.webp" alt="">A Sinbad Studios game</div>
 </div>
 <button id="mute" class="alt">🔊</button>
 </div>
