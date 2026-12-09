@@ -14,7 +14,11 @@ export default function PublicHome() {
       <SiteHeader />
       <main className="sb-main">
         <div className="sb-head">
-          <h1 className="sb-title">Choose a game</h1>
+          <div className="sb-head-main">
+            <h1 className="sb-title">Choose a game</h1>
+            {/* Plain <a>: the route handler redirects, and every click should pick again. */}
+            <a className="btn primary sb-random" href="/play/random">🎲 Play a random game</a>
+          </div>
           <p className="sb-intro">Play our newest prototypes and tell us what you think.</p>
         </div>
         <PlayerBar />

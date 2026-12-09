@@ -160,6 +160,8 @@ body:has(> .sb) {
 .sb-title { margin: 0; font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 4.2rem); font-weight: 800; line-height: .98; color: var(--ink); }
 .sb-intro { margin: 0; max-width: 34ch; padding-top: .875rem; border-top: 2px solid var(--orange); color: var(--muted); font-size: clamp(1rem, .65vw + .94rem, 1.2rem); line-height: 1.55; }
 .sb .player { margin: 0 0 1.25rem; }
+.sb-head-main { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.sb-random { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; text-decoration: none; }
 
 /* Tile tokens for the internal site, which isn't wrapped in .sb; they follow its light/dark theme.
    The public site (.sb) sets its own values. */
@@ -234,4 +236,5 @@ body:has(> .sb) {
 .sb .play-shell header { border-bottom-color: color-mix(in oklch, var(--cream) 14%, transparent); padding: 8px clamp(12px, 3vw, 24px); }
 .sb .play-shell header a { color: var(--cream-muted); font-weight: 700; }
 .sb .play-shell header a:hover { color: var(--gold); }
+.play-shell header .play-random { margin-left: auto; }
 .sb .play-shell header strong { font-family: var(--font-display); font-weight: 800; color: var(--gold); }

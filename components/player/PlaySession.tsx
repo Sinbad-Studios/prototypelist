@@ -54,6 +54,7 @@ export function PlaySession({ game }: { game: GameInfo }) {
       <header>
         <Link href="/">← All games</Link>
         <strong>{game.title}</strong>
+        <a className="play-random" href={`/play/random?not=${encodeURIComponent(game.slug)}`}>🎲 Play another random game</a>
       </header>
       {ready ? (
         <iframe ref={frame} src={game.src} title={game.title} onLoad={onFrameLoad}
