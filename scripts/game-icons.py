@@ -376,6 +376,16 @@ ICONS['hordessurvivor'] = (('#ff5a4e', '#3a0f2a'), f'''
 <circle cx="50" cy="90" r="5" fill="#ffd23f" {S}/>
 {sparkle(66, 20, 6)}''')
 
+ICONS['catlogic'] = (('#f5d7ad', '#bd7967'), f'''
+<path d="M23 48 L21 21 Q21 17 25 19 L42 31 Q50 28 58 31 L75 19 Q79 17 79 21 L77 48 Q84 57 80 68 Q75 81 50 82 Q25 81 20 68 Q16 57 23 48Z" fill="#eda762" {S}/>
+<path d="M26 25 L36 33 L27 40Z M74 25 L64 33 L73 40Z" fill="#f8c1b5"/>
+<ellipse cx="50" cy="67" rx="18" ry="10" fill="#fff1d8"/>
+<path d="M44 32 L46 41 M50 31 V41 M56 32 L54 41" stroke="#aa583b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="37" cy="55" r="3" fill="{OL}"/><circle cx="63" cy="55" r="3" fill="{OL}"/>
+<path d="M47 62 H53 L50 65Z" fill="#9e4e4d"/>
+<path d="M50 65 Q48 71 43 68 M50 65 Q52 71 57 68 M26 62 L15 60 M26 67 L15 69 M74 62 L85 60 M74 67 L85 69" fill="none" stroke="{OL}" stroke-width="1.7" stroke-linecap="round"/>
+{sparkle(86, 34, 5, '#fff1d8')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'

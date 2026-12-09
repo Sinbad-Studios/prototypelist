@@ -243,6 +243,15 @@ export const GAMES: Game[] = [
     "src": "/games/hordessurvivor/index.html",
     "external": false
   },
+  {
+    "slug": "catlogic",
+    "title": "Cat Logic — Reverse Purr-chology",
+    "author": "jameroluke",
+    "category": "Puzzle",
+    "description": "Use each cat’s quirks to lure it away from your laptop, into a box, or away from dinner. Tap household objects and complete the objective before you run out of moves across ten levels.",
+    "src": "/games/catlogic/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
     // Temporary review presentation only; keep original provenance in JSON.

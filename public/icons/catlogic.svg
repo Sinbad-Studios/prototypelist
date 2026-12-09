@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="catlogic-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#f5d7ad"/><stop offset="1" stop-color="#bd7967"/></linearGradient></defs><rect width="100" height="100" fill="url(#catlogic-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><path d="M23 48 L21 21 Q21 17 25 19 L42 31 Q50 28 58 31 L75 19 Q79 17 79 21 L77 48 Q84 57 80 68 Q75 81 50 82 Q25 81 20 68 Q16 57 23 48Z" fill="#eda762" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26 25 L36 33 L27 40Z M74 25 L64 33 L73 40Z" fill="#f8c1b5"/>
+<ellipse cx="50" cy="67" rx="18" ry="10" fill="#fff1d8"/>
+<path d="M44 32 L46 41 M50 31 V41 M56 32 L54 41" stroke="#aa583b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="37" cy="55" r="3" fill="#22183a"/><circle cx="63" cy="55" r="3" fill="#22183a"/>
+<path d="M47 62 H53 L50 65Z" fill="#9e4e4d"/>
+<path d="M50 65 Q48 71 43 68 M50 65 Q52 71 57 68 M26 62 L15 60 M26 67 L15 69 M74 62 L85 60 M74 67 L85 69" fill="none" stroke="#22183a" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M86 29 Q86 34 91 34 Q86 34 86 39 Q86 34 81 34 Q86 34 86 29Z" fill="#fff1d8"/></svg>
