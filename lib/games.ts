@@ -252,6 +252,15 @@ export const GAMES: Game[] = [
     "src": "/games/catlogic/index.html",
     "external": false
   },
+  {
+    "slug": "skystacker",
+    "title": "Sky Stacker",
+    "author": "wnoveno",
+    "category": "Arcade",
+    "description": "Tap to drop a sliding slab onto an isometric tower. Any overhang is sliced off and falls away, so every miss makes the tower narrower. Chain perfect drops to grow the slab back, and grab power-ups like Slow, Expand, Magnet, Shield and Double points. Classic mode has no items.",
+    "src": "/games/skystacker/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
     // Temporary review presentation only; keep original provenance in JSON.

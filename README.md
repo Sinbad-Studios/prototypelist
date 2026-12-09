@@ -25,6 +25,7 @@
 | 21 | Deep Dig | mikerenevo | Roguelite | Dig for ore, chain TNT blasts, and avoid lava before your energy runs out. Choose perks as you reach new depths and spend your haul on permanent upgrades for the next run. | | `/play/deepdig` on the playtest site |
 | 22 | Hordes Survivor | acaparas-ai | Bullet Heaven | Survive endless monster hordes while your hero attacks automatically. Collect XP, level up, and pick upgrades to last as long as you can. | | `/play/hordessurvivor` on the playtest site |
 | 23 | Cat Logic — Reverse Purr-chology | jameroluke | Puzzle | Use each cat’s quirks to lure it away from your laptop, into a box, or away from dinner. Tap household objects and complete the objective before you run out of moves across ten levels. | | `/play/catlogic` on the playtest site |
+| 24 | Sky Stacker | wnoveno | Arcade | Tap to drop a sliding slab onto an isometric tower. Any overhang is sliced off and falls away, so every miss makes the tower narrower. Chain perfect drops to grow the slab back, and grab power-ups like Slow, Expand, Magnet, Shield and Double points. Classic mode has no items. | | `/play/skystacker` on the playtest site |
 
 ## Playtest backend
 

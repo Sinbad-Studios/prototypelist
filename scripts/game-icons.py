@@ -386,6 +386,16 @@ ICONS['catlogic'] = (('#f5d7ad', '#bd7967'), f'''
 <path d="M50 65 Q48 71 43 68 M50 65 Q52 71 57 68 M26 62 L15 60 M26 67 L15 69 M74 62 L85 60 M74 67 L85 69" fill="none" stroke="{OL}" stroke-width="1.7" stroke-linecap="round"/>
 {sparkle(86, 34, 5, '#fff1d8')}''')
 
+ICONS['skystacker'] = (('#5fc8ff', '#3b2a8a'), f'''
+<path d="M24 78 L50 91 L76 78 L76 86 L50 99 L24 86Z" fill="#7b5cd6" {S}/>
+<path d="M24 78 L50 65 L76 78 L50 91Z" fill="#a98bff" {S}/>
+<path d="M28 60 L50 71 L72 60 L72 68 L50 79 L28 68Z" fill="#e2508a" {S}/>
+<path d="M28 60 L50 49 L72 60 L50 71Z" fill="#ff86b4" {S}/>
+<path d="M32 42 L50 51 L68 42 L68 50 L50 59 L32 50Z" fill="#f0a020" {S}/>
+<path d="M32 42 L50 33 L68 42 L50 51Z" fill="#ffd23f" {S}/>
+<path d="M74 22 L86 28 L86 34 L74 28Z" fill="#f0a020" {S} transform="rotate(18 80 28)"/>
+{sparkle(30, 22, 7, '#fff7c2')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'
