@@ -25,7 +25,7 @@ export type DashboardData = {
 };
 
 type Row = DashboardData['games'][number] & { m: Metrics; score: number; favorites: number | null };
-type SortKey = 'score' | 'players' | 'perPlayer' | 'avgMin' | 'hours' | 'd1' | 'd7' | 'stars' | 'favorites';
+type SortKey = 'name' | 'score' | 'players' | 'perPlayer' | 'avgMin' | 'hours' | 'd1' | 'd7' | 'stars' | 'favorites';
 type Dim = 'age' | 'gender';
 
 const COLS: [SortKey, string][] = [
@@ -83,8 +83,12 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const totalFavorites = data.favorites ? Object.values(data.favorites).reduce((n, v) => n + v, 0) : null;
 
   const visible = rows.filter((g) => filter === 'all' || g.status === filter);
-  const val = (g: Row) => (sort.key === 'score' ? g.score : sort.key === 'favorites' ? g.favorites : g.m[sort.key]) ?? -Infinity;
-  const ranked = [...visible].sort((a, b) => sort.dir * (val(a) - val(b)) || a.title.localeCompare(b.title));
+  const val = (g: Row) => (sort.key === 'score' ? g.score : sort.key === 'favorites' ? g.favorites : g.m[sort.key as keyof Metrics]) ?? -Infinity;
+  const ranked = [...visible].sort((a, b) =>
+    sort.key === 'name' ? sort.dir * a.title.localeCompare(b.title)
+      : sort.dir * (val(a) - val(b)) || a.title.localeCompare(b.title));
+  const sortBy = (k: SortKey) => setSort({ key: k, dir: sort.key === k ? (-sort.dir as 1 | -1) : k === 'name' ? 1 : -1 });
+  const ariaSort = (k: SortKey) => (sort.key === k ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined);
   const byScore = [...visible].sort((a, b) => b.score - a.score);
   const open = rows.find((g) => g.slug === openSlug) ?? null;
   const byDev = useMemo(() => {
@@ -141,10 +145,12 @@ export function Dashboard({ data }: { data: DashboardData }) {
             <thead>
               <tr>
                 <th className="rank">#</th>
-                <th>Game</th>
+                <th scope="col" aria-sort={ariaSort('name')}>
+                  <button type="button" onClick={() => sortBy('name')}>Game</button>
+                </th>
                 {COLS.map(([k, l]) => (
-                  <th key={k} scope="col" aria-sort={sort.key === k ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}>
-                    <button type="button" onClick={() => setSort({ key: k, dir: sort.key === k ? (-sort.dir as 1 | -1) : -1 })}>{l}</button>
+                  <th key={k} scope="col" aria-sort={ariaSort(k)}>
+                    <button type="button" onClick={() => sortBy(k)}>{l}</button>
                   </th>
                 ))}
                 <th className="l">Status</th>
