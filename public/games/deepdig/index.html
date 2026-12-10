@@ -1,6 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Deep Dig</title>
 <script src="/playtest/shim.js" data-game="deepdig"></script>
-<script src="/brand/splash.js"></script>
 <meta name="claude:search" content="Deep Dig is a portrait mobile mining game. Tap left, middle or right to dig through endless procedurally generated rock, collect ore, blow up TNT, pick roguelike perks at depth milestones and buy permanent upgrades. Bright cartoon visuals with synthesized sound effects. Similar to Motherload or Dig Deep.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&amp;display=swap" rel="stylesheet">
@@ -91,7 +90,7 @@ buy:()=>{tn(500,.1,'square',.12);tn(750,.1,'square',.12,0,.08);tn(1000,.18,'squa
 const pk=k=>R.pk[k]||0,dmgM=()=>1.18**S.lv.dmg*1.5**pk('heavy'),critC=()=>Math.min(.75,.05+.02*S.lv.crit+.15*pk('luck')),oreM=()=>1.2**S.lv.ore*1.4**pk('rich');
 function gen(r){const row=[];for(let i=0;i<CO;i++){if(r<=R.start){row.push(null);continue}
 const k=Math.random(),sc=1.06**r;let t='dirt',hp=1,tier=0;
-const oc=.1+.03*pk('vein'),tc=.03+.03*pk('tnt');
+const oc=.1+.03*pk('vein'),tc=Math.min(.1,.03+.03*pk('tnt'));
 if(k<oc){t='ore';tier=Math.max(0,Math.min(6,Math.floor(r/15+rn(-.6,1.2))));hp=1+tier*.5}
 else if(k<oc+tc&&r>3){t='tnt'}else if(k<oc+tc+.03&&r>8){t='lava'}else if(k<oc+tc+.03+.015&&r>5){t='chest';hp=3}
 else if(k<.55&&r>6){t='stone';hp=2}else if(k<.7&&r>16){t='hard';hp=4}
@@ -136,21 +135,21 @@ const wx=tc*CS+30-dx*22,wy=tr*CS+30-(dx?0:22),col=gcol(tc,tr);
 burst(wx,wy,cr?10:6,cr?['#ffe066','#fff',col]:[col,col,'#fff'],cr?300:220,.55,6,900);dust(wx,wy,2);spark(wx,wy,cr?'#ffe066':'#fff');
 if(cr)ftxt(tc*CS+30,tr*CS,'CRIT!','#ffe066',24);
 if(k.hp<=0)brk(tc,tr)}
-function brk(cc,r,free){const k=cell(cc,r);if(!k)return;R.rows[r][cc]=null;const wx=cc*CS+30,wy=r*CS+30,col=gcol(cc,r);
+function brk(cc,r,free,dp=0){const k=cell(cc,r);if(!k)return;R.rows[r][cc]=null;const wx=cc*CS+30,wy=r*CS+30,col=gcol(cc,r);
 burst(wx,wy,16,[col,col,'#fff',gcol(cc,r,28)],320,.85,9,900);dust(wx,wy,5,'rgba(255,240,220,.4)',80,18);R.part.push({k:'w',x:wx,y:wy,t:0,l:.3});R.shake=Math.max(R.shake,7);
 for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=cell(cc+a,r+b);if(q)q.sq=.8}
 if(k.t=='ore'||k.t=='chest'){R.combo++;R.ct=1.6;const o=ORE[k.t=='chest'?2:k.tier],v=o[2]*1.07**r*oreM()*(1+R.combo*.1)*(k.t=='chest'?12:1),n=k.t=='chest'?14:Math.min(8,3+k.tier);
 for(let j=0;j<n;j++){const a=rn(0,6.28),s=rn(80,250);R.part.push({k:'c',x:wx,y:wy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,t:0,v:v/n,col:o[1]})}
 burst(wx,wy,14,[o[1],'#fff'],340,.8,7,500);spark(wx,wy,o[1]);ftxt(wx,wy-10,'+'+fmt(v),o[1],k.t=='chest'?32:24);if(k.t=='chest')ftxt(wx,wy-40,'CHEST!','#ffd23f',24);
-R.ores++;R.sta=Math.min(R.max+8,R.sta+.5*pk('eng')+(k.t=='chest'?3:0));SFX.brk(R.combo);vib([15,10,25]);R.hs=.06}
-else if(k.t=='tnt'){boom(cc,r)}
+R.ores++;if(!free)R.sta=Math.min(R.max+8,R.sta+Math.min(.8,.5*pk('eng'))+(k.t=='chest'?2:0));SFX.brk(R.combo);vib([15,10,25]);R.hs=.06}
+else if(k.t=='tnt'){boom(cc,r,free?dp+1:0)}
 else if(k.t=='lava'){R.sta=Math.max(0,R.sta-2);R.flash=1;SFX.lava();ftxt(wx,wy,'-2 ⚡ HOT!','#ff6b1a',26);vib(60);burst(wx,wy,18,['#ff6b1a','#ffd23f'],300,.8,7,300)}
 else SFX.brk(0);
 if(!free){R.mc=cc;R.mr=r;R.hop=1;R.dir=cc>R.mc?1:R.dir}settle()}
-function boom(cc,r){const rad=1+pk('boom');SFX.boom();R.shake=22;R.flash=.6;vib([60,30,90]);R.hs=.1;R.zoom=.07;const wx=cc*CS+30,wy=r*CS+30;
+function boom(cc,r,dp=0){if(dp>3){burst(cc*CS+30,r*CS+30,10,['#ff6b1a','#ffd23f'],200,.5,6,500);SFX.hit(3);return}const rad=1+Math.min(2,pk('boom'));SFX.boom();R.shake=22;R.flash=.6;vib([60,30,90]);R.hs=.1;R.zoom=.07;const wx=cc*CS+30,wy=r*CS+30;
 R.part.push({k:'r',x:wx,y:wy,t:0,l:.45,rad:rad});burst(wx,wy,30,['#ffd23f','#ff6b1a','#fff'],480,.8,9,300);dust(wx,wy,10,'rgba(80,60,60,.5)',120,26);
 for(let dx=-rad;dx<=rad;dx++)for(let dy=-rad;dy<=rad;dy++){if(!dx&&!dy)continue;const k=cell(cc+dx,r+dy);if(!k)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));
-R.q.push({t:.05*d+rn(0,.05),f:()=>{const kk=cell(cc+dx,r+dy);if(kk&&kk.t!='lava')brk(cc+dx,r+dy,true);else if(kk){R.rows[r+dy][cc+dx]=null}}})}}
+R.q.push({t:.05*d+rn(0,.05),f:()=>{const kk=cell(cc+dx,r+dy);if(kk&&kk.t!='lava')brk(cc+dx,r+dy,true,dp);else if(kk){R.rows[r+dy][cc+dx]=null}}})}}
 function settle(){let n=0;while(cell(R.mc,R.mr+1)===null&&n<30){R.mr++;n++}
 if(n>0){SFX.fall();R.shake=Math.max(R.shake,2+n*1.5);R.msq=.7;dust(R.mc*CS+30,(R.mr+1)*CS-4,6+n*2)}
 if(R.mr>R.maxD){const o=Math.floor(R.maxD/10);R.maxD=R.mr;if(Math.floor(R.mr/10)>o&&R.mr>R.start){
@@ -177,7 +176,7 @@ if(r.sw){r.sw.t+=dt;if(r.sw.t>.26)r.sw=null}
 const tg=$('#wal').getBoundingClientRect(),cr=cv.getBoundingClientRect(),tx=(tg.left+14-cr.left)*W/cr.width,ty=(tg.top+tg.height/2-cr.top)*H/cr.height+r.cam;let fl=0;
 for(let i=r.part.length-1;i>=0;i--){const p=r.part[i];p.t+=dt;
 if(p.k=='r'||p.k=='w'||p.k=='s'){if(p.t>p.l)r.part.splice(i,1);continue}
-if(p.k=='c'){fl++;if(p.t<.35){p.vx*=.93;p.vy=p.vy*.93+300*dt}else{const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),s=Math.min(1200,300+(p.t-.35)*2800);p.vx=dx/d*s;p.vy=dy/d*s;if(d<18){r.wal+=p.v;r.part.splice(i,1);$('#wal').classList.add('bump');setTimeout(()=>$('#wal').classList.remove('bump'),80);const n=performance.now();if(n-lcT>45){lcT=n;SFX.coin(cn=(cn+1)%8)}continue}}}
+if(p.k=='c'){fl++;if(p.t<.35){p.vx*=.93;p.vy=p.vy*.93+300*dt}else{const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),s=Math.min(1200,300+(p.t-.35)*2800);p.vx=dx/d*s;p.vy=dy/d*s;if(d<Math.max(18,s*dt*1.2)||p.t>3){r.wal+=p.v;r.part.splice(i,1);$('#wal').classList.add('bump');setTimeout(()=>$('#wal').classList.remove('bump'),80);const n=performance.now();if(n-lcT>45){lcT=n;SFX.coin(cn=(cn+1)%8)}continue}}}
 else{if(p.k=='d'){p.vx*=.93;p.vy*=.93}else{p.vy+=p.g*dt;p.rot+=p.vr*dt}if(p.t>p.l){r.part.splice(i,1);continue}}
 p.x+=p.vx*dt;p.y+=p.vy*dt}
 for(let i=r.txt.length-1;i>=0;i--){const t=r.txt[i];t.t+=dt;t.y-=40*dt;if(t.t>.9)r.txt.splice(i,1)}
