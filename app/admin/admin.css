@@ -75,3 +75,26 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .admin .opt { color: var(--muted); font-weight: 400; }
 .admin .foot { margin: 14px 0 0; }
 .flag.me { background: var(--line); color: var(--fg); }
+/* Bug reports + testers pages */
+.admin input[type="search"] { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-height: 34px; color: inherit; font: inherit; min-width: 240px; }
+.admin .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.admin .chips .flag { margin-left: 6px; }
+.admin .nowrap { white-space: nowrap; }
+.admin .small { font-size: 12px; }
+.admin button.link { all: unset; cursor: pointer; color: var(--accent); }
+.admin button.link:hover { text-decoration: underline; }
+.admin table.bugs td { vertical-align: top; }
+.admin table.bugs td.desc { min-width: 280px; max-width: 480px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.admin table.bugs .cat { font-size: 12px; font-weight: 600; color: var(--muted); }
+.admin table.bugs tr.resolved td { opacity: .6; }
+.admin table.testers tr.expand > td { background: color-mix(in srgb, var(--accent) 4%, transparent); padding: 14px 16px 18px; }
+.tester-detail { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(300px, 1.6fr) minmax(220px, 1.2fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .tester-detail { grid-template-columns: 1fr; } }
+.tester-detail h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.tester-detail h3 + * + h3, .tester-detail p + h3, .tester-detail ul + h3 { margin-top: 16px; }
+.tester-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.tester-detail dt { color: var(--muted); }
+.tester-detail dd { margin: 0; overflow-wrap: anywhere; }
+.tester-detail p { margin: 0; }
+.tester-detail th, .tester-detail td { padding: 4px 8px; }
+.dbody .bugslink { justify-self: start; }

@@ -81,3 +81,12 @@ export const METRICS: Record<MetricKey, { label: string; fmt: (v: number) => str
   avgMin: { label: 'Avg session (min)', fmt: (v) => v.toFixed(1) },
   players: { label: 'Players', fmt: (v) => String(v) },
 };
+
+/** Seconds → "1h 05m", "12m", "40s". */
+export function fmtDuration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m`;
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+}

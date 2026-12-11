@@ -75,6 +75,11 @@ export class Tracker {
     this.s.dirty = true;
   }
 
+  /** Furthest level and latest progress label in the current session, for bug reports. */
+  snapshot(): { level: number | null; progress: string | null } {
+    return { level: this.s?.maxLevel ?? null, progress: this.s?.lastProgress ?? null };
+  }
+
   async rate(stars: number, suggestion: string): Promise<boolean> {
     const { error } = await this.o.sb.from('ratings').upsert({
       player_id: this.o.userId, game_slug: this.o.slug, stars,

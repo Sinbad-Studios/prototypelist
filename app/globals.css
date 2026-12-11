@@ -238,11 +238,12 @@ body:has(> .sb) {
 .sb .play-shell header a { color: var(--cream-muted); font-weight: 700; }
 .sb .play-shell header a:hover { color: var(--gold); }
 .play-shell header .play-random { margin-left: auto; }
-.play-shell header .play-fav { font: inherit; font-weight: 700; background: none; border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px;
+.play-shell header .play-fav, .play-shell header .play-bug { font: inherit; font-weight: 700; background: none; border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px;
   color: #9b978e; cursor: pointer; }
-.play-shell header .play-fav:hover { color: #ecebe7; }
+.play-shell header .play-fav:hover, .play-shell header .play-bug:hover { color: #ecebe7; }
 .play-shell header .play-fav[aria-pressed="true"] { color: oklch(.78 .17 75); }
-.sb .play-shell header .play-fav { color: var(--cream-muted); }
+.sb .play-shell header .play-fav, .sb .play-shell header .play-bug { color: var(--cream-muted); }
+.sb .play-shell header .play-bug:hover { color: var(--gold); }
 .sb .play-shell header .play-fav:hover, .sb .play-shell header .play-fav[aria-pressed="true"] { color: var(--gold); }
 .sb .play-shell header strong { font-family: var(--font-display); font-weight: 800; color: var(--gold); }
 

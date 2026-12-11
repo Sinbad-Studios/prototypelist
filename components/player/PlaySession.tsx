@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { Tracker } from '@/lib/tracker';
+import type { BugCategory } from '@/lib/bugs';
+import { BugReportDialog } from './BugReportDialog';
 import { RatingDialog } from './RatingDialog';
 import { PlayerGate } from './PlayerBar';
 import { useFavorites } from './useFavorites';
@@ -15,6 +17,7 @@ export function PlaySession({ game }: { game: GameInfo }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const tracker = useRef<Tracker | null>(null);
   const [askRating, setAskRating] = useState(false);
+  const [reporting, setReporting] = useState(false);
 
   const ready = state.status === 'ready' || state.status === 'disabled';
   const userId = state.status === 'ready' ? state.userId : null;
@@ -51,6 +54,19 @@ export function PlaySession({ game }: { game: GameInfo }) {
   }
 
   const closeRating = () => { setAskRating(false); frame.current?.focus(); };
+  const closeReport = () => { setReporting(false); frame.current?.focus(); };
+
+  async function sendReport(category: BugCategory, description: string): Promise<boolean> {
+    const snap = tracker.current?.snapshot() ?? { level: null, progress: null };
+    const { error } = await getSupabaseBrowser().from('bug_reports').insert({
+      game_slug: game.slug, category, description,
+      level: snap.level, progress: snap.progress,
+      user_agent: navigator.userAgent.slice(0, 400),
+      viewport: `${innerWidth}x${innerHeight}`,
+    });
+    if (error) console.warn('[playtest] bug report failed', error);
+    return !error;
+  }
 
   return (
     <div className="play-shell">
@@ -63,6 +79,11 @@ export function PlaySession({ game }: { game: GameInfo }) {
             {favorite ? '★ Favorite' : '☆ Favorite'}
           </button>
         )}
+        {userId && (
+          <button type="button" className="play-bug" onClick={() => setReporting(true)} title="Report a bug or problem with this game">
+            🐞 Report a bug
+          </button>
+        )}
         <a className="play-random" href={`/play/random?not=${encodeURIComponent(game.slug)}`}>🎲 Play another random game</a>
       </header>
       {ready ? (
@@ -72,6 +93,9 @@ export function PlaySession({ game }: { game: GameInfo }) {
         <div className="msg">{state.status === 'error' ? `Could not start: ${state.message}` : state.status === 'loading' ? 'Loading…' : 'Sign in to play.'}</div>
       )}
       <PlayerGate state={state} onRegistered={registered} />
+      {reporting && userId && (
+        <BugReportDialog title={game.title} onSubmit={sendReport} onClose={closeReport} />
+      )}
       {askRating && state.status === 'ready' && (
         <RatingDialog
           name={state.player.name}

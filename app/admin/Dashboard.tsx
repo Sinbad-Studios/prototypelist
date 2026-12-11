@@ -111,6 +111,8 @@ export function Dashboard({ data }: { data: DashboardData }) {
         <Link className="btn" href="/">← Games</Link>
         <span className="who">{data.email}</span>
         <button className="btn" type="button" onClick={() => router.refresh()}>Refresh</button>
+        <Link className="btn" href="/admin/testers">Testers</Link>
+        <Link className="btn" href="/admin/bugs">Bug reports</Link>
         <Link className="btn" href="/admin/users">Admins</Link>
         <Link className="btn" href="/admin/password">Change password</Link>
         <form action={signOut}><button className="btn" type="submit">Sign out</button></form>
@@ -369,6 +371,7 @@ function Detail({ game, data, dark, metric, onClose, onTip, onTipEnd }: {
           <Tile k="Rating" v={m.stars == null ? '–' : `${m.stars.toFixed(2)} ★ (${m.rc})`} />
           <Tile k="Favorites" v={game.favorites == null ? '–' : fmtInt.format(game.favorites)} />
         </div>
+        <Link className="btn bugslink" href={`/admin/bugs?game=${encodeURIComponent(game.slug)}&status=all`}>🐞 Bug reports for this game →</Link>
 
         <section className="panel statusbox">
           <h2>Move this game</h2>
