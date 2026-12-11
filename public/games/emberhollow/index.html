@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1230">
+<title>Ember Hollow</title>
+<script src="/playtest/shim.js" data-game="emberhollow"></script>
+<script src="/brand/splash.js"></script>
+<meta name="claude:search" content="Ember Hollow is a top-down puzzle adventure game where you guide a small living flame through a floating forest island to relight cold hearths. Players push rune stones, sink them into water and chasms, slide across ice, weigh down pressure plates to open coloured gates, and steer a mirrored twin, flip crystal pillars, ride streams, hop through portals, dodge chasing shades and aim a sunbeam with mirrors. It looks like a soft, glowing night-time diorama with a frosted-glass interface, and plays like a sokoban-style brain teaser with ten levels, undo and hints.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* VOICE: cozy, hushed night-time storybook — warm fire against a cool forest.
+     IDEA: a floating diorama island lit by a living flame, like a tabletop terrarium.
+     PICTURE: the puzzle board itself — merged soft terrain, tree canopy, real light falloff.
+     COLOUR and TYPE: indigo night, moss green, ember orange accent; Fredoka titles, Nunito UI.
+     LAYOUT: board centred and huge; glass HUD pills float at the edges; cards pop over a dimmed scene. */
+  :root {
+    --ink: #f4f0ff;
+    --dim: #a9a6c2;
+    --ember: #ffb35c;
+    --ember2: #ff7a3c;
+    --glass: rgba(18, 22, 42, 0.58);
+    --glass-strong: rgba(16, 20, 38, 0.78);
+    --edge: rgba(255, 255, 255, 0.09);
+    --title: "Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+  html, body { overscroll-behavior: none; touch-action: manipulation; -webkit-touch-callout: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #070a16; color: var(--ink);
+    font: 16px/1.5 "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas#c { display: block; touch-action: none; position: fixed; inset: 0; }
+  .glass { background: var(--glass); border: 1px solid var(--edge);
+    backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+  svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* HUD */
+  #hud { position: fixed; top: calc(14px + var(--sat)); left: calc(14px + var(--sal)); right: calc(14px + var(--sar)); display: flex; align-items: center; gap: 10px;
+    pointer-events: none; z-index: 5; transition: opacity .3s; }
+  #hud > * { pointer-events: auto; }
+  .lvl { display: flex; align-items: center; gap: 12px; padding: 7px 18px 7px 8px; border-radius: 999px; }
+  .lvl .badge { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 62%, rgba(255, 160, 70, 0.45), rgba(255, 160, 70, 0) 70%); }
+  .lvl .badge svg { width: 26px; height: 26px; animation: flick 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+  .lvl .txt { min-width: 0; }
+  .lvl small { display: block; font-size: 12px; color: var(--dim); font-weight: 700; line-height: 1.2; }
+  .lvl b { display: block; font-family: var(--title); font-weight: 600; font-size: 18px; line-height: 1.2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trail { display: flex; gap: 3px; margin-left: 6px; flex: none; }
+  .trail svg { width: 13px; height: 13px; opacity: .22; filter: grayscale(1); }
+  .trail svg.lit { opacity: 1; filter: none; }
+  .trail svg.here { opacity: .9; filter: grayscale(.2); transform: scale(1.25); }
+  .tools { margin-left: auto; display: flex; gap: 8px; }
+  .icon { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; color: var(--ink);
+    cursor: pointer; transition: transform .15s, background .15s, border-color .15s; padding: 0; font: inherit; }
+  .icon:hover { background: rgba(255, 179, 92, 0.18); border-color: rgba(255, 179, 92, 0.4); transform: translateY(-2px); }
+  .icon:active { transform: translateY(0) scale(.96); }
+  .icon:focus-visible, .btn:focus-visible, .lv:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; }
+  .icon.off { color: var(--dim); }
+
+  #movesPill { position: fixed; bottom: calc(18px + var(--sab)); left: 50%; transform: translateX(-50%); z-index: 5;
+    display: flex; align-items: center; gap: 16px; padding: 8px 22px; border-radius: 999px; white-space: nowrap; transition: opacity .3s; }
+  #movesPill .stat { display: flex; align-items: baseline; gap: 6px; }
+  #movesPill .num { font-family: var(--title); font-size: 24px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+  #movesPill .lab { font-size: 13px; color: var(--dim); font-weight: 700; }
+  #movesPill .sep { width: 1px; height: 22px; background: var(--edge); }
+  #movesPill .best .num { color: var(--ember); font-size: 18px; }
+  #movesPill .coins .num { color: #ffd34d; font-size: 18px; }
+  #movesPill .coins.pop .num { animation: coinPop .6s ease; }
+  @keyframes coinPop { 40% { transform: scale(1.35); color: #fff3b0; } }
+  .coin { width: 18px; height: 18px; flex: none; align-self: center; }
+  .reward { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 16px; border-radius: 999px;
+    background: rgba(255, 211, 77, 0.14); border: 1px solid rgba(255, 211, 77, 0.3); color: #ffe48a; font-weight: 800; font-size: 15px; }
+  .reward small { color: var(--dim); font-weight: 700; font-size: 13px; }
+  .shop { display: grid; gap: 10px; margin-top: 18px; text-align: left; }
+  .offer { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--edge);
+    background: rgba(255, 255, 255, 0.05); color: var(--ink); font: inherit; cursor: pointer; text-align: left; transition: transform .15s, border-color .15s, background .15s; }
+  .offer:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(255, 179, 92, 0.5); background: rgba(255, 179, 92, 0.09); }
+  .offer:disabled { opacity: .5; cursor: not-allowed; }
+  .offer .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: rgba(255, 179, 92, 0.14); color: #ffd08f; }
+  .offer .txt { flex: 1; }
+  .offer b { display: block; font-family: var(--title); font-weight: 600; font-size: 18px; }
+  .offer span { display: block; font-size: 13.5px; color: var(--dim); line-height: 1.4; margin-top: 2px; }
+  .offer .price { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: #ffd34d; font-size: 16px; flex: none; }
+  .offer .brief { display: none; }
+  .clues { display: grid; gap: 8px; margin-top: 16px; text-align: left; }
+  .clues .learn { margin: 0; }
+  .owned { margin: 20px 0 0; font-family: var(--title); font-weight: 600; font-size: 17px; text-align: left; color: #ffd08f; }
+  .clues .learn.new { border-color: rgba(255, 211, 77, 0.7); box-shadow: 0 0 22px rgba(255, 190, 70, 0.25); }
+  .arrows { font-weight: 800; color: #ffe48a; letter-spacing: 2px; white-space: nowrap; }
+  .tag { font-style: normal; font-family: "Nunito", sans-serif; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+    background: rgba(255, 179, 92, 0.2); color: #ffd08f; vertical-align: middle; }
+  #coinStat { cursor: pointer; }
+  .wallet { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-weight: 800; color: #ffe48a; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(84px + var(--sab)); transform: translate(-50%, 10px); z-index: 6;
+    max-width: min(560px, calc(100vw - 28px)); display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 18px; border-radius: 20px; font-size: 15px; line-height: 1.5; opacity: 0;
+    transition: opacity .25s, transform .25s; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast svg { flex: none; color: var(--ember); margin-top: 2px; }
+
+  /* Overlay cards */
+  #overlay { position: fixed; inset: 0; display: none; place-items: center; z-index: 10; padding: 16px;
+    background: radial-gradient(ellipse at center, rgba(8, 10, 24, 0.25), rgba(4, 6, 14, 0.78)); }
+  #overlay.show { display: grid; animation: fade .3s ease; }
+  .card { width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; text-align: center;
+    padding: 30px 30px 26px; border-radius: 30px; background: var(--glass-strong); border: 1px solid var(--edge);
+    backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    animation: pop .45s cubic-bezier(.2, .9, .3, 1.15); }
+  .card.wide { width: min(760px, 100%); }
+  .colA, .colB { display: contents; }
+  .card { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+  .card::-webkit-scrollbar { width: 8px; } .card::-webkit-scrollbar-track { background: transparent; }
+  .card::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 8px; }
+  .emblem { width: 76px; height: 76px; margin: 0 auto 8px; display: block; transform-origin: 50% 90%;
+    filter: drop-shadow(0 0 22px rgba(255, 140, 50, 0.7)); animation: flick 1.4s ease-in-out infinite; }
+  .card h1 { margin: 0; font-family: var(--title); font-weight: 600; font-size: clamp(42px, 9vw, 58px); line-height: 1.02;
+    background: linear-gradient(180deg, #fff4dc 10%, #ffc06a 55%, #ff7a3c); -webkit-background-clip: text; background-clip: text;
+    color: transparent; text-shadow: none; filter: drop-shadow(0 4px 24px rgba(255, 130, 50, 0.35)); text-wrap: balance; }
+  .card h2 { margin: 0; font-family: var(--title); font-weight: 600; font-size: 32px; line-height: 1.1; text-wrap: balance; }
+  .card .sub { color: var(--ember); font-weight: 800; font-size: 14px; margin-bottom: 6px; }
+  .card p { color: #d8d4ea; margin: 12px auto 0; max-width: 40ch; }
+  .card p.muted { color: var(--dim); font-size: 14.5px; }
+  .learn { text-align: left; margin: 18px 0 0; padding: 14px 16px; border-radius: 18px; font-size: 15px; line-height: 1.55;
+    background: linear-gradient(135deg, rgba(255, 179, 92, 0.14), rgba(255, 179, 92, 0.04)); border: 1px solid rgba(255, 179, 92, 0.22); color: #efe7f7; }
+  .learn b { color: #ffd08f; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .btn { height: 50px; padding: 0 26px; border-radius: 999px; border: 1px solid var(--edge); cursor: pointer;
+    font: 800 16px "Nunito", ui-rounded, system-ui, sans-serif; color: var(--ink); background: rgba(255, 255, 255, 0.07);
+    display: inline-flex; align-items: center; gap: 8px; transition: transform .15s, filter .15s, background .15s; }
+  .btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.12); }
+  .btn.primary { border: none; color: #3b1603; background: linear-gradient(180deg, #ffd27a, #ff9142);
+    box-shadow: 0 8px 26px rgba(255, 130, 50, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+  .btn.primary:hover { filter: brightness(1.06); background: linear-gradient(180deg, #ffd27a, #ff9142); }
+  .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin-top: 22px; color: var(--dim); font-size: 13.5px; }
+  .keys span { display: inline-flex; gap: 6px; align-items: center; }
+  kbd { font: 700 12px "Nunito", system-ui, sans-serif; color: var(--ink); background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 7px; padding: 2px 7px; }
+  .result { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+  .result div { padding: 12px 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--edge); min-width: 110px; }
+  .result .num { display: block; font-family: var(--title); font-size: 30px; font-weight: 600; line-height: 1.1; }
+  .result .lab { font-size: 13px; color: var(--dim); font-weight: 700; }
+  .perfect { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 8px 16px; border-radius: 999px;
+    background: rgba(255, 179, 92, 0.16); color: #ffd08f; font-weight: 800; font-size: 14px; }
+
+  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 42vw), 1fr)); gap: 12px; margin-top: 20px; text-align: left; }
+  .lv { position: relative; padding: 10px; border-radius: 20px; border: 1px solid var(--edge); background: rgba(255, 255, 255, 0.04);
+    color: var(--ink); cursor: pointer; font: inherit; text-align: left; transition: transform .15s, border-color .15s, background .15s; }
+  .lv:hover:not(:disabled) { transform: translateY(-3px); border-color: rgba(255, 179, 92, 0.45); background: rgba(255, 179, 92, 0.08); }
+  .lv:disabled { cursor: not-allowed; }
+  .lv canvas { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 13px; background: #0b1020; }
+  .lv:disabled canvas { filter: blur(3px) brightness(.45) saturate(.4); }
+  .lv .meta { padding: 10px 4px 2px; }
+  .lv .n { font-size: 12px; font-weight: 800; color: var(--ember); }
+  .lv .t { display: block; font-family: var(--title); font-weight: 600; font-size: 18px; line-height: 1.2; }
+  .lv .s { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
+  .lv .lock { position: absolute; top: 10px; left: 10px; right: 10px; aspect-ratio: 16 / 10; display: grid; place-items: center; color: #d9d6ee; }
+  .lv .lock svg { width: 30px; height: 30px; }
+  .lv .done { position: absolute; top: 18px; right: 18px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(10, 12, 26, 0.7); box-shadow: 0 0 18px rgba(255, 140, 50, 0.6); }
+  .lv .done svg { width: 18px; height: 18px; }
+
+  #dpad { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--sab)); width: 186px; height: 186px; display: none; z-index: 5; touch-action: none; }
+  #dpad button { position: absolute; width: 62px; height: 62px; border-radius: 50%; padding: 0; color: var(--ink); display: grid; place-items: center; cursor: pointer; touch-action: none; }
+  #dpad button svg { width: 26px; height: 26px; }
+  #dpad button.on { background: rgba(255, 179, 92, 0.35); border-color: rgba(255, 179, 92, 0.6); }
+  #dpad .u { left: 62px; top: 0; } #dpad .d { left: 62px; bottom: 0; }
+  #dpad .l { left: 0; top: 62px; } #dpad .r { right: 0; top: 62px; }
+  #dpad .hub { position: absolute; left: 77px; top: 77px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 179, 92, 0.15); border: 1px solid rgba(255, 179, 92, 0.25); }
+  body.touch #dpad { display: block; }
+  body.touch #movesPill { top: calc(64px + var(--sat)); bottom: auto; padding: 4px 16px; }
+  body.touch #movesPill .num { font-size: 19px; }
+  body.touch #toast { bottom: calc(212px + var(--sab)); }
+  /* phone held sideways: icon column on the left, info + pad on the right, board fills the middle */
+  body.touch.land #hud { top: calc(8px + var(--sat)); bottom: calc(8px + var(--sab)); left: calc(8px + var(--sal)); right: auto; width: 42px;
+    flex-direction: column; justify-content: center; gap: 0; }
+  body.touch.land .tools { margin: 0; flex-direction: column; gap: 6px; }
+  body.touch.land .icon { width: 42px; height: 42px; border-radius: 14px; }
+  body.touch.land .icon.opt { display: grid; }
+  body.touch.land .lvl { position: fixed; top: calc(8px + var(--sat)); right: calc(10px + var(--sar)); width: 196px; padding: 4px 12px 4px 4px; gap: 6px; }
+  body.touch.land .lvl .badge { width: 30px; height: 30px; }
+  body.touch.land .lvl .badge svg { width: 20px; height: 20px; }
+  body.touch.land .lvl small { font-size: 11px; }
+  body.touch.land .lvl b { font-size: 14px; }
+  body.touch.land .trail { display: none; }
+  body.touch.land #movesPill { top: calc(56px + var(--sat)); bottom: auto; left: auto; right: calc(10px + var(--sar)); transform: none; width: 196px;
+    justify-content: center; gap: 10px; padding: 3px 12px; }
+  body.touch.land #movesPill .num { font-size: 17px; }
+  body.touch.land #movesPill .lab { font-size: 11.5px; }
+  body.touch.land #movesPill .sep { height: 16px; }
+  body.touch.land #dpad { left: auto; right: calc(15px + var(--sar)); bottom: calc(8px + var(--sab)); transform: scale(var(--dps, 1)); transform-origin: 100% 100%; }
+  body.touch.land .icon { width: var(--ics, 42px); height: var(--ics, 42px); border-radius: calc(var(--ics, 42px) / 3); }
+  body.touch.land .icon svg.i { width: calc(var(--ics, 42px) * .46); height: calc(var(--ics, 42px) * .46); }
+  body.touch.land .tools { gap: var(--icg, 6px); }
+  #bFull[hidden], #rFull[hidden] { display: none !important; }
+  #roomy { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap;
+    padding: 6px calc(12px + var(--sar)) 6px calc(12px + var(--sal)); background: radial-gradient(circle at 50% 40%, #1a2244, #070a16 75%); text-align: center; }
+  body.short #roomy { display: flex; }
+  #roomy .msg { font-size: 15px; line-height: 1.35; color: #d8d4ea; }
+  #roomy .msg b { color: #ffd08f; font-family: var(--title); font-weight: 600; font-size: 17px; }
+  #roomy .acts { display: flex; gap: 8px; }
+  #roomy .btn { height: 40px; padding: 0 18px; font-size: 15px; }
+  @media (max-height: 130px) { #roomy .btn { height: 34px; } #roomy .msg { font-size: 14px; } }
+  @media (max-height: 320px) { body.touch.land #toast { font-size: 13px; line-height: 1.4; padding: 8px 12px; gap: 8px; border-radius: 14px; } }
+  body.touch.land #toast { bottom: calc(10px + var(--sab)); left: calc(var(--sal) + 58px + (100vw - var(--sal) - var(--sar) - 272px) / 2);
+    max-width: min(460px, calc(100vw - 300px)); }
+
+  body.touch .card { padding: 22px 18px 18px; }
+  body.touch .keys .kb { display: none; }
+  body:not(.touch) .keys .tc { display: none; }
+  body.menu #hud, body.menu #movesPill, body.menu #dpad { opacity: 0; pointer-events: none; }
+
+  @keyframes flick { 0%, 100% { transform: scale(1, 1) rotate(-1deg); } 35% { transform: scale(.96, 1.05) rotate(1.5deg); } 70% { transform: scale(1.03, .97) rotate(-.5deg); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (max-width: 720px) {
+    #hud { top: 10px; left: 10px; right: 10px; gap: 6px; }
+    .lvl { padding: 5px 12px 5px 5px; gap: 8px; }
+    .lvl b { font-size: 15px; }
+    .trail { display: none; }
+    .icon { width: 40px; height: 40px; border-radius: 13px; }
+    .tools { gap: 5px; }
+    .card { padding: 24px 20px 20px; border-radius: 24px; }
+  }
+  @media (max-width: 460px) { .icon.opt { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .emblem, .lvl .badge svg { animation: none; } .card, #overlay.show { animation: none; } }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #overlay { padding: 8px calc(10px + var(--sar)) 8px calc(10px + var(--sal)); }
+    .card { padding: 14px 20px 14px; border-radius: 22px; max-height: calc(100vh - 16px); }
+    .card.split { width: min(780px, 100%); display: flex; align-items: center; gap: 22px; }
+    .card.split .colA, .card.split .colB { display: block; flex: 1 1 0; min-width: 0; }
+    .card.split .colB { flex-grow: 1.25; }
+    .emblem { width: 40px; height: 40px; margin-bottom: 2px; }
+    .card h1 { font-size: 36px; }
+    .card h2 { font-size: 23px; }
+    .card .sub { font-size: 12.5px; margin-bottom: 2px; }
+    .card p { font-size: 14px; line-height: 1.45; margin-top: 6px; }
+    .card p.muted { font-size: 13px; }
+    .card.split .colB > :first-child { margin-top: 0; }
+    .learn { margin-top: 8px; padding: 9px 12px; font-size: 13.5px; line-height: 1.45; border-radius: 14px; }
+    .row { margin-top: 12px; gap: 8px; }
+    .btn { height: 40px; padding: 0 18px; font-size: 15px; }
+    .keys { margin-top: 10px; font-size: 12.5px; gap: 6px 12px; }
+    .result { margin-top: 8px; gap: 8px; }
+    .result div { padding: 6px 12px; min-width: 86px; border-radius: 14px; }
+    .result .num { font-size: 22px; }
+    .result .lab { font-size: 12px; }
+    .perfect, .reward { margin-top: 6px; padding: 5px 12px; font-size: 13px; }
+    .reward small { font-size: 12px; }
+    .wallet { margin-top: 4px; font-size: 14px; }
+    .shop { margin-top: 10px; gap: 8px; }
+    .offer { padding: 8px 12px; gap: 10px; border-radius: 14px; }
+    .offer .ic { width: 34px; height: 34px; border-radius: 11px; }
+    .offer b { font-size: 15px; }
+    .offer span { font-size: 12px; line-height: 1.35; }
+    .offer .price { font-size: 14px; }
+    .offer .long { display: none; } .offer .brief { display: block; }
+    .card:not(.split) .shop { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+    .card:not(.split) .offer { flex-direction: column; text-align: center; gap: 3px; padding: 8px 10px; }
+    .card:not(.split) .offer .ic { width: 30px; height: 30px; }
+    .card.split .colB { max-height: calc(100vh - 44px); overflow: auto; }
+    .card.split .clues .learn { font-size: 12.5px; padding: 8px 10px; }
+    .card.split .colA .row { flex-wrap: nowrap; }
+    .card.split .colA .row .btn { padding: 0 13px; white-space: nowrap; }
+    .card p.muted + .shop, .wallet + .shop { margin-top: 8px; }
+    .clues { margin-top: 0; gap: 6px; }
+    .owned { margin-top: 0; font-size: 15px; }
+    .levels { grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+    .lv { padding: 6px; border-radius: 14px; }
+    .lv canvas, .lv .lock { aspect-ratio: 2 / 1; border-radius: 9px; }
+    .lv .lock { top: 6px; left: 6px; right: 6px; }
+    .lv .meta { padding: 4px 2px 0; }
+    .lv .n { display: none; }
+    .lv .t { font-size: 13px; }
+    .lv .s { display: none; }
+    .card.wide h2 + p.muted { display: none; }
+    .card.wide .row { margin-top: 10px; }
+  }
+  @media (orientation: landscape) and (max-height: 380px) {
+    .btn .xl { display: none; }
+    .card { padding: 10px 16px 10px; }
+    .card h2 { font-size: 20px; }
+    .card h1 { font-size: 30px; }
+    .emblem { width: 32px; height: 32px; }
+    .btn { height: 36px; padding: 0 15px; font-size: 14px; }
+    .row { margin-top: 8px; }
+    .shop { margin-top: 6px; gap: 6px; }
+    .offer { padding: 6px 10px; }
+    .offer .ic { width: 28px; height: 28px; }
+    .offer b { font-size: 14px; }
+    .card p.muted { font-size: 12px; margin-top: 3px; }
+    .wallet { margin-top: 2px; font-size: 13px; }
+    .levels { gap: 6px; margin-top: 6px; }
+    .lv { padding: 5px; }
+    .lv .t { font-size: 12px; }
+    .lv .meta { padding-top: 3px; }
+  }
+  @media (orientation: landscape) and (max-height: 320px) {
+    .lv canvas, .lv .lock { aspect-ratio: 5 / 2; }
+    .card:not(.split) .offer .ic { display: none; }
+    .card:not(.split) .offer .brief { display: none; }
+    .learn { font-size: 12.5px; padding: 7px 10px; }
+    .card.split .colB { max-height: calc(100vh - 40px); }
+    .owned { font-size: 13px; }
+    .card.split .clues .learn { font-size: 12px; line-height: 1.35; padding: 6px 9px; }
+    .card:not(.split) > h2 + .wallet { margin-top: 0; }
+    .card:not(.split) .offer { gap: 1px; padding: 5px 8px; }
+    .card:not(.split) .offer .txt span { line-height: 1.25; }
+    .card p.muted { line-height: 1.3; }
+    .row { margin-top: 6px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="fg" cx="50%" cy="72%" r="62%">
+      <stop offset="0" stop-color="#fff6cf"/><stop offset=".42" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a1f"/>
+    </radialGradient>
+    <symbol id="coinIc" viewBox="0 0 24 24"><defs><radialGradient id="cg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#ffcf3f"/><stop offset="1" stop-color="#d98a12"/></radialGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#cg)" stroke="#a8650c" stroke-width="1.2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#b9730f" stroke-width="1.2" opacity=".7"/><path d="M12 7.6c1.6 1.9 2.4 3.2 2.4 4.6a2.4 2.4 0 0 1-4.8 0c0-1.4.8-2.7 2.4-4.6z" fill="#b9730f" opacity=".8"/></symbol>
+<symbol id="flame" viewBox="0 0 64 64">
+      <path d="M32 3c5 11 17 19 17 35a17 17 0 0 1-34 0c0-9 5-15 8-21 1 6 4 10 7 10-3-9-1-17 2-24z" fill="url(#fg)"/>
+      <path d="M32 31c3 5 8 8 8 15a8 8 0 0 1-16 0c0-5 4-9 8-15z" fill="#fff4cc" opacity=".92"/>
+    </symbol>
+  </defs>
+</svg>
+<canvas id="c"></canvas>
+
+<header id="hud">
+  <div class="lvl glass">
+    <div class="badge"><svg><use href="#flame"/></svg></div>
+    <div class="txt"><small id="lvlNum">Hearth 1 of 5</small><b id="lvlName">—</b></div>
+    <div class="trail" id="trail"></div>
+  </div>
+  <div class="tools">
+    <button class="icon glass" id="bUndo" title="Undo (Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="icon glass" id="bReset" title="Restart (R)" aria-label="Restart"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button class="icon glass" id="bHint" title="Hint shop (H)" aria-label="Hint"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0 1.3.4 2.6 1.5 3.5.7.8 1.2 1.5 1.4 2.5"/></svg></button>
+    <button class="icon glass" id="bMenu" title="Levels (Esc)" aria-label="Levels"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
+    <button class="icon glass" id="bMusic" title="Music (N)" aria-label="Music"><svg class="i" viewBox="0 0 24 24" id="musIcon"></svg></button>
+    <button class="icon glass opt" id="bSound" title="Sound (M)" aria-label="Sound"><svg class="i" viewBox="0 0 24 24" id="sndIcon"></svg></button>
+    <button class="icon glass opt" id="bFull" title="Full screen (F)" aria-label="Full screen" hidden><svg class="i" viewBox="0 0 24 24" id="fullIcon"></svg></button>
+  </div>
+</header>
+<div id="roomy">
+  <div class="msg"><b>Ember needs more room</b> — tap anywhere for full screen, or turn your phone upright.</div>
+  <div class="acts"><button class="btn primary" id="rFull" hidden>Full screen</button><button class="btn" id="rAnyway">Play anyway</button></div>
+</div>
+
+<div id="movesPill" class="glass">
+  <div class="stat"><span class="num" id="moves">0</span><span class="lab">moves</span></div>
+  <div class="sep"></div>
+  <div class="stat best"><span class="num" id="best">–</span><span class="lab">your best</span></div>
+  <div class="sep"></div>
+  <div class="stat coins" id="coinStat" title="Coins — spend them on hints"><svg class="coin" viewBox="0 0 24 24"><use href="#coinIc"/></svg><span class="num" id="coins">0</span></div>
+</div>
+<div id="toast" class="glass"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0 1.3.4 2.6 1.5 3.5.7.8 1.2 1.5 1.4 2.5"/></svg><span id="toastTxt"></span></div>
+<div id="dpad">
+  <button class="u glass" data-d="0" aria-label="Up"><svg class="i" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+  <button class="l glass" data-d="2" aria-label="Left"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <button class="r glass" data-d="3" aria-label="Right"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="hub"></div>
+  <button class="d glass" data-d="1" aria-label="Down"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script>
+/*@@ENGINE*/
+// ---------- Pure puzzle rules (shared with the offline solver) ----------
+// Map legend:
+//  #  tree / rock wall   .  grass            P  Ember (you)       Q  Umbra (mirror twin)
+//  B  rune stone (push)  K  rune stone on ice
+//  G  hearth (goal)      ~  water            _  chasm
+//  %  cracked floor (collapses into a chasm after you step off it)
+//  *  ice (you and stones slide until something stops you)
+//  r y v  pressure plates      R Y V  gates (open while every plate of the same colour is weighed down)
+//  S  lantern switch: anything that lands on it flips the pillars.  A  pillar raised at first   a  pillar sunk at first
+//  1 2  portal pairs: step (or push a stone) in, come out of its twin
+//  n s e w  stream currents: carry you, stones and shades in their direction
+//  M  shade: after each of your moves it drifts one tile toward Ember; end a turn beside one and you are snuffed out
+//  /  \  mirror stones (pushable)   @  sunstone (shoots a beam; level.beam gives its direction)
+//  $  sun crystal   X  light gate (open while the beam reaches the crystal)
+//  =  (runtime) sunken stone, walkable
+const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]]; // up, down, left, right
+const GATE_OF = { R: 'r', Y: 'y', V: 'v' };
+const CURRENT = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] };
+const SOLID = { '#': 1, ' ': 1, '@': 1, '$': 1 };
+const HOLE = { '~': 1, '_': 1 };
+const PORTAL = { '1': 1, '2': 1 };
+const MOVABLE = ['b', 'm1', 'm2'];
+
+function parseLevel(L) {
+  const rows = L.map;
+  const h = rows.length, w = Math.max(...rows.map(r => r.length));
+  const t = [], b = [], a = [null, null], m1 = [], m2 = [], s = [];
+  const plates = { r: [], y: [], v: [] }, portals = { '1': [], '2': [] };
+  let emitter = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let c = rows[y][x] || ' ';
+    const i = y * w + x;
+    if (c === 'P') { a[0] = i; c = '.'; }
+    else if (c === 'Q') { a[1] = i; c = '.'; }
+    else if (c === 'B') { b.push(i); c = '.'; }
+    else if (c === 'K') { b.push(i); c = '*'; }
+    else if (c === '/') { m1.push(i); c = '.'; }
+    else if (c === '\\') { m2.push(i); c = '.'; }
+    else if (c === 'M') { s.push(i); c = '.'; }
+    if (plates[c]) plates[c].push(i);
+    if (portals[c]) portals[c].push(i);
+    if (c === '@') emitter = i;
+    t.push(c);
+  }
+  const av = a[1] == null ? [a[0]] : a;
+  const srt = arr => arr.sort((p, q) => p - q);
+  return {
+    w, h, plates, portals, emitter, beamDir: CURRENT[L.beam || 'e'], twin: a[1] != null,
+    init: { t: t.join(''), b: srt(b), a: av, m1: srt(m1), m2: srt(m2), s: srt(s), ph: 0, ev: [], dead: false },
+  };
+}
+function keyOf(s) { return s.t + '|' + s.b + '|' + s.a + '|' + s.m1 + '|' + s.m2 + '|' + s.s + '|' + s.ph; }
+function nb(L, i, d) {
+  const x = i % L.w + d[0], y = (i / L.w | 0) + d[1];
+  return x < 0 || y < 0 || x >= L.w || y >= L.h ? -1 : y * L.w + x;
+}
+function occupied(st, i) {
+  return st.b.indexOf(i) >= 0 || st.a.indexOf(i) >= 0 || st.m1.indexOf(i) >= 0 || st.m2.indexOf(i) >= 0 || st.s.indexOf(i) >= 0;
+}
+function raised(st, c) { return (c === 'A' && st.ph === 0) || (c === 'a' && st.ph === 1); }
+function gateOpen(L, st, c) { return c === 'X' ? beamTrace(L, st).lit : L.plates[GATE_OF[c]].every(i => occupied(st, i)); }
+// Follows the sunbeam: mirrors turn it, anything solid (stones, wisps, shades, raised pillars) stops it.
+function beamTrace(L, st) {
+  if (L.emitter < 0) return { pts: [], lit: false };
+  let pos = L.emitter, d = L.beamDir;
+  const pts = [pos];
+  for (let k = 0; k < 400; k++) {
+    const n = nb(L, pos, d);
+    if (n < 0) break;
+    const c = st.t[n];
+    if (c === '$') { pts.push(n); return { pts, lit: true }; }
+    if (SOLID[c] || raised(st, c) || st.b.indexOf(n) >= 0 || st.a.indexOf(n) >= 0 || st.s.indexOf(n) >= 0) { pts.push(n); return { pts, lit: false, blocked: true }; }
+    pos = n;
+    if (st.m1.indexOf(n) >= 0) { d = [-d[1], -d[0]]; pts.push(n); }
+    else if (st.m2.indexOf(n) >= 0) { d = [d[1], d[0]]; pts.push(n); }
+  }
+  pts.push(pos);
+  return { pts, lit: false };
+}
+function enterable(L, st, i, kind) {
+  if (i < 0) return false;
+  const c = st.t[i];
+  if (SOLID[c] || raised(st, c)) return false;
+  if (occupied(st, i)) return false;
+  if ((GATE_OF[c] || c === 'X') && !gateOpen(L, st, c)) return false;
+  if (HOLE[c]) return kind === 'blk' ? 'fill' : kind === 'shade' ? 'fall' : false;
+  return true;
+}
+// After entering `pos`, keep going: slide on ice, ride currents, hop through portals.
+function settle(L, st, kind, pos, d, path, jumps) {
+  for (let k = 0; k < 80; k++) {
+    const c = st.t[pos];
+    if (PORTAL[c]) {
+      const pr = L.portals[c], tw = pr[0] === pos ? pr[1] : pr[0];
+      if (tw != null && !occupied(st, tw)) { jumps.push(path.length); path.push(tw); pos = tw; }
+      return { pos };
+    }
+    const nd = c === '*' && kind !== 'shade' ? d : CURRENT[c] || null;
+    if (!nd) return { pos };
+    const n = nb(L, pos, nd), e = enterable(L, st, n, kind);
+    if (!e) return { pos };
+    path.push(n);
+    if (e === 'fill') { st.t[n] = '='; return { pos: n, gone: true }; }
+    if (e === 'fall') return { pos: n, gone: true };
+    pos = n; d = nd;
+  }
+  return { pos };
+}
+function landed(st, pos) { if (st.t[pos] === 'S') { st.ph ^= 1; st.ev.push({ k: 'phase' }); } }
+function pushThing(L, st, list, at, d) {
+  const arr = st[list];
+  arr.splice(arr.indexOf(at), 1); // in transit
+  const n = nb(L, at, d), e = enterable(L, st, n, 'blk');
+  if (!e) return false;
+  const path = [at, n], jumps = [];
+  if (e === 'fill') { st.t[n] = '='; st.ev.push({ k: 'b', kind: list, path, jumps, fill: st.t0[n] }); return true; }
+  const r = settle(L, st, 'blk', n, d, path, jumps);
+  if (r.gone) { st.ev.push({ k: 'b', kind: list, path, jumps, fill: st.t0[r.pos] }); return true; }
+  arr.push(r.pos);
+  st.ev.push({ k: 'b', kind: list, path, jumps });
+  landed(st, r.pos);
+  return true;
+}
+function clone(s) {
+  return { t: s.t.slice(), t0: s.t0, b: s.b.slice(), a: s.a.slice(), m1: s.m1.slice(), m2: s.m2.slice(), s: s.s.slice(), ph: s.ph, ev: s.ev.slice(), dead: s.dead };
+}
+function moveAvatar(L, st0, k, d) {
+  const st = clone(st0);
+  const from = st.a[k], n = nb(L, from, d);
+  if (n < 0) return false;
+  st.a[k] = -1; // in transit
+  if (st.s.indexOf(n) >= 0) return false;
+  for (const list of MOVABLE) if (st[list].indexOf(n) >= 0) { if (!pushThing(L, st, list, n, d)) return false; break; }
+  if (enterable(L, st, n, 'av') !== true) return false;
+  if (st.t[from] === '%') { st.t[from] = '_'; st.ev.push({ k: 'crack', at: from }); }
+  const path = [from, n], jumps = [];
+  const r = settle(L, st, 'av', n, d, path, jumps);
+  st.a[k] = r.pos;
+  st.ev.push({ k: 'a', i: k, path, jumps });
+  landed(st, r.pos);
+  Object.assign(st0, st);
+  return true;
+}
+// Shades drift one tile toward Ember, trying the longer axis first. Water and chasms swallow them.
+function moveShades(L, st) {
+  for (const sp of st.s.slice().sort((p, q) => p - q)) {
+    st.s.splice(st.s.indexOf(sp), 1);
+    const tgt = st.a[0], dxr = tgt % L.w - sp % L.w, dyr = (tgt / L.w | 0) - (sp / L.w | 0);
+    const hx = [Math.sign(dxr), 0], vy = [0, Math.sign(dyr)];
+    const opts = Math.abs(dxr) >= Math.abs(dyr) ? [hx, vy] : [vy, hx];
+    let done = false;
+    for (const d of opts) {
+      if (!d[0] && !d[1]) continue;
+      const n = nb(L, sp, d);
+      if (n === tgt) { st.s.push(n); st.dead = true; st.ev.push({ k: 's', path: [sp, n], jumps: [], caught: true }); done = true; break; }
+      const e = enterable(L, st, n, 'shade');
+      if (!e) continue;
+      const path = [sp, n], jumps = [];
+      if (e === 'fall') { st.ev.push({ k: 's', path, jumps, fall: true }); done = true; break; }
+      const r = settle(L, st, 'shade', n, d, path, jumps);
+      if (r.gone) { st.ev.push({ k: 's', path, jumps, fall: true }); done = true; break; }
+      st.s.push(r.pos); st.ev.push({ k: 's', path, jumps }); landed(st, r.pos); done = true; break;
+    }
+    if (!done) st.s.push(sp);
+  }
+  // a shade that ends the turn right beside Ember snuffs her out
+  const ex = st.a[0] % L.w, ey = st.a[0] / L.w | 0;
+  if (!st.dead && st.s.some(sp => Math.abs(sp % L.w - ex) + Math.abs((sp / L.w | 0) - ey) <= 1)) st.dead = true;
+}
+// One turn: Ember moves in dir; Umbra (if present) moves mirrored left/right; then the shades drift.
+function step(L, s, dir) {
+  if (s.dead) return null;
+  const st = clone(s);
+  st.t = s.t.split(''); st.t0 = s.t; st.ev = [];
+  let moved = false;
+  for (let k = 0; k < st.a.length; k++) {
+    const d = k === 0 ? dir : [-dir[0], dir[1]];
+    if (moveAvatar(L, st, k, d)) moved = true;
+  }
+  if (!moved) return null;
+  if (st.s.length) moveShades(L, st);
+  const srt = arr => arr.sort((p, q) => p - q);
+  return { t: st.t.join(''), b: srt(st.b), a: st.a, m1: srt(st.m1), m2: srt(st.m2), s: srt(st.s), ph: st.ph, ev: st.ev, dead: st.dead };
+}
+function isWin(L, s) { return !s.dead && s.a.every(i => s.t[i] === 'G'); }
+/*@@END*/
+
+/*@@LEVELS*/
+const LEVELS = [
+  {
+    name: "The Mossy Gate",
+    intro: "The first hearth sleeps behind a gate of red iron. Old pressure plates still remember the weight of stone.",
+    learn: "<b>Push</b> rune stones by walking into them — you can push, never pull. A stone dropped into <b>water</b> sinks and becomes a path. A <b>gate</b> stays open only while <b>every</b> plate of its colour is weighed down.",
+    hints: [
+      "You have exactly as many stones as you need. Every one matters.",
+      "One stone must become the bridge; the other two cross over it. A stone pushed flat against a wall can never be pulled back off it.",
+    ],
+    par: 47,
+    map: [
+      "###########",
+      "#.....#...#",
+      "#.B.B.#..r#",
+      "#P....~...#",
+      "#..B..#..r#",
+      "#.....#...#",
+      "########R##",
+      "       #G#",
+      "       ###",
+    ],
+  },
+  {
+    name: "The Crumbling Hall",
+    intro: "The second hearth lies past a hall whose floor is older than the trees. It will not carry you twice.",
+    learn: "<b>Cracked floor</b> holds you once. The moment you step off it, it falls away into a <b>chasm</b>. Stones fill chasms the same way they fill water. (Stones are light enough not to crack it.)",
+    hints: [
+      "The way home is the crack you came in by. Before you spend a stone anywhere, make sure one is left to rebuild it.",
+      "Not every chasm needs filling. Find the one stone that must sit on the plate, and keep its path clear.",
+    ],
+    par: 29,
+    map: [
+      "#############",
+      "#P..#...__..#",
+      "#...%B._.._.#",
+      "#...#..%.r#.#",
+      "##R##.B.._..#",
+      "#.G.#.....B.#",
+      "#############",
+    ],
+  },
+  {
+    name: "The Frozen Pond",
+    intro: "Frost has crept over the third hearth. It waits on a ledge above a pond as smooth as glass.",
+    learn: "<b>Ice</b> is slick: step onto it and you slide until something stops you — a wall, a stone, or solid ground. Pushed stones slide too, and stop the same way.",
+    hints: [
+      "The only way onto the ledge is to slide straight up the hearth's column. So first you must stop somewhere inside that column.",
+      "A stone at rest on the ice is a brake. Sometimes one stone has to become the wall that stops the next.",
+    ],
+    par: 30,
+    map: [
+      "#############",
+      "#######G#####",
+      "#...*#*****##",
+      "#PBB*#****#*#",
+      "#B..********#",
+      "#...**#*#K**#",
+      "#...*******##",
+      "#############",
+    ],
+  },
+  {
+    name: "The Twin Locks",
+    intro: "Two red plates, one red gate, and a room of water and ice. The fourth hearth was built by someone who did not want visitors.",
+    learn: "Everything you have learned, at once. Remember: the gate opens only while <b>both</b> red plates are weighed down — and you cannot stand on two plates.",
+    hints: [
+      "Ice carries a stone until something stops it — a wall, another stone, or plain ground. A plate is plain ground.",
+      "Decide where both stones will finish before you push the first. Water can be your friend: a sunken stone is a new floor to push from.",
+    ],
+    par: 64,
+    map: [
+      "##############",
+      "#P...#~~.Br*~#",
+      "#..B...B.*.#*#",
+      "#....##~...*B#",
+      "###R##r..*~*~#",
+      "#..G.#..#..*.#",
+      "##############",
+    ],
+  },
+  {
+    name: "Ember & Umbra",
+    intro: "In the last hall, Ember meets a reflection of blue fire — Umbra. Two hearths, side by side, must be lit at the very same moment.",
+    learn: "<b>Umbra</b> mirrors you: when you go <b>left</b>, Umbra goes <b>right</b>; up and down stay the same. If one of you is blocked, the other still moves — that is how you fall out of step. Plates on your side open the gates on Umbra's side too.",
+    hints: [
+      "Umbra's yellow gate opens only while the yellow plate on your side is weighed down — and you will be busy elsewhere.",
+      "Walk into a wall on purpose: you stay put while Umbra moves. Use it to line the two of you up with your own gates.",
+    ],
+    par: 33,
+    map: [
+      "###############",
+      "#..~#r#.%....##",
+      "#.y...#B.##~%##",
+      "##P..B#~.~.Q###",
+      "#.#.Br#B.B#...#",
+      "#....##B#..B.##",
+      "##R########Y###",
+      "##G########G###",
+      "###############",
+    ],
+  },
+  {
+    name: "The Lantern Garden",
+    intro: "Beyond the fifth hearth the forest changes. In the old lantern garden, crystal pillars rise and sink at the touch of a switch.",
+    learn: "Teal and rose <b>crystal pillars</b> take turns. Whenever anything <b>lands on a lantern switch</b> — you or a pushed stone — the raised pillars sink and the sunken ones rise. A pillar cannot rise under something standing on it. And the old red gate still wants its plate weighed down.",
+    hints: [
+      "Count how many times you will cross each switch. Every landing flips the whole garden.",
+      "The red plate needs a stone, and stones cannot pass a raised pillar. Plan which pillars must be down for each push.",
+      "A stone can flip a switch for you: push it onto the switch. Pushing it off again does nothing — only landing counts.",
+    ],
+    par: 48,
+    map: [
+      "#############",
+      "#PBBA#.A.A..#",
+      "#..ASS..aABa#",
+      "#...a..S.#..#",
+      "#aAAArA.B.B.#",
+      "#..AAASa.BR##",
+      "##########G##",
+      "#############",
+    ],
+  },
+  {
+    name: "The Rushing Stream",
+    intro: "A cold stream circles an island, and on the island waits a hearth. The water carries everything — you included.",
+    learn: "<b>Currents</b> sweep you, stones and anything else along until something stops them. You can never walk upstream. Step off wherever the stream lets you.",
+    hints: [
+      "The stream only lets you off where something blocks it, or where it ends. Look for every place it can stop you.",
+      "A stone pushed into the stream rides it too — and wherever it comes to rest, it becomes a new place for you to stop.",
+    ],
+    par: 44,
+    map: [
+      "##############",
+      "#~P...~.B~..##",
+      "#...#.~~.#..##",
+      "#ee###e#eeees#",
+      "#~.B..#B.~##s#",
+      "#BBB.#G...B#s#",
+      "#wwwwwww#wwww#",
+      "#..B....B..#.#",
+      "##############",
+    ],
+  },
+  {
+    name: "The Portal Grove",
+    intro: "Three groves, sealed off from each other, stitched together by rings of old light.",
+    learn: "Step into a <b>portal</b> and you come out of its twin. Stones pushed into one come out of the other too. If the twin is blocked, the portal does nothing.",
+    hints: [
+      "The red plate is in the middle grove, but the red gate is in the last one. Something has to stay on the plate when you leave.",
+      "A stone pushed into a portal lands on its twin — and then blocks that twin until something moves it off.",
+    ],
+    par: 39,
+    map: [
+      "################",
+      "#.#..#..%B.#.%.#",
+      "#%P..##.1B~#B2.#",
+      "#..1~#.....###%#",
+      "#.#..#.r2.B##R.#",
+      "#.#..#...#.##G##",
+      "################",
+    ],
+  },
+  {
+    name: "The Shade Hunt",
+    intro: "Something stirs in this clearing. Shades — cold, hungry, and not very clever.",
+    learn: "After every move you make, each <b>shade</b> drifts one step toward you, closing the longer gap first. <b>Never end a turn right next to a shade</b> — it will snuff you out (undo to step back). Shades sink in water and chasms, and they are heavy enough to hold down a plate.",
+    hints: [
+      "Shades walk straight at you and never look down. Lead them across water or a chasm and they are gone for good.",
+      "Walls and stones stop a shade cold. Two red plates, and a shade standing on one counts just like a stone.",
+    ],
+    par: 70,
+    map: [
+      "#############",
+      "#P~B._.B.r#B#",
+      "#r~......#..#",
+      "#...B.M.~...#",
+      "#~#~.~.~._..#",
+      "#.B..#B..M#.#",
+      "#~~..#.#.R###",
+      "#########G###",
+      "#############",
+    ],
+  },
+  {
+    name: "The Sunstone",
+    intro: "The last hearth sleeps behind a gate of gold that only sunlight can open.",
+    learn: "The <b>sunstone</b> throws a beam of light. <b>Mirror stones</b> turn it — push them like any stone. While the beam reaches the <b>sun crystal</b>, the golden gate stays open. Stones, shades and you yourself block the light.",
+    hints: [
+      "Work backwards from the crystal: from which tile, travelling which way, must the beam arrive?",
+      "Two mirrors with the same slant turn the beam into a step. Careful — water swallows a mirror for good.",
+    ],
+    par: 59,
+    beam: "e",
+    map: [
+      "############",
+      "#P~.\\../#..#",
+      "@.../..~...#",
+      "#.\\.~.\\/.#.#",
+      "#..#/~..#..$",
+      "#####X######",
+      "    #G#",
+      "    ###",
+    ],
+  },
+];
+/*@@END*/
+
+{
+// ---------- State ----------
+const $ = id => document.getElementById(id);
+const cv = $('c'); let ctx = cv.getContext('2d');
+const islandCv = document.createElement('canvas'); let islandKey = '';
+const lightCv = document.createElement('canvas'), lctx = lightCv.getContext('2d');
+const bgCv = document.createElement('canvas'), bctx = bgCv.getContext('2d');
+const SAVE_KEY = 'emberhollow.save.v1';
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let save = { unlocked: 0, best: {} };
+try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) {}
+// v2 swapped hearths 2 and 3: carry earlier best scores to their new slots
+if (!save.v) { const b = save.best || {}; [b[1], b[2]] = [b[2], b[1]]; for (const k of [1, 2]) if (b[k] == null) delete b[k]; save.best = b; save.v = 2; }
+// v3 adds coins: a starting purse plus 10 for every hearth already lit
+if (!(save.v >= 3)) { save.coins = (save.coins || 0) + 10 + 10 * Object.keys(save.best || {}).length; save.clues = save.clues || {}; save.perfect = save.perfect || {}; save.v = 3; }
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+let VW = 0, VH = 0, DPR = 1, T = 48, OX = 0, OY = 0;
+let li = 0, L = null, cur = null, hist = [], moves = 0, anim = null, won = false, wonAt = 0, enterAt = 0;
+let guide = null, guideBusy = false, queue = [], bumpAt = null, facing = [1, -1], overlayOpen = false;
+let particles = [], flies = [], rotateTipShown = false, swipeTipShown = false, swipeHintAt = 0;
+function showSwipeHint() { swipeHintAt = performance.now(); }
+// a ghost finger that swipes beside Ember twice
+function drawSwipeHint(now) {
+  const k = (now - swipeHintAt) / 1000;
+  if (!swipeHintAt || k > 3.2 || !L || overlayOpen) return;
+  const a = cur.a[0], ex = OX + (a % L.w + 0.5) * T, ey = OY + ((a / L.w | 0) + 0.5) * T;
+  const ph = (k % 1.6) / 1.6, ease = 1 - Math.pow(1 - Math.min(1, ph / 0.7), 3);
+  const x = ex + T * 0.9 + ease * T * 1.8, y = ey + T * 1.1;
+  const alpha = Math.min(1, k * 3, (3.2 - k) * 3) * (ph < 0.8 ? 1 : (1 - ph) * 5);
+  ctx.save(); ctx.globalAlpha = Math.max(0, alpha) * 0.9;
+  const tr = ctx.createLinearGradient(x - ease * T * 1.8, y, x, y);
+  tr.addColorStop(0, 'rgba(255,240,200,0)'); tr.addColorStop(1, 'rgba(255,240,200,0.55)');
+  ctx.strokeStyle = tr; ctx.lineWidth = T * 0.16; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - ease * T * 1.8, y); ctx.lineTo(x, y); ctx.stroke();
+  ctx.fillStyle = '#fff8e6'; ctx.shadowColor = 'rgba(255,200,120,0.9)'; ctx.shadowBlur = T * 0.4;
+  ctx.beginPath(); ctx.arc(x, y, T * 0.17, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function resize() {
+  if (typeof detectTouch === 'function') detectTouch();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  VW = innerWidth; VH = innerHeight;
+  for (const c of [cv, lightCv, bgCv]) { c.width = VW * DPR; c.height = VH * DPR; }
+  cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+  layout(); paintBackdrop();
+}
+function layout() {
+  if (!L) return;
+  const touch = document.body.classList.contains('touch'), land = touch && VW > VH * 1.15;
+  document.body.classList.toggle('land', land);
+  const cs = getComputedStyle(document.documentElement), inset = k => parseFloat(cs.getPropertyValue(k)) || 0;
+  const sat = inset('--sat'), sab = inset('--sab'), sal = inset('--sal'), sar = inset('--sar');
+  const short = touch && VH < 236 && !roomyOk && !isFull();
+  document.body.classList.toggle('short', short);
+  if (land) {
+    const room = VH - sat - sab;
+    const st = document.body.style, ics = Math.max(28, Math.min(42, Math.floor((room - 16 - 5 * 6) / 7)));
+    st.setProperty('--ics', ics + 'px'); st.setProperty('--icg', (ics < 36 ? 3 : 6) + 'px');
+    st.setProperty('--dps', Math.max(0.5, Math.min(1, (room - 104) / 186)).toFixed(3));
+    // fill the space between the side columns; let the outer ring of trees run under the edges
+    const left = sal + 58, right = sar + 214, top = sat + 4, bottom = sab + 4;
+    const availW = VW - left - right, availH = VH - top - bottom;
+    T = Math.max(14, Math.min(76, Math.floor(Math.min(availW / (L.w - 1), availH / (L.h - 0.55)))));
+    OX = Math.round(left + (availW - T * L.w) / 2);
+    OY = Math.round(top + (availH - T * L.h) / 2 + T * 0.05);
+    return;
+  }
+  const top = sat + (VW < 720 ? 64 : 84) + (touch && !land ? 40 : 0);
+  const bottom = sab + (touch ? (land ? 14 : 210) : 86);
+  const left = sal + (touch ? 8 : 20), right = sar + (land ? 214 : touch ? 8 : 20);
+  const availW = VW - left - right, availH = VH - top - bottom;
+  T = Math.max(14, Math.min(76, Math.floor(Math.min(availW / L.w, availH / (L.h + 0.6)))));
+  OX = Math.round(left + (availW - T * L.w) / 2);
+  OY = Math.round(top + (availH - T * (L.h + 0.45)) / 2 + T * 0.1);
+}
+addEventListener('resize', resize);
+addEventListener('resize', () => { if (typeof sidewaysCheck === 'function') sidewaysCheck(); });
+
+// ---------- Backdrop: night sky, stars, layered forest ----------
+function paintBackdrop() {
+  const c = bctx; c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = c.createLinearGradient(0, 0, 0, VH);
+  g.addColorStop(0, '#0c1230'); g.addColorStop(0.55, '#0b1526'); g.addColorStop(1, '#050812');
+  c.fillStyle = g; c.fillRect(0, 0, VW, VH);
+  const moon = c.createRadialGradient(VW * 0.82, VH * 0.12, 0, VW * 0.82, VH * 0.12, VH * 0.5);
+  moon.addColorStop(0, 'rgba(160,170,255,0.18)'); moon.addColorStop(1, 'rgba(160,170,255,0)');
+  c.fillStyle = moon; c.fillRect(0, 0, VW, VH);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 140; k++) {
+    c.fillStyle = `rgba(230,230,255,${0.2 + rnd() * 0.6})`;
+    c.beginPath(); c.arc(rnd() * VW, rnd() * VH * 0.6, rnd() * 1.3 + 0.2, 0, 7); c.fill();
+  }
+  const layers = [['#101c33', 0.62, 70], ['#0c1628', 0.72, 55], ['#08101e', 0.84, 42]];
+  for (const [col, base, size] of layers) {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, VH);
+    for (let x = -20; x < VW + 40; x += size * (0.5 + rnd() * 0.5)) {
+      const h = size * (1.2 + rnd() * 1.6), y = VH * base + rnd() * 30;
+      c.lineTo(x, y); c.lineTo(x + size * 0.35, y - h); c.lineTo(x + size * 0.7, y);
+    }
+    c.lineTo(VW, VH); c.closePath(); c.fill();
+    const mist = c.createLinearGradient(0, VH * base - 40, 0, VH * base + 80);
+    mist.addColorStop(0, 'rgba(120,140,200,0)'); mist.addColorStop(0.5, 'rgba(120,140,200,0.06)'); mist.addColorStop(1, 'rgba(120,140,200,0)');
+    c.fillStyle = mist; c.fillRect(0, VH * base - 40, VW, 120);
+  }
+}
+
+// ---------- Sound ----------
+let actx = null, muted = false;
+function tone(f, dur, type = 'sine', vol = 0.06, slide = 0) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  } catch (e) {}
+}
+const sfx = {
+  step: () => tone(330 + Math.random() * 40, 0.09, 'sine', 0.035),
+  push: () => tone(120, 0.16, 'triangle', 0.05, -40),
+  slide: () => tone(900, 0.3, 'sine', 0.025, 500),
+  splash: () => { tone(420, 0.35, 'sine', 0.05, -300); tone(1100, 0.18, 'sine', 0.02, -700); },
+  crack: () => tone(90, 0.3, 'triangle', 0.06, -45),
+  gate: () => { tone(660, 0.2, 'sine', 0.04); setTimeout(() => tone(880, 0.25, 'sine', 0.035), 90); },
+  bump: () => tone(110, 0.07, 'sine', 0.04, -30),
+  undo: () => tone(520, 0.1, 'sine', 0.03, -200),
+  phase: () => { tone(392, 0.18, 'sine', 0.045, 200); setTimeout(() => tone(587, 0.22, 'sine', 0.035), 70); },
+  portal: () => { tone(500, 0.35, 'sine', 0.04, 900); tone(250, 0.35, 'triangle', 0.02, 400); },
+  snuff: () => { tone(300, 0.6, 'sawtooth', 0.03, -240); },
+  shade: () => tone(150, 0.25, 'sine', 0.035, -60),
+  beam: () => [880, 1175].forEach((f, i) => setTimeout(() => tone(f, 0.4, 'sine', 0.035), i * 90)),
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.6, 'sine', 0.05), i * 100)),
+};
+const SND_ON = '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>';
+const SND_OFF = '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>';
+// ---------- Background music: minimal, generated live (no audio files) ----------
+// A soft, warm drone that drifts between chords and a rare, gentle bell note.
+const Music = (() => {
+  let on = save.music !== false, playing = false, master = null, verb = null, noise = null, timer = 0, next = 0, n = 0;
+  const STEP = 1.1; // seconds per step — slow and sparse
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const CHORDS = [
+    [[45, 52, 57, 60], [41, 48, 53, 57], [48, 55, 60, 64], [43, 50, 55, 59]], // hearths 1–5: Am, F, C, G
+    [[40, 47, 52, 55], [36, 43, 48, 52], [38, 45, 50, 54], [35, 42, 47, 50]], // hearths 6–10: Em, C, D, Bm
+  ];
+  const BELLS = [[64, 67, 69, 72, 74, 76], [64, 67, 69, 71, 74, 76]]; // pentatonic, mid-register: no clashing notes
+  function ctxOk() {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+    if (actx.state === 'suspended') actx.resume();
+    return true;
+  }
+  function build() {
+    master = actx.createGain(); master.gain.value = 0;
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 0.5;
+    master.connect(lp).connect(actx.destination);
+    verb = actx.createConvolver();
+    const len = actx.sampleRate * 3.2, ir = actx.createBuffer(2, len, actx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < len; i++) { y += ((Math.random() * 2 - 1) - y) * 0.12; d[i] = y * 2.5 * Math.pow(1 - i / len, 2.2); } }
+    verb.buffer = ir;
+    const wet = actx.createGain(); wet.gain.value = 0.45; const wlp = actx.createBiquadFilter(); wlp.type = 'lowpass'; wlp.frequency.value = 900; verb.connect(wlp).connect(wet).connect(master);
+  }
+  function pad(t, notes, dur) {
+    notes.forEach((m, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter();
+      const v = i === 0 ? 0.022 : 0.013; // root a little fuller, upper notes just a breath
+      o.type = 'sine'; o.frequency.value = mtof(m);
+      f.type = 'lowpass'; f.frequency.value = 520;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 5);
+      g.gain.setValueAtTime(v, t + dur - 1.5); g.gain.linearRampToValueAtTime(0.0001, t + dur + 4);
+      o.connect(f).connect(g); g.connect(master); g.connect(verb);
+      o.start(t); o.stop(t + dur + 4.2);
+    });
+  }
+  function bell(t, m, vel) {
+    for (const [mul, amp] of [[1, 1], [2, 0.06]]) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = mtof(m) * mul;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.02 * vel * amp, t + 0.09);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+      o.connect(g); g.connect(master); g.connect(verb);
+      o.start(t); o.stop(t + 4.3);
+    }
+  }
+  let lastBell = 2;
+  function schedule(k, t) {
+    const ch = li >= 5 ? 1 : 0, chord = CHORDS[ch][Math.floor(k / 16) % 4];
+    if (k % 16 === 0) pad(t, chord, 16 * STEP);
+    // a lone note now and then, wandering gently through the scale
+    if (k % 2 === 0 && k % 16 > 1 && Math.random() < 0.18) {
+      const pool = BELLS[ch];
+      lastBell = Math.max(0, Math.min(pool.length - 1, lastBell + (Math.random() < 0.5 ? -1 : 1)));
+      bell(t, pool[lastBell], 0.6 + Math.random() * 0.3);
+    }
+  }
+  function tick() {
+    while (next < actx.currentTime + 0.6) { schedule(n++, next); next += STEP; }
+  }
+  function start() {
+    if (playing || !on || muted || !ctxOk()) return;
+    if (!master) build();
+    playing = true; n = 0; next = actx.currentTime + 0.1;
+    master.gain.cancelScheduledValues(actx.currentTime);
+    master.gain.setValueAtTime(master.gain.value, actx.currentTime);
+    master.gain.linearRampToValueAtTime(0.8, actx.currentTime + 6);
+    tick(); timer = setInterval(tick, 200);
+  }
+  function stop() {
+    if (!playing) return;
+    playing = false; clearInterval(timer);
+    master.gain.cancelScheduledValues(actx.currentTime);
+    master.gain.setValueAtTime(master.gain.value, actx.currentTime);
+    master.gain.linearRampToValueAtTime(0, actx.currentTime + 0.8);
+  }
+  return {
+    get on() { return on; },
+    toggle() { on = !on; save.music = on; persist(); on ? start() : stop(); return on; },
+    sync() { on && !muted ? start() : stop(); },
+    start,
+  };
+})();
+const MUSIC_ON = '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>';
+const MUSIC_OFF = MUSIC_ON + '<path d="M3 3l18 18"/>';
+function updateAudioUi() {
+  $('musIcon').innerHTML = Music.on ? MUSIC_ON : MUSIC_OFF; $('bMusic').classList.toggle('off', !Music.on);
+  $('sndIcon').innerHTML = muted ? SND_OFF : SND_ON; $('bSound').classList.toggle('off', muted);
+  const cm = $('cMusic'), cs = $('cSound');
+  if (cm) cm.textContent = 'Music: ' + (Music.on ? 'on' : 'off');
+  if (cs) cs.textContent = 'Sound: ' + (muted ? 'off' : 'on');
+}
+function toggleMusic() { Music.toggle(); updateAudioUi(); }
+// browsers only allow audio after the player touches the page
+const kickMusic = () => Music.start();
+addEventListener('pointerdown', kickMusic, { passive: true });
+addEventListener('keydown', kickMusic);
+document.addEventListener('visibilitychange', () => { if (!actx) return; document.hidden ? actx.suspend() : actx.resume(); });
+
+
+// ---------- Level flow ----------
+// playtest site hook (play.sinbadstudios.com): reports progress there, does nothing anywhere else
+const report = (level, label) => { try { window.Playtest?.progress(level, label); } catch (e) {} };
+let bootQuiet = false; // the room loaded behind the title screen is not a level start
+function startLevel(i, showCard = true) {
+  li = i; L = parseLevel(LEVELS[i]);
+  if (!bootQuiet) report(i + 1, `hearth ${i + 1} · ${LEVELS[i].name}`);
+  cur = L.init; hist = []; moves = 0; anim = null; won = false; guide = null; queue = [];
+  facing = [1, -1]; particles = []; enterAt = performance.now();
+  layout(); updateHud();
+  if (showCard) introCard(); else closeOverlay();
+  if (!showCard) touchTips();
+}
+// ---------- Full screen ----------
+const FULL_ON = '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>';
+const FULL_OFF = '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>';
+let roomyOk = false;
+const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+async function toggleFull(quiet = false) {
+  try {
+    if (isFull()) await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+    else { const el = document.documentElement; await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen()); }
+  } catch (e) {
+    if (quiet) autoFullOff = true; // the browser said no: stop trying on taps so they move Ember again
+    else toast('Full screen is not available in this browser. Try turning your phone upright.', 4000);
+  }
+}
+// Browsers only allow full screen right after a tap, so: the first tap after turning the phone sideways goes full screen.
+let autoFullOff = false, wasSideways = false;
+const sideways = () => innerWidth > innerHeight * 1.15;
+const wantAutoFull = () => document.body.classList.contains('touch') && sideways() && canFull() && !isFull() && !autoFullOff;
+document.addEventListener('pointerup', e => {
+  if (e.pointerType === 'mouse' || !wantAutoFull()) return;
+  if (e.target.closest('#bFull, #rFull')) return;                  // these buttons toggle it themselves
+  if (e.target.closest('#rAnyway')) { autoFullOff = true; return; } // "Play anyway" means stay as you are
+  if (e.target === cv) e.stopPropagation(); // this tap is for full screen, not a move
+  toggleFull(true);
+}, true);
+function sidewaysCheck() {
+  const sw = sideways();
+  if (!sw) autoFullOff = false;                                     // upright again: ask afresh next time
+  if (sw && !wasSideways && wantAutoFull() && L && !document.body.classList.contains('short'))
+    setTimeout(() => { if (wantAutoFull()) toast('Tap anywhere to go full screen.', 3500); }, 400);
+  wasSideways = sw;
+}
+function updateFullUi() {
+  const ok = canFull();
+  $('bFull').hidden = !ok; $('rFull').hidden = !ok;
+  $('fullIcon').innerHTML = isFull() ? FULL_OFF : FULL_ON;
+}
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => {
+  if (!isFull() && sideways()) autoFullOff = true; // they left full screen on purpose: don't pull them back in
+  updateFullUi(); setTimeout(resize, 120);
+});
+// touch players: tell them about swiping (shown the first few times), then about turning the phone
+function touchTips() {
+  if (!document.body.classList.contains('touch')) return;
+  let wait = 600;
+  if (!swipeTipShown && (save.swipeTips || 0) < 3) {
+    swipeTipShown = true;
+    setTimeout(() => {
+      if (overlayOpen) { swipeTipShown = false; return; } // a card is up (e.g. the title screen): try again next room
+      save.swipeTips = (save.swipeTips || 0) + 1; persist();
+      toast('Tip: you can also swipe anywhere on the board to move Ember — or just tap the side of her you want to go.', 5500); showSwipeHint(); }, wait);
+    wait += 6200;
+  }
+  if (!rotateTipShown && !document.body.classList.contains('land') && T < 30) {
+    rotateTipShown = true; setTimeout(() => { if (!overlayOpen) toast('Tip: turn your phone sideways for a bigger board.', 4500); else rotateTipShown = false; }, wait);
+  }
+}
+const FLAME = '<svg viewBox="0 0 64 64"><use href="#flame"/></svg>';
+function updateHud() {
+  const lv = LEVELS[li];
+  $('lvlNum').textContent = `Hearth ${li + 1} of ${LEVELS.length}`;
+  $('lvlName').textContent = lv.name;
+  $('moves').textContent = moves;
+  $('best').textContent = save.best[li] || '–';
+  $('coins').textContent = save.coins;
+  $('trail').innerHTML = LEVELS.map((_, i) => FLAME.replace('<svg', `<svg class="${save.best[i] ? 'lit' : ''} ${i === li ? 'here' : ''}"`)).join('');
+}
+function gatesOpenMap(s) { const m = {}; for (const g in GATE_OF) m[g] = gateOpen(L, s, g); m.X = beamTrace(L, s).lit; return m; }
+function tryMove(di) {
+  if (overlayOpen || won || !L) return;
+  if (cur.dead) { toast('Ember was snuffed out. Press undo (Z) to step back.', 3000); return; }
+  if (anim) { if (queue.length < 3) queue.push(di); return; }
+  const d = DIRS[di];
+  if (d[0]) { facing[0] = d[0]; facing[1] = -d[0]; }
+  const n = step(L, cur, d);
+  if (!n) { bumpAt = { t: performance.now(), d }; sfx.bump(); return; }
+  const before = gatesOpenMap(cur), after = gatesOpenMap(n);
+  hist.push({ s: cur, m: moves });
+  const now = performance.now();
+  let maxDur = 0, slid = false;
+  for (const e of n.ev) {
+    if (e.k === 'crack') { burst(e.at, '#8a7a66', 16, 1.3); sfx.crack(); continue; }
+    if (e.k === 'phase') { setTimeout(sfx.phase, 80); continue; }
+    const steps = e.path.length - 1;
+    e.delay = e.k === 's' ? 130 : 0;
+    e.dur = 110 + 60 * steps + (e.fill || e.fall ? 160 : 0);
+    e.dir = d;
+    if (steps > 1) slid = true;
+    if (e.jumps.length) setTimeout(sfx.portal, 60);
+    if (e.k === 's') setTimeout(sfx.shade, e.delay);
+    maxDur = Math.max(maxDur, e.delay + e.dur);
+    if (e.k === 'b') sfx.push();
+  }
+  if (slid) sfx.slide(); else sfx.step();
+  for (const g in before) if (before[g] !== after[g]) setTimeout(g === 'X' ? sfx.beam : sfx.gate, 90);
+  if (n.dead) report(li + 1, 'snuffed out by a shade');
+  if (n.dead) setTimeout(() => { sfx.snuff(); burst(cur.a[0], '#6b6b7a', 30, 1.5); toast('A shade caught Ember! Press undo (Z) to step back.', 5000); }, maxDur);
+  anim = { t0: now, dur: maxDur, ev: n.ev, prevT: cur.t };
+  { const gi = guideAt(); if (gi >= 0 && keyOf(n) !== guide.keys[gi + 1]) toast('You stepped off the guiding light. Undo (Z) to bring the arrows back.', 3500); }
+  cur = n; moves++;
+  updateHud();
+  if (isWin(L, cur)) { won = true; wonAt = now + maxDur; }
+}
+function undo() {
+  if (overlayOpen || !hist.length) return;
+  const h = hist.pop();
+  cur = h.s; moves = h.m; anim = null; won = false; queue = [];
+  sfx.undo(); updateHud();
+}
+function restart() {
+  if (overlayOpen || !L || (moves === 0 && cur === L.init)) return;
+  hist.push({ s: cur, m: moves });
+  cur = L.init; moves = 0; anim = null; won = false; queue = []; enterAt = performance.now() - 250;
+  sfx.undo(); updateHud(); toast('Room reset. Press undo to take it back.');
+}
+// ---------- Coins & the hint shop ----------
+const COIN = '<svg class="coin" viewBox="0 0 24 24"><use href="#coinIc"/></svg>';
+const CLUE_COST = 5, GUIDE_COST = 15, GUIDE_LEN = 5;
+function addCoins(n) {
+  save.coins = Math.max(0, save.coins + n); persist(); updateHud();
+  const c = $('coinStat'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+}
+const ARROW = ['↑', '↓', '←', '→'];
+function hint(fresh = false) {
+  if (overlayOpen || !L || won) return;
+  analyse(li); // start mapping the room in the background so a guiding light is instant
+  const hs = LEVELS[li].hints, got = save.clues[li] || 0, more = got < hs.length;
+  const read = hs.slice(0, got).map((h, k) => `<div class="learn${fresh && k === got - 1 ? ' new' : ''}"><b>Clue ${k + 1}.</b> ${h}</div>`).join('');
+  const gi = guideAt(), done = guide && keyOf(cur) === guide.keys[guide.keys.length - 1];
+  const owned = !guide ? '' : `<div class="learn"><b>Guiding light.</b> ${gi >= 0
+      ? `${guide.steps.length - gi} glowing move${guide.steps.length - gi > 1 ? 's' : ''} left on the board: <span class="arrows">${guide.steps.slice(gi).map(g => ARROW[g.d]).join(' ')}</span>`
+      : done ? `You followed all ${guide.steps.length} moves: <span class="arrows">${guide.steps.map(g => ARROW[g.d]).join(' ')}</span>. Buy another for the next stretch.`
+      : `You stepped off its path. Undo back onto it and the arrows return. The full path was: <span class="arrows">${guide.steps.map(g => ARROW[g.d]).join(' ')}</span>`}</div>`;
+  const offer = (id, icon, title, desc, cost, ok, brief = desc) => `<button class="offer" id="${id}" ${ok ? '' : 'disabled'}>
+      <div class="ic">${icon}</div><div class="txt"><b>${title}</b><span class="long">${desc}</span><span class="brief">${brief}</span></div>
+      <div class="price">${cost ? COIN + cost : 'Free'}</div></button>`;
+  openOverlay(`<h2>Ask the hearth spirits</h2>
+    <div class="wallet">${COIN} ${save.coins} coins</div>
+    <div class="shop">
+      ${offer('oClue', '<svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>', more ? `Whisper a clue (${got + 1} of ${hs.length})` : 'All clues heard',
+        more ? 'A written nudge about what this room wants from you.' : 'You have every clue for this hearth — they are below.', more ? CLUE_COST : 0, more && save.coins >= CLUE_COST,
+        more ? 'A written nudge for this room.' : 'Your clues are listed here.')}
+      ${offer('oGuide', '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h10"/><path d="m11 6 6 6-6 6"/><circle cx="20" cy="12" r="1.5"/></svg>', 'Guiding light',
+        `Lights up your next ${GUIDE_LEN} best moves right on the board and tells you how far the hearth really is. Stuck in a dead end? It walks you back to the last spot you can still win from first.`, GUIDE_COST, save.coins >= GUIDE_COST && !guideBusy,
+        `Shows your next ${GUIDE_LEN} best moves and rescues you from dead ends.`)}
+    </div>
+    ${save.coins < GUIDE_COST ? '<p class="muted">Need more coins? Light new hearths, beat your best, find the optimal path — or top up below.</p>' : ''}
+    <div class="row"><button class="btn" id="cCoins">${COIN} Get more coins</button><button class="btn primary" id="cBack">Back<span class="xl"> to the puzzle</span></button></div>
+    ${read || owned ? `<!--split--><h3 class="owned">Your hints for this hearth</h3><div class="clues">${read}${owned}</div>` : ''}`);
+  $('cBack').onclick = closeOverlay;
+  $('cCoins').onclick = () => coinShop(hint);
+  $('oClue').onclick = () => { if (!more || save.coins < CLUE_COST) return; save.clues[li] = got + 1; addCoins(-CLUE_COST); sfx.gate(); overlayOpen = false; hint(true); };
+  $('oGuide').onclick = () => { closeOverlay(); buyGuide(); };
+}
+// ---------- Coin store ----------
+// TEST MODE: packs are granted for free. To sell coins for real money, connect a payment provider
+// (e.g. a hosted checkout) inside purchaseCoins() and only call grant() once the provider confirms payment.
+const STORE_TEST_MODE = true;
+const COIN_PACKS = [
+  { id: 'pouch', coins: 25, name: 'Pouch of coins', price: '' },
+  { id: 'satchel', coins: 60, name: 'Satchel of coins', price: '', tag: 'Popular' },
+  { id: 'chest', coins: 150, name: 'Chest of coins', price: '', tag: 'Best value' },
+];
+function purchaseCoins(pack, grant) {
+  if (STORE_TEST_MODE) { grant(); return; }
+  // real payments go here
+}
+function coinShop(back) {
+  const wasOpen = overlayOpen;
+  const packs = COIN_PACKS.map(p => `<button class="offer" data-pack="${p.id}">
+      <div class="ic">${COIN.replace('class="coin"', 'class="coin" style="width:28px;height:28px"')}</div>
+      <div class="txt"><b>${p.name}${p.tag ? ` <em class="tag">${p.tag}</em>` : ''}</b><span>+${p.coins} coins · enough for ${Math.floor(p.coins / GUIDE_COST)} guiding light${p.coins >= GUIDE_COST * 2 ? 's' : ''}</span></div>
+      <div class="price">${STORE_TEST_MODE ? 'Free (test)' : p.price}</div></button>`).join('');
+  overlayOpen = false;
+  openOverlay(`<h2>Coin store</h2><div class="wallet">${COIN} <span id="walletN">${save.coins}</span> coins</div>
+    ${STORE_TEST_MODE ? '<p class="muted">Test mode — no real payment is taken. Coins are added straight away.</p>' : ''}
+    <div class="shop">${packs}</div>
+    <div class="row"><button class="btn primary" id="cBack">${back ? 'Back to hints' : 'Back to the puzzle'}</button></div>`);
+  document.querySelectorAll('[data-pack]').forEach(b => b.onclick = () => {
+    const p = COIN_PACKS.find(x => x.id === b.dataset.pack);
+    purchaseCoins(p, () => { addCoins(p.coins); $('walletN').textContent = save.coins; sfx.win(); toast(`+${p.coins} coins added to your purse.`); });
+  });
+  $('cBack').onclick = () => { if (back) { overlayOpen = false; back(); } else closeOverlay(); };
+}
+// Map the whole room once: every reachable state, and how many moves each is from a lit hearth.
+const solveCache = {}, solving = {};
+function analyse(i) {
+  if (solveCache[i]) return Promise.resolve(solveCache[i]);
+  return solving[i] || (solving[i] = mapRoom(i).finally(() => { delete solving[i]; }));
+}
+async function mapRoom(i) {
+  const Lv = parseLevel(LEVELS[i]), idx = new Map([[keyOf(Lv.init), 0]]), q = [Lv.init], win = [isWin(Lv, Lv.init)], from = [], to = [];
+  let head = 0, t0 = performance.now();
+  while (head < q.length) {
+    const st = q[head], si = head; q[head++] = null;
+    if (!win[si]) for (const d of DIRS) {
+      const n = step(Lv, st, d); if (!n || n.dead) continue;
+      const k = keyOf(n); let j = idx.get(k);
+      if (j === undefined) { j = q.length; idx.set(k, j); q.push(n); win.push(isWin(Lv, n)); }
+      from.push(si); to.push(j);
+    }
+    if (q.length > 900000) return null;
+    if (performance.now() - t0 > 40) { await new Promise(r => setTimeout(r)); t0 = performance.now(); }
+  }
+  const N = q.length, start = new Int32Array(N + 1), rev = new Int32Array(to.length), dist = new Int32Array(N).fill(-1);
+  for (const j of to) start[j + 1]++;
+  for (let k = 0; k < N; k++) start[k + 1] += start[k];
+  const fill = start.slice(0, N);
+  for (let e = 0; e < to.length; e++) rev[fill[to[e]]++] = from[e];
+  const bq = [];
+  for (let k = 0; k < N; k++) if (win[k]) { dist[k] = 0; bq.push(k); }
+  for (let h = 0; h < bq.length; h++) { const v = bq[h]; for (let e = start[v]; e < start[v + 1]; e++) { const u = rev[e]; if (dist[u] < 0) { dist[u] = dist[v] + 1; bq.push(u); } } }
+  return (solveCache[i] = { idx, dist });
+}
+async function buyGuide() {
+  if (guideBusy || won || save.coins < GUIDE_COST) return;
+  const lvl = li; guideBusy = true;
+  if (!solveCache[lvl]) toast('The spirits are studying the room…', 20000);
+  const c = await analyse(lvl);
+  guideBusy = false;
+  if (lvl !== li || won) return;
+  if (!c) { toast('The spirits fell silent this time. No coins were taken.', 4000); return; }
+  const far = st => { if (st.dead) return -1; const j = c.idx.get(keyOf(st)); return j === undefined ? -1 : c.dist[j]; };
+  let back = 0;
+  if (far(cur) < 0) {
+    let k = hist.length - 1; while (k >= 0 && far(hist[k].s) < 0) k--;
+    if (k < 0) { cur = L.init; moves = 0; hist = []; back = -1; }
+    else { back = hist.length - k; cur = hist[k].s; moves = hist[k].m; hist.length = k; }
+    anim = null; queue = [];
+  }
+  const steps = []; let st = cur;
+  while (steps.length < GUIDE_LEN) {
+    const d0 = far(st); if (d0 <= 0) break;
+    let picked = null;
+    for (let di = 0; di < 4 && !picked; di++) { const n = step(L, st, DIRS[di]); if (n && !n.dead && far(n) === d0 - 1) picked = { di, n }; }
+    if (!picked) break;
+    steps.push({ at: st.a[0], d: picked.di, key: keyOf(picked.n) }); st = picked.n;
+  }
+  guide = { keys: [keyOf(cur), ...steps.map(x => x.key)], steps }; addCoins(-GUIDE_COST); sfx.beam(); updateHud();
+  const left = far(cur);
+  toast((back > 0 ? `That path was a dead end — the spirits stepped you back ${back} move${back > 1 ? 's' : ''}. ` : back < 0 ? 'That path was a dead end — the room has been reset. ' : '')
+    + `Follow the glowing arrows. The hearth is ${left} move${left === 1 ? '' : 's'} away from here.`, 6500);
+}
+// where along the bought path Ember stands now (-1 = off it, or path finished)
+function guideAt() { if (!guide || !cur) return -1; const i = guide.keys.indexOf(keyOf(cur)); return i < guide.steps.length ? i : -1; }
+function drawGuide(time) {
+  const gi = guideAt(); if (gi < 0 || !L) return;
+  const steps = guide.steps.slice(gi), a = cur.a[0];
+  const ex = OX + (a % L.w + 0.5) * T, ey = OY + ((a / L.w | 0) + 0.5) * T;
+  const chevron = (x, y, d, size, fill, stroke) => {
+    const [dx, dy] = DIRS[d];
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(dy, dx));
+    ctx.beginPath(); ctx.moveTo(size * 0.5, 0); ctx.lineTo(-size * 0.25, -size * 0.5); ctx.lineTo(-size * 0.06, 0); ctx.lineTo(-size * 0.25, size * 0.5); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    if (stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.2, size * 0.07); ctx.strokeStyle = stroke; ctx.stroke(); }
+    ctx.restore();
+  };
+  ctx.save();
+  // 1) one big glowing arrow beside Ember for the very next move
+  const [dx, dy] = DIRS[steps[0].d], pulse = 0.5 + 0.5 * Math.sin(time * 5);
+  const big = Math.max(T * 0.5, 24); // stays easy to see when tiles are small (upright phones)
+  const nudge = Math.max(T * 0.62, T * 0.45 + big * 0.5) + T * 0.06 * pulse;
+  ctx.shadowColor = '#ffbf4a'; ctx.shadowBlur = Math.max(T * 0.5, 14);
+  chevron(ex + dx * nudge, ey + dy * nudge, steps[0].d, big, '#fff3c4', 'rgba(70,35,5,0.85)');
+  ctx.shadowBlur = 0;
+  // 2) a strip of the remaining moves, in order, floating by Ember (never on the board tiles' arrows)
+  const n = steps.length, bs = Math.max(21, Math.min(30, T * 0.5)), gap = bs * 0.2, pad = bs * 0.22;
+  const w = n * bs + (n - 1) * gap + pad * 2, h = bs + pad * 2;
+  let below = steps[0].d === 0; // next move is up: keep the strip out of its way
+  const clear = Math.max(T * 0.62, T * 0.45 + 4);
+  let sy = below ? ey + clear : ey - clear - h;
+  if (!below && sy < OY + 2) { below = true; sy = ey + clear; }
+  if (below && steps[0].d === 1) sy = ey + nudge + big * 0.6; // next move is down too: drop under the big arrow
+  if (below && steps[0].d === 0) sy = Math.max(sy, ey + T * 0.45 + 4);
+  const sx = Math.max(OX + 4, Math.min(OX + L.w * T - w - 4, ex - w / 2));
+  ctx.fillStyle = 'rgba(24,16,8,0.86)'; ctx.strokeStyle = 'rgba(255,207,106,0.45)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(sx, sy, w, h, h / 2.2); ctx.fill(); ctx.stroke();
+  steps.forEach((g, k) => {
+    const bx = sx + pad + k * (bs + gap), by = sy + pad;
+    if (k === 0) { ctx.fillStyle = '#ffcf6a'; ctx.beginPath(); ctx.roundRect(bx - 1, by - 1, bs + 2, bs + 2, bs * 0.3); ctx.fill(); }
+    ctx.globalAlpha = k === 0 ? 1 : Math.max(0.45, 0.95 - k * 0.12);
+    chevron(bx + bs / 2, by + bs / 2, g.d, bs * 0.62, k === 0 ? '#3b1603' : '#ffe9b0');
+    ctx.globalAlpha = 1;
+  });
+  ctx.restore();
+}
+let toastTimer = 0;
+function toast(msg, ms = 2800) {
+  $('toastTxt').textContent = msg; $('toast').classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms);
+}
+
+// ---------- Cards ----------
+const EMBLEM = '<svg class="emblem" viewBox="0 0 64 64"><use href="#flame"/></svg>';
+function openOverlay(html, wide = false, menu = false) {
+  const c = $('card'), cut = html.indexOf('<!--split-->');
+  if (cut >= 0) html = `<div class="colA">${html.slice(0, cut)}</div><div class="colB">${html.slice(cut + 12)}</div>`;
+  c.className = 'card' + (wide ? ' wide' : '') + (cut >= 0 ? ' split' : ''); c.innerHTML = html;
+  c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+  $('overlay').classList.add('show'); overlayOpen = true;
+  document.body.classList.toggle('menu', menu);
+}
+function closeOverlay() { $('overlay').classList.remove('show'); overlayOpen = false; document.body.classList.remove('menu'); }
+function titleCard() {
+  const cont = save.unlocked > 0;
+  openOverlay(`${EMBLEM}<h1>Ember Hollow</h1>
+    <p>The hearths of the Hollow have gone cold. You are <b style="color:var(--ember)">Ember</b>, the last small flame,
+    and every room between you and the next hearth is a riddle.</p><!--split-->
+    <p class="muted">Every move counts. There is always a way. Light hearths to earn coins, and trade them for hints when you are stuck.</p>
+    <div class="row">
+      <button class="btn primary" id="cPlay">${cont ? 'Continue' : 'Begin the journey'}</button>
+      <button class="btn" id="cLevels">Choose a hearth</button>
+    </div>
+    <div class="keys"><span class="kb"><kbd>←↑↓→</kbd> or <kbd>WASD</kbd> move</span><span class="kb"><kbd>Z</kbd> undo</span><span class="kb"><kbd>R</kbd> restart</span><span class="kb"><kbd>H</kbd> hint</span><span class="kb"><kbd>N</kbd> music</span>
+    <span class="tc">Swipe, tap beside Ember, or hold the arrows to move</span></div>`, false, true);
+  $('cPlay').onclick = () => startLevel(Math.min(save.unlocked, LEVELS.length - 1));
+  $('cLevels').onclick = levelCard;
+}
+function levelCard() {
+  const btns = LEVELS.map((lv, i) => {
+    const locked = i > save.unlocked, b = save.best[i];
+    return `<button class="lv" data-l="${i}" ${locked ? 'disabled' : ''}>
+      <canvas data-thumb="${i}"></canvas>
+      ${locked ? '<div class="lock"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' : ''}
+      ${b ? `<div class="done">${FLAME}</div>` : ''}
+      <div class="meta"><span class="n">Hearth ${i + 1}</span><span class="t">${locked ? 'Still in shadow' : lv.name}</span>
+      <span class="s">${b ? `Best ${b} · optimal ${lv.par}` : locked ? 'Rekindle the one before' : 'Not yet lit'}</span></div></button>`;
+  }).join('');
+  openOverlay(`<h2>The hearths</h2><p class="muted" style="max-width:none">Lit hearths stay lit. Replay one to chase the optimal move count.</p>
+    <div class="levels">${btns}</div>
+    <div class="row"><button class="btn" id="cMusic">Music</button><button class="btn" id="cSound">Sound</button><button class="btn" id="cBack">${L && !document.body.classList.contains('menu') ? 'Back to the puzzle' : 'Back'}</button></div>`, true, !L || document.body.classList.contains('menu'));
+  document.querySelectorAll('.lv').forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+  document.querySelectorAll('canvas[data-thumb]').forEach(c => drawThumb(c, +c.dataset.thumb));
+  $('cMusic').onclick = toggleMusic; $('cSound').onclick = toggleSound; updateAudioUi();
+  const wasMenu = document.body.classList.contains('menu');
+  $('cBack').onclick = () => wasMenu ? titleCard() : closeOverlay();
+}
+function introCard() {
+  const lv = LEVELS[li];
+  openOverlay(`${EMBLEM}<div class="sub">Hearth ${li + 1} of ${LEVELS.length}</div><h2>${lv.name}</h2>
+    <p>${lv.intro}</p><!--split-->${lv.learn ? `<div class="learn">${lv.learn}</div>` : ''}
+    <div class="row"><button class="btn primary" id="cGo">Enter the room</button></div>`);
+  $('cGo').onclick = () => { closeOverlay(); touchTips(); };
+}
+function winCard() {
+  const lv = LEVELS[li], prev = save.best[li];
+  const perfectNow = moves <= lv.par, pay = [];
+  if (!prev) pay.push([10, 'hearth lit']); else if (moves < prev) pay.push([5, 'new best']);
+  if (perfectNow && !save.perfect[li]) { pay.push([15, 'optimal path']); save.perfect[li] = true; }
+  const earned = pay.reduce((a, p) => a + p[0], 0);
+  if (earned) save.coins += earned;
+  if (!prev || moves < prev) save.best[li] = moves;
+  save.unlocked = Math.max(save.unlocked, Math.min(li + 1, LEVELS.length - 1));
+  persist(); updateHud();
+  const last = li === LEVELS.length - 1, perfect = perfectNow;
+  report(li + 1, last ? 'won' : `hearth ${li + 1} lit · ${moves} moves, optimal ${lv.par}`);
+  if (earned) setTimeout(() => { const c = $('coinStat'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); sfx.gate(); }, 350);
+  openOverlay(`${EMBLEM}<div class="sub">Hearth ${li + 1} rekindled</div><h2>${last ? 'The Hollow is warm again' : 'The flame catches'}</h2>
+    <div class="result"><div><span class="num">${moves}</span><span class="lab">your moves</span></div>
+    <div><span class="num" style="color:var(--ember)">${lv.par}</span><span class="lab">optimal</span></div></div><!--split-->
+    ${perfect ? `<div class="perfect">${FLAME.replace('<svg', '<svg width="16" height="16"')} Optimal — not a single ember wasted</div>`
+      : `<p class="muted">${prev && prev < moves ? `Your best is ${prev}. ` : ''}A shorter path exists. Can you find it?</p>`}
+    <div>${earned ? `<div class="reward">${COIN} +${earned} coins <small>${pay.map(p => p[1] + ' +' + p[0]).join(' · ')}</small></div>`
+      : `<p class="muted">No coins this time — beat your best${save.perfect[li] ? '' : ' or find the optimal path'} to earn more.</p>`}</div>
+    ${last ? '<p>Every hearth burns. More of the Hollow waits beyond the trees.</p>' : ''}
+    <div class="row"><button class="btn" id="cRetry">Replay</button>
+      ${last ? '<button class="btn primary" id="cLevels">All hearths</button>' : '<button class="btn primary" id="cNext">Next hearth</button>'}</div>`);
+  $('cRetry').onclick = () => startLevel(li, false);
+  if (last) $('cLevels').onclick = levelCard; else $('cNext').onclick = () => startLevel(li + 1);
+}
+const THUMB = { '#': '#1e3a2b', '.': '#4d7a52', '~': '#1f6884', '_': '#07080c', '*': '#c4ecf7', '%': '#8f8676', G: '#ffb35c',
+  r: '#ff7a5c', y: '#ffd65c', v: '#c39bff', R: '#b8402c', Y: '#b8922c', V: '#7a4fc4', S: '#efe6c8', A: '#3fbfa8', a: '#d97793',
+  '1': '#6fe7ff', '2': '#ff7ad9', n: '#3a9db5', s: '#3a9db5', e: '#3a9db5', w: '#3a9db5', '@': '#ffe08a', '$': '#ffd34d', X: '#d9a530' };
+function drawThumb(c, i) {
+  const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  c.width = r.width * d; c.height = r.height * d;
+  const g = c.getContext('2d'), lv = parseLevel(LEVELS[i]);
+  const s = Math.floor(Math.min(c.width * 0.9 / lv.w, c.height * 0.88 / lv.h));
+  const ox = (c.width - s * lv.w) / 2, oy = (c.height - s * lv.h) / 2;
+  const bg = g.createRadialGradient(c.width / 2, c.height / 2, 0, c.width / 2, c.height / 2, c.width * 0.7);
+  bg.addColorStop(0, '#16213d'); bg.addColorStop(1, '#090d1a'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height);
+  for (let k = 0; k < lv.init.t.length; k++) {
+    const ch = lv.init.t[k]; if (ch === ' ') continue;
+    const x = ox + (k % lv.w) * s, y = oy + (k / lv.w | 0) * s;
+    g.fillStyle = THUMB[ch] || THUMB['.']; g.fillRect(x, y, s + 0.5, s + 0.5);
+    if (ch === 'G') { g.fillStyle = '#ffe2a8'; g.beginPath(); g.arc(x + s / 2, y + s / 2, s * 0.25, 0, 7); g.fill(); }
+  }
+  for (const m of lv.init.m1.concat(lv.init.m2)) { g.fillStyle = '#e6eef7'; g.fillRect(ox + (m % lv.w) * s + s * 0.15, oy + (m / lv.w | 0) * s + s * 0.15, s * 0.7, s * 0.7); }
+  for (const m of lv.init.s) { g.fillStyle = '#5b4596'; g.beginPath(); g.arc(ox + (m % lv.w + 0.5) * s, oy + ((m / lv.w | 0) + 0.5) * s, s * 0.38, 0, 7); g.fill(); }
+  for (const b of lv.init.b) { g.fillStyle = '#d2b68c'; g.fillRect(ox + (b % lv.w) * s + s * 0.15, oy + (b / lv.w | 0) * s + s * 0.15, s * 0.7, s * 0.7); }
+  lv.init.a.forEach((a, k) => { g.fillStyle = k ? '#8fb4ff' : '#ffcf70'; g.beginPath(); g.arc(ox + (a % lv.w + 0.5) * s, oy + ((a / lv.w | 0) + 0.5) * s, s * 0.36, 0, 7); g.fill(); });
+}
+
+// ---------- Input ----------
+const KEYS = { ArrowUp: 0, KeyW: 0, ArrowDown: 1, KeyS: 1, ArrowLeft: 2, KeyA: 2, ArrowRight: 3, KeyD: 3 };
+addEventListener('keydown', e => {
+  if (overlayOpen) {
+    if (e.code === 'Enter' || e.code === 'Space') { const p = document.querySelector('#card .btn.primary'); if (p) { p.click(); e.preventDefault(); } }
+    else if (e.code === 'Escape' && L && !document.body.classList.contains('menu')) closeOverlay();
+    return;
+  }
+  if (e.code in KEYS) { tryMove(KEYS[e.code]); e.preventDefault(); }
+  else if (e.code === 'KeyZ' || e.code === 'KeyU' || e.code === 'Backspace') { undo(); e.preventDefault(); }
+  else if (e.code === 'KeyR') restart();
+  else if (e.code === 'KeyH') hint();
+  else if (e.code === 'KeyM') toggleSound();
+  else if (e.code === 'KeyN') toggleMusic();
+  else if (e.code === 'KeyF' && canFull()) toggleFull();
+  else if (e.code === 'Escape') levelCard();
+});
+$('bFull').onclick = toggleFull; $('rFull').onclick = toggleFull;
+$('rAnyway').onclick = () => { roomyOk = true; layout(); };
+updateFullUi();
+$('coinStat').onclick = () => { if (!overlayOpen && L) coinShop(); };
+$('bUndo').onclick = undo; $('bReset').onclick = restart; $('bHint').onclick = hint; $('bMenu').onclick = levelCard;
+function toggleSound() { muted = !muted; Music.sync(); updateAudioUi(); }
+$('sndIcon').innerHTML = SND_ON;
+$('bSound').onclick = toggleSound;
+$('bMusic').onclick = toggleMusic;
+updateAudioUi();
+// on-screen pad: tap to step, hold to keep walking
+let holdTimer = 0;
+const stopHold = b => { clearTimeout(holdTimer); if (b) b.classList.remove('on'); };
+document.querySelectorAll('#dpad button').forEach(b => {
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); stopHold();
+    try { b.setPointerCapture(e.pointerId); } catch (er) {}
+    b.classList.add('on');
+    const go = () => tryMove(+b.dataset.d);
+    go();
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (er) {}
+    holdTimer = setTimeout(function again() { go(); holdTimer = setTimeout(again, 165); }, 360);
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => stopHold(b));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+});
+function becomeTouch() { if (!document.body.classList.contains('touch')) { document.body.classList.add('touch'); layout(); } }
+addEventListener('touchstart', becomeTouch, { passive: true, once: true });
+// swipe anywhere on the board, or tap on the side of Ember you want to go
+let sw = null;
+cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') becomeTouch(); sw = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointerup', e => {
+  if (!sw || !L) return;
+  let dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) {
+    const a = cur.a[0];
+    dx = e.clientX - (OX + (a % L.w + 0.5) * T); dy = e.clientY - (OY + ((a / L.w | 0) + 0.5) * T);
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < T * 0.45) return;
+  }
+  tryMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 1 : 0));
+});
+cv.addEventListener('pointercancel', () => { sw = null; });
+function detectTouch() { if (matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && matchMedia('(hover: none)').matches)) document.body.classList.add('touch'); }
+matchMedia('(pointer: coarse)').addEventListener?.('change', () => { detectTouch(); layout(); });
+detectTouch();
+
+// ---------- Drawing helpers ----------
+const PAL = {
+  r: ['#ff8a6a', '#c2412b'], y: ['#ffdd6a', '#c0952a'], v: ['#c9a4ff', '#7d52cc'],
+  ember: ['#fff6c8', '#ffb347', '#ff5e1f'], ash: ['#c9c6cf', '#77737f', '#3b3842'], umbra: ['#f0f5ff', '#91b6ff', '#5a46d8'],
+};
+const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const ease = p => p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 3);
+const px = i => OX + (i % L.w) * T, py = i => OY + (i / L.w | 0) * T;
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function circle(x, y, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+// Union of cells where pred(x,y) is true, with rounded outer corners: terrain reads as one soft shape.
+function mergedPath(pred, inset, rad, dy = 0) {
+  ctx.beginPath();
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+    if (!pred(x, y)) continue;
+    const u = pred(x, y - 1), d = pred(x, y + 1), l = pred(x - 1, y), r = pred(x + 1, y);
+    const x0 = OX + x * T + (l ? -0.5 : inset), y0 = OY + y * T + (u ? -0.5 : inset) + dy;
+    const x1 = OX + (x + 1) * T - (r ? -0.5 : inset), y1 = OY + (y + 1) * T - (d ? -0.5 : inset) + dy;
+    const tl = !u && !l ? rad : 0, tr = !u && !r ? rad : 0, br = !d && !r ? rad : 0, bl = !d && !l ? rad : 0;
+    ctx.moveTo(x0 + tl, y0); ctx.lineTo(x1 - tr, y0); if (tr) ctx.arcTo(x1, y0, x1, y0 + tr, tr);
+    ctx.lineTo(x1, y1 - br); if (br) ctx.arcTo(x1, y1, x1 - br, y1, br);
+    ctx.lineTo(x0 + bl, y1); if (bl) ctx.arcTo(x0, y1, x0, y1 - bl, bl);
+    ctx.lineTo(x0, y0 + tl); if (tl) ctx.arcTo(x0, y0, x0 + tl, y0, tl);
+    ctx.closePath();
+  }
+}
+function lerpPos(from, to, p) {
+  return [(from % L.w) + ((to % L.w) - (from % L.w)) * p, (from / L.w | 0) + ((to / L.w | 0) - (from / L.w | 0)) * p];
+}
+function evRaw(e, now) { return anim ? Math.max(0, Math.min(1, (now - anim.t0 - (e.delay || 0)) / e.dur)) : 1; }
+// Position along an event's path: [x, y, alpha]; portal hops fade out and back in.
+function along(e, now, scale = 1) {
+  const raw = Math.min(1, evRaw(e, now) / scale), P = e.path, n = P.length - 1;
+  const p = ease(raw) * n, seg = Math.min(n - 1, Math.floor(p)), f = p - seg, a = P[seg], b = P[seg + 1];
+  if (e.jumps.includes(seg + 1)) { const q = f < 0.5 ? a : b; return [q % L.w, q / L.w | 0, Math.abs(1 - f * 2)]; }
+  return [(a % L.w) + ((b % L.w) - (a % L.w)) * f, (a / L.w | 0) + ((b / L.w | 0) - (a / L.w | 0)) * f, 1];
+}
+const last = e => e.path[e.path.length - 1];
+const PHASE = { A: '#5fe0c8', a: '#ff8fb1' };
+const PORTALC = { '1': '#6fe7ff', '2': '#ff7ad9' };
+const gatePal = c => c === 'X' ? ['#fff1b0', '#d9a530'] : PAL[GATE_OF[c]];
+
+function burst(i, color, n = 18, spd = 1) {
+  const x = px(i) + T / 2, y = py(i) + T / 2;
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * Math.PI * 2, v = (0.5 + Math.random()) * spd * T * 0.06;
+    particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - T * 0.02, life: 1, color, s: T * (0.03 + Math.random() * 0.04), g: 1 });
+  }
+}
+for (let k = 0; k < 46; k++) flies.push({ x: Math.random(), y: Math.random(), p: Math.random() * 10, s: 0.4 + Math.random() });
+
+// ---------- Terrain ----------
+function drawGroundCell(i, c, time, pressed) {
+  const x = px(i), y = py(i), h = hash(i);
+  if (c === '.' || c === 'G' || 'ryvRYV'.includes(c)) {
+    // grass blades and the odd flower
+    if (c === '.' && h > 0.35) {
+      ctx.strokeStyle = h > 0.7 ? 'rgba(150,200,110,0.55)' : 'rgba(30,60,35,0.45)'; ctx.lineWidth = Math.max(1, T / 34); ctx.lineCap = 'round';
+      const bx = x + T * (0.2 + hash(i * 3) * 0.55), by = y + T * (0.3 + hash(i * 5) * 0.5);
+      ctx.beginPath();
+      for (let k = -1; k <= 1; k++) { ctx.moveTo(bx + k * T * 0.05, by); ctx.quadraticCurveTo(bx + k * T * 0.07, by - T * 0.08, bx + k * T * 0.1, by - T * 0.13); }
+      ctx.stroke();
+    }
+    if (c === '.' && h > 0.86) {
+      const fx = x + T * (0.25 + hash(i * 9) * 0.5), fy = y + T * (0.25 + hash(i * 11) * 0.5);
+      const col = h > 0.93 ? '#f6d6ff' : '#fff3c4';
+      for (let k = 0; k < 5; k++) circle(fx + Math.cos(k * 1.26) * T * 0.035, fy + Math.sin(k * 1.26) * T * 0.035, T * 0.028, col);
+      circle(fx, fy, T * 0.022, '#ffb347');
+    }
+    if (c === '.' && h < 0.12) circle(x + T * (0.3 + h * 3), y + T * 0.7, T * 0.05, 'rgba(20,35,25,0.35)');
+  }
+  if (c === '%') {
+    ctx.fillStyle = '#6e675c'; rr(x + T * 0.06, y + T * 0.1, T * 0.88, T * 0.86, T * 0.16); ctx.fill();
+    ctx.fillStyle = '#958c7c'; rr(x + T * 0.06, y + T * 0.06, T * 0.88, T * 0.84, T * 0.16); ctx.fill();
+    ctx.strokeStyle = 'rgba(28,22,18,0.9)'; ctx.lineWidth = Math.max(1.3, T / 20); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x + T * 0.14, y + T * 0.32); ctx.lineTo(x + T * 0.4, y + T * 0.45); ctx.lineTo(x + T * 0.52, y + T * 0.16);
+    ctx.moveTo(x + T * 0.4, y + T * 0.45); ctx.lineTo(x + T * 0.56, y + T * 0.68); ctx.lineTo(x + T * 0.86, y + T * 0.6);
+    ctx.moveTo(x + T * 0.56, y + T * 0.68); ctx.lineTo(x + T * 0.46, y + T * 0.86); ctx.stroke();
+  } else if (c === '=') {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; rr(x + T * 0.08, y + T * 0.1, T * 0.84, T * 0.84, T * 0.2); ctx.fill();
+    ctx.fillStyle = '#8b7658'; rr(x + T * 0.08, y + T * 0.08, T * 0.84, T * 0.8, T * 0.2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,230,180,0.25)'; ctx.lineWidth = Math.max(1, T / 26);
+    ctx.beginPath(); ctx.arc(x + T / 2, y + T / 2, T * 0.16, 0, 7); ctx.stroke();
+  } else if ('ryv'.includes(c)) {
+    const [hi, lo] = PAL[c];
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + T / 2, y + T * 0.55, T * 0.38, T * 0.34, 0, 0, 7); ctx.fill();
+    const disc = ctx.createLinearGradient(0, y + T * 0.15, 0, y + T * 0.85);
+    disc.addColorStop(0, pressed ? '#5d5a55' : '#8a857c'); disc.addColorStop(1, pressed ? '#3f3c38' : '#625e57');
+    ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(x + T / 2, y + T / 2, T * 0.36, 0, 7); ctx.fill();
+    ctx.save();
+    if (pressed) { ctx.shadowColor = hi; ctx.shadowBlur = T * 0.6; }
+    ctx.strokeStyle = pressed ? hi : lo; ctx.lineWidth = Math.max(2, T / 13);
+    ctx.beginPath(); ctx.arc(x + T / 2, y + T / 2, T * 0.25, 0, 7); ctx.stroke();
+    ctx.fillStyle = pressed ? hi : lo;
+    ctx.beginPath(); ctx.moveTo(x + T / 2, y + T * 0.36); ctx.lineTo(x + T * 0.62, y + T * 0.5); ctx.lineTo(x + T / 2, y + T * 0.64); ctx.lineTo(x + T * 0.38, y + T * 0.5); ctx.fill();
+    ctx.restore();
+  } else if (GATE_OF[c]) {
+    const [hi] = PAL[GATE_OF[c]];
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(x + T * 0.06, y + T * 0.42, T * 0.88, T * 0.16, T * 0.08); ctx.fill();
+    ctx.fillStyle = hi; ctx.globalAlpha = 0.55; rr(x + T * 0.1, y + T * 0.46, T * 0.8, T * 0.07, T * 0.035); ctx.fill(); ctx.globalAlpha = 1;
+  } else if (c === 'G') {
+    const cx = x + T / 2, cy = y + T / 2;
+    const ash = ctx.createRadialGradient(cx, cy, 0, cx, cy, T * 0.42);
+    ash.addColorStop(0, '#3a2a22'); ash.addColorStop(1, 'rgba(40,30,25,0.2)');
+    ctx.fillStyle = ash; ctx.beginPath(); ctx.arc(cx, cy, T * 0.42, 0, 7); ctx.fill();
+    for (let k = 0; k < 9; k++) {
+      const a = k / 9 * Math.PI * 2 + 0.3;
+      const sx = cx + Math.cos(a) * T * 0.33, sy = cy + Math.sin(a) * T * 0.3;
+      circle(sx, sy + T * 0.02, T * 0.095, '#4c463f');
+      circle(sx, sy, T * 0.09, k % 2 ? '#a59a8a' : '#8f8576');
+      circle(sx - T * 0.025, sy - T * 0.03, T * 0.03, 'rgba(255,255,255,0.25)');
+    }
+    ctx.lineCap = 'round';
+    for (const [a, b] of [[[0.33, 0.62], [0.66, 0.4]], [[0.34, 0.4], [0.67, 0.6]]]) {
+      ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = T * 0.1;
+      ctx.beginPath(); ctx.moveTo(x + T * a[0], y + T * a[1]); ctx.lineTo(x + T * b[0], y + T * b[1]); ctx.stroke();
+      ctx.strokeStyle = '#7d5432'; ctx.lineWidth = T * 0.045;
+      ctx.beginPath(); ctx.moveTo(x + T * a[0], y + T * a[1] - T * 0.015); ctx.lineTo(x + T * b[0], y + T * b[1] - T * 0.015); ctx.stroke();
+    }
+    const pulse = 0.35 + 0.15 * Math.sin(time * 2 + i);
+    const em = ctx.createRadialGradient(cx, cy, 0, cx, cy, T * 0.18);
+    em.addColorStop(0, `rgba(255,120,50,${pulse})`); em.addColorStop(1, 'rgba(255,120,50,0)');
+    ctx.fillStyle = em; ctx.beginPath(); ctx.arc(cx, cy, T * 0.18, 0, 7); ctx.fill();
+  }
+}
+
+function drawPools(terrAt, time) {
+  const isT = ch => (x, y) => x >= 0 && y >= 0 && x < L.w && y < L.h && terrAt(y * L.w + x) === ch;
+  const topEdge = (pred, fill, hgt) => {
+    for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (pred(x, y) && !pred(x, y - 1)) {
+      const g = ctx.createLinearGradient(0, OY + y * T, 0, OY + y * T + T * hgt);
+      g.addColorStop(0, fill); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(OX + x * T, OY + y * T, T, T * hgt);
+    }
+  };
+  // water
+  const W = isT('~');
+  mergedPath(W, T * 0.06, T * 0.34);
+  ctx.save();
+  const wg = ctx.createLinearGradient(0, OY, 0, OY + L.h * T);
+  wg.addColorStop(0, '#1f7394'); wg.addColorStop(1, '#134d6b');
+  ctx.fillStyle = wg; ctx.fill(); ctx.clip();
+  topEdge(W, 'rgba(5,20,30,0.55)', 0.32);
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (W(x, y)) {
+    const i = y * L.w + x;
+    for (let k = 0; k < 2; k++) {
+      const ph = (time * 0.35 + hash(i * 7 + k)) % 1;
+      ctx.strokeStyle = `rgba(200,245,255,${0.35 * Math.sin(ph * Math.PI)})`; ctx.lineWidth = Math.max(1, T / 30); ctx.lineCap = 'round';
+      const sx = OX + (x + 0.2 + hash(i + k * 13) * 0.5) * T, sy = OY + (y + 0.3 + k * 0.35) * T;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + T * 0.1, sy - T * 0.04, sx + T * 0.2, sy); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  mergedPath(W, T * 0.06, T * 0.34); ctx.strokeStyle = 'rgba(190,240,255,0.45)'; ctx.lineWidth = Math.max(1.5, T / 22); ctx.stroke();
+  // chasm
+  const C = isT('_');
+  mergedPath(C, T * 0.05, T * 0.3);
+  ctx.save(); ctx.fillStyle = '#05060a'; ctx.fill(); ctx.clip();
+  topEdge(C, '#5a4634', 0.5);
+  ctx.restore();
+  mergedPath(C, T * 0.05, T * 0.3); ctx.strokeStyle = 'rgba(20,14,10,0.8)'; ctx.lineWidth = Math.max(1.5, T / 20); ctx.stroke();
+  // ice
+  const I = isT('*');
+  mergedPath(I, T * 0.04, T * 0.3);
+  ctx.save();
+  const ig = ctx.createLinearGradient(OX, OY, OX + L.w * T, OY + L.h * T);
+  ig.addColorStop(0, '#e4f8ff'); ig.addColorStop(1, '#93cde3');
+  ctx.fillStyle = ig; ctx.fill(); ctx.clip();
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineCap = 'round';
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (I(x, y)) {
+    const i = y * L.w + x, h = hash(i);
+    ctx.lineWidth = Math.max(1.5, T / 18);
+    ctx.beginPath(); ctx.moveTo(OX + (x + 0.15 + h * 0.3) * T, OY + (y + 0.8) * T); ctx.lineTo(OX + (x + 0.45 + h * 0.3) * T, OY + (y + 0.5) * T); ctx.stroke();
+    ctx.lineWidth = Math.max(1, T / 36);
+    ctx.beginPath(); ctx.moveTo(OX + (x + 0.55 + h * 0.2) * T, OY + (y + 0.85) * T); ctx.lineTo(OX + (x + 0.7 + h * 0.2) * T, OY + (y + 0.7) * T); ctx.stroke();
+    if (h > 0.6) { ctx.strokeStyle = 'rgba(80,140,170,0.25)'; ctx.beginPath(); ctx.moveTo(OX + (x + 0.2) * T, OY + (y + 0.3) * T); ctx.lineTo(OX + (x + 0.42) * T, OY + (y + 0.38) * T); ctx.lineTo(OX + (x + 0.5) * T, OY + (y + 0.2) * T); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; }
+  }
+  ctx.restore();
+  mergedPath(I, T * 0.04, T * 0.3); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(1.5, T / 20); ctx.stroke();
+}
+
+// ---------- Raised things ----------
+function drawCanopy(i, time) {
+  const x = px(i), y = py(i), h = hash(i);
+  const sway = REDUCED ? 0 : Math.sin(time * 0.8 + h * 6) * T * 0.012;
+  const cx = x + T / 2 + (h - 0.5) * T * 0.12 + sway, cy = y + T * 0.42;
+  circle(cx + T * 0.04, cy + T * 0.1, T * 0.58, '#0b1810');
+  circle(cx, cy, T * 0.56, '#1b3826');
+  circle(cx - T * 0.14 + (hash(i * 5) - 0.5) * T * 0.1, cy - T * 0.12, T * 0.38, '#25492f');
+  circle(cx + T * 0.16, cy - T * 0.02, T * 0.26, '#22432d');
+  circle(cx - T * 0.2, cy - T * 0.24, T * 0.17, '#36643f');
+  circle(cx - T * 0.26, cy - T * 0.29, T * 0.07, 'rgba(150,210,140,0.35)');
+  if (h > 0.82) { circle(cx + T * 0.15, cy + T * 0.08, T * 0.045, '#e9708a'); circle(cx + T * 0.24, cy - T * 0.06, T * 0.04, '#e9708a'); }
+}
+function drawRock(i) {
+  const x = px(i), y = py(i), cx = x + T / 2, cy = y + T * 0.45;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(cx, y + T * 0.84, T * 0.44, T * 0.14, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#4a5363'; ctx.beginPath(); ctx.ellipse(cx, cy + T * 0.1, T * 0.45, T * 0.38, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#6c7787'; ctx.beginPath(); ctx.ellipse(cx - T * 0.04, cy, T * 0.4, T * 0.32, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#8c97a6'; ctx.beginPath(); ctx.ellipse(cx - T * 0.12, cy - T * 0.12, T * 0.18, T * 0.11, -0.3, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(240,250,255,0.85)'; ctx.beginPath(); ctx.ellipse(cx - T * 0.02, cy - T * 0.25, T * 0.22, T * 0.07, 0, 0, 7); ctx.fill();
+}
+function drawGate(i, c) {
+  const x = px(i), y = py(i), H = T * 0.42;
+  const [hi, lo] = gatePal(c);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + T / 2, y + T * 0.85, T * 0.5, T * 0.13, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.shadowColor = hi; ctx.shadowBlur = T * 0.35;
+  for (let k = 0; k < 3; k++) {
+    const bx = x + T * (0.27 + k * 0.23) - T * 0.045;
+    const g = ctx.createLinearGradient(bx, 0, bx + T * 0.09, 0); g.addColorStop(0, hi); g.addColorStop(1, lo);
+    ctx.fillStyle = g; rr(bx, y - H + T * 0.15, T * 0.09, T * 0.7 + H - T * 0.1, T * 0.045); ctx.fill();
+  }
+  ctx.restore();
+  for (const sx of [x + T * 0.02, x + T * 0.8]) {
+    ctx.fillStyle = '#3d3f48'; rr(sx, y - H + T * 0.1, T * 0.18, T * 0.82 + H - T * 0.1, T * 0.06); ctx.fill();
+    ctx.fillStyle = '#6d7180'; rr(sx, y - H + T * 0.06, T * 0.18, T * 0.2, T * 0.06); ctx.fill();
+    ctx.fillStyle = hi; circle(sx + T * 0.09, y - H + T * 0.16, T * 0.035, hi);
+  }
+  ctx.fillStyle = lo; rr(x + T * 0.15, y - H + T * 0.3, T * 0.7, T * 0.07, T * 0.035); ctx.fill();
+}
+function drawStone(sx, sy, alpha = 1, sink = 0, lit = null) {
+  const x = OX + sx * T, y = OY + sy * T, H = T * 0.2 * (1 - sink), m = T * 0.09;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(x + T / 2, y + T * 0.86, T * 0.42, T * 0.12, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#6a5640'; rr(x + m, y + m - H + T * 0.1, T - 2 * m, T - 2 * m, T * 0.16); ctx.fill();
+  const g = ctx.createLinearGradient(0, y - H + m, 0, y - H + T - m);
+  g.addColorStop(0, '#d3b88e'); g.addColorStop(1, '#a88b66');
+  ctx.fillStyle = g; rr(x + m, y + m - H, T - 2 * m, T - 2 * m - T * 0.06, T * 0.16); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.22)'; rr(x + m + T * 0.08, y + m - H + T * 0.05, T * 0.4, T * 0.06, T * 0.03); ctx.fill();
+  const cx = x + T / 2, cy = y - H + T * 0.47, r = T * 0.16;
+  ctx.save();
+  if (lit) { ctx.shadowColor = lit; ctx.shadowBlur = T * 0.4; }
+  ctx.strokeStyle = lit || '#7a6146'; ctx.lineWidth = Math.max(1.5, T / 17); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r * 0.85, cy + r * 0.65); ctx.lineTo(cx - r * 0.85, cy + r * 0.65); ctx.closePath();
+  ctx.moveTo(cx, cy - r * 0.1); ctx.lineTo(cx, cy + r * 0.65); ctx.stroke();
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+function flamePath(x, y, r, top, flick) {
+  ctx.beginPath(); ctx.moveTo(x + flick, y - top);
+  ctx.bezierCurveTo(x + r * 1.15, y - r * 0.4, x + r, y + r * 0.95, x, y + r);
+  ctx.bezierCurveTo(x - r, y + r * 0.95, x - r * 1.15, y - r * 0.4, x + flick, y - top);
+}
+function drawWisp(sx, sy, pal, time, face, sqx, sqy, k) {
+  const x = OX + (sx + 0.5) * T, base = OY + (sy + 0.5) * T;
+  const bob = REDUCED ? 0 : Math.sin(time * 4 + k * 2) * T * 0.03;
+  const y = base - T * 0.1 + bob, r = T * 0.27;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x, base + T * 0.3, T * 0.22 - bob * 0.5, T * 0.07, 0, 0, 7); ctx.fill();
+  const fl = REDUCED ? 0 : Math.sin(time * 9 + k * 3) * T * 0.05;
+  ctx.save(); ctx.translate(x, y + r); ctx.scale(1 + sqx, 1 + sqy); ctx.translate(-x, -(y + r));
+  ctx.shadowColor = pal[1]; ctx.shadowBlur = T * 0.7;
+  ctx.fillStyle = pal[2]; flamePath(x, y, r, r * 2.15, fl); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = pal[1]; flamePath(x, y + r * 0.15, r * 0.8, r * 1.6, fl * 0.7); ctx.fill();
+  ctx.fillStyle = pal[0]; flamePath(x, y + r * 0.38, r * 0.52, r * 0.95, fl * 0.4); ctx.fill();
+  const ex = face * T * 0.05, blink = (time + k * 1.7) % 4.2 < 0.12 ? 0.2 : 1;
+  ctx.fillStyle = '#2a1206';
+  ctx.beginPath(); ctx.ellipse(x - T * 0.075 + ex, y + T * 0.05, T * 0.03, T * 0.05 * blink, 0, 0, 7);
+  ctx.ellipse(x + T * 0.075 + ex, y + T * 0.05, T * 0.03, T * 0.05 * blink, 0, 0, 7); ctx.fill();
+  if (blink === 1) { circle(x - T * 0.065 + ex, y + T * 0.03, T * 0.011, '#fff'); circle(x + T * 0.085 + ex, y + T * 0.03, T * 0.011, '#fff'); }
+  ctx.fillStyle = k ? 'rgba(120,90,255,0.45)' : 'rgba(255,90,60,0.45)';
+  ctx.beginPath(); ctx.ellipse(x - T * 0.14 + ex, y + T * 0.12, T * 0.035, T * 0.02, 0, 0, 7); ctx.ellipse(x + T * 0.14 + ex, y + T * 0.12, T * 0.035, T * 0.02, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawHearthFire(i, time, power) {
+  const x = px(i) + T / 2, y = py(i) + T * 0.42;
+  ctx.save(); ctx.globalAlpha = power;
+  ctx.shadowColor = '#ff9d3c'; ctx.shadowBlur = T * 1.1;
+  const r = T * 0.3, fl = Math.sin(time * 11 + i) * T * 0.06;
+  ctx.fillStyle = '#ff5a1f'; flamePath(x, y, r, r * 2.7, fl); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#ffb347'; flamePath(x, y + r * 0.2, r * 0.76, r * 2, fl * 0.7); ctx.fill();
+  ctx.fillStyle = '#fff3c4'; flamePath(x, y + r * 0.45, r * 0.46, r * 1.05, fl * 0.4); ctx.fill();
+  ctx.restore();
+  if (power > 0.5 && Math.random() < 0.2) particles.push({ x: x + (Math.random() - 0.5) * T * 0.3, y: y - T * 0.3, vx: (Math.random() - 0.5) * 0.4, vy: -0.8 - Math.random(), life: 1, color: '#ffc46a', s: T * 0.025, g: 0 });
+}
+
+// Static island (shadow, cliff, grass) is cached: void and plain grass never change during a level.
+function buildIsland() {
+  islandCv.width = VW * DPR; islandCv.height = VH * DPR;
+  const main = ctx; ctx = islandCv.getContext('2d'); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const s = L.init, time = 0;
+  const solid = (x, y) => x >= 0 && y >= 0 && x < L.w && y < L.h && s.t[y * L.w + x] !== ' ';
+  // island shadow + cliff + top
+  const D = T * 0.55, R = T * 0.42;
+  ctx.save(); ctx.filter = `blur(${Math.round(T * 0.5)}px)`; ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  mergedPath(solid, T * 0.2, R, D + T * 0.5); ctx.fill(); ctx.restore();
+  mergedPath(solid, 0, R, D);
+  const cg = ctx.createLinearGradient(0, OY, 0, OY + L.h * T + D);
+  cg.addColorStop(0, '#4a3628'); cg.addColorStop(1, '#22170f');
+  ctx.fillStyle = cg; ctx.fill();
+  mergedPath(solid, 0, R, D * 0.45); ctx.fillStyle = '#3a2a1f'; ctx.fill();
+  mergedPath(solid, 0, R, D * 0.12); ctx.fillStyle = '#2d4a2f'; ctx.fill();
+  ctx.strokeStyle = 'rgba(120,90,60,0.55)'; ctx.lineWidth = Math.max(1, T / 30); ctx.lineCap = 'round';
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (solid(x, y) && !solid(x, y + 1)) {
+    const i = y * L.w + x, h = hash(i * 13);
+    if (h > 0.45) { const rx = OX + (x + 0.2 + h * 0.6) * T, ry = OY + (y + 1) * T + D * 0.8; ctx.beginPath(); ctx.moveTo(rx, ry - D * 0.3); ctx.quadraticCurveTo(rx + T * 0.08, ry + T * 0.12, rx - T * 0.02, ry + T * (0.2 + h * 0.25)); ctx.stroke(); }
+  }
+  mergedPath(solid, 0, R);
+  const tg = ctx.createRadialGradient(OX + L.w * T * 0.35, OY + L.h * T * 0.3, 0, OX + L.w * T * 0.5, OY + L.h * T * 0.5, Math.max(L.w, L.h) * T * 0.75);
+  tg.addColorStop(0, '#5f8f57'); tg.addColorStop(1, '#3d6640');
+  ctx.fillStyle = tg; ctx.fill();
+  // soft checker of light so the grid is readable without hard lines
+  for (let i = 0; i < s.t.length; i++) {
+    const c = L.init.t[i]; if (c === ' ' || c === '#') continue;
+    const x = i % L.w, y = i / L.w | 0;
+    if ((x + y) % 2 === 0) { ctx.fillStyle = 'rgba(255,255,255,0.035)'; ctx.fillRect(px(i), py(i), T, T); }
+  }
+  for (let i = 0; i < s.t.length; i++) if (s.t[i] === '.') drawGroundCell(i, '.', 0, false);
+  ctx = main;
+}
+
+// ---------- New mechanics: switches, pillars, portals, streams, mirrors, sunbeam, shades ----------
+const NEWGROUND = { S: 1, A: 1, a: 1, '1': 1, '2': 1, X: 1 };
+function drawNewGround(i, c, time, s) {
+  const x = px(i), y = py(i), cx = x + T / 2, cy = y + T / 2;
+  if (c === 'S') {
+    circle(cx, cy + T * 0.04, T * 0.38, 'rgba(0,0,0,0.3)');
+    circle(cx, cy, T * 0.36, '#d9cfb4');
+    circle(cx, cy, T * 0.3, '#b9ad90');
+    const on = s.ph === 0 ? PHASE.A : PHASE.a, off = s.ph === 0 ? PHASE.a : PHASE.A;
+    ctx.save(); ctx.shadowColor = on; ctx.shadowBlur = T * 0.5;
+    ctx.fillStyle = on; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, T * 0.25, Math.PI * 0.5, Math.PI * 1.5); ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 0.3; ctx.fillStyle = off; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, T * 0.25, -Math.PI * 0.5, Math.PI * 0.5); ctx.fill(); ctx.globalAlpha = 1;
+    const ang = s.ph === 0 ? -0.7 : 0.7;
+    ctx.strokeStyle = '#3f3426'; ctx.lineWidth = Math.max(2, T * 0.07); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(ang) * T * 0.26, cy - Math.cos(ang) * T * 0.26); ctx.stroke();
+    circle(cx + Math.sin(ang) * T * 0.26, cy - Math.cos(ang) * T * 0.26, T * 0.05, '#f4ecd6');
+    circle(cx, cy, T * 0.06, '#3f3426');
+  } else if (PHASE[c]) {
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; rr(x + T * 0.12, y + T * 0.12, T * 0.76, T * 0.76, T * 0.16); ctx.fill();
+    ctx.strokeStyle = PHASE[c]; ctx.globalAlpha = 0.6; ctx.lineWidth = Math.max(1.5, T / 18);
+    ctx.setLineDash([T * 0.1, T * 0.07]); rr(x + T * 0.14, y + T * 0.14, T * 0.72, T * 0.72, T * 0.14); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  } else if (PORTALC[c]) {
+    const col = PORTALC[c];
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, T * 0.44);
+    g.addColorStop(0, '#07051a'); g.addColorStop(0.72, '#1d1740'); g.addColorStop(1, 'rgba(29,23,64,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, T * 0.44, 0, 7); ctx.fill();
+    ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = T * 0.45; ctx.strokeStyle = col; ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      const a0 = (REDUCED ? 0 : time * (c === '1' ? 1.7 : -1.7)) + k * 2.094;
+      ctx.lineWidth = Math.max(1.5, T / (14 + k * 4));
+      ctx.beginPath(); ctx.arc(cx, cy, T * (0.33 - k * 0.07), a0, a0 + 1.7); ctx.stroke();
+    }
+    ctx.restore();
+    circle(cx, cy, T * 0.05, '#ffffff');
+  } else if (c === 'X') {
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; rr(x + T * 0.06, y + T * 0.42, T * 0.88, T * 0.16, T * 0.08); ctx.fill();
+    ctx.fillStyle = '#ffe08a'; ctx.globalAlpha = 0.6; rr(x + T * 0.1, y + T * 0.46, T * 0.8, T * 0.07, T * 0.035); ctx.fill(); ctx.globalAlpha = 1;
+  }
+}
+function drawStreams(terrAt, time) {
+  const C = (x, y) => x >= 0 && y >= 0 && x < L.w && y < L.h && !!CURRENT[terrAt(y * L.w + x)];
+  let any = false;
+  for (let i = 0; i < L.w * L.h && !any; i++) any = !!CURRENT[terrAt(i)];
+  if (!any) return;
+  mergedPath(C, T * 0.03, T * 0.3);
+  ctx.save();
+  const g = ctx.createLinearGradient(0, OY, 0, OY + L.h * T);
+  g.addColorStop(0, '#4fbcd1'); g.addColorStop(1, '#2b86a3');
+  ctx.fillStyle = g; ctx.fill(); ctx.clip();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+    const d = CURRENT[terrAt(y * L.w + x)];
+    if (!d) continue;
+    const i = y * L.w + x, mx0 = OX + (x + 0.5) * T, my0 = OY + (y + 0.5) * T, pxp = -d[1], pyp = d[0];
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = Math.max(1, T / 30);
+    for (const o of [-0.28, 0.3]) {
+      const off = ((REDUCED ? 0 : time * 0.9) + hash(i * 3 + o * 10)) % 1;
+      const sx = mx0 + pxp * o * T + d[0] * (off - 0.5) * T, sy = my0 + pyp * o * T + d[1] * (off - 0.5) * T;
+      ctx.beginPath(); ctx.moveTo(sx - d[0] * T * 0.12, sy - d[1] * T * 0.12); ctx.lineTo(sx + d[0] * T * 0.12, sy + d[1] * T * 0.12); ctx.stroke();
+    }
+    for (let k = 0; k < 2; k++) {
+      const ph = ((REDUCED ? 0.25 : time * 1.1) + k * 0.5) % 1, sz = T * 0.13;
+      const mx = mx0 + d[0] * (ph - 0.5) * T, my = my0 + d[1] * (ph - 0.5) * T;
+      ctx.strokeStyle = `rgba(235,255,255,${0.75 * Math.sin(ph * Math.PI)})`; ctx.lineWidth = Math.max(1.5, T / 16);
+      ctx.beginPath(); ctx.moveTo(mx - d[0] * sz + pxp * sz, my - d[1] * sz + pyp * sz); ctx.lineTo(mx + d[0] * sz * 0.4, my + d[1] * sz * 0.4);
+      ctx.lineTo(mx - d[0] * sz - pxp * sz, my - d[1] * sz - pyp * sz); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  mergedPath(C, T * 0.03, T * 0.3); ctx.strokeStyle = 'rgba(210,250,255,0.55)'; ctx.lineWidth = Math.max(1.5, T / 22); ctx.stroke();
+}
+function drawPillar(i, c, time) {
+  const x = px(i), y = py(i), H = T * 0.45, col = PHASE[c], lx = x + T * 0.14, w = T * 0.72, top = y - H + T * 0.12, ht = T * 0.72 + H - T * 0.12;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + T / 2, y + T * 0.84, T * 0.4, T * 0.12, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = T * 0.5; ctx.globalAlpha = 0.92;
+  ctx.fillStyle = col; rr(lx, top, w, ht, T * 0.14); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(10,20,30,0.28)'; rr(lx, top + w * 0.62, w, ht - w * 0.62, T * 0.14); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; rr(lx + T * 0.07, top + T * 0.06, w - T * 0.14, w * 0.42, T * 0.1); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(1, T / 30);
+  ctx.beginPath(); ctx.moveTo(lx + w * 0.28, top + w * 0.66); ctx.lineTo(lx + w * 0.28, top + ht - T * 0.08); ctx.stroke();
+  const tw = 0.5 + 0.5 * Math.sin(time * 3 + i);
+  circle(lx + w * 0.72, top + w * 0.25, T * 0.03 * (0.6 + tw), 'rgba(255,255,255,0.9)');
+}
+function drawPedestal(i) {
+  const x = px(i), y = py(i);
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x + T / 2, y + T * 0.86, T * 0.44, T * 0.13, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2f3442'; rr(x + T * 0.08, y + T * 0.05, T * 0.84, T * 0.82, T * 0.18); ctx.fill();
+  ctx.fillStyle = '#545b70'; rr(x + T * 0.08, y - T * 0.08, T * 0.84, T * 0.72, T * 0.18); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.08)'; rr(x + T * 0.16, y - T * 0.04, T * 0.5, T * 0.07, T * 0.035); ctx.fill();
+}
+function drawEmitter(i, time) {
+  drawPedestal(i);
+  const cx = px(i) + T / 2, cy = py(i) + T * 0.28, d = L.beamDir, pulse = 1 + 0.08 * Math.sin(time * 4);
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, T * 0.34 * pulse);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#ffe48a'); g.addColorStop(1, 'rgba(255,200,80,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, T * 0.34 * pulse, 0, 7); ctx.fill();
+  for (let k = 0; k < 8; k++) {
+    const a = k / 8 * Math.PI * 2 + (REDUCED ? 0 : time * 0.6);
+    ctx.strokeStyle = 'rgba(255,230,150,0.7)'; ctx.lineWidth = Math.max(1, T / 30);
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * T * 0.17, cy + Math.sin(a) * T * 0.17); ctx.lineTo(cx + Math.cos(a) * T * 0.26, cy + Math.sin(a) * T * 0.26); ctx.stroke();
+  }
+  ctx.fillStyle = '#fff6d0';
+  const tx = cx + d[0] * T * 0.36, ty = cy + d[1] * T * 0.36, pxp = -d[1], pyp = d[0];
+  ctx.beginPath(); ctx.moveTo(tx + d[0] * T * 0.08, ty + d[1] * T * 0.08); ctx.lineTo(tx + pxp * T * 0.07, ty + pyp * T * 0.07); ctx.lineTo(tx - pxp * T * 0.07, ty - pyp * T * 0.07); ctx.fill();
+}
+function drawCrystal(i, time, lit) {
+  drawPedestal(i);
+  const cx = px(i) + T / 2, cy = py(i) + T * 0.2, h = T * 0.32, w = T * 0.2;
+  ctx.save();
+  if (lit) { ctx.shadowColor = '#ffd34d'; ctx.shadowBlur = T * 0.8; }
+  ctx.fillStyle = lit ? '#ffe27a' : '#7d7b95';
+  ctx.beginPath(); ctx.moveTo(cx, cy - h); ctx.lineTo(cx + w, cy); ctx.lineTo(cx, cy + h * 0.7); ctx.lineTo(cx - w, cy); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = lit ? '#fffbe6' : '#a9a7c0';
+  ctx.beginPath(); ctx.moveTo(cx, cy - h); ctx.lineTo(cx + w * 0.35, cy - h * 0.1); ctx.lineTo(cx, cy + h * 0.2); ctx.lineTo(cx - w * 0.5, cy); ctx.closePath(); ctx.fill();
+}
+function drawMirror(sx, sy, kind, al = 1, sink = 0) {
+  const x = OX + sx * T, y = OY + sy * T, H = T * 0.2 * (1 - sink), m = T * 0.09;
+  ctx.globalAlpha = al;
+  ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.beginPath(); ctx.ellipse(x + T / 2, y + T * 0.86, T * 0.42, T * 0.12, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#3f4859'; rr(x + m, y + m - H + T * 0.1, T - 2 * m, T - 2 * m, T * 0.16); ctx.fill();
+  const g = ctx.createLinearGradient(0, y - H + m, 0, y - H + T - m);
+  g.addColorStop(0, '#9aa7ba'); g.addColorStop(1, '#6b7789');
+  ctx.fillStyle = g; rr(x + m, y + m - H, T - 2 * m, T - 2 * m - T * 0.06, T * 0.16); ctx.fill();
+  const i0 = T * 0.2, x0 = x + i0, x1 = x + T - i0, yt = y - H + i0, yb = y - H + T - i0 - T * 0.06;
+  const [ax, ay, bx, by] = kind === 'm1' ? [x0, yb, x1, yt] : [x0, yt, x1, yb];
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#2a3140'; ctx.lineWidth = T * 0.15; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+  const mg = ctx.createLinearGradient(ax, ay, bx, by);
+  mg.addColorStop(0, '#dfe9f5'); mg.addColorStop(0.5, '#ffffff'); mg.addColorStop(1, '#b8c6d8');
+  ctx.strokeStyle = mg; ctx.lineWidth = T * 0.09; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+function drawShade(sx, sy, time, al = 1, sink = 0) {
+  const x = OX + (sx + 0.5) * T, base = OY + (sy + 0.5) * T;
+  const bob = REDUCED ? 0 : Math.sin(time * 3 + sx * 2) * T * 0.04, y = base - T * 0.1 + bob, r = T * 0.3;
+  ctx.globalAlpha = al;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(x, base + T * 0.3, T * 0.22, T * 0.07, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x, base); ctx.scale(1 - sink * 0.5, 1 - sink * 0.7); ctx.translate(-x, -base);
+  const body = (rad, col, wob) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, rad, Math.PI, 0);
+    const bottom = y + rad * 1.05;
+    ctx.lineTo(x + rad, bottom);
+    for (let k = 0; k < 3; k++) {
+      const x0 = x + rad - (k + 0.5) * (2 * rad / 3), x1 = x + rad - (k + 1) * (2 * rad / 3);
+      ctx.quadraticCurveTo(x0, bottom - rad * 0.35 + Math.sin(time * 6 + k * 2 + sx) * wob, x1, bottom);
+    }
+    ctx.closePath(); ctx.fill();
+  };
+  ctx.shadowColor = '#7a4dff'; ctx.shadowBlur = T * 0.5;
+  body(r, '#140b26', T * 0.05);
+  ctx.shadowBlur = 0;
+  body(r * 0.72, '#2a1c4d', T * 0.03);
+  ctx.save(); ctx.shadowColor = '#d2b6ff'; ctx.shadowBlur = T * 0.3; ctx.fillStyle = '#e2d0ff';
+  const dx = Math.sign((cur.a[0] % L.w) - sx) * T * 0.04;
+  ctx.beginPath(); ctx.ellipse(x - T * 0.09 + dx, y + T * 0.02, T * 0.05, T * 0.03, 0.35, 0, 7);
+  ctx.ellipse(x + T * 0.09 + dx, y + T * 0.02, T * 0.05, T * 0.03, -0.35, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+function beamGeom(beam) {
+  const P = beam.pts.map(i => [OX + (i % L.w + 0.5) * T, OY + ((i / L.w | 0) + 0.5) * T - T * 0.18]);
+  if (P.length >= 2) {
+    const a = P[0], b = P[1], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+    P[0] = [a[0] + dx * T * 0.3, a[1] + dy * T * 0.3];
+  }
+  if (P.length >= 2 && beam.blocked) {
+    const a = P[P.length - 2], b = P[P.length - 1], dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+    P[P.length - 1] = [b[0] - dx * T * 0.42, b[1] - dy * T * 0.42];
+  }
+  return P;
+}
+function beamCells(beam) {
+  const P = beamGeom(beam), out = [];
+  for (let k = 1; k < P.length; k++) {
+    const [ax, ay] = P[k - 1], [bx, by] = P[k], len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / T));
+    for (let j = 0; j <= n; j++) out.push([ax + (bx - ax) * j / n, ay + (by - ay) * j / n]);
+  }
+  return out;
+}
+function drawBeam(beam, time) {
+  const P = beamGeom(beam);
+  if (P.length < 2) return;
+  const line = (wd, col) => {
+    ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let k = 1; k < P.length; k++) ctx.lineTo(P[k][0], P[k][1]); ctx.stroke();
+  };
+  const fl = REDUCED ? 1 : 0.85 + 0.15 * Math.sin(time * 12);
+  line(T * 0.42, `rgba(255,200,90,${0.16 * fl})`);
+  line(T * 0.18, `rgba(255,225,140,${0.45 * fl})`);
+  line(T * 0.06, 'rgba(255,255,240,0.95)');
+  const end = P[P.length - 1];
+  const g = ctx.createRadialGradient(end[0], end[1], 0, end[0], end[1], T * (beam.lit ? 0.9 : 0.4));
+  g.addColorStop(0, 'rgba(255,240,190,0.8)'); g.addColorStop(1, 'rgba(255,200,90,0)');
+  ctx.fillStyle = g; ctx.fillRect(end[0] - T, end[1] - T, T * 2, T * 2);
+}
+
+// ---------- Frame ----------
+function frame() {
+  const now = performance.now(), time = now / 1000;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(bgCv, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  for (const f of flies) {
+    const fx = ((f.x * VW + Math.sin(time * 0.3 * f.s + f.p) * 50) % VW + VW) % VW, fy = ((f.y * VH + Math.cos(time * 0.23 * f.s + f.p) * 40) % VH + VH) % VH;
+    const a = 0.15 + 0.45 * (0.5 + 0.5 * Math.sin(time * 2 * f.s + f.p));
+    const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, 6 * f.s);
+    g.addColorStop(0, `rgba(255,230,140,${a})`); g.addColorStop(1, 'rgba(255,230,140,0)');
+    ctx.fillStyle = g; ctx.fillRect(fx - 7 * f.s, fy - 7 * f.s, 14 * f.s, 14 * f.s);
+  }
+  if (L) { drawBoard(now, time); drawGuide(time); drawSwipeHint(now); }
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy; p.vy += T * 0.002 * p.g; p.life -= 0.02;
+    ctx.globalAlpha = Math.max(0, p.life); circle(p.x, p.y, p.s, p.color);
+  }
+  ctx.globalAlpha = 1;
+  particles = particles.filter(p => p.life > 0);
+  if (anim && now - anim.t0 >= anim.dur) {
+    for (const e of anim.ev) {
+      if (e.k === 'b' && e.fill) { burst(last(e), e.fill === '~' ? '#a8e4ff' : '#8a7660', 18, 1.2); sfx.splash(); }
+      if (e.k === 's' && e.fall) { burst(last(e), '#8f7ad6', 22, 1.1); sfx.splash(); }
+      if (e.k === 's' && e.caught) burst(last(e), '#6b6b7a', 30, 1.5);
+    }
+    anim = null;
+    if (queue.length) tryMove(queue.shift());
+  }
+  if (won && !overlayOpen && now > wonAt) {
+    if (!won.fx) { won = { fx: true, t: now }; cur.a.forEach(i => burst(i, '#ffc864', 46, 2)); sfx.win(); }
+    else if (now - won.t > 1400) winCard();
+  }
+  requestAnimationFrame(frame);
+}
+
+function drawBoard(now, time) {
+  const s = cur;
+  const enter = REDUCED ? 1 : ease(Math.min(1, (now - enterAt) / 650));
+  ctx.save();
+  ctx.globalAlpha = enter;
+  ctx.translate(0, (1 - enter) * T * 0.8);
+  const pTerr = anim ? anim.prevT : s.t;
+  const pending = new Set();
+  if (anim) for (const e of anim.ev) if (e.k === 'b' && e.fill && evRaw(e, now) < 1) pending.add(last(e));
+  const terrAt = i => pending.has(i) ? pTerr[i] : s.t[i];
+  const solid = (x, y) => x >= 0 && y >= 0 && x < L.w && y < L.h && terrAt(y * L.w + x) !== ' ';
+  const iceNear = i => { const x = i % L.w, y = i / L.w | 0; return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => solid(x + dx, y + dy) && '*'.includes(terrAt((y + dy) * L.w + x + dx)) || L.init.b.includes((y + dy) * L.w + x + dx) && L.init.t[(y + dy) * L.w + x + dx] === '*'); };
+  const key = [li, T, OX, OY, VW, VH, DPR].join('|');
+  if (key !== islandKey) { islandKey = key; buildIsland(); }
+  ctx.drawImage(islandCv, 0, 0, VW, VH);
+  // ground features
+  for (let i = 0; i < s.t.length; i++) {
+    const c = terrAt(i);
+    if (c === ' ' || c === '#' || c === '.') continue;
+    drawGroundCell(i, c, time, 'ryv'.includes(c) && occupied(s, i));
+    if (NEWGROUND[c]) drawNewGround(i, c, time, s);
+  }
+  drawPools(terrAt, time);
+  drawStreams(terrAt, time);
+  // contact shadows under the canopy edge
+  for (let i = 0; i < s.t.length; i++) {
+    if (terrAt(i) !== '#') continue;
+    const below = i + L.w;
+    if (below < s.t.length && terrAt(below) !== '#' && terrAt(below) !== ' ') {
+      const g = ctx.createLinearGradient(0, py(below), 0, py(below) + T * 0.4);
+      g.addColorStop(0, 'rgba(0,10,5,0.45)'); g.addColorStop(1, 'rgba(0,10,5,0)');
+      ctx.fillStyle = g; ctx.fillRect(px(below), py(below), T, T * 0.4);
+    }
+  }
+  // raised layer, depth-sorted
+  const items = [];
+  const gOpen = gatesOpenMap(s);
+  for (let i = 0; i < s.t.length; i++) {
+    const c = terrAt(i), row = i / L.w | 0;
+    if (c === '#') items.push({ z: row, f: iceNear(i) ? () => drawRock(i) : () => drawCanopy(i, time) });
+    else if ((GATE_OF[c] || c === 'X') && !gOpen[c] && !occupied(s, i)) items.push({ z: row + 0.02, f: () => drawGate(i, c) });
+    else if (PHASE[c] && raised(s, c) && !occupied(s, i)) items.push({ z: row + 0.02, f: () => drawPillar(i, c, time) });
+    else if (c === '@') items.push({ z: row, f: () => drawEmitter(i, time) });
+    else if (c === '$') items.push({ z: row, f: () => drawCrystal(i, time, gOpen.X) });
+    else if (c === 'G') {
+      const lit = s.a.includes(i) || (won && won.fx);
+      if (lit) items.push({ z: row + 0.03, f: () => drawHearthFire(i, time, 1) });
+    }
+  }
+  const movingTo = new Map(), avEv = {};
+  if (anim) for (const e of anim.ev) {
+    if (e.k === 'b' && !e.fill) movingTo.set(e.kind + ':' + last(e), e);
+    if (e.k === 's' && !e.fall) movingTo.set('s:' + last(e), e);
+    if (e.k === 'a') avEv[e.i] = e;
+  }
+  const drawThing = (kind, sx, sy, al, sink, lit) => kind === 'b' ? drawStone(sx, sy, al, sink, lit) : kind === 's' ? drawShade(sx, sy, time, al, sink) : drawMirror(sx, sy, kind, al, sink);
+  for (const kind of ['b', 'm1', 'm2', 's']) for (const b of s[kind]) {
+    const e = movingTo.get(kind + ':' + b);
+    const [sx, sy, al] = e ? along(e, now) : [b % L.w, b / L.w | 0, 1];
+    const tc = s.t[b], lit = kind === 'b' && !e && 'ryv'.includes(tc) ? PAL[tc][0] : null;
+    items.push({ z: sy + 0.04, f: () => drawThing(kind, sx, sy, al, 0, lit) });
+  }
+  if (anim) for (const e of anim.ev) if ((e.k === 'b' && e.fill) || (e.k === 's' && e.fall)) {
+    const raw = evRaw(e, now);
+    if (raw < 1) {
+      const sink = Math.max(0, (raw - 0.72) / 0.28);
+      const [sx, sy, al] = along(e, now, 0.72);
+      items.push({ z: sy + 0.04, f: () => drawThing(e.k === 's' ? 's' : e.kind, sx, sy, al * (1 - sink * 0.7), sink) });
+    }
+  }
+  const avPos = [];
+  s.a.forEach((ai, k) => {
+    const e = avEv[k];
+    let sx, sy, sqx = 0, sqy = 0;
+    let al = 1;
+    if (e) {
+      const raw = evRaw(e, now);
+      [sx, sy, al] = along(e, now);
+      const st = Math.sin(raw * Math.PI) * 0.14, d = k === 0 ? e.dir : [-e.dir[0], e.dir[1]];
+      if (d[0]) { sqx = st; sqy = -st * 0.6; } else { sqy = st; sqx = -st * 0.6; }
+    } else [sx, sy] = [ai % L.w, ai / L.w | 0];
+    if (bumpAt && now - bumpAt.t < 160) {
+      const q = Math.sin((now - bumpAt.t) / 160 * Math.PI) * 0.12, d = k === 0 ? bumpAt.d : [-bumpAt.d[0], bumpAt.d[1]];
+      sx += d[0] * q; sy += d[1] * q; if (d[0]) sqx = -q; else sqy = -q;
+    }
+    avPos.push([sx, sy]);
+    const pal = k === 0 ? (s.dead && (!anim || evRaw(anim.ev[anim.ev.length - 1], now) >= 1) ? PAL.ash : PAL.ember) : PAL.umbra;
+    items.push({ z: sy + 0.05, f: () => { ctx.globalAlpha = al; drawWisp(sx, sy, pal, time, facing[k], sqx, sqy, k); ctx.globalAlpha = 1; } });
+  });
+  items.sort((a, b) => a.z - b.z);
+  for (const it of items) it.f();
+  ctx.restore();
+  const beam = L.emitter >= 0 ? beamTrace(L, s) : null;
+
+  // night lighting: darken, then carve light around flames
+  lctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  lctx.globalCompositeOperation = 'source-over';
+  lctx.clearRect(0, 0, VW, VH);
+  lctx.fillStyle = 'rgba(6,8,26,0.58)'; lctx.fillRect(0, 0, VW, VH);
+  lctx.globalCompositeOperation = 'destination-out';
+  const hole = (x, y, r, a) => { const g = lctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); lctx.fillStyle = g; lctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  const bx = OX + L.w * T / 2, by = OY + L.h * T / 2;
+  hole(bx, by, Math.max(L.w, L.h) * T * 0.75, 0.55 * enter);
+  const winGlow = won && won.fx ? Math.min(1, (now - won.t) / 900) : 0;
+  avPos.forEach(([sx, sy], k) => hole(OX + (sx + 0.5) * T, OY + (sy + 0.4) * T, T * (4.2 + winGlow * 4), 0.95));
+  for (let i = 0; i < s.t.length; i++) {
+    const c = s.t[i];
+    if (c === 'G') hole(px(i) + T / 2, py(i) + T / 2, T * (s.a.includes(i) || winGlow ? 3.5 : 1.3), s.a.includes(i) || winGlow ? 0.9 : 0.45);
+    else if ('ryv'.includes(c) && occupied(s, i)) hole(px(i) + T / 2, py(i) + T / 2, T * 1.3, 0.5);
+    else if (PORTALC[c]) hole(px(i) + T / 2, py(i) + T / 2, T * 1.4, 0.45);
+    else if (c === '@' || (c === '$' && beam && beam.lit)) hole(px(i) + T / 2, py(i) + T / 2, T * 2.4, 0.8);
+  }
+  if (beam) beamCells(beam).forEach(([x, y]) => hole(x, y, T * 1.1, 0.3));
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(lightCv, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // warm additive glow
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  avPos.forEach(([sx, sy], k) => {
+    const x = OX + (sx + 0.5) * T, y = OY + (sy + 0.4) * T;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, T * 2.4);
+    g.addColorStop(0, k === 0 ? 'rgba(255,140,50,0.28)' : 'rgba(110,120,255,0.26)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - T * 2.5, y - T * 2.5, T * 5, T * 5);
+    if (!REDUCED && Math.random() < 0.14) particles.push({ x: x + (Math.random() - 0.5) * T * 0.3, y: y - T * 0.25, vx: (Math.random() - 0.5) * 0.3, vy: -0.5 - Math.random() * 0.6, life: 0.85, color: k === 0 ? '#ffb347' : '#9fbcff', s: T * 0.024, g: 0 });
+  });
+  if (beam) drawBeam(beam, time);
+  for (const sp of s.s) {
+    const e = movingTo.get('s:' + sp), [sx, sy] = e ? along(e, now) : [sp % L.w, sp / L.w | 0];
+    const x = OX + (sx + 0.5) * T, y = OY + (sy + 0.4) * T, g = ctx.createRadialGradient(x, y, 0, x, y, T * 1.6);
+    g.addColorStop(0, 'rgba(140,90,255,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - T * 1.6, y - T * 1.6, T * 3.2, T * 3.2);
+  }
+  for (let i = 0; i < s.t.length; i++) if (s.t[i] === 'G' && (s.a.includes(i) || winGlow)) {
+    const x = px(i) + T / 2, y = py(i) + T * 0.3, g = ctx.createRadialGradient(x, y, 0, x, y, T * 2);
+    g.addColorStop(0, 'rgba(255,150,60,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - T * 2, y - T * 2, T * 4, T * 4);
+  }
+  ctx.restore();
+}
+
+// ---------- Boot ----------
+resize();
+bootQuiet = true; startLevel(Math.min(save.unlocked, LEVELS.length - 1), false); bootQuiet = false;
+titleCard();
+requestAnimationFrame(frame);
+// expose a tiny hook for automated playtesting
+window.__eh = { startLevel, tryMove, get anim() { return anim; }, get won() { return won; }, get moves() { return moves; }, get audio() { return [actx && actx.state, Music.on, muted]; }, get coins() { return save.coins; }, set coins(v) { save.coins = v; updateHud(); }, get guide() { const gi = guideAt(); return gi < 0 ? [] : guide.steps.slice(gi); }, get key() { return keyOf(cur); }, get geom() { return { T, OX, OY, w: L.w, h: L.h }; }, titleCard, levelCard, winCard, closeOverlay, hint, buyGuide, undo, analyse };
+}
+</script>
+</body>
+</html>

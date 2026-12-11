@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="emberhollow-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#2a7a9c"/><stop offset="1" stop-color="#0e1a3c"/></linearGradient></defs><rect width="100" height="100" fill="url(#emberhollow-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><defs><radialGradient id="emberhollow-glow"><stop offset="0" stop-color="#ffb35c" stop-opacity=".75"/><stop offset="1" stop-color="#ffb35c" stop-opacity="0"/></radialGradient><linearGradient id="emberhollow-fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#ff6a3c"/></linearGradient></defs>
+<g fill="#fff"><circle cx="14" cy="22" r="1.4" opacity=".8"/><circle cx="84" cy="14" r="1.2" opacity=".7"/><circle cx="90" cy="40" r="1" opacity=".6"/><circle cx="10" cy="48" r="1" opacity=".6"/></g>
+<path d="M78 24 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" fill="#fff3c4"/>
+<circle cx="50" cy="50" r="38" fill="url(#emberhollow-glow)"/>
+<path d="M24 76 L34 88 Q50 98 66 88 L76 76Z" fill="#6b4a32" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M40 86 L46 92 M58 84 L54 91" stroke="#4a3122" stroke-width="2" stroke-linecap="round"/>
+<path d="M13 75 Q50 64 87 75 Q50 84 13 75Z" fill="#5fae5a" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(13.2 9) scale(1.16)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M32 3c5 11 17 19 17 35a17 17 0 0 1-34 0c0-9 5-15 8-21 1 6 4 10 7 10-3-9-1-17 2-24z" fill="url(#emberhollow-fire)" stroke="#22183a" stroke-width="2.6"/>
+<path d="M32 31c3 5 8 8 8 15a8 8 0 0 1-16 0c0-5 4-9 8-15z" fill="#fff4cc" opacity=".95"/>
+<ellipse cx="28.6" cy="43" rx="2.1" ry="2.8" fill="#22183a"/><ellipse cx="35.4" cy="43" rx="2.1" ry="2.8" fill="#22183a"/>
+<circle cx="29.3" cy="42" r=".8" fill="#fff"/><circle cx="36.1" cy="42" r=".8" fill="#fff"/>
+<path d="M30 48.5 Q32 50.3 34 48.5" fill="none" stroke="#22183a" stroke-width="1.4"/>
+</g></svg>

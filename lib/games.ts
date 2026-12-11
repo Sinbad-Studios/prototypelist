@@ -270,6 +270,15 @@ export const GAMES: Game[] = [
     "src": "/games/tankbrawl/index.html",
     "external": false
   },
+  {
+    "slug": "emberhollow",
+    "title": "Ember Hollow",
+    "author": "judeibay",
+    "category": "Puzzle",
+    "description": "Guide Ember, a small living flame, across a floating forest island to relight ten cold hearths. Push rune stones, slide on ice, weigh down plates to open gates, ride streams and portals, dodge chasing shades and aim sunbeams with mirrors. Every room has an optimal path, and coins buy hints when you are stuck.",
+    "src": "/games/emberhollow/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
     // Temporary review presentation only; keep original provenance in JSON.
