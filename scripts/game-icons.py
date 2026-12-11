@@ -433,6 +433,35 @@ ICONS['emberhollow'] = (('#2a7a9c', '#0e1a3c'), f'''
 <path d="M30 48.5 Q32 50.3 34 48.5" fill="none" stroke="#22183a" stroke-width="1.4"/>
 </g>''')
 
+ICONS['echovault'] = (('#1e3a5f', '#070b16'), f'''
+<g fill="none" stroke="#38e1c8" stroke-linecap="round">
+  <circle cx="50" cy="54" r="38" stroke-width="2.5" opacity=".25"/>
+  <circle cx="50" cy="54" r="29" stroke-width="3" opacity=".45"/>
+  <circle cx="50" cy="54" r="21" stroke-width="3.5" opacity=".7"/>
+</g>
+<circle cx="50" cy="54" r="14" fill="#2b3b55" {S}/>
+<circle cx="50" cy="54" r="6.5" fill="none" stroke="#9fb3c8" stroke-width="2.5"/>
+<path d="M50 44.5 V63.5 M40.5 54 H59.5" stroke="#9fb3c8" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="50" cy="54" r="2.4" fill="#38e1c8"/>
+{sparkle(78, 22, 5, '#bff7ee')}''')
+
+ICONS['glassbalance'] = (('#ff8a3d', '#7a1f0e'), f'''
+<defs><linearGradient id="glassbalance-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+<rect x="46" y="4" width="8" height="20" rx="2" fill="#64748b" {S}/>
+<path d="M41 24 H59 V31 Q76 41 76 59 Q76 80 50 84 Q24 80 24 59 Q24 41 41 31Z" fill="url(#glassbalance-glass)" {S}/>
+<ellipse cx="37" cy="55" rx="4" ry="11" fill="#fff" opacity=".55"/>
+<path d="M28 66 Q50 72 72 66" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>
+{sparkle(80, 26, 5, '#fff3c4')}''')
+
+ICONS['magniflick'] = (('#2563eb', '#1a1446'), f'''
+<path d="M30 26 V54 A20 20 0 0 0 70 54 V26" fill="none" stroke="{OL}" stroke-width="20"/>
+<path d="M30 26 V54 A20 20 0 0 0 50 74" fill="none" stroke="#ff3b5c" stroke-width="14"/>
+<path d="M70 26 V54 A20 20 0 0 1 50 74" fill="none" stroke="#00d2ff" stroke-width="14"/>
+<rect x="21" y="16" width="18" height="11" rx="2" fill="#e5e7eb" {S}/>
+<rect x="61" y="16" width="18" height="11" rx="2" fill="#e5e7eb" {S}/>
+<circle cx="50" cy="44" r="8" fill="#fbbf24" {S}/>
+<path d="M50 30 V22 M40 34 L35 29 M60 34 L65 29" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'

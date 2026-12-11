@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>GlassBalance — Thermal Blowtorch Sculptor</title>
+<style>
+  :root {
+    --bg-dark: #090b10;
+    --panel-bg: rgba(16, 20, 30, 0.82);
+    --border-subtle: rgba(255, 255, 255, 0.12);
+    --torch-color: #ff6b2b;
+    --torch-glow: rgba(255, 107, 43, 0.45);
+    --chill-color: #38bdf8;
+    --chill-glow: rgba(56, 189, 248, 0.45);
+    --gold: #fbbf24;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    background: radial-gradient(circle at 50% 42%, #181e2e 0%, #090b10 85%);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Top HUD */
+  #hud {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hud-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-pill {
+    background: var(--panel-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: auto;
+  }
+
+  .hud-label {
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .hud-val {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  #timerVal.urgent {
+    color: #f87171;
+    animation: pulseText 0.6s infinite alternate;
+  }
+
+  @keyframes pulseText {
+    from { opacity: 1; }
+    to { opacity: 0.5; }
+  }
+
+  .meters-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .meter-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 6px 10px;
+  }
+
+  .meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 4px;
+    color: var(--text-muted);
+  }
+
+  .meter-top span:last-child {
+    color: var(--text-main);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .track {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    transition: width 0.08s linear, background-color 0.15s;
+  }
+
+  #finishBtn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    pointer-events: auto;
+  }
+
+  #finishBtn:active {
+    transform: scale(0.95);
+  }
+
+  /* Gesture Hint Banner */
+  #gestureHint {
+    position: absolute;
+    top: 124px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 11px;
+    color: #cbd5e1;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0.9;
+  }
+
+  /* Bottom Mobile Two-Thumb Controls */
+  #controls {
+    position: absolute;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  .thumb-pad {
+    width: 132px;
+    height: 112px;
+    border-radius: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .thumb-pad .icon {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .thumb-pad .title {
+    font-size: 14px;
+  }
+
+  .thumb-pad .sub {
+    font-size: 10px;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+
+  #torchPad {
+    background: linear-gradient(160deg, rgba(255, 107, 43, 0.24), rgba(180, 50, 15, 0.35));
+    border: 2px solid rgba(255, 107, 43, 0.55);
+    color: #ffedd5;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  #torchPad.active {
+    transform: scale(0.94);
+    background: linear-gradient(160deg, rgba(255, 107, 43, 0.58), rgba(220, 65, 20, 0.68));
+    border-color: #fb923c;
+    box-shadow: 0 0 32px var(--torch-glow);
+  }
+
+  #chillPad {
+    background: linear-gradient(160deg, rgba(56, 189, 248, 0.22), rgba(14, 116, 144, 0.34));
+    border: 2px solid rgba(56, 189, 248, 0.55);
+    color: #e0f2fe;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  #chillPad.active {
+    transform: scale(0.94);
+    background: linear-gradient(160deg, rgba(56, 189, 248, 0.55), rgba(2, 132, 199, 0.65));
+    border-color: #7dd3fc;
+    box-shadow: 0 0 32px var(--chill-glow);
+  }
+
+  .center-dial {
+    flex: 1;
+    text-align: center;
+    padding-bottom: 8px;
+    pointer-events: none;
+  }
+
+  .nozzle-readout {
+    display: inline-block;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .nozzle-readout strong {
+    display: block;
+    color: var(--text-main);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Overlays (Menu, Preview, Result, Shatter) */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 11, 16, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 30;
+    transition: opacity 0.22s ease;
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .badge {
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 5px 12px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #fff 20%, #fdba74 65%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  p.desc {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    max-width: 340px;
+  }
+
+  .order-grid {
+    width: 100%;
+    max-width: 360px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .order-btn {
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 11px 14px;
+    color: #f8fafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .order-btn:hover, .order-btn.selected {
+    border-color: #fb923c;
+    background: rgba(255, 107, 43, 0.18);
+  }
+
+  .order-btn span.meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .primary-btn {
+    background: linear-gradient(135deg, #ff6b2b, #ea580c);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 15px 32px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(234, 88, 12, 0.45);
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .primary-btn:active {
+    transform: scale(0.97);
+  }
+
+  .secondary-btn {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    padding: 11px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .stars {
+    font-size: 36px;
+    letter-spacing: 6px;
+    margin: 8px 0 14px;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+  }
+
+  .score-box {
+    width: 100%;
+    max-width: 320px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .score-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+
+  .score-line strong {
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #previewBanner {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(9, 11, 16, 0.86);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    border-radius: 18px;
+    padding: 14px 24px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  #previewBanner.hidden {
+    display: none;
+  }
+</style>
+<script src="/playtest/shim.js" data-game="glassbalance"></script>
+</head>
+<body>
+<div id="app">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Top HUD -->
+  <div id="hud">
+    <div class="hud-row">
+      <div class="hud-pill">
+        <div>
+          <div class="hud-label">Commission</div>
+          <div class="hud-val" id="orderNameHud">Classic Amphora</div>
+        </div>
+      </div>
+      <div class="hud-pill">
+        <div>
+          <div class="hud-label">Time</div>
+          <div class="hud-val" id="timerVal">45.0s</div>
+        </div>
+      </div>
+      <button id="finishBtn">ANNEAL ✓</button>
+    </div>
+
+    <div class="meters-bar">
+      <div class="meter-card">
+        <div class="meter-top"><span>MATCH</span><span id="matchVal">0%</span></div>
+        <div class="track"><div class="fill" id="matchFill" style="background:#10b981;"></div></div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-top"><span>SPIN RPM</span><span id="rpmVal">0</span></div>
+        <div class="track"><div class="fill" id="rpmFill" style="background:#38bdf8;"></div></div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-top"><span>STRESS</span><span id="stressVal">0%</span></div>
+        <div class="track"><div class="fill" id="stressFill" style="background:#f43f5e;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gestureHint">↕ Drag screen to move nozzle • ↔ Swipe to spin pipe</div>
+
+  <div id="previewBanner" class="hidden">
+    <div class="badge" style="margin-bottom:4px;">Inspect Blueprint</div>
+    <div id="previewTitle" style="font-size:18px;font-weight:800;">Classic Amphora</div>
+  </div>
+
+  <!-- Two-Thumb Mobile Controls -->
+  <div id="controls">
+    <div class="thumb-pad" id="torchPad">
+      <div class="icon">🔥</div>
+      <div class="title">TORCH</div>
+      <div class="sub">HOLD TO INFLATE</div>
+    </div>
+
+    <div class="center-dial">
+      <div class="nozzle-readout">
+        NOZZLE TEMP
+        <strong id="tempReadout">680°C</strong>
+      </div>
+    </div>
+
+    <div class="thumb-pad" id="chillPad">
+      <div class="icon">❄️</div>
+      <div class="title">CHILL JET</div>
+      <div class="sub">HOLD TO LOCK</div>
+    </div>
+  </div>
+
+  <!-- Main Menu Overlay -->
+  <div class="overlay" id="menuOverlay">
+    <div class="badge">Hot Glass Studio</div>
+    <h1>GlassBalance</h1>
+    <p class="desc">
+      Hold <strong>TORCH</strong> to soften and inflate molten glass, hold <strong>CHILL JET</strong> to lock delicate curves, and <strong>SWIPE</strong> to keep the blowpipe spinning against gravity.
+    </p>
+    <div class="order-grid" id="orderList"></div>
+    <button class="primary-btn" id="startBtn">IGNITE FURNACE</button>
+  </div>
+
+  <!-- Result / Shatter Overlay -->
+  <div class="overlay hidden" id="resultOverlay">
+    <div class="badge" id="resultBadge">Annealing Complete</div>
+    <h1 id="resultTitle">Masterpiece!</h1>
+    <div class="stars" id="resultStars">★★★</div>
+    <div class="score-box">
+      <div class="score-line"><span>Silhouette Accuracy</span><strong id="resMatch">92%</strong></div>
+      <div class="score-line"><span>Symmetry & Balance</span><strong id="resSym">96%</strong></div>
+      <div class="score-line"><span>Crack-Free Integrity</span><strong id="resIntegrity">100%</strong></div>
+      <div class="score-line" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:8px;">
+        <span>Final Score</span><strong id="resTotal" style="color:#fbbf24;font-size:17px;">94%</strong>
+      </div>
+    </div>
+    <button class="primary-btn" id="nextBtn">NEXT COMMISSION</button>
+    <button class="secondary-btn" id="retryBtn">SCULPT AGAIN</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. PROCEDURAL WEB AUDIO ENGINE
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.torchGain = null;
+      this.chillGain = null;
+      this.initialized = false;
+    }
+
+    init() {
+      if (this.initialized) {
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      this.ctx = new AudioCtx();
+
+      // Create continuous white/pink noise buffer for torch roar & cryo hiss
+      const bufferSize = this.ctx.sampleRate * 2;
+      const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.04 * white) / 1.04;
+        lastOut = data[i];
+        data[i] *= 2.5;
+      }
+
+      // Torch Loop (Low-pass warm roar)
+      const torchSrc = this.ctx.createBufferSource();
+      torchSrc.buffer = noiseBuffer;
+      torchSrc.loop = true;
+      const torchFilter = this.ctx.createBiquadFilter();
+      torchFilter.type = 'lowpass';
+      torchFilter.frequency.value = 260;
+      this.torchGain = this.ctx.createGain();
+      this.torchGain.gain.value = 0;
+      torchSrc.connect(torchFilter).connect(this.torchGain).connect(this.ctx.destination);
+      torchSrc.start();
+
+      // Chill Loop (Band-pass pressurized air hiss)
+      const chillSrc = this.ctx.createBufferSource();
+      chillSrc.buffer = noiseBuffer;
+      chillSrc.loop = true;
+      const chillFilter = this.ctx.createBiquadFilter();
+      chillFilter.type = 'bandpass';
+      chillFilter.frequency.value = 2400;
+      chillFilter.Q.value = 2.2;
+      this.chillGain = this.ctx.createGain();
+      this.chillGain.gain.value = 0;
+      chillSrc.connect(chillFilter).connect(this.chillGain).connect(this.ctx.destination);
+      chillSrc.start();
+
+      this.initialized = true;
+    }
+
+    updateLoops(torchActive, chillActive) {
+      if (!this.initialized || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.torchGain.gain.setTargetAtTime(torchActive ? 0.28 : 0.0, now, 0.05);
+      this.chillGain.gain.setTargetAtTime(chillActive ? 0.22 : 0.0, now, 0.04);
+    }
+
+    playWhoosh(speed) {
+      if (!this.initialized || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      const baseFreq = 110 + Math.min(260, Math.abs(speed) * 18);
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.18);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    }
+
+    playShatter() {
+      if (!this.initialized || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      for (let i = 0; i < 8; i++) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const f = 900 + Math.random() * 2600;
+        osc.frequency.setValueAtTime(f, now + i * 0.025);
+        osc.frequency.exponentialRampToValueAtTime(180, now + i * 0.025 + 0.22);
+        gain.gain.setValueAtTime(0.14, now + i * 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.025 + 0.24);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(now + i * 0.025);
+        osc.stop(now + i * 0.025 + 0.25);
+      }
+    }
+
+    playAnnealChime(scorePct) {
+      if (!this.initialized || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const notes = scorePct >= 85 ? [523.25, 659.25, 783.99, 1046.5] :
+                    scorePct >= 65 ? [440, 554.37, 659.25] : [330, 392];
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const t = now + idx * 0.09;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.14, t);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.85);
+        osc.connect(gain).connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.9);
+      });
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  // =========================================================================
+  // 2. COMMISSIONS & RADIAL SILHOUETTE PROFILES (N = 64 AXIAL RINGS)
+  // =========================================================================
+  const N = 64;
+  const ORDERS = [
+    {
+      name: "Classic Amphora",
+      difficulty: "Apprentice",
+      time: 45,
+      tint: { r: 72, g: 190, b: 235 },
+      profile: (t) => {
+        // t = 0 (top lip) to 1 (bottom base)
+        if (t < 0.12) return 44 - Math.sin((t / 0.12) * Math.PI) * 8;
+        if (t < 0.28) return 26 + ((t - 0.12) / 0.16) * 14;
+        if (t < 0.72) return 40 + Math.sin(((t - 0.28) / 0.44) * Math.PI) * 56;
+        if (t < 0.90) return 40 - ((t - 0.72) / 0.18) * 14;
+        return 26 + ((t - 0.90) / 0.10) * 20;
+      }
+    },
+    {
+      name: "Alchemist Hourglass",
+      difficulty: "Apprentice",
+      time: 42,
+      tint: { r: 245, g: 158, b: 11 },
+      profile: (t) => {
+        if (t < 0.08 || t > 0.92) return 68;
+        const u = (t - 0.08) / 0.84; // 0..1
+        const waist = Math.abs(Math.cos(u * Math.PI));
+        return 18 + Math.pow(waist, 0.75) * 58;
+      }
+    },
+    {
+      name: "Bioluminescent Cap",
+      difficulty: "Artisan",
+      time: 38,
+      tint: { r: 52, g: 211, b: 153 },
+      profile: (t) => {
+        if (t < 0.36) {
+          const u = t / 0.36;
+          return 22 + Math.sin(u * Math.PI * 0.65) * 76;
+        }
+        if (t < 0.44) {
+          const u = (t - 0.36) / 0.08;
+          return 88 * (1 - u) + 24 * u;
+        }
+        if (t < 0.88) {
+          return 24 + Math.sin(((t - 0.44) / 0.44) * Math.PI) * 8;
+        }
+        return 24 + ((t - 0.88) / 0.12) * 26;
+      }
+    },
+    {
+      name: "Imperial Chalice",
+      difficulty: "Artisan",
+      time: 36,
+      tint: { r: 192, g: 132, b: 252 },
+      profile: (t) => {
+        if (t < 0.46) {
+          const u = t / 0.46;
+          return 68 - Math.pow(u, 1.5) * 50;
+        }
+        if (t < 0.84) {
+          const u = (t - 0.46) / 0.38;
+          return 18 + Math.sin(u * Math.PI) * 10;
+        }
+        const u = (t - 0.84) / 0.16;
+        return 18 + u * 48;
+      }
+    },
+    {
+      name: "Twin-Orb Decanter",
+      difficulty: "Master",
+      time: 32,
+      tint: { r: 251, g: 113, b: 133 },
+      profile: (t) => {
+        if (t < 0.16) return 24 + (1 - t / 0.16) * 12;
+        if (t < 0.50) {
+          const u = (t - 0.16) / 0.34;
+          return 24 + Math.sin(u * Math.PI) * 52;
+        }
+        if (t < 0.88) {
+          const u = (t - 0.50) / 0.38;
+          return 24 + Math.sin(u * Math.PI) * 64;
+        }
+        return 24 + ((t - 0.88) / 0.12) * 24;
+      }
+    }
+  ];
+
+  // =========================================================================
+  // 3. RADIAL SPRING-MASS & THERMAL SIMULATION SOLVER
+  // =========================================================================
+  const T_AMBIENT = 25;
+  const T_SOLID = 500;
+  const T_LIQUID = 1100;
+  const T_SHOCK_THRESHOLD = 1040;
+  const RPM_STABLE = 95;
+
+  class GlassSimSolver {
+    constructor() {
+      this.rings = [];
+      this.targetRadius = new Float32Array(N);
+      this.nozzleY = 0.5; // Normalized 0..1 along vessel
+      this.omega = 0;     // Angular velocity (rad/s)
+      this.pipeAngle = 0;
+      this.maxStress = 0;
+      this.shattered = false;
+      this.reset(ORDERS[0]);
+    }
+
+    reset(order) {
+      this.rings = [];
+      this.nozzleY = 0.5;
+      this.omega = 7.5; // Initial gentle spin
+      this.pipeAngle = 0;
+      this.maxStress = 0;
+      this.shattered = false;
+
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        this.targetRadius[i] = order.profile(t);
+        // Start with a uniform warm molten gather
+        const endTaper = Math.sin(t * Math.PI);
+        const initialR = 24 + endTaper * 12;
+        this.rings.push({
+          radius: initialR,
+          velocity: 0,
+          temperature: 640,
+          stress: 0,
+          sagOffset: 0
+        });
+      }
+    }
+
+    step(dt, torchActive, chillActive) {
+      if (this.shattered) return;
+
+      // 1. Update blowpipe spin & aerodynamic drag
+      this.pipeAngle += this.omega * dt;
+      this.omega *= Math.pow(0.72, dt); // Friction decay
+      const rpm = Math.abs(this.omega) * (60 / (2 * Math.PI));
+      const spinStability = Math.min(1, rpm / RPM_STABLE);
+
+      // 2. Thermal injection & conduction across 64 axial rings
+      const nextTemp = new Float32Array(N);
+      const sigma = 0.085; // Gaussian nozzle width
+      const twoSigmaSq = 2 * sigma * sigma;
+
+      for (let i = 0; i < N; i++) {
+        const ring = this.rings[i];
+        const yNorm = i / (N - 1);
+        const dist = yNorm - this.nozzleY;
+        const influence = Math.exp(-(dist * dist) / twoSigmaSq);
+
+        let dT = 0;
+        if (torchActive) {
+          dT += 440 * influence * dt;
+        }
+        if (chillActive) {
+          dT -= 580 * influence * dt;
+          // Thermal shock check: rapid quenching while incandescent
+          if (ring.temperature > T_SHOCK_THRESHOLD && influence > 0.45) {
+            ring.stress += 0.88 * influence * dt;
+          }
+        }
+
+        // Passive ambient radiation cooling
+        dT -= (ring.temperature - T_AMBIENT) * 0.065 * dt;
+
+        // Stress relaxation when warm
+        if (!chillActive || ring.temperature <= T_SHOCK_THRESHOLD) {
+          ring.stress = Math.max(0, ring.stress - 0.22 * dt);
+        }
+
+        // 1D Axial Thermal Conduction
+        const leftT = i > 0 ? this.rings[i - 1].temperature : ring.temperature;
+        const rightT = i < N - 1 ? this.rings[i + 1].temperature : ring.temperature;
+        const diffusion = 14.0 * (leftT + rightT - 2 * ring.temperature) * dt;
+
+        nextTemp[i] = Math.max(T_AMBIENT, Math.min(1200, ring.temperature + dT + diffusion));
+      }
+
+      // 3. Radial spring-mass expansion, surface tension & gravity sag
+      const pInternal = 46.0;
+      const kTension = 19.0;
+      const kDamp = 6.2;
+
+      let peakStress = 0;
+      for (let i = 0; i < N; i++) {
+        const ring = this.rings[i];
+        ring.temperature = nextTemp[i];
+
+        const mu = Math.max(0, Math.min(1, (ring.temperature - T_SOLID) / (T_LIQUID - T_SOLID)));
+
+        // Pin endpoints slightly so vessel stays attached to blowpipe/punt
+        const pinFactor = (i === 0 || i === N - 1) ? 0.15 :
+                          (i === 1 || i === N - 2) ? 0.45 : 1.0;
+
+        const rLeft = i > 0 ? this.rings[i - 1].radius : ring.radius;
+        const rRight = i < N - 1 ? this.rings[i + 1].radius : ring.radius;
+        const curvature = (2 * ring.radius - rLeft - rRight);
+
+        // Internal air pressure expands softened glass when torch heats it
+        const activePressure = torchActive ? pInternal : pInternal * 0.18;
+        const accel = mu * pinFactor * (activePressure - kTension * curvature) - kDamp * ring.velocity;
+
+        ring.velocity += accel * dt;
+        ring.radius = Math.max(12, Math.min(118, ring.radius + ring.velocity * dt));
+
+        // Gravity droop when molten and spinning too slowly
+        if (mu > 0.35 && spinStability < 0.85) {
+          const droopRate = (mu - 0.35) * (1 - spinStability) * 14.0 * pinFactor;
+          ring.sagOffset = Math.min(26, ring.sagOffset + droopRate * dt);
+        } else if (spinStability >= 0.85 && mu > 0.25) {
+          // Centrifugal self-centering when spun fast while warm
+          ring.sagOffset = Math.max(0, ring.sagOffset - 9.0 * mu * dt);
+        }
+
+        if (ring.stress > peakStress) peakStress = ring.stress;
+      }
+
+      this.maxStress = peakStress;
+      if (this.maxStress >= 1.0) {
+        this.shattered = true;
+      }
+    }
+
+    evaluate() {
+      let intersection = 0;
+      let union = 0;
+      let totalSag = 0;
+
+      for (let i = 0; i < N; i++) {
+        const r = this.rings[i].radius;
+        const tr = this.targetRadius[i];
+        intersection += Math.min(r, tr);
+        union += Math.max(r, tr);
+        totalSag += this.rings[i].sagOffset;
+      }
+
+      const iou = union > 0 ? (intersection / union) : 0;
+      // Scale IoU gently so skilled matches reach 90-100%
+      const matchPct = Math.round(Math.max(0, Math.min(100, Math.pow(iou, 1.35) * 105)));
+      const avgSag = totalSag / N;
+      const symPct = Math.round(Math.max(0, Math.min(100, 100 - avgSag * 4.5)));
+      const integrityPct = this.shattered ? 0 : Math.round(Math.max(60, 100 - this.maxStress * 40));
+
+      const total = this.shattered ? 0 : Math.round(matchPct * 0.65 + symPct * 0.25 + integrityPct * 0.10);
+      return { matchPct, symPct, integrityPct, total };
+    }
+  }
+
+  // =========================================================================
+  // 4. GAME STATE MACHINE & MULTI-TOUCH INPUT CONTROLLER
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const appEl = document.getElementById('app');
+
+  const solver = new GlassSimSolver();
+  let selectedOrderIdx = 0;
+  let state = 'MENU'; // MENU | PREVIEW | SCULPTING | RESULT | SHATTER
+  let stateTimer = 0;
+  let roundTimeLeft = 45;
+
+  // Multi-touch tracking
+  let torchHeld = false;
+  let chillHeld = false;
+  let activeDragPointerId = null;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+
+  // VFX Particles
+  const particles = [];
+
+  function spawnParticle(x, y, vx, vy, color, size, life) {
+    particles.push({ x, y, vx, vy, color, size, life, maxLife: life });
+  }
+
+  // Populate Order Selection Menu
+  const orderListEl = document.getElementById('orderList');
+  ORDERS.forEach((ord, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'order-btn' + (idx === 0 ? ' selected' : '');
+    btn.innerHTML = `<span>${idx + 1}. ${ord.name}</span><span class="meta">${ord.difficulty} • ${ord.time}s</span>`;
+    btn.addEventListener('click', () => {
+      sfx.init();
+      selectedOrderIdx = idx;
+      document.querySelectorAll('.order-btn').forEach((b, i) => b.classList.toggle('selected', i === idx));
+    });
+    orderListEl.appendChild(btn);
+  });
+
+  function startRound(idx) {
+    sfx.init();
+    selectedOrderIdx = idx;
+    const order = ORDERS[selectedOrderIdx];
+    solver.reset(order);
+    roundTimeLeft = order.time;
+    torchHeld = false;
+    chillHeld = false;
+    particles.length = 0;
+
+    document.getElementById('orderNameHud').textContent = order.name;
+    document.getElementById('previewTitle').textContent = order.name;
+    document.getElementById('menuOverlay').classList.add('hidden');
+    document.getElementById('resultOverlay').classList.add('hidden');
+    document.getElementById('previewBanner').classList.remove('hidden');
+
+    state = 'PREVIEW';
+    stateTimer = 1.4;
+    window.Playtest?.progress(selectedOrderIdx + 1, order.name);
+  }
+
+  function finishRound() {
+    if (state !== 'SCULPTING') return;
+    torchHeld = false;
+    chillHeld = false;
+    updatePadVisuals();
+    sfx.updateLoops(false, false);
+
+    const res = solver.evaluate();
+    window.Playtest?.progress(selectedOrderIdx + 1, res.total >= 50 ? 'won' : 'game over');
+    sfx.playAnnealChime(res.total);
+
+    document.getElementById('resultBadge').textContent = 'Annealing Complete';
+    document.getElementById('resultBadge').style.color = '#fbbf24';
+    document.getElementById('resultTitle').textContent =
+      res.total >= 90 ? 'Museum Masterpiece!' :
+      res.total >= 75 ? 'Fine Studio Glass' :
+      res.total >= 55 ? 'Passable Vessel' : 'Warped Gather';
+
+    const stars = res.total >= 88 ? '★★★' : res.total >= 70 ? '★★☆' : res.total >= 50 ? '★☆☆' : '☆☆☆';
+    document.getElementById('resultStars').textContent = stars;
+    document.getElementById('resMatch').textContent = res.matchPct + '%';
+    document.getElementById('resSym').textContent = res.symPct + '%';
+    document.getElementById('resIntegrity').textContent = res.integrityPct + '%';
+    document.getElementById('resTotal').textContent = res.total + '%';
+
+    document.getElementById('resultOverlay').classList.remove('hidden');
+    state = 'RESULT';
+  }
+
+  function triggerShatter() {
+    torchHeld = false;
+    chillHeld = false;
+    updatePadVisuals();
+    sfx.updateLoops(false, false);
+    sfx.playShatter();
+    window.Playtest?.progress(selectedOrderIdx + 1, 'game over');
+
+    // Burst glass shards
+    const geom = getVesselGeometry();
+    for (let i = 0; i < 65; i++) {
+      const ringIdx = Math.floor(Math.random() * N);
+      const y = geom.topY + (ringIdx / (N - 1)) * geom.height;
+      const r = solver.rings[ringIdx].radius * geom.scale;
+      const x = geom.centerX + (Math.random() * 2 - 1) * r;
+      spawnParticle(
+        x, y,
+        (Math.random() - 0.5) * 340,
+        -60 + (Math.random() - 0.5) * 280,
+        i % 2 === 0 ? '#bae6fd' : '#fdba74',
+        3 + Math.random() * 5,
+        1.1 + Math.random() * 0.5
+      );
+    }
+
+    state = 'SHATTER';
+    stateTimer = 1.1;
+  }
+
+  function showShatterScreen() {
+    document.getElementById('resultBadge').textContent = 'Thermal Shock Fracture';
+    document.getElementById('resultBadge').style.color = '#f87171';
+    document.getElementById('resultTitle').textContent = 'Glass Shattered!';
+    document.getElementById('resultStars').textContent = '💥';
+    document.getElementById('resMatch').textContent = '0%';
+    document.getElementById('resSym').textContent = '0%';
+    document.getElementById('resIntegrity').textContent = '0% (Fractured)';
+    document.getElementById('resTotal').textContent = '0%';
+    document.getElementById('resultOverlay').classList.remove('hidden');
+    state = 'RESULT';
+  }
+
+  // UI Button Listeners
+  document.getElementById('startBtn').addEventListener('click', () => startRound(selectedOrderIdx));
+  document.getElementById('finishBtn').addEventListener('click', finishRound);
+  document.getElementById('retryBtn').addEventListener('click', () => startRound(selectedOrderIdx));
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    startRound((selectedOrderIdx + 1) % ORDERS.length);
+  });
+
+  // Two-Thumb Multi-Touch Pad Bindings
+  const torchPad = document.getElementById('torchPad');
+  const chillPad = document.getElementById('chillPad');
+
+  function updatePadVisuals() {
+    torchPad.classList.toggle('active', torchHeld);
+    chillPad.classList.toggle('active', chillHeld);
+  }
+
+  function bindThumbPad(el, onStateChange) {
+    const activePointers = new Set();
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      sfx.init();
+      el.setPointerCapture(e.pointerId);
+      activePointers.add(e.pointerId);
+      onStateChange(true);
+      updatePadVisuals();
+    });
+    const release = (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0) {
+        onStateChange(false);
+        updatePadVisuals();
+      }
+    };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+  }
+
+  bindThumbPad(torchPad, (v) => { torchHeld = v; });
+  bindThumbPad(chillPad, (v) => { chillHeld = v; });
+
+  // Center Canvas Gestures: Vertical Drag (Nozzle Y) & Horizontal Swipe (Spin Pipe)
+  canvas.addEventListener('pointerdown', (e) => {
+    sfx.init();
+    if (activeDragPointerId === null) {
+      activeDragPointerId = e.pointerId;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== activeDragPointerId) return;
+    const dx = e.clientX - lastPointerX;
+    const dy = e.clientY - lastPointerY;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+
+    if (state === 'SCULPTING' || state === 'PREVIEW') {
+      const geom = getVesselGeometry();
+      // Vertical drag moves thermal nozzle smoothly along the glass axis
+      solver.nozzleY = Math.max(0.02, Math.min(0.98, solver.nozzleY + dy / geom.height));
+
+      // Horizontal swipe imparts angular velocity to the blowpipe
+      if (Math.abs(dx) > 1.5) {
+        solver.omega += dx * 0.14;
+        solver.omega = Math.max(-26, Math.min(26, solver.omega));
+        if (Math.abs(dx) > 12) sfx.playWhoosh(solver.omega);
+      }
+    }
+  });
+
+  const endCanvasDrag = (e) => {
+    if (e.pointerId === activeDragPointerId) {
+      activeDragPointerId = null;
+    }
+  };
+  canvas.addEventListener('pointerup', endCanvasDrag);
+  canvas.addEventListener('pointercancel', endCanvasDrag);
+
+  // Desktop Keyboard Support (W/S or Up/Down for nozzle, Left/Right for spin, Space/F for Torch, C/Shift for Chill)
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (e.code === 'KeyF' || e.code === 'Space') { torchHeld = true; updatePadVisuals(); }
+    if (e.code === 'KeyC' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') { chillHeld = true; updatePadVisuals(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    if (e.code === 'KeyF' || e.code === 'Space') { torchHeld = false; updatePadVisuals(); }
+    if (e.code === 'KeyC' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') { chillHeld = false; updatePadVisuals(); }
+  });
+
+  // =========================================================================
+  // 5. BLACKBODY SHADER COLOR & 2.5D LATHE RENDERER
+  // =========================================================================
+  function resizeCanvas() {
+    const rect = appEl.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function getVesselGeometry() {
+    const w = appEl.clientWidth;
+    const h = appEl.clientHeight;
+    const centerX = w * 0.5;
+    const topY = Math.max(168, h * 0.23);
+    const bottomY = Math.min(h - 155, h * 0.75);
+    const height = Math.max(180, bottomY - topY);
+    const scale = Math.min(w / 340, height / 340);
+    return { w, h, centerX, topY, bottomY, height, scale };
+  }
+
+  function getRingColor(temp, tint, stress) {
+    // Cool crystal glass (< 500C) transitions to incandescent blackbody glow (500C..1200C)
+    const heat = Math.max(0, Math.min(1, (temp - 420) / 740));
+
+    // Blackbody ramp: dark cherry -> bright orange -> yellow-white
+    let hr, hg, hb;
+    if (heat < 0.4) {
+      const u = heat / 0.4;
+      hr = 60 + u * 185;
+      hg = 20 + u * 45;
+      hb = 25;
+    } else if (heat < 0.8) {
+      const u = (heat - 0.4) / 0.4;
+      hr = 245 + u * 10;
+      hg = 65 + u * 135;
+      hb = 25 + u * 35;
+    } else {
+      const u = (heat - 0.8) / 0.2;
+      hr = 255;
+      hg = 200 + u * 55;
+      hb = 60 + u * 175;
+    }
+
+    const r = Math.round(tint.r * (1 - heat) + hr * heat);
+    const g = Math.round(tint.g * (1 - heat) + hg * heat);
+    const b = Math.round(tint.b * (1 - heat) + hb * heat);
+    const alpha = 0.52 + heat * 0.44;
+    return { r, g, b, alpha, heat };
+  }
+
+  function render() {
+    const geom = getVesselGeometry();
+    const { w, h, centerX, topY, bottomY, height, scale } = geom;
+    const order = ORDERS[selectedOrderIdx];
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle workbench grid & furnace ambient glow
+    const bgGlow = ctx.createRadialGradient(centerX, topY + height * 0.5, 20, centerX, topY + height * 0.5, 240);
+    bgGlow.addColorStop(0, 'rgba(255, 107, 43, 0.09)');
+    bgGlow.addColorStop(1, 'rgba(9, 11, 16, 0)');
+    ctx.fillStyle = bgGlow;
+    ctx.fillRect(0, 0, w, h);
+
+    // Steel Blowpipe (Top & Bottom Spindles with rotating stripe)
+    const pipeWidth = 14 * scale;
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(centerX - pipeWidth / 2, topY - 68, pipeWidth, 72);
+    ctx.fillRect(centerX - pipeWidth / 2, bottomY - 4, pipeWidth, 44);
+
+    // Rotating spiral indicator on blowpipe so player feels spin RPM
+    const stripePhase = (solver.pipeAngle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    const stripeOffset = Math.sin(stripePhase) * (pipeWidth * 0.35);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(centerX + stripeOffset - 2, topY - 64, 4, 64);
+    ctx.fillRect(centerX + stripeOffset - 2, bottomY, 4, 36);
+
+    // Draw 2.5D Lathe Glass Rings (unless shattered)
+    if (!solver.shattered) {
+      const stepY = height / (N - 1);
+
+      for (let i = 0; i < N - 1; i++) {
+        const r0 = solver.rings[i];
+        const r1 = solver.rings[i + 1];
+        const y0 = topY + i * stepY;
+        const y1 = topY + (i + 1) * stepY + 0.8;
+
+        // Asymmetric sag wobble rotates with pipeAngle
+        const wobble0 = r0.sagOffset * Math.cos(solver.pipeAngle + i * 0.08) * scale;
+        const wobble1 = r1.sagOffset * Math.cos(solver.pipeAngle + (i + 1) * 0.08) * scale;
+
+        const rad0 = r0.radius * scale;
+        const rad1 = r1.radius * scale;
+
+        const col = getRingColor((r0.temperature + r1.temperature) * 0.5, order.tint, r0.stress);
+
+        // Horizontal cylindrical shading gradient (Fresnel rim + specular highlight)
+        const minX = centerX + Math.min(wobble0 - rad0, wobble1 - rad1);
+        const maxX = centerX + Math.max(wobble0 + rad0, wobble1 + rad1);
+        const grad = ctx.createLinearGradient(minX, 0, maxX, 0);
+
+        const rimColor = `rgba(${Math.min(255, col.r + 55)}, ${Math.min(255, col.g + 55)}, ${Math.min(255, col.b + 55)}, ${Math.min(1, col.alpha + 0.25)})`;
+        const coreColor = `rgba(${col.r}, ${col.g}, ${col.b}, ${col.alpha})`;
+        const specColor = `rgba(255, 255, 255, ${0.22 + (1 - col.heat) * 0.35})`;
+
+        grad.addColorStop(0.0, rimColor);
+        grad.addColorStop(0.24, specColor);
+        grad.addColorStop(0.55, coreColor);
+        grad.addColorStop(0.88, coreColor);
+        grad.addColorStop(1.0, rimColor);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(centerX + wobble0 - rad0, y0);
+        ctx.lineTo(centerX + wobble0 + rad0, y0);
+        ctx.lineTo(centerX + wobble1 + rad1, y1);
+        ctx.lineTo(centerX + wobble1 - rad1, y1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Stress crack micro-lines when stress > 0.35
+        if (r0.stress > 0.35) {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(r0.stress - 0.35) * 1.2})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(centerX + wobble0 - rad0 * 0.6, y0);
+          ctx.lineTo(centerX + wobble1 + rad1 * 0.3, y1);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Target Blueprint Silhouette Overlay
+    ctx.save();
+    ctx.strokeStyle = state === 'PREVIEW' ? 'rgba(251, 191, 36, 0.95)' : 'rgba(251, 191, 36, 0.72)';
+    ctx.lineWidth = state === 'PREVIEW' ? 3 : 2.2;
+    ctx.setLineDash([7, 5]);
+
+    // Left silhouette curve
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const y = topY + (i / (N - 1)) * height;
+      const x = centerX - solver.targetRadius[i] * scale;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Right silhouette curve
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const y = topY + (i / (N - 1)) * height;
+      const x = centerX + solver.targetRadius[i] * scale;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Active Thermal Nozzle Rig & Flame/Cryo Jets
+    const nozzleScreenY = topY + solver.nozzleY * height;
+    const activeRingIdx = Math.round(solver.nozzleY * (N - 1));
+    const activeRing = solver.rings[activeRingIdx];
+    const edgeOffset = (activeRing ? activeRing.radius * scale : 40) + 26;
+
+    // Horizontal guide laser line across active slice
+    ctx.strokeStyle = torchHeld ? 'rgba(255, 107, 43, 0.5)' :
+                      chillHeld ? 'rgba(56, 189, 248, 0.5)' : 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(centerX - edgeOffset - 22, nozzleScreenY);
+    ctx.lineTo(centerX + edgeOffset + 22, nozzleScreenY);
+    ctx.stroke();
+
+    // Left Torch Nozzle Emitter
+    drawNozzleEmitter(centerX - edgeOffset - 24, nozzleScreenY, 1, torchHeld, '#ff6b2b');
+    // Right Chill Jet Emitter
+    drawNozzleEmitter(centerX + edgeOffset + 24, nozzleScreenY, -1, chillHeld, '#38bdf8');
+
+    // Emit Flame & Chill Particles
+    if (state === 'SCULPTING') {
+      if (torchHeld) {
+        for (let k = 0; k < 2; k++) {
+          spawnParticle(
+            centerX - edgeOffset - 16,
+            nozzleScreenY + (Math.random() - 0.5) * 10,
+            110 + Math.random() * 80,
+            (Math.random() - 0.5) * 45,
+            Math.random() > 0.4 ? '#fb923c' : '#fef08a',
+            4 + Math.random() * 5,
+            0.26
+          );
+        }
+      }
+      if (chillHeld) {
+        for (let k = 0; k < 2; k++) {
+          spawnParticle(
+            centerX + edgeOffset + 16,
+            nozzleScreenY + (Math.random() - 0.5) * 10,
+            -(120 + Math.random() * 80),
+            (Math.random() - 0.5) * 45,
+            Math.random() > 0.4 ? '#38bdf8' : '#e0f2fe',
+            3 + Math.random() * 4,
+            0.25
+          );
+        }
+      }
+    }
+
+    // Render VFX Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawNozzleEmitter(x, y, dir, active, accentColor) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = active ? accentColor : '#475569';
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(dir * 16, -5);
+    ctx.lineTo(dir * 16, 5);
+    ctx.lineTo(0, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    if (active) {
+      ctx.shadowColor = accentColor;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(dir * 16, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 6. MAIN 60 FPS SIMULATION & HUD UPDATE LOOP
+  // =========================================================================
+  let lastFrameTime = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    // Keyboard steering support
+    if (state === 'SCULPTING') {
+      if (keys['ArrowUp'] || keys['KeyW']) solver.nozzleY = Math.max(0.02, solver.nozzleY - 0.65 * dt);
+      if (keys['ArrowDown'] || keys['KeyS']) solver.nozzleY = Math.min(0.98, solver.nozzleY + 0.65 * dt);
+      if (keys['ArrowLeft'] || keys['KeyA']) solver.omega = Math.max(-24, solver.omega - 18 * dt);
+      if (keys['ArrowRight'] || keys['KeyD']) solver.omega = Math.min(24, solver.omega + 18 * dt);
+    }
+
+    if (state === 'PREVIEW') {
+      stateTimer -= dt;
+      solver.pipeAngle += solver.omega * dt;
+      if (stateTimer <= 0) {
+        document.getElementById('previewBanner').classList.add('hidden');
+        state = 'SCULPTING';
+      }
+    } else if (state === 'SCULPTING') {
+      roundTimeLeft = Math.max(0, roundTimeLeft - dt);
+      solver.step(dt, torchHeld, chillHeld);
+      sfx.updateLoops(torchHeld, chillHeld);
+
+      if (solver.shattered) {
+        triggerShatter();
+      } else if (roundTimeLeft <= 0) {
+        finishRound();
+      }
+    } else if (state === 'SHATTER') {
+      stateTimer -= dt;
+      if (stateTimer <= 0) {
+        showShatterScreen();
+      }
+    } else {
+      // Gentle idle rotation on menu/result screens
+      solver.pipeAngle += 1.6 * dt;
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Update HUD Readouts
+    const timerEl = document.getElementById('timerVal');
+    timerEl.textContent = roundTimeLeft.toFixed(1) + 's';
+    timerEl.classList.toggle('urgent', state === 'SCULPTING' && roundTimeLeft <= 8.0);
+
+    const evalStats = solver.evaluate();
+    document.getElementById('matchVal').textContent = evalStats.matchPct + '%';
+    document.getElementById('matchFill').style.width = evalStats.matchPct + '%';
+
+    const rpm = Math.round(Math.abs(solver.omega) * (60 / (2 * Math.PI)));
+    document.getElementById('rpmVal').textContent = rpm;
+    document.getElementById('rpmFill').style.width = Math.min(100, (rpm / 140) * 100) + '%';
+
+    const stressPct = Math.round(solver.maxStress * 100);
+    document.getElementById('stressVal').textContent = stressPct + '%';
+    document.getElementById('stressFill').style.width = stressPct + '%';
+
+    const activeIdx = Math.round(solver.nozzleY * (N - 1));
+    const activeTemp = Math.round(solver.rings[activeIdx].temperature);
+    const tempEl = document.getElementById('tempReadout');
+    tempEl.textContent = activeTemp + '°C';
+    tempEl.style.color = activeTemp > 950 ? '#fb923c' : activeTemp < 450 ? '#38bdf8' : '#f8fafc';
+
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
