@@ -261,6 +261,15 @@ export const GAMES: Game[] = [
     "src": "/games/skystacker/index.html",
     "external": false
   },
+  {
+    "slug": "tankbrawl",
+    "title": "Tank Brawl",
+    "author": "judeibay",
+    "category": "Strategy",
+    "description": "Turn-based artillery for up to six tanks. Pick one of four tank classes, set your angle and power, read the wind and blast the hills apart. Play the AI or friends on one device, free-for-all or in teams, across four maps.",
+    "src": "/games/tankbrawl/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
     // Temporary review presentation only; keep original provenance in JSON.
