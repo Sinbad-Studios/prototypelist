@@ -183,8 +183,8 @@ export const GAMES: Game[] = [
     "title": "Honk Out",
     "author": "kvillafranca",
     "category": "Sort Puzzle",
-    "description": "A parking-jam puzzle. Animal riders queue at a pick-up stop while their cars sit gridlocked in the lot. Tap a car to drive it out along its arrow, park it in one of your limited slots, and let the animals whose print matches climb aboard. A full car drives off and frees its slot.",
-    "notes": "Procedurally generated levels, so replayability comes from new animal prints and vehicle types. Demo economy is already wired in: shop with coin packs, a permanently unlocked extra parking slot, remove-ads and a starter bundle; rewarded ads for Hint, Tow and Flip power-ups, double level rewards and free coins; a rewarded second chance that waves a parked car off early when parking fills up; banner ad plus an interstitial every third level.",
+    "description": "A pick-up jam. Pets walk in down two roads, ride a turning boardwalk three abreast, and leave through its gap for the parking row. Their cars sit in an open cement lot with no painted bays, each wearing a roof arrow for the way it will drive. Tap a car with a clear run and it parks in one of four slots; tap a blocked one and it shunts into whatever is in the way. The pet whose print matches walks the road to its car, and a full car drives off.",
+    "notes": "Procedurally generated levels: 10 to 18 cars, 29 to 56 pets and up to six prints by level 20, all verified clearable. Demo economy is wired in: shop with coin packs, a permanently unlocked slot, remove-ads and a starter bundle; VIP, Arrange and Jumble power-ups behind coins or rewarded ads; a rewarded second chance that waves a parked car off early; banner plus an interstitial every third level. Also has a VIP bay and two ad-locked slots, synthesised sound with a background surf bed and a mute toggle, and a developer panel (level jump, win level, cheats, debug overlay, auto-play).",
     "src": "/games/honk-out/index.html",
     "external": false
   },
