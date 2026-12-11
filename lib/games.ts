@@ -279,6 +279,33 @@ export const GAMES: Game[] = [
     "src": "/games/emberhollow/index.html",
     "external": false
   },
+  {
+    "slug": "echovault",
+    "title": "EchoVault",
+    "author": "Joshua Paylaga (Deployer), Dave Dueñas",
+    "category": "Stealth",
+    "description": "Sneak through pitch-black, procedurally generated security vaults using sonar. Each ping reveals the walls around you but also alerts the guards, so time your pings, drop decoys and cloak to reach the exit. Shards from each cleared vault buy gadgets and perks.",
+    "src": "/games/echovault/index.html",
+    "external": false
+  },
+  {
+    "slug": "glassbalance",
+    "title": "GlassBalance",
+    "author": "Joshua Paylaga (Deployer), Dave Dueñas",
+    "category": "Simulation",
+    "description": "Shape molten glass on a spinning blowpipe to match a commissioned silhouette. Hold the torch to soften and inflate the glass, hold the chill jet to lock curves, and swipe to keep the pipe spinning so it doesn't sag. Chill it while it's too hot and it shatters.",
+    "src": "/games/glassbalance/index.html",
+    "external": false
+  },
+  {
+    "slug": "magniflick",
+    "title": "MagniFlick",
+    "author": "Joshua Paylaga (Deployer), Dave Dueñas",
+    "category": "Arcade",
+    "description": "Pull back and flick a magnetic puck around an arena to smash every core. Flip its polarity mid-flight to pull toward or push away from magnets, slow time to aim, and clear each stage before you run out of flicks. Handcrafted stages lead into endless procedural ones.",
+    "src": "/games/magniflick/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
     // Temporary review presentation only; keep original provenance in JSON.
