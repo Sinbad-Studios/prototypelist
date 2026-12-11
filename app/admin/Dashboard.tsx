@@ -27,6 +27,9 @@ export type DashboardData = {
 type Row = DashboardData['games'][number] & { m: Metrics; score: number; favorites: number | null };
 type SortKey = 'name' | 'score' | 'players' | 'perPlayer' | 'avgMin' | 'hours' | 'd1' | 'd7' | 'stars' | 'favorites';
 type Dim = 'age' | 'gender';
+type HeatTab = 'ratings' | 'playtime';
+/** Metrics offered on the Ratings tab; playtime has its own tab. */
+const RATING_METRICS = (Object.keys(METRICS) as MetricKey[]).filter((k) => k !== 'hours');
 
 const COLS: [SortKey, string][] = [
   ['score', 'Score'], ['players', 'Players'], ['perPlayer', 'Sessions / player'], ['avgMin', 'Avg session'],
@@ -71,6 +74,8 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const [filter, setFilter] = useState<'all' | GameStatus>('all');
   const [metric, setMetric] = useState<MetricKey>('stars');
   const [dim, setDim] = useState<Dim>('age');
+  const [heatTab, setHeatTab] = useState<HeatTab>('ratings');
+  const heatMetric: MetricKey = heatTab === 'playtime' ? 'hours' : metric;
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [tip, setTip] = useState<Tip>(null);
 
@@ -191,30 +196,44 @@ export function Dashboard({ data }: { data: DashboardData }) {
 
       <section className="panel" aria-labelledby="heat-h">
         <h2 id="heat-h">Who likes what</h2>
-        <p className="sub">Each game broken down by player demographic. Darker = higher. Games are in ranking order.</p>
-        <div className="controls">
-          <label>Metric
-            <select value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)}>
-              {(Object.keys(METRICS) as MetricKey[]).map((k) => <option key={k} value={k}>{METRICS[k].label}</option>)}
-            </select>
-          </label>
-          <label>By
-            <select value={dim} onChange={(e) => setDim(e.target.value as Dim)}>
-              <option value="age">Age</option>
-              <option value="gender">Gender</option>
-            </select>
-          </label>
+        <p className="sub">
+          Each game broken down by player demographic. Darker = higher. Games are in ranking order.
+        </p>
+        <div className="tabs" role="tablist" aria-label="Heatmap">
+          {([['ratings', 'Ratings'], ['playtime', 'Playtime']] as [HeatTab, string][]).map(([k, l]) => (
+            <button key={k} type="button" role="tab" id={`heat-tab-${k}`} aria-selected={heatTab === k}
+              aria-controls="heat-panel" onClick={() => setHeatTab(k)}>{l}</button>
+          ))}
         </div>
-        <Heatmap
-          dark={dark}
-          metric={metric}
-          rowHeader="Game"
-          cols={dim === 'age' ? AGE_BUCKETS.map((a) => ({ key: a, label: a })) : GENDERS.map((g) => ({ key: g.key, label: g.label }))}
-          rows={byScore.map((g) => ({ key: g.slug, label: g.title }))}
-          cell={(slug, col) => sum(data.demo.filter((r) => r.game_slug === slug && (dim === 'age' ? r.age_bucket : r.gender) === col))}
-          onTip={showTip}
-          onTipEnd={() => setTip(null)}
-        />
+        <div id="heat-panel" role="tabpanel" aria-labelledby={`heat-tab-${heatTab}`}>
+          <div className="controls">
+            {heatTab === 'ratings' ? (
+              <label>Metric
+                <select value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)}>
+                  {RATING_METRICS.map((k) => <option key={k} value={k}>{METRICS[k].label}</option>)}
+                </select>
+              </label>
+            ) : (
+              <span className="muted">Total hours of active play from each group.</span>
+            )}
+            <label>By
+              <select value={dim} onChange={(e) => setDim(e.target.value as Dim)}>
+                <option value="age">Age</option>
+                <option value="gender">Gender</option>
+              </select>
+            </label>
+          </div>
+          <Heatmap
+            dark={dark}
+            metric={heatMetric}
+            rowHeader="Game"
+            cols={dim === 'age' ? AGE_BUCKETS.map((a) => ({ key: a, label: a })) : GENDERS.map((g) => ({ key: g.key, label: g.label }))}
+            rows={byScore.map((g) => ({ key: g.slug, label: g.title }))}
+            cell={(slug, col) => sum(data.demo.filter((r) => r.game_slug === slug && (dim === 'age' ? r.age_bucket : r.gender) === col))}
+            onTip={showTip}
+            onTipEnd={() => setTip(null)}
+          />
+        </div>
       </section>
 
       <section className="panel" aria-labelledby="dev-h">
@@ -246,7 +265,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
       </section>
 
       {open && (
-        <Detail key={open.slug} game={open} data={data} dark={dark} metric={metric}
+        <Detail key={open.slug} game={open} data={data} dark={dark} metric={heatMetric}
           onClose={() => setOpenSlug(null)} onTip={showTip} onTipEnd={() => setTip(null)} />
       )}
 
@@ -295,7 +314,8 @@ function Heatmap({ rows, cols, cell, metric, dark, rowHeader, onTip, onTipEnd }:
                   if (v == null || !m.players) {
                     return <td key={c.key} className="cell empty" aria-label={`${r.label}, ${c.label}: no data`}>–</td>;
                   }
-                  const lines = [`${M.label}: ${M.fmt(v)}`, `${m.players} players · ${m.sessions} sessions`, m.rc ? `${m.rc} ratings` : 'no ratings yet'];
+                  const lines = [`${M.label}: ${M.fmt(v)}`, `${m.players} players · ${m.sessions} sessions`,
+                    metric === 'hours' ? `${m.avgMin == null ? '–' : m.avgMin.toFixed(1)} min avg session` : m.rc ? `${m.rc} ratings` : 'no ratings yet'];
                   return (
                     <td key={c.key} className="cell" tabIndex={0} style={cellColor((v - lo) / (hi - lo || 1), dark)}
                       aria-label={`${r.label}, ${c.label}: ${M.label} ${M.fmt(v)}, ${m.players} players`}
@@ -403,7 +423,7 @@ function Detail({ game, data, dark, metric, onClose, onTip, onTipEnd }: {
 
         <section className="panel">
           <h2>Age × gender</h2>
-          <p className="sub">{METRICS[metric].label} for each age group, split by gender. Change the metric above the main heatmap.</p>
+          <p className="sub">{METRICS[metric].label} for each age group, split by gender. Follows the tab and metric picked in “Who likes what”.</p>
           <Heatmap
             dark={dark} metric={metric} rowHeader="Gender"
             rows={GENDERS.map((g) => ({ key: g.key, label: g.label }))}
