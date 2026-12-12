@@ -73,13 +73,14 @@ export const GENDERS = [
 
 export const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-export type MetricKey = 'stars' | 'd1' | 'd7' | 'avgMin' | 'players';
+export type MetricKey = 'stars' | 'd1' | 'd7' | 'avgMin' | 'players' | 'hours';
 export const METRICS: Record<MetricKey, { label: string; fmt: (v: number) => string; fixed?: [number, number] }> = {
   stars: { label: 'Avg stars', fmt: (v) => v.toFixed(1), fixed: [1, 5] },
   d1: { label: 'Day-1 return', fmt: pct, fixed: [0, 1] },
   d7: { label: 'Day-7 return', fmt: pct, fixed: [0, 1] },
   avgMin: { label: 'Avg session (min)', fmt: (v) => v.toFixed(1) },
   players: { label: 'Players', fmt: (v) => String(v) },
+  hours: { label: 'Total playtime (h)', fmt: (v) => v.toFixed(1) },
 };
 
 /** Seconds → "1h 05m", "12m", "40s". */
