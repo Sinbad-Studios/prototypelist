@@ -5,8 +5,9 @@ import { getSupabaseBrowser } from '@/lib/supabase/client';
 import { CONSENT_VERSION, PRIVACY_CONTACT } from '@/lib/config';
 import { signOut, type Player } from './usePlayer';
 
-const AGES = Array.from({ length: 90 - 13 + 1 }, (_, i) => 13 + i);
-const DEFAULT_AGE = '18';
+// Same range as the players.age check in the database.
+const MIN_AGE = 13;
+const MAX_AGE = 120;
 
 type Field = 'name' | 'phone' | 'age' | 'gender' | 'consent';
 type Values = Record<Field, string>;
@@ -25,8 +26,14 @@ function check(field: Field, v: Values): string {
       const digits = p.replace(/\D/g, '').length;
       return digits >= 7 && digits <= 15 ? '' : 'A phone number has 7 to 15 digits.';
     }
-    case 'age':
-      return v.age ? '' : 'Choose your age.';
+    case 'age': {
+      const a = v.age.trim();
+      if (!a) return 'Enter your age.';
+      if (!/^\d+$/.test(a)) return 'Enter your age as a whole number, like 27.';
+      const n = Number(a);
+      if (n < MIN_AGE) return `You must be ${MIN_AGE} or older to join.`;
+      return n <= MAX_AGE ? '' : 'Enter a real age.';
+    }
     case 'gender':
       return v.gender ? '' : 'Choose an option.';
     case 'consent':
@@ -48,7 +55,7 @@ export function RegisterDialog({ userId, email, defaultName = '', onDone }: {
   userId: string; email: string; defaultName?: string; onDone: (p: Player) => void;
 }) {
   const [values, setValues] = useState<Values>({
-    name: defaultName, phone: '', age: DEFAULT_AGE, gender: '', consent: '',
+    name: defaultName, phone: '', age: '', gender: '', consent: '',
   });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [formError, setFormError] = useState('');
@@ -86,7 +93,7 @@ export function RegisterDialog({ userId, email, defaultName = '', onDone }: {
       name: values.name.trim(),
       email: email.toLowerCase(),
       phone: values.phone.trim().replace(/\s+/g, ' ') || null,
-      age: Number(values.age),
+      age: Number(values.age.trim()),
       gender: values.gender,
       country,
       consent_version: CONSENT_VERSION,
@@ -113,9 +120,10 @@ export function RegisterDialog({ userId, email, defaultName = '', onDone }: {
         </label>
         <div className="row">
           <label>Age
-            <select {...fieldProps('age')} value={values.age} onChange={(e) => set('age', e.target.value)}>
-              {AGES.map((a) => <option key={a} value={a}>{a === 90 ? '90+' : a}</option>)}
-            </select>
+            <input {...fieldProps('age')} value={values.age}
+              onChange={(e) => set('age', e.target.value.replace(/\D/g, '').slice(0, 3))}
+              type="text" inputMode="numeric" pattern="[0-9]*" maxLength={3} required
+              aria-required="true" autoComplete="off" placeholder="e.g. 27" />
             {err('age')}
           </label>
           <label>Gender
