@@ -1,0 +1,168 @@
+{
+  "checkedAt": "2026-12-13T19:38:25.730Z",
+  "base": "https://prototype.sinbadstudios.com",
+  "passed": true,
+  "filesChecked": 32,
+  "results": [
+    {
+      "path": "public/games/critter-defense/host.js",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/index.html",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/runtime-0.js",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/runtime-1.js",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters.json",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/weapons.json",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/armor-yokai.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/ember-swordswoman-tier-1.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/ember-swordswoman-tier-2.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/ember-swordswoman-tier-3.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/ember-swordswoman-tier-4.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/lantern-yokai.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/leaf-archer-tier-1.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/leaf-archer-tier-2.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/leaf-archer-tier-3.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/leaf-archer-tier-4.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/moon-mage-tier-1.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/moon-mage-tier-2.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/moon-mage-tier-3.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/moon-mage-tier-4.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/oni-captain.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/characters/paper-yokai.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/ui/continue.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/ui/home.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/ui/paper.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/ui/pause.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/ui/replay.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/ui/settings.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/ui/sound.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/anime/native/textures/native-attack-atlas.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/icons/critter-defense.svg",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/screenshots/critter-defense.jpg",
+      "status": 200,
+      "passed": true
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 ## 2026-12-14 - Update Critter Defense starter weapon artwork
 
+- Verify the latest deployed starter build: all32 public runtime/media hashes match; fresh Chromium/Edge first-launch, pointer gameplay, reveals, masks and controls pass. Record live evidence in qa/.
+
 - Copy the newest reviewed build: replace leek/matchstick starters with complete emerald sword/ruby dagger silhouettes fitted to original meshes. Preserve all approved characters, full presentation reskin, native timing/geometry/reach and paired masks.
 - Correct comparison notes to disclose the two intentionally new alpha regions; preserve the other fourteen weapon-atlas regions. Record exact reviewed-build hash matches and fresh client first-launch/gameplay checks.
 - Refresh the standard SVG thumbnail and JPEG screenshot from the actual untouched starting scene; retain existing client game ID, tracking, reference link and no-download presentation.

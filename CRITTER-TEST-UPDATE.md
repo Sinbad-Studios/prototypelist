@@ -25,6 +25,13 @@ paired-mask alignment and controls in Chromium and installed Edge. The standard
 512x512 SVG thumbnail and JPEG screenshot are refreshed from this starter scene.
 The known Windows WebKit missing-AudioContext limitation below still applies.
 
+The starter update was pushed as `195be4e` and checked live at
+`https://prototype.sinbadstudios.com/play/critter-defense`. All32 runtime/media
+hashes match, including the new weapon atlas and refreshed SVG/JPEG artwork.
+Live untouched-start capture/binding, real merges/reveals, paired-mask alignment,
+pause/resume/mute and responsive checks pass in Chromium and installed Edge.
+See `qa/critter-client-live.json` and `qa/critter-client-public-hashes.json`.
+
 At the owner's request, the updated local Critter Defense preview replaces the
 older browser copy in this client repository. Route: `/play/critter-defense`.
 No Android package is included or needed. No new game row/database migration is
