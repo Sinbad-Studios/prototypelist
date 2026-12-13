@@ -376,7 +376,7 @@
     "author": "Arkforge",
     "category": "Strategy",
     "description": "Place and merge anime defenders, strengthen their weapons and hold the line against approaching waves.",
-    "notes": "Updated anime presentation test build. Approved characters, original-size rotating weapons, native unit reveals and combat are preserved. Session time and ratings use the client tracker; per-level telemetry is not instrumented. Supplied compiled Cocos gameplay remains; this is not an authored TypeScript gameplay rewrite.",
+    "notes": "Updated anime presentation with genuinely new emerald-sword and ruby-dagger starters fitted to native meshes. Approved characters, original-size rotating motion, native unit reveals and combat are preserved. Session time and ratings use the client tracker; per-level telemetry is not instrumented. Supplied compiled Cocos gameplay remains; this is not an authored TypeScript gameplay rewrite.",
     "src": "/games/critter-defense/index.html",
     "external": false,
     "reference": {
@@ -397,7 +397,8 @@
       ],
       "modified": [
         "Approved anime artwork for all 12 hero tiers and four enemy characters; matching HUD, guides, combat effects, introduction and result presentation.",
-        "Repainted weapons retain original dimensions, alpha footprint, pivots, meshes and animation timing.",
+        "The original leek and matchstick starters are replaced by complete transparent emerald-sword and ruby-dagger silhouettes fitted within original UV meshes. These two alpha regions intentionally change; the other fourteen weapon-atlas regions remain unchanged.",
+        "Original atlas rectangles, pivots, meshes, weapon counts/scales, attack reach and clip timing remain; original-size weapon/trail registration is preserved.",
         "TypeScript presentation/lifecycle controls, pause/audio/retry and reviewed promotional-path removal; neutral in-game presentation without studio branding or store/download actions."
       ],
       "notReplicatedOrUnverified": [
@@ -406,8 +407,9 @@
       ],
       "evidenceRecords": [
         "references/critter-defense/provenance.json",
+        "projects/critter-defense/STARTER-WEAPONS.md",
+        "projects/critter-defense/WEAPON-SIZE-V2.md",
         "projects/critter-defense/FULL-RESKIN-HANDOFF.md",
-        "projects/critter-defense/SWORD-HANDOFF.md",
         "qa/critter-client-update.json"
       ],
       "suppliedExport": {

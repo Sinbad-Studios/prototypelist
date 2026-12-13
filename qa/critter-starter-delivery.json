@@ -1,0 +1,47 @@
+{
+  "recordedAt": "2026-12-13T19:36:20.029Z",
+  "scope": "Exact match to existing approved project starter-art evidence; source rotation/UV fixture counts below are referenced, not rerun by this copy step.",
+  "hostSha256": "f32785ce235a18f802f9c5444a3c8be31e878f173ae59ab0cf2df5828967df85",
+  "textureSha256": "e0e2930ecb4524ad861fc6600a5bd4aee36ba55020b89eec520c7676b96463ae",
+  "sourceReviewedBuildMatches": true,
+  "change": "Original leek and matchstick are replaced by emerald sword and ruby dagger with genuinely new transparent silhouettes",
+  "originalSilhouetteRetained": false,
+  "newSpriteUVOverflowPixels": 0,
+  "otherAtlasPixelDifferences": 0,
+  "sourceRotationComparisons": 216,
+  "sourceActualPlay": {
+    "merges": 4,
+    "reveals": 5,
+    "waves": [
+      "Wave 1/5",
+      "Wave 2/5",
+      "Wave 3/5"
+    ],
+    "errors": [],
+    "pairedSamples": 204
+  },
+  "sourceStartingScene": "12 actual first-launch screenshots, no input/grants/unit replacement; LV1 native rotating weapon bound",
+  "nativeCompatibility": "Original JSON, UV triangles, atlas rectangles, bones, pivots, clip timing/counts/scales retained; complete new sprites uniformly fitted with one-pixel UV inset",
+  "newWeapons": [
+    {
+      "key": "leaf",
+      "skin": "cao",
+      "fitSize": [
+        190,
+        194
+      ],
+      "outsideMesh": 0,
+      "sha256": "8e1b1da5c38cb1dac3e17e2bbd998fb868e1e9c4852a554d1613cbd50bd6dac1"
+    },
+    {
+      "key": "fire",
+      "skin": "huo",
+      "fitSize": [
+        225,
+        231
+      ],
+      "outsideMesh": 0,
+      "sha256": "e9e72ef7af14f6b3d736e30514e524408e751199c43a58f85829fe4f444521f9"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
-  "copiedAt": "2026-12-13T15:31:30.953Z",
+  "copiedAt": "2026-12-13T19:35:33.664Z",
   "scope": "Updated compiled browser presentation, not authored gameplay-source acceptance.",
   "files": [
     {
       "path": "public/games/critter-defense/host.js",
-      "bytes": 19379309,
-      "sha256": "8adcd1487cfc81279b6c4e410a4d7c057c90b05ae41d72d3f861cfa1e0648a7f"
+      "bytes": 19388129,
+      "sha256": "f32785ce235a18f802f9c5444a3c8be31e878f173ae59ab0cf2df5828967df85"
     },
     {
       "path": "public/games/critter-defense/index.html",
@@ -149,22 +149,22 @@
     },
     {
       "path": "public/games/critter-defense/anime/native/textures/native-attack-atlas.png",
-      "bytes": 835339,
-      "sha256": "23d297e8894c3802ed09b3046c5b168dbd5cf95550d23c9e4fac10ed5025f190"
+      "bytes": 841955,
+      "sha256": "e0e2930ecb4524ad861fc6600a5bd4aee36ba55020b89eec520c7676b96463ae"
     }
   ],
-  "bytes": 34592635,
+  "bytes": 34608071,
   "shimOnlyHtmlChange": true,
   "media": [
     {
       "path": "public/icons/critter-defense.svg",
-      "bytes": 796605,
-      "sha256": "1c11037b8b6a7517f4dbb728883fcc21990206dde44586a3ba3be586105b2034"
+      "bytes": 663853,
+      "sha256": "086224c855e7f5f692f8b99569c02bf47dc881714deb6bccca7bebe17660304d"
     },
     {
       "path": "public/screenshots/critter-defense.jpg",
-      "bytes": 69855,
-      "sha256": "0f94a5e82a47af2c3c608b54c5ed63b931bfc5d5b520132972cb3a56f3f0aaa3"
+      "bytes": 64276,
+      "sha256": "958f775feb008af2760551355a30f2b751f49f544e9ca62b8066eaa7037fb469"
     }
   ]
 }

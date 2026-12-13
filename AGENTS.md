@@ -50,3 +50,9 @@ Toy Tide Workshop compiled browser build here. Preserve its existing game ID,
 client tracking/status and reference link; use standard SVG thumbnails and the
 normal build. See `SUPERMARKET-TEST-UPDATE.md`. This scoped client build update is
 authorized for commit/push; source/reference/native work remains separate.
+
+Latest Critter request (2026-12-14): copy the newer emerald-sword/ruby-dagger
+starter build. Those two alpha regions intentionally replace the old leek and
+matchstick; do not restore them using historical whole-atlas alpha assumptions.
+Preserve native meshes/timing and the other approved art. Client build update,
+QA and commit/push are authorized; see CRITTER-TEST-UPDATE.md.

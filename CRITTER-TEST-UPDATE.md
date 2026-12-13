@@ -1,5 +1,30 @@
 # Critter Defense browser update — 2026-12-13
 
+## Latest update — 2026-12-14 starter weapons
+
+The owner requested the newer project build after the initial client update.
+The actual level-zero starters now use a complete emerald crystal sword and
+ruby crystal dagger, replacing the former leek and matchstick silhouettes.
+These two packed regions intentionally have new transparency; do not describe
+the entire weapon atlas as retaining original alpha. The other fourteen packed
+weapon regions are unchanged. Approved anime characters and the full interface,
+reveal and result reskin remain.
+
+Original frame/UV meshes, pivots, native clip timing/counts/scales, collision
+reach and complementary weapon masks remain. The new sprites fit uniformly
+inside the original UV triangles; no giant rings or old RGB fragments are added.
+The client host and attack atlas exactly match the project's latest reviewed
+starter build. `qa/critter-starter-delivery.json` records those hashes and
+explicitly distinguishes existing source fixture evidence from new client QA.
+The source's earlier whole-atlas exact-alpha/v2 records are historical for the
+two changed starter regions.
+
+The current client checks include untouched first-launch LV1 rig binding and
+capture before pointer input, followed by actual placement/merges/reveals,
+paired-mask alignment and controls in Chromium and installed Edge. The standard
+512x512 SVG thumbnail and JPEG screenshot are refreshed from this starter scene.
+The known Windows WebKit missing-AudioContext limitation below still applies.
+
 At the owner's request, the updated local Critter Defense preview replaces the
 older browser copy in this client repository. Route: `/play/critter-defense`.
 No Android package is included or needed. No new game row/database migration is
