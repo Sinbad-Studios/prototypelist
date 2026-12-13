@@ -1,8 +1,8 @@
 {
-  "testedAt": "2026-12-13T19:39:11.935Z",
+  "testedAt": "2026-12-13T23:44:23.327Z",
   "base": "https://prototype.sinbadstudios.com",
   "passed": true,
-  "runtimeFilesVerified": 30,
+  "runtimeFilesVerified": 39,
   "reports": [
     {
       "engine": "chromium",
@@ -12,7 +12,7 @@
           "loaded": 16,
           "weaponsLoaded": 1,
           "synchronousMappings": 0,
-          "rigsReplaced": 14,
+          "rigsReplaced": 13,
           "errors": []
         },
         "atlas": {
@@ -113,7 +113,7 @@
       "maxLevel": 1,
       "merges": 1,
       "reveals": 2,
-      "pairSamples": 25,
+      "pairSamples": 22,
       "views": [
         {
           "width": 320,
@@ -139,7 +139,7 @@
           "loaded": 16,
           "weaponsLoaded": 1,
           "synchronousMappings": 0,
-          "rigsReplaced": 14,
+          "rigsReplaced": 13,
           "errors": []
         },
         "atlas": {
@@ -240,7 +240,7 @@
       "maxLevel": 1,
       "merges": 1,
       "reveals": 2,
-      "pairSamples": 21,
+      "pairSamples": 22,
       "views": [
         {
           "width": 320,

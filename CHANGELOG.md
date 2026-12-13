@@ -2,6 +2,8 @@
 
 ## 2026-12-14 - Include Critter Defense three-map campaign
 
+- Verify all 41 deployed runtime/media hashes and repeat three-map/24-viewport chooser/route/save plus bounded combat/control checks live in Chromium/Edge. Save public verification evidence in qa/.
+
 - Add Lantern Garden, Crystal Tide and Emberleaf Ruins runtime scenery/terrain, authored enemy routes/deployment layouts and map-specific spacing around preserved native five-wave combat.
 - Include map chooser/pause, next/retry and saved map selection/clears while retaining approved heroes, emerald/ruby starters, client game ID/tracking and reference link.
 - Update metadata, standard SVG/JPEG artwork, runtime hashes and map/client QA. Preserve the distinction between referenced source campaign-win evidence and newly executed client map/navigation/gameplay checks; compiled combat is not an authored-source rewrite.

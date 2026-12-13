@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-13T19:38:25.730Z",
+  "checkedAt": "2026-12-13T23:43:23.692Z",
   "base": "https://prototype.sinbadstudios.com",
   "passed": true,
-  "filesChecked": 32,
+  "filesChecked": 41,
   "results": [
     {
       "path": "public/games/critter-defense/host.js",
@@ -31,6 +31,51 @@
     },
     {
       "path": "public/games/critter-defense/anime/weapons.json",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/crystal-tide-floor.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/crystal-tide-road.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/crystal-tide.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/emberleaf-ruins-floor.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/emberleaf-ruins-road.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/emberleaf-ruins.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/lantern-garden-floor.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/lantern-garden-road.png",
+      "status": 200,
+      "passed": true
+    },
+    {
+      "path": "public/games/critter-defense/maps/lantern-garden.png",
       "status": 200,
       "passed": true
     },

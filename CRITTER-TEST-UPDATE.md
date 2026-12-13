@@ -32,6 +32,14 @@ that campaign test used the uniform Cocos clock at 4x (loss at 6x), without gran
 client copy step does not claim a newly rerun full campaign. The known Windows
 WebKit audio limitation remains.
 
+Published client map build: `157141e`. Live verification passed at
+`https://prototype.sinbadstudios.com/play/critter-defense`: all 41 runtime/media
+hashes match; all three maps pass chooser/route/layout/saved-selection checks
+across 24 Chromium/Edge map/viewport cases. Live native-guide merges/reveals,
+untouched starter binding, paired masks and controls also pass. Evidence:
+`qa/critter-client-live.json`, `qa/critter-client-public-hashes.json` and
+`qa/critter-client-maps-live.json`.
+
 ## Latest update — 2026-12-14 starter weapons
 
 The owner requested the newer project build after the initial client update.
