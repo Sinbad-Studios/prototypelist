@@ -2,6 +2,8 @@
 
 ## Client delivery target
 
+Updated existing game: [Supermarket Tycoon / Toy Tide Workshop](SUPERMARKET-TEST-UPDATE.md) at `/play/supermarket-tycoon`.
+
 Latest existing-game update: [Critter Defense anime browser build](CRITTER-TEST-UPDATE.md), replacing the previous client build at `/play/critter-defense`.
 
 This repository (`D:\Development\AndroidDevelopment\prototypelist`, `Sinbad-Studios/prototypelist`, branch `main`) is the owner's client delivery target. `htmlbuildclient/games` is staging only. The five new neutral browser test builds are now included directly here; see [CLIENT-TEST-BUILDS.md](CLIENT-TEST-BUILDS.md) for exact game paths, testing scope, database migration and delivery instructions.

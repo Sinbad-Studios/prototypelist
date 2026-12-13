@@ -423,8 +423,8 @@
     "title": "Supermarket Tycoon",
     "author": "Arkforge",
     "category": "Simulation",
-    "description": "Get hands-on with a bustling little business. Gather resources, move around your shop and follow the next upgrade.",
-    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "description": "Catch floating wooden toy kits, turn them into star blocks, stock the gift counter and earn tokens to expand your workshop.",
+    "notes": "Updated Toy Tide Workshop concept. Existing catch/carry/stock/sell and six-upgrade scenario retained; resets on reload. Supplied compiled gameplay remains, not an authored TypeScript simulation rewrite. Session time and ratings use the existing client tracker; per-level telemetry is not instrumented.",
     "src": "/games/supermarket-tycoon/index.html",
     "external": false,
     "reference": {
@@ -440,20 +440,22 @@
       "identityNote": "Play Store package identity checked against the recorded reference.",
       "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
       "preserved": [
-        "Supplied Three.js simulation runtime, scenario assets, movement and resource/upgrade tutorial."
+        "The supplied continuous 3D catch, process, carry, stock, sell and upgrade scenario, including original anchors, movement, quantities, prices, timings, demand and unlocks.",
+        "Coherent staff rig/mesh/UV/animation data, original toy-kit topology and GPU movement; required runtime notices and original sounds."
       ],
       "modified": [
-        "TypeScript adaptation, build-time decoding for local assets, local completion/replay and menus.",
-        "Arkforge title/branding, reviewed publisher-logo replacements and removal of acquisition/endcard routing."
+        "Toy Tide Workshop concept: generated wooden toy-kit/star-block art, new complete brick and token geometry, staff outfit materials, workshop environment/counter and image-backed interface graphics.",
+        "Typed TypeScript presentation/build tooling, neutral in-game UI, native-guided movement, completion/replay handling and removal of promotional/store/download actions."
       ],
       "notReplicatedOrUnverified": [
-        "Content/progression is limited to the supplied playable scenario; not the complete commercial game.",
-        "The underlying supplied gameplay runtime is compiled code, not a fully authored editable implementation."
+        "The simulation remains supplied compiled gameplay, not an independently rewritten authored TypeScript client or the complete commercial release.",
+        "No new persistence or levels: reload/replay starts the supplied scenario again. Desktop viewport/browser QA is not physical iPhone/Android certification."
       ],
       "evidenceRecords": [
         "references/supermarket-tycoon/provenance.json",
-        "projects/supermarket-tycoon/README.md",
-        "branding/cleanup/README.md"
+        "projects/supermarket-tycoon/CLIENT-SOURCE-STATUS.md",
+        "projects/supermarket-tycoon/QA.md",
+        "qa/supermarket-client-update.json"
       ],
       "suppliedExport": {
         "sha256": "6787870bed346e40fb36bd72ff17c26fdb7c2a4936ac37dfc27701dd719a7317",

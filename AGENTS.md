@@ -44,3 +44,9 @@ The owner also requested updating the existing Critter Defense browser build
 from `projects/critter-defense` on 2026-12-13. This client artifact update is
 authorized for commit/push here; preserve unrelated local-only project/source
 work. Follow `CRITTER-TEST-UPDATE.md` and its compiled-gameplay scope disclosure.
+
+On 2026-12-14 the owner also authorized including the updated Supermarket Tycoon
+Toy Tide Workshop compiled browser build here. Preserve its existing game ID,
+client tracking/status and reference link; use standard SVG thumbnails and the
+normal build. See `SUPERMARKET-TEST-UPDATE.md`. This scoped client build update is
+authorized for commit/push; source/reference/native work remains separate.

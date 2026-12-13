@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-14 - Update Supermarket Tycoon to the toy-workshop concept
+
+- Replace the older browser build with the Toy Tide Workshop reskin, preserving the existing catalog name/game ID, tracking and reference link. Include complete runtime assets and third-party notices without private sources/native packaging.
+- Retain original continuous catch/carry/stock/sell/upgrade mechanics; update comparison disclosures, image-backed toy/workshop presentation, standard SVG thumbnail and JPEG screenshot.
+- Restore the generated ground-guide arrow binding caught by client missing-request QA. Source rules/configuration, all 199 recovered class bodies (apart from the documented existing completion presentation replacement) and coherent rigs remain verified.
+- Add scoped game sandbox headers and client browser/hash evidence. No authored gameplay-source acceptance, new persistence, physical-device/full-win certification or gameplay video is claimed.
+
 ## 2026-12-13 - Update Critter Defense client browser build
 
 - Replace the older Critter browser adaptation with the approved anime characters, corrected original-size rotating weapons and matching interface/reveal/result presentation. Retain native gameplay and legitimate unit rewards.

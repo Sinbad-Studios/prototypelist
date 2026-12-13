@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
     // These neutral test builds retain the no-download sandbox when opened
     // directly or within the existing same-origin playtest iframe.
     const policy = ["default-src 'self' data: blob:", "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:", "style-src 'self' 'unsafe-inline'", "connect-src 'self' data: blob:", "img-src 'self' data: blob:", "font-src 'self' data: blob:", "media-src 'self' data: blob:", "worker-src 'self' blob:", "object-src 'none'", "frame-src 'none'", "frame-ancestors 'self'", "base-uri 'none'", "form-action 'none'", 'sandbox allow-scripts allow-same-origin allow-pointer-lock allow-orientation-lock'].join('; ');
-    return [...testGames, { slug: 'critter-defense' }].map(game => ({ source: `/games/${game.slug}/:path*`, headers: [
+    return [...testGames, { slug: 'critter-defense' }, { slug: 'supermarket-tycoon' }].map(game => ({ source: `/games/${game.slug}/:path*`, headers: [
       { key: 'Content-Security-Policy', value: policy },
       { key: 'Content-Disposition', value: 'inline' },
       { key: 'X-Content-Type-Options', value: 'nosniff' },
