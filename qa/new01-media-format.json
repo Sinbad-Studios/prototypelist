@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-13T13:47:53.610Z",
+  "checkedAt": "2026-12-13T14:23:44.918Z",
   "passed": true,
   "clientHasGameplayVideoFieldOrPlayer": false,
   "authenticatedAdminBrowserTested": false,
@@ -8,10 +8,10 @@
     {
       "slug": "tidy-room",
       "icon": {
-        "path": "/icons/tidy-room.webp",
-        "format": "webp",
-        "width": 224,
-        "height": 224
+        "path": "/icons/tidy-room.svg",
+        "format": "svg",
+        "width": 512,
+        "height": 512
       },
       "screenshot": {
         "path": "/screenshots/tidy-room.jpg",
@@ -24,10 +24,10 @@
     {
       "slug": "bus-fever",
       "icon": {
-        "path": "/icons/bus-fever.webp",
-        "format": "webp",
-        "width": 224,
-        "height": 224
+        "path": "/icons/bus-fever.svg",
+        "format": "svg",
+        "width": 512,
+        "height": 512
       },
       "screenshot": {
         "path": "/screenshots/bus-fever.jpg",
@@ -40,10 +40,10 @@
     {
       "slug": "sand-blocks",
       "icon": {
-        "path": "/icons/sand-blocks.webp",
-        "format": "webp",
-        "width": 224,
-        "height": 224
+        "path": "/icons/sand-blocks.svg",
+        "format": "svg",
+        "width": 512,
+        "height": 512
       },
       "screenshot": {
         "path": "/screenshots/sand-blocks.jpg",
@@ -56,10 +56,10 @@
     {
       "slug": "sandy-bus",
       "icon": {
-        "path": "/icons/sandy-bus.webp",
-        "format": "webp",
-        "width": 224,
-        "height": 224
+        "path": "/icons/sandy-bus.svg",
+        "format": "svg",
+        "width": 512,
+        "height": 512
       },
       "screenshot": {
         "path": "/screenshots/sandy-bus.jpg",
@@ -72,10 +72,10 @@
     {
       "slug": "tasty-travels",
       "icon": {
-        "path": "/icons/tasty-travels.webp",
-        "format": "webp",
-        "width": 224,
-        "height": 224
+        "path": "/icons/tasty-travels.svg",
+        "format": "svg",
+        "width": 512,
+        "height": 512
       },
       "screenshot": {
         "path": "/screenshots/tasty-travels.jpg",

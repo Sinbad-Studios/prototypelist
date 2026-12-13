@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-13 - Match the client's SVG thumbnail format
+
+- Replace the five new WebP thumbnails with self-contained 512x512 SVG icons containing PNG gameplay artwork, following the existing image-backed client icons and standard public/icons/<slug>.svg paths.
+- Update catalog paths, recorded icon hashes and media-format QA; preserve game builds, JPEG screenshots and existing client artwork.
+
 ## 2026-12-13 - Check client media format and fix admin thumbnails
 
 - Fetch the client remote before auditing the current catalog and media components.

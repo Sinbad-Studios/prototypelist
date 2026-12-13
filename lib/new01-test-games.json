@@ -10,7 +10,7 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/tidy-room.webp"
+    "icon": "/icons/tidy-room.svg"
   },
   {
     "slug": "bus-fever",
@@ -23,7 +23,7 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/bus-fever.webp"
+    "icon": "/icons/bus-fever.svg"
   },
   {
     "slug": "sand-blocks",
@@ -36,7 +36,7 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/sand-blocks.webp"
+    "icon": "/icons/sand-blocks.svg"
   },
   {
     "slug": "sandy-bus",
@@ -49,7 +49,7 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/sandy-bus.webp"
+    "icon": "/icons/sandy-bus.svg"
   },
   {
     "slug": "tasty-travels",
@@ -62,6 +62,6 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/tasty-travels.webp"
+    "icon": "/icons/tasty-travels.svg"
   }
 ]

@@ -29,7 +29,7 @@ runtime files total about 95 MB. Normal `npm ci` and `npm run build` include
 them; the deployment does not need the parent Android workspace, APKs or source
 projects. No new build machinery is required. Game content JSON is runtime data
 and must remain alongside assets/scripts. `lib/new01-test-games.json` supplies
-the listing records; real screenshot-based WebP icons are included.
+the listing records; real screenshot-based SVG icons are included.
 
 ## Presentation and playtest integration
 
@@ -83,17 +83,19 @@ the remote branch hash, and state the migration status in the handoff.
 Media-format follow-up: fetched `origin/main` on 2026-12-13 before reviewing the
 current client schema, listing and dashboard. The existing catalog has no video
 or screenshot-gallery field, and the site has no gameplay-video component. Each
-new game includes a real 224x224 WebP listing thumbnail and a 960x600 JPEG under
+new game includes a real 512x512 SVG listing thumbnail and a 960x600 JPEG under
 `public/screenshots/`; those screenshots are delivered assets, not a rendered
 gallery. No gameplay video was included. The admin table and detail panel now
 use the same optional catalog icon as the public/internal lists, with SVG fallback
-for older entries. Authenticated admin browser QA was not performed in this
+for older entries. The five icons now follow the client's standard
+`public/icons/<slug>.svg` paths and its existing embedded-PNG SVG convention;
+the earlier WebP thumbnails were replaced at the owner's request. Authenticated admin browser QA was not performed in this
 follow-up; production compilation verifies that the server passes the icon field
 through to both dashboard image locations.
 
 - Normal production build and TypeScript check passed.
 - All 563 delivered runtime files match the recorded SHA-256 hashes.
-- All five listing links and WebP icons are present in the rendered homepage.
+- All five listing links and SVG icons are present in the rendered homepage.
 - Chromium and WebKit each loaded and accepted pointer input in all five games
   inside the client player at a mobile viewport; desktop fit also passed.
 - Game asset requests succeeded; sandbox download/popup attempts were blocked;
