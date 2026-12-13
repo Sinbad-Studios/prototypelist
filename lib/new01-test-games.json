@@ -1,0 +1,67 @@
+[
+  {
+    "slug": "tidy-room",
+    "title": "Game 1 — Object Sorting",
+    "author": "Prototype team",
+    "category": "Puzzle",
+    "description": "Sort objects into matching boxes, manage the holding tray, and test the supplied room and saved-room creator.",
+    "notes": "Client browser test build. Recorded complete for supplied single-room scope; exported-build smoke verification is separate. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
+    "src": "/games/tidy-room/index.html",
+    "external": false,
+    "hideStudioBranding": true,
+    "progressTracking": "session-only",
+    "icon": "/icons/tidy-room.webp"
+  },
+  {
+    "slug": "bus-fever",
+    "title": "Game 2 — Passenger Buses",
+    "author": "Prototype team",
+    "category": "Puzzle",
+    "description": "Dispatch buses from the parking area and match waiting passenger groups. Work-in-progress browser test build.",
+    "notes": "Client browser test build. Work-in-progress test build; authored-source acceptance incomplete. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
+    "src": "/games/bus-fever/index.html",
+    "external": false,
+    "hideStudioBranding": true,
+    "progressTracking": "session-only",
+    "icon": "/icons/bus-fever.webp"
+  },
+  {
+    "slug": "sand-blocks",
+    "title": "Game 3 — Sand Containers",
+    "author": "Prototype team",
+    "category": "Puzzle",
+    "description": "Move containers, collect matching sand and try the current board collection and puzzle creator. Work-in-progress browser test build.",
+    "notes": "Client browser test build. Work-in-progress test build; authored-source acceptance incomplete. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
+    "src": "/games/sand-blocks/index.html",
+    "external": false,
+    "hideStudioBranding": true,
+    "progressTracking": "session-only",
+    "icon": "/icons/sand-blocks.webp"
+  },
+  {
+    "slug": "sandy-bus",
+    "title": "Game 4 — Sand Buses",
+    "author": "Prototype team",
+    "category": "Puzzle",
+    "description": "Release buses into the track to collect matching sand while managing limited parking space. Work-in-progress browser test build.",
+    "notes": "Client browser test build. Work-in-progress test build; authored-source acceptance incomplete. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
+    "src": "/games/sandy-bus/index.html",
+    "external": false,
+    "hideStudioBranding": true,
+    "progressTracking": "session-only",
+    "icon": "/icons/sandy-bus.webp"
+  },
+  {
+    "slug": "tasty-travels",
+    "title": "Game 5 — Food Merging",
+    "author": "Prototype team",
+    "category": "Puzzle",
+    "description": "Drop and merge pieces, fill orders and try the saved-board creator. Work-in-progress browser test build.",
+    "notes": "Client browser test build. Work-in-progress test build; authored-source acceptance incomplete. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
+    "src": "/games/tasty-travels/index.html",
+    "external": false,
+    "hideStudioBranding": true,
+    "progressTracking": "session-only",
+    "icon": "/icons/tasty-travels.webp"
+  }
+]

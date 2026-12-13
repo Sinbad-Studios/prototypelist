@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-13 - Deliver five neutral browser test builds to the client repository
+
+- Add compiled Tidy Room, Bus Fever, Sand Blocks, Sandy Bus and Tasty Travels builds under public/games with all runtime media/content, neutral catalog labels and real gameplay-image icons. Preserve upstream prototypes and the normal build configuration.
+- Add the existing playtest shim, explicit session-only telemetry metadata and an idempotent five-game database seed migration; do not claim live SQL application or per-level events.
+- Add scoped no-download sandbox headers while preserving same-origin iframe play, gameplay and third-party notices. Do not include APKs, archives, original/source exports or source maps.
+- Record this repo, path, remote and branch as the client delivery target in AGENTS.md, README and CLIENT-TEST-BUILDS.md. Test-build handoff does not certify all five authored gameplay sources as complete.
+
 ## 2026-12-09 - Temporarily hide studio branding for client review
 
 - Hide imported-game studio bylines and neutralize studio-name mentions in rendered comparison metadata; retain provenance in source records.

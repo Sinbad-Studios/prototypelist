@@ -1,5 +1,9 @@
 # Prototype List
 
+## Client delivery target
+
+This repository (`D:\Development\AndroidDevelopment\prototypelist`, `Sinbad-Studios/prototypelist`, branch `main`) is the owner's client delivery target. `htmlbuildclient/games` is staging only. The five new neutral browser test builds are now included directly here; see [CLIENT-TEST-BUILDS.md](CLIENT-TEST-BUILDS.md) for exact game paths, testing scope, database migration and delivery instructions.
+
 | # | Game | Author | Category | Description | Notes | Link |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Dungeon Swipe | wnoveno | Merge Puzzle | A 2048-style merge board where every merge is an attack. Swipe to merge swords, shields and potions while an enemy counts down to its next hit. Short roguelite floors, with heroes and gear as the meta. | Infinite replayability: new content can come from new enemy types and tile types. Revenue from in-app purchases of upgrades and skins. | [Play](https://sinbad-studios.github.io/prototypelist/dungeonswipe/) |

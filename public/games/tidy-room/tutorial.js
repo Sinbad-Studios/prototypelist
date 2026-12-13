@@ -1,0 +1,1 @@
+var Tutorial = TidySource.createRoomTutorialHand();

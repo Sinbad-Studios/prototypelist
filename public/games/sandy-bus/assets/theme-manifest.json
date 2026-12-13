@@ -1,0 +1,85 @@
+{
+  "style": "Muted handmade clay toys for adults; sage/ivory/coral. Original 3D meshes remain intact.",
+  "generator": "Built-in imagegen",
+  "source": "projects/sandy-bus/assets/images/theme/clay-controls-sheet.png",
+  "alpha": true,
+  "files": [
+    {
+      "file": "assets/images/theme/replay.png",
+      "sourceRegion": {
+        "left": 30,
+        "top": 44,
+        "width": 442,
+        "height": 454
+      },
+      "sha256": "9d62585fc28823df72d2925bc80226b81c0a27fddfe91e9c248efe9d9f9d5a8e",
+      "purpose": "Generated clay replay artwork; natural-ratio crop, no rescaling"
+    },
+    {
+      "file": "assets/images/theme/creator.png",
+      "sourceRegion": {
+        "left": 538,
+        "top": 45,
+        "width": 443,
+        "height": 452
+      },
+      "sha256": "dea5137adb0c2c3d22749fdff0081e0b11b67e1c51bc6641d7965110bdadf5b6",
+      "purpose": "Generated clay creator artwork; natural-ratio crop, no rescaling"
+    },
+    {
+      "file": "assets/images/theme/sound.png",
+      "sourceRegion": {
+        "left": 1051,
+        "top": 45,
+        "width": 447,
+        "height": 452
+      },
+      "sha256": "ba0080194259524b87764bb10b389a8b9171d043265e9dc3bb0cfd763311a03c",
+      "purpose": "Generated clay sound artwork; natural-ratio crop, no rescaling"
+    },
+    {
+      "file": "assets/images/theme/continue.png",
+      "sourceRegion": {
+        "left": 20,
+        "top": 535,
+        "width": 437,
+        "height": 440
+      },
+      "sha256": "476a9ce46aa30c62baa8f6e6b9d6d5a15ac2e7d8c6fd550c93acea1930443ab0",
+      "purpose": "Generated clay continue artwork; natural-ratio crop, no rescaling"
+    },
+    {
+      "file": "assets/images/theme/pause.png",
+      "sourceRegion": {
+        "left": 512,
+        "top": 536,
+        "width": 415,
+        "height": 438
+      },
+      "sha256": "9741f545cb24579a35882ec53b2f59d2f38b6a3fa6f7d1ad6a0e98ef73753d94",
+      "purpose": "Generated clay pause artwork; natural-ratio crop, no rescaling"
+    },
+    {
+      "file": "assets/images/theme/counter.png",
+      "sourceRegion": {
+        "left": 1024,
+        "top": 610,
+        "width": 497,
+        "height": 291
+      },
+      "sha256": "b5749343acfb520f17cc46fcc9cd9c544661dddf175f7218beb5fce9431f4dc1",
+      "purpose": "Generated clay counter artwork; natural-ratio crop, no rescaling"
+    },
+    {
+      "file": "assets/images/theme/counter.png",
+      "sourceRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 2048,
+        "height": 768
+      },
+      "sha256": "2e5668b561f2415e153352d7ae1f7f6123f6ace86f88cd9be13a04aa072a1fc9",
+      "purpose": "Separately generated complete plaque, transparent outer-margin trim only; supersedes atlas counter crop"
+    }
+  ]
+}

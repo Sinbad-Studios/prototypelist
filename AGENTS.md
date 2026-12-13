@@ -15,3 +15,27 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Owner client-delivery instructions (2026-12-13)
+
+This is the client repository: `D:\Development\AndroidDevelopment\prototypelist`,
+remote `https://github.com/Sinbad-Studios/prototypelist`, branch `main`.
+The owner explicitly authorized committing/pushing the five new compiled browser
+test builds here. Do not stop at an external `htmlbuildclient` staging copy or
+ask the owner to repeat this target when continuing this delivery.
+
+Put complete runtime builds under `public/games/<slug>/`; register them in the
+catalog, include a real game icon and a Supabase game-row migration. Use the
+normal existing Next.js build and playtest iframe/shim. Preserve upstream work.
+Do not add build-time dependencies on the parent Android workspace.
+
+These five previews are build-only tests: no intentional studio/game/ownership
+branding, promotional CTA or visible level labels. Do not inject a studio splash.
+Keep third-party notices and gameplay/progress/results. No source/reference
+exports, maps, APKs, credentials or signing files belong in public game output.
+Session/rating tracking may be integrated without fabricating per-level events.
+
+Run scoped QA/build/typecheck, commit and push authorized client changes, verify
+the remote hash, and report whether the SQL migration was applied. Test-build
+publication is not acceptance of all five editable gameplay implementations.
+See `CLIENT-TEST-BUILDS.md` for the exact handoff and current limitations.

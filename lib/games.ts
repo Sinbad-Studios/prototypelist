@@ -1,3 +1,4 @@
+import NEW01_TEST_GAMES from './new01-test-games.json';
 import ARKFORGE_GAMES from './arkforge-games.json';
 import type { GameReference } from './game-reference';
 // The prototype catalog. Status (testing / preapproved / approved / shelved) lives in the
@@ -17,6 +18,10 @@ export type Game = {
   reference?: GameReference;
   /** Temporary client-review presentation flag; provenance remains recorded. */
   hideStudioBranding?: boolean;
+  /** Explicitly disclose imports without per-level telemetry. */
+  progressTracking?: 'levels' | 'session-only';
+  /** Real gameplay-image thumbnail; older prototypes keep their SVG icon path. */
+  icon?: string;
 };
 
 export const GAMES: Game[] = [
@@ -311,6 +316,7 @@ export const GAMES: Game[] = [
     // Temporary review presentation only; keep original provenance in JSON.
     reference: game.hideStudioBranding ? { ...game.reference, modified: game.reference.modified.map(text => text.replaceAll('Arkforge', 'studio')) } : game.reference,
   })),
+  ...NEW01_TEST_GAMES.map(game => ({ ...game, progressTracking: 'session-only' as const })),
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);

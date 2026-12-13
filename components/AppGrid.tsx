@@ -5,7 +5,7 @@ import { usePlayer } from '@/components/player/usePlayer';
 import { useFavorites } from '@/components/player/useFavorites';
 import { favoritesFirst } from '@/lib/favorites';
 
-export type AppGame = { slug: string; title: string; category: string; description: string; author?: string };
+export type AppGame = { slug: string; title: string; category: string; description: string; author?: string; icon?: string };
 
 // Card colour per category, like the coloured cards on sinbadstudios.com.
 const TONES = 6;
@@ -36,7 +36,7 @@ export function AppCard({ game, favorite = false }: { game: AppGame; favorite?: 
         onFocus={(e) => keepTipOnScreen(e.currentTarget.querySelector<HTMLElement>('.app-icon-wrap'))}>
         <span className="app-icon-wrap" onPointerEnter={(e) => keepTipOnScreen(e.currentTarget)}>
           {/* Icons live in public/icons/<slug>.svg (square; corners are rounded here). */}
-          <img className="app-icon" src={`/icons/${game.slug}.svg`} alt="" width={112} height={112} loading="lazy" />
+          <img className="app-icon" src={game.icon ?? `/icons/${game.slug}.svg`} alt="" width={112} height={112} loading="lazy" />
           <span className="app-desc" id={descId} role="tooltip">{game.description}</span>
         </span>
         {favorite && <span className="app-fav" title="Favorite"><span aria-hidden="true">★</span><span className="sr-only"> Favorite</span></span>}

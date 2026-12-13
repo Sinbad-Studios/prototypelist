@@ -18,7 +18,7 @@ const external = GAMES.filter((g) => g.external);
 const UNLISTED_FOLDERS = new Set(['balatroclone', 'kaijukeeper']);
 
 /** Arkforge imports are documented as not emitting per-level progress (README). */
-const NO_PROGRESS_EXPECTED = new Set(GAMES.filter((g) => g.author === 'Arkforge').map((g) => g.slug));
+const NO_PROGRESS_EXPECTED = new Set(GAMES.filter((g) => g.author === 'Arkforge' || g.progressTracking === 'session-only').map((g) => g.slug));
 
 /** Slugs inserted into public.games by any migration. */
 function seededSlugs(): Set<string> {
@@ -75,8 +75,8 @@ describe('feedback: sessions and ratings can be stored for every game', () => {
 });
 
 describe('review: every game shows up in the lists and dashboard', () => {
-  it.each(GAMES.map((g) => g.slug))('%s has an icon', (slug) => {
-    expect(existsSync(join(PUBLIC, 'icons', `${slug}.svg`))).toBe(true);
+  it.each(GAMES.map((g) => [g.slug, g] as const))('%s has an icon', (slug, game) => {
+    expect(existsSync(join(PUBLIC, game.icon ?? `/icons/${slug}.svg`))).toBe(true);
   });
 
   it.each(GAMES.filter((g) => g.reference).map((g) => [g.slug, g.reference!] as const))(
