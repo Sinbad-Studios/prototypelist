@@ -2,6 +2,8 @@
 
 ## 2026-12-14 - Update Supermarket Tycoon to the toy-workshop concept
 
+- Verify the deployed player in Chromium/WebKit, all eighteen public runtime/media hashes, eight responsive cases and private-route denials; record live evidence and canonical LF notice-file hashing.
+
 - Replace the older browser build with the Toy Tide Workshop reskin, preserving the existing catalog name/game ID, tracking and reference link. Include complete runtime assets and third-party notices without private sources/native packaging.
 - Retain original continuous catch/carry/stock/sell/upgrade mechanics; update comparison disclosures, image-backed toy/workshop presentation, standard SVG thumbnail and JPEG screenshot.
 - Restore the generated ground-guide arrow binding caught by client missing-request QA. Source rules/configuration, all 199 recovered class bodies (apart from the documented existing completion presentation replacement) and coherent rigs remain verified.

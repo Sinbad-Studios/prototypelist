@@ -49,3 +49,16 @@ needed; source invariants and strict TypeScript were rerun successfully.
 Production compilation/typecheck passed. Unit results remain 309 passing and
 six failures in unchanged older games; no Supermarket assertions failed. The
 full report is `qa/supermarket-client-unit-tests.json`.
+
+## Live verification
+
+The client update was pushed as `174e4c3` and verified at
+`https://prototype.sinbadstudios.com/play/supermarket-tycoon` on 2026-12-14.
+All eighteen runtime/media hashes match the deployed files, including the SVG
+thumbnail and JPEG screenshot. Hash records use Git's canonical LF text line
+endings; notice content is preserved. The live Chromium catch/carry/stock/sale/
+token-collection check and WebKit pointer-movement check passed, along with all
+eight responsive cases and download/popup checks. Source/reference/map paths are
+denied (403 or 404) rather than served. See `qa/supermarket-client-live.json` and
+`qa/supermarket-client-public-hashes.json`. No manual per-game check by the owner
+was required for these live verification steps.

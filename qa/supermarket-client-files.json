@@ -29,8 +29,8 @@
     },
     {
       "path": "public/games/supermarket-tycoon/THIRD-PARTY-NOTICES.txt",
-      "bytes": 1593,
-      "sha256": "da8979e20b21ca01ca0c2bef542e699eb4556097ee74d8a08ab2bc156b04296e"
+      "bytes": 1592,
+      "sha256": "e8f7afc2fea1bae3c766f585686048469ed6220fe5a750262a4393c2e506a157"
     },
     {
       "path": "public/games/supermarket-tycoon/assets/toyshop/ui-frames.json",
@@ -83,7 +83,7 @@
       "sha256": "46da7dddbe0836db386bf6d8f42f2144401f836ce4d5be0f66bc09a411d77879"
     }
   ],
-  "bytes": 24768300,
+  "bytes": 24768299,
   "shimOnlyHtmlChange": true,
   "media": [
     {
@@ -96,5 +96,6 @@
       "bytes": 69572,
       "sha256": "b89cc57b3322217ff1b1f43d366bc79c0834a716349ef252fc315020ce5bef15"
     }
-  ]
+  ],
+  "textLineEndings": "LF"
 }
