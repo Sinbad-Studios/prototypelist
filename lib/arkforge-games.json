@@ -375,8 +375,8 @@
     "title": "Critter Defense",
     "author": "Arkforge",
     "category": "Strategy",
-    "description": "Place, combine and strengthen your critter defenders. Hold the line as the next wave approaches.",
-    "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
+    "description": "Place and merge anime defenders, strengthen their weapons and hold the line against approaching waves.",
+    "notes": "Updated anime presentation test build. Approved characters, original-size rotating weapons, native unit reveals and combat are preserved. Session time and ratings use the client tracker; per-level telemetry is not instrumented. Supplied compiled Cocos gameplay remains; this is not an authored TypeScript gameplay rewrite.",
     "src": "/games/critter-defense/index.html",
     "external": false,
     "reference": {
@@ -392,12 +392,13 @@
       "identityNote": "Play Store package identity checked against the recorded reference.",
       "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
       "preserved": [
-        "Supplied compiled Cocos 2 gameplay and much of its original scene artwork/runtime.",
-        "The supplied five-wave selection, placement, merging, combat, unit reveals and native result animations."
+        "Supplied compiled Cocos 2 gameplay, original sword geometry, timing, reach, collision and paired front/back weapon masks.",
+        "The supplied five-wave selection, placement, merging, combat, unit rewards/reveals and native result animations."
       ],
       "modified": [
-        "TypeScript adaptation, local menus/replay and standalone browser/native lifecycle handling.",
-        "New Arkforge title/branding and reviewed logo regions; acquisition/store CTAs removed."
+        "Approved anime artwork for all 12 hero tiers and four enemy characters; matching HUD, guides, combat effects, introduction and result presentation.",
+        "Repainted weapons retain original dimensions, alpha footprint, pivots, meshes and animation timing.",
+        "TypeScript presentation/lifecycle controls, pause/audio/retry and reviewed promotional-path removal; neutral in-game presentation without studio branding or store/download actions."
       ],
       "notReplicatedOrUnverified": [
         "This is an adaptation of the supplied playable scenario, not an independently rewritten game or the complete Play Store release.",
@@ -405,9 +406,9 @@
       ],
       "evidenceRecords": [
         "references/critter-defense/provenance.json",
-        "projects/critter-defense/README.md",
-        "branding/cleanup/README.md",
-        "shared/standalone.ts"
+        "projects/critter-defense/FULL-RESKIN-HANDOFF.md",
+        "projects/critter-defense/SWORD-HANDOFF.md",
+        "qa/critter-client-update.json"
       ],
       "suppliedExport": {
         "sha256": "877ffe98672b9f1e61002eff8982a71d7b24a91026d3ca484b030d706e1009d6",

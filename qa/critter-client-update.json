@@ -1,0 +1,84 @@
+{
+  "testedAt": "2026-12-13T15:36:16.412Z",
+  "passed": true,
+  "runtimeFilesVerified": 30,
+  "reports": [
+    {
+      "engine": "chromium",
+      "loaded": {
+        "anime": {
+          "ready": true,
+          "loaded": 16,
+          "weaponsLoaded": 1,
+          "synchronousMappings": 0,
+          "rigsReplaced": 14,
+          "errors": []
+        },
+        "atlas": {
+          "applied": 23
+        }
+      },
+      "maxLevel": 1,
+      "merges": 1,
+      "reveals": 2,
+      "pairSamples": 24,
+      "views": [
+        {
+          "width": 320,
+          "height": 568
+        },
+        {
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "pauseResumeMute": true,
+      "errors": [],
+      "missing": [],
+      "external": [],
+      "downloads": [],
+      "popups": []
+    },
+    {
+      "engine": "edge",
+      "loaded": {
+        "anime": {
+          "ready": true,
+          "loaded": 16,
+          "weaponsLoaded": 1,
+          "synchronousMappings": 0,
+          "rigsReplaced": 14,
+          "errors": []
+        },
+        "atlas": {
+          "applied": 23
+        }
+      },
+      "maxLevel": 1,
+      "merges": 1,
+      "reveals": 2,
+      "pairSamples": 24,
+      "views": [
+        {
+          "width": 320,
+          "height": 568
+        },
+        {
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "pauseResumeMute": true,
+      "errors": [],
+      "missing": [],
+      "external": [],
+      "downloads": [],
+      "popups": []
+    }
+  ],
+  "webkit": {
+    "passed": false,
+    "limitation": "Windows Playwright WebKit has no AudioContext constructor; supplied Cocos audio preload stalls before scene creation. No Safari compatibility pass is claimed."
+  },
+  "scope": "Bounded native-guide pointer gameplay and control regression in Chromium and installed Edge client iframe; no forced rewards or natural full-win/source-rewrite claim."
+}

@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-13 - Update Critter Defense client browser build
+
+- Replace the older Critter browser adaptation with the approved anime characters, corrected original-size rotating weapons and matching interface/reveal/result presentation. Retain native gameplay and legitimate unit rewards.
+- Preserve the client playtest shim and existing game ID, update comparison/disclosure metadata, add scoped sandbox headers, and refresh the standard SVG thumbnail and JPEG screenshot.
+- Record runtime hashes and bounded Chromium/Edge iframe gameplay/control QA in qa/ and document scope in CRITTER-TEST-UPDATE.md. Windows WebKit lacks AudioContext and stalls in the supplied engine; no Safari pass, authored gameplay-source rewrite, full victory, APK or gameplay video is claimed.
+
 ## 2026-12-13 - Match the client's SVG thumbnail format
 
 - Replace the five new WebP thumbnails with self-contained 512x512 SVG icons containing PNG gameplay artwork, following the existing image-backed client icons and standard public/icons/<slug>.svg paths.

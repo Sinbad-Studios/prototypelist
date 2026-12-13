@@ -39,3 +39,8 @@ Run scoped QA/build/typecheck, commit and push authorized client changes, verify
 the remote hash, and report whether the SQL migration was applied. Test-build
 publication is not acceptance of all five editable gameplay implementations.
 See `CLIENT-TEST-BUILDS.md` for the exact handoff and current limitations.
+
+The owner also requested updating the existing Critter Defense browser build
+from `projects/critter-defense` on 2026-12-13. This client artifact update is
+authorized for commit/push here; preserve unrelated local-only project/source
+work. Follow `CRITTER-TEST-UPDATE.md` and its compiled-gameplay scope disclosure.
