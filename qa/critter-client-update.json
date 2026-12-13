@@ -1,8 +1,8 @@
 {
-  "testedAt": "2026-12-13T19:36:37.974Z",
+  "testedAt": "2026-12-13T23:40:29.288Z",
   "base": "http://127.0.0.1:4326",
   "passed": true,
-  "runtimeFilesVerified": 30,
+  "runtimeFilesVerified": 39,
   "reports": [
     {
       "engine": "chromium",
@@ -12,7 +12,7 @@
           "loaded": 16,
           "weaponsLoaded": 1,
           "synchronousMappings": 0,
-          "rigsReplaced": 14,
+          "rigsReplaced": 13,
           "errors": []
         },
         "atlas": {
@@ -113,7 +113,7 @@
       "maxLevel": 1,
       "merges": 1,
       "reveals": 2,
-      "pairSamples": 19,
+      "pairSamples": 24,
       "views": [
         {
           "width": 320,
@@ -139,7 +139,7 @@
           "loaded": 16,
           "weaponsLoaded": 1,
           "synchronousMappings": 0,
-          "rigsReplaced": 14,
+          "rigsReplaced": 13,
           "errors": []
         },
         "atlas": {
@@ -240,7 +240,7 @@
       "maxLevel": 1,
       "merges": 1,
       "reveals": 2,
-      "pairSamples": 19,
+      "pairSamples": 22,
       "views": [
         {
           "width": 320,

@@ -1,5 +1,37 @@
 # Critter Defense browser update — 2026-12-13
 
+## Latest update — three-map campaign, 2026-12-14
+
+The latest owner-requested build adds Lantern Garden, Crystal Tide and Emberleaf
+Ruins. These are newly authored environments/routes/deployment layouts, not
+recovered commercial levels. Each uses the native five-wave combat, while legal
+placement cells and enemy spacing vary by map. All approved anime heroes and the
+corrected emerald/ruby starters remain. The home-shaped **Choose map** button
+pauses the battle and opens three image-backed cards; choosing one starts a new
+battle. Wins save clears and offer the next map; losses offer retry without a
+clear. The final win returns to the chooser. Selection/clears use the versioned
+`critter-anime-maps-v1` localStorage key; an unfinished battle is not serialized.
+
+The current build has 39 runtime files (about 45.7 MB), including nine separate map
+PNGs. Only runtime scenery/floor/road images are shipped, without source boards,
+prompts, reference files or source maps. This is a typed map/progression extension
+around compiled Cocos combat, not a complete authored combat rewrite. It retains
+the same client game ID, play route, reference link and session/rating shim;
+per-map/level telemetry is still uninstrumented. The SVG thumbnail and JPEG
+screenshot are refreshed for the new starting map.
+
+New client QA checks all three maps and four viewport sizes in Chromium and
+installed Edge, including actual chooser navigation/pause/return, native route/
+grid binding, contained loaded images, viewport fit and saved selection without
+a URL query. Existing pointer merge/reveal, starting weapon, paired-mask and
+control checks also run on this build. `qa/critter-client-maps.json` and
+`qa/critter-map-delivery.json` record those checks and the copy's exact map asset/
+module matches to prior reviewed project evidence. The source project's three
+five-wave wins, natural loss/retry and saved clears are referenced separately;
+that campaign test used the uniform Cocos clock at 4x (loss at 6x), without grants. This
+client copy step does not claim a newly rerun full campaign. The known Windows
+WebKit audio limitation remains.
+
 ## Latest update — 2026-12-14 starter weapons
 
 The owner requested the newer project build after the initial client update.

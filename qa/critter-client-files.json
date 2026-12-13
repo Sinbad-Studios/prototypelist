@@ -1,11 +1,11 @@
 {
-  "copiedAt": "2026-12-13T19:35:33.664Z",
+  "copiedAt": "2026-12-13T23:38:42.801Z",
   "scope": "Updated compiled browser presentation, not authored gameplay-source acceptance.",
   "files": [
     {
       "path": "public/games/critter-defense/host.js",
-      "bytes": 19388129,
-      "sha256": "f32785ce235a18f802f9c5444a3c8be31e878f173ae59ab0cf2df5828967df85"
+      "bytes": 19406583,
+      "sha256": "4f972ed193b63af352c5597f18a7f79d79f0060d4a3f9e978fb4890dabe9e320"
     },
     {
       "path": "public/games/critter-defense/index.html",
@@ -31,6 +31,51 @@
       "path": "public/games/critter-defense/anime/weapons.json",
       "bytes": 40969,
       "sha256": "13391819690e49f9de1e4575c6a5bb474c8f3c5c98febbb8ab46f2b01e7af6ee"
+    },
+    {
+      "path": "public/games/critter-defense/maps/crystal-tide-floor.png",
+      "bytes": 330999,
+      "sha256": "33ced550791b10ed456741ef3510e7b15c5b4db4dbdcb135214e14fe770dab66"
+    },
+    {
+      "path": "public/games/critter-defense/maps/crystal-tide-road.png",
+      "bytes": 487824,
+      "sha256": "f5a494c4ab0e9a574bf2d9739dd718777e6123ec8374c6e7138d1b8580d95f1a"
+    },
+    {
+      "path": "public/games/critter-defense/maps/crystal-tide.png",
+      "bytes": 2708853,
+      "sha256": "3c9c649be202df99ea5b453f31c2a6172fc990daee296ece838b3d741d7e47f1"
+    },
+    {
+      "path": "public/games/critter-defense/maps/emberleaf-ruins-floor.png",
+      "bytes": 324421,
+      "sha256": "c4c6c85b459a5cb401cc90f834dac0744d75afb01ac73f61b0de293e40e7f4a9"
+    },
+    {
+      "path": "public/games/critter-defense/maps/emberleaf-ruins-road.png",
+      "bytes": 502116,
+      "sha256": "4da1c28df8ff2f7bde2fb71411a8bd43a3d18ac2f2e349fa89f86309dec3891e"
+    },
+    {
+      "path": "public/games/critter-defense/maps/emberleaf-ruins.png",
+      "bytes": 2867515,
+      "sha256": "ca354ac1560a0dc8af08c54cf509986c79773d17cd0107bfdc996eae6ddc6936"
+    },
+    {
+      "path": "public/games/critter-defense/maps/lantern-garden-floor.png",
+      "bytes": 306913,
+      "sha256": "84d7653a5de02eebd70c0a76510b735ff5add8f98d803b894969aded2ed0e29f"
+    },
+    {
+      "path": "public/games/critter-defense/maps/lantern-garden-road.png",
+      "bytes": 447613,
+      "sha256": "bd11766236202f2d5e35871f24310ea1cf4d30db3035577d3b82bd32fe4ef3fb"
+    },
+    {
+      "path": "public/games/critter-defense/maps/lantern-garden.png",
+      "bytes": 3081140,
+      "sha256": "e68aa6f76d09e768d3e2e1f9fd5efab78dc734812ed8f919de99819238e3253e"
     },
     {
       "path": "public/games/critter-defense/anime/characters/armor-yokai.png",
@@ -153,18 +198,18 @@
       "sha256": "e0e2930ecb4524ad861fc6600a5bd4aee36ba55020b89eec520c7676b96463ae"
     }
   ],
-  "bytes": 34608071,
+  "bytes": 45683919,
   "shimOnlyHtmlChange": true,
   "media": [
     {
       "path": "public/icons/critter-defense.svg",
-      "bytes": 663853,
-      "sha256": "086224c855e7f5f692f8b99569c02bf47dc881714deb6bccca7bebe17660304d"
+      "bytes": 595689,
+      "sha256": "75e0a6eaa5639f07b9db96c8fc2224223cd03d8ebf16e19882c5fab7f09c4640"
     },
     {
       "path": "public/screenshots/critter-defense.jpg",
-      "bytes": 64276,
-      "sha256": "958f775feb008af2760551355a30f2b751f49f544e9ca62b8066eaa7037fb469"
+      "bytes": 63910,
+      "sha256": "6de0886ce87b3a00bc3c756d14cffd514eaecc52c0ee56b0e7cc2fea9c41aba9"
     }
   ]
 }

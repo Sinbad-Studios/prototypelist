@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-14 - Include Critter Defense three-map campaign
+
+- Add Lantern Garden, Crystal Tide and Emberleaf Ruins runtime scenery/terrain, authored enemy routes/deployment layouts and map-specific spacing around preserved native five-wave combat.
+- Include map chooser/pause, next/retry and saved map selection/clears while retaining approved heroes, emerald/ruby starters, client game ID/tracking and reference link.
+- Update metadata, standard SVG/JPEG artwork, runtime hashes and map/client QA. Preserve the distinction between referenced source campaign-win evidence and newly executed client map/navigation/gameplay checks; compiled combat is not an authored-source rewrite.
+
 ## 2026-12-14 - Update Critter Defense starter weapon artwork
 
 - Verify the latest deployed starter build: all32 public runtime/media hashes match; fresh Chromium/Edge first-launch, pointer gameplay, reveals, masks and controls pass. Record live evidence in qa/.

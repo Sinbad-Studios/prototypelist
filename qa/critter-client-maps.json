@@ -1,0 +1,1406 @@
+{
+  "testedAt": "2026-12-13T23:41:20.638Z",
+  "base": "http://127.0.0.1:4326",
+  "passed": true,
+  "maps": 3,
+  "engines": [
+    "chromium",
+    "edge"
+  ],
+  "viewportCases": 24,
+  "reports": [
+    {
+      "engine": "chromium",
+      "map": "lantern-garden",
+      "native": {
+        "map": {
+          "id": "lantern-garden",
+          "name": "Lantern Garden",
+          "scenery": "lantern-garden.png",
+          "floor": "lantern-garden-floor.png",
+          "road": "lantern-garden-road.png",
+          "enemySpacing": 105,
+          "route": [
+            {
+              "x": -440,
+              "y": 760
+            },
+            {
+              "x": 370,
+              "y": 540
+            },
+            {
+              "x": -370,
+              "y": 200
+            },
+            {
+              "x": -200,
+              "y": -80
+            },
+            {
+              "x": 200,
+              "y": 40
+            },
+            {
+              "x": 300,
+              "y": -160
+            }
+          ]
+        },
+        "ready": true,
+        "errors": [],
+        "gridApplied": true,
+        "pathApplied": true,
+        "tiles": 26,
+        "roadPatches": 81,
+        "path": [
+          {
+            "x": -440.0000000000002,
+            "y": 759.9999999999999
+          },
+          {
+            "x": 369.99999999999994,
+            "y": 539.9999999999999
+          },
+          {
+            "x": -370.0000000000001,
+            "y": 200.00000000000006
+          },
+          {
+            "x": -200.0000000000001,
+            "y": -80.00000000000001
+          },
+          {
+            "x": 200.00000000000006,
+            "y": 40.00000000000001
+          },
+          {
+            "x": 299.99999999999994,
+            "y": -160.00000000000003
+          }
+        ],
+        "save": {
+          "version": 1,
+          "selected": "lantern-garden",
+          "completed": []
+        }
+      },
+      "views": [
+        {
+          "size": {
+            "width": 390,
+            "height": 844
+          },
+          "viewport": {
+            "width": 390,
+            "height": 780,
+            "bodyWidth": 390,
+            "bodyHeight": 780
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 35,
+              "y": 216.203125,
+              "right": 355,
+              "bottom": 325.390625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 35,
+              "y": 335.390625,
+              "right": 355,
+              "bottom": 444.578125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 35,
+              "y": 454.578125,
+              "right": 355,
+              "bottom": 563.765625,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 320,
+            "height": 568
+          },
+          "viewport": {
+            "width": 320,
+            "height": 504,
+            "bodyWidth": 320,
+            "bodyHeight": 504
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 19.203125,
+              "y": 115.984375,
+              "right": 300.796875,
+              "bottom": 199.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 19.203125,
+              "y": 209.984375,
+              "right": 300.796875,
+              "bottom": 293.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 19.203125,
+              "y": 303.984375,
+              "right": 300.796875,
+              "bottom": 387.984375,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 1280,
+            "height": 720
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 686,
+            "bodyWidth": 1280,
+            "bodyHeight": 686
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 290,
+              "y": 208.84375,
+              "right": 510,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 530,
+              "y": 208.84375,
+              "right": 750,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 770,
+              "y": 208.84375,
+              "right": 990,
+              "bottom": 481.125,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 844,
+            "height": 390
+          },
+          "viewport": {
+            "width": 844,
+            "height": 356,
+            "bodyWidth": 844,
+            "bodyHeight": 356
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 230.953125,
+              "y": 102.84375,
+              "right": 344.859375,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 364.859375,
+              "y": 102.84375,
+              "right": 478.765625,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 498.765625,
+              "y": 102.84375,
+              "right": 613.03125,
+              "bottom": 265.140625,
+              "fit": "contain"
+            }
+          ]
+        }
+      ],
+      "selectionPersistsWithoutQuery": true
+    },
+    {
+      "engine": "chromium",
+      "map": "crystal-tide",
+      "native": {
+        "map": {
+          "id": "crystal-tide",
+          "name": "Crystal Tide",
+          "scenery": "crystal-tide.png",
+          "floor": "crystal-tide-floor.png",
+          "road": "crystal-tide-road.png",
+          "enemySpacing": 95,
+          "route": [
+            {
+              "x": -450,
+              "y": 760
+            },
+            {
+              "x": 390,
+              "y": 620
+            },
+            {
+              "x": 390,
+              "y": 280
+            },
+            {
+              "x": -350,
+              "y": 280
+            },
+            {
+              "x": -350,
+              "y": -120
+            },
+            {
+              "x": 300,
+              "y": -190
+            }
+          ]
+        },
+        "ready": true,
+        "errors": [],
+        "gridApplied": true,
+        "pathApplied": true,
+        "tiles": 28,
+        "roadPatches": 91,
+        "path": [
+          {
+            "x": -450.00000000000017,
+            "y": 759.9999999999999
+          },
+          {
+            "x": 390.0000000000001,
+            "y": 620.0000000000001
+          },
+          {
+            "x": 390.0000000000001,
+            "y": 280.00000000000006
+          },
+          {
+            "x": -350.00000000000006,
+            "y": 280.00000000000006
+          },
+          {
+            "x": -350.00000000000006,
+            "y": -120.00000000000003
+          },
+          {
+            "x": 299.99999999999994,
+            "y": -190.00000000000003
+          }
+        ],
+        "save": {
+          "version": 1,
+          "selected": "crystal-tide",
+          "completed": []
+        }
+      },
+      "views": [
+        {
+          "size": {
+            "width": 390,
+            "height": 844
+          },
+          "viewport": {
+            "width": 390,
+            "height": 780,
+            "bodyWidth": 390,
+            "bodyHeight": 780
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 35,
+              "y": 216.203125,
+              "right": 355,
+              "bottom": 325.390625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 35,
+              "y": 335.390625,
+              "right": 355,
+              "bottom": 444.578125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 35,
+              "y": 454.578125,
+              "right": 355,
+              "bottom": 563.765625,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 320,
+            "height": 568
+          },
+          "viewport": {
+            "width": 320,
+            "height": 504,
+            "bodyWidth": 320,
+            "bodyHeight": 504
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 19.203125,
+              "y": 115.984375,
+              "right": 300.796875,
+              "bottom": 199.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 19.203125,
+              "y": 209.984375,
+              "right": 300.796875,
+              "bottom": 293.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 19.203125,
+              "y": 303.984375,
+              "right": 300.796875,
+              "bottom": 387.984375,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 1280,
+            "height": 720
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 686,
+            "bodyWidth": 1280,
+            "bodyHeight": 686
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 290,
+              "y": 208.84375,
+              "right": 510,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 530,
+              "y": 208.84375,
+              "right": 750,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 770,
+              "y": 208.84375,
+              "right": 990,
+              "bottom": 481.125,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 844,
+            "height": 390
+          },
+          "viewport": {
+            "width": 844,
+            "height": 356,
+            "bodyWidth": 844,
+            "bodyHeight": 356
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 230.953125,
+              "y": 102.84375,
+              "right": 344.859375,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 364.859375,
+              "y": 102.84375,
+              "right": 478.765625,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 498.765625,
+              "y": 102.84375,
+              "right": 613.03125,
+              "bottom": 265.140625,
+              "fit": "contain"
+            }
+          ]
+        }
+      ],
+      "selectionPersistsWithoutQuery": true
+    },
+    {
+      "engine": "chromium",
+      "map": "emberleaf-ruins",
+      "native": {
+        "map": {
+          "id": "emberleaf-ruins",
+          "name": "Emberleaf Ruins",
+          "scenery": "emberleaf-ruins.png",
+          "floor": "emberleaf-ruins-floor.png",
+          "road": "emberleaf-ruins-road.png",
+          "enemySpacing": 85,
+          "route": [
+            {
+              "x": -400,
+              "y": 760
+            },
+            {
+              "x": -400,
+              "y": 420
+            },
+            {
+              "x": 370,
+              "y": 420
+            },
+            {
+              "x": 370,
+              "y": 90
+            },
+            {
+              "x": -300,
+              "y": 90
+            },
+            {
+              "x": 300,
+              "y": -180
+            }
+          ]
+        },
+        "ready": true,
+        "errors": [],
+        "gridApplied": true,
+        "pathApplied": true,
+        "tiles": 22,
+        "roadPatches": 85,
+        "path": [
+          {
+            "x": -400.00000000000017,
+            "y": 759.9999999999999
+          },
+          {
+            "x": -400.00000000000017,
+            "y": 420.0000000000001
+          },
+          {
+            "x": 369.99999999999994,
+            "y": 420.0000000000001
+          },
+          {
+            "x": 369.99999999999994,
+            "y": 90.00000000000001
+          },
+          {
+            "x": -300.0000000000001,
+            "y": 90.00000000000001
+          },
+          {
+            "x": 299.99999999999994,
+            "y": -180.00000000000003
+          }
+        ],
+        "save": {
+          "version": 1,
+          "selected": "emberleaf-ruins",
+          "completed": []
+        }
+      },
+      "views": [
+        {
+          "size": {
+            "width": 390,
+            "height": 844
+          },
+          "viewport": {
+            "width": 390,
+            "height": 780,
+            "bodyWidth": 390,
+            "bodyHeight": 780
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 35,
+              "y": 216.203125,
+              "right": 355,
+              "bottom": 325.390625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 35,
+              "y": 335.390625,
+              "right": 355,
+              "bottom": 444.578125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 35,
+              "y": 454.578125,
+              "right": 355,
+              "bottom": 563.765625,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 320,
+            "height": 568
+          },
+          "viewport": {
+            "width": 320,
+            "height": 504,
+            "bodyWidth": 320,
+            "bodyHeight": 504
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 19.203125,
+              "y": 115.984375,
+              "right": 300.796875,
+              "bottom": 199.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 19.203125,
+              "y": 209.984375,
+              "right": 300.796875,
+              "bottom": 293.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 19.203125,
+              "y": 303.984375,
+              "right": 300.796875,
+              "bottom": 387.984375,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 1280,
+            "height": 720
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 686,
+            "bodyWidth": 1280,
+            "bodyHeight": 686
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 290,
+              "y": 208.84375,
+              "right": 510,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 530,
+              "y": 208.84375,
+              "right": 750,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 770,
+              "y": 208.84375,
+              "right": 990,
+              "bottom": 481.125,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 844,
+            "height": 390
+          },
+          "viewport": {
+            "width": 844,
+            "height": 356,
+            "bodyWidth": 844,
+            "bodyHeight": 356
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 230.953125,
+              "y": 102.84375,
+              "right": 344.859375,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 364.859375,
+              "y": 102.84375,
+              "right": 478.765625,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 498.765625,
+              "y": 102.84375,
+              "right": 613.03125,
+              "bottom": 265.140625,
+              "fit": "contain"
+            }
+          ]
+        }
+      ],
+      "selectionPersistsWithoutQuery": true
+    },
+    {
+      "engine": "edge",
+      "map": "lantern-garden",
+      "native": {
+        "map": {
+          "id": "lantern-garden",
+          "name": "Lantern Garden",
+          "scenery": "lantern-garden.png",
+          "floor": "lantern-garden-floor.png",
+          "road": "lantern-garden-road.png",
+          "enemySpacing": 105,
+          "route": [
+            {
+              "x": -440,
+              "y": 760
+            },
+            {
+              "x": 370,
+              "y": 540
+            },
+            {
+              "x": -370,
+              "y": 200
+            },
+            {
+              "x": -200,
+              "y": -80
+            },
+            {
+              "x": 200,
+              "y": 40
+            },
+            {
+              "x": 300,
+              "y": -160
+            }
+          ]
+        },
+        "ready": true,
+        "errors": [],
+        "gridApplied": true,
+        "pathApplied": true,
+        "tiles": 26,
+        "roadPatches": 81,
+        "path": [
+          {
+            "x": -440.0000000000002,
+            "y": 759.9999999999999
+          },
+          {
+            "x": 369.99999999999994,
+            "y": 539.9999999999999
+          },
+          {
+            "x": -370.0000000000001,
+            "y": 200.00000000000006
+          },
+          {
+            "x": -200.0000000000001,
+            "y": -80.00000000000001
+          },
+          {
+            "x": 200.00000000000006,
+            "y": 40.00000000000001
+          },
+          {
+            "x": 299.99999999999994,
+            "y": -160.00000000000003
+          }
+        ],
+        "save": {
+          "version": 1,
+          "selected": "lantern-garden",
+          "completed": []
+        }
+      },
+      "views": [
+        {
+          "size": {
+            "width": 390,
+            "height": 844
+          },
+          "viewport": {
+            "width": 390,
+            "height": 780,
+            "bodyWidth": 390,
+            "bodyHeight": 780
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 35,
+              "y": 216.203125,
+              "right": 355,
+              "bottom": 325.390625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 35,
+              "y": 335.390625,
+              "right": 355,
+              "bottom": 444.578125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 35,
+              "y": 454.578125,
+              "right": 355,
+              "bottom": 563.765625,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 320,
+            "height": 568
+          },
+          "viewport": {
+            "width": 320,
+            "height": 504,
+            "bodyWidth": 320,
+            "bodyHeight": 504
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 19.203125,
+              "y": 115.984375,
+              "right": 300.796875,
+              "bottom": 199.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 19.203125,
+              "y": 209.984375,
+              "right": 300.796875,
+              "bottom": 293.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 19.203125,
+              "y": 303.984375,
+              "right": 300.796875,
+              "bottom": 387.984375,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 1280,
+            "height": 720
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 686,
+            "bodyWidth": 1280,
+            "bodyHeight": 686
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 290,
+              "y": 208.84375,
+              "right": 510,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 530,
+              "y": 208.84375,
+              "right": 750,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 770,
+              "y": 208.84375,
+              "right": 990,
+              "bottom": 481.125,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 844,
+            "height": 390
+          },
+          "viewport": {
+            "width": 844,
+            "height": 356,
+            "bodyWidth": 844,
+            "bodyHeight": 356
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 230.953125,
+              "y": 102.84375,
+              "right": 344.859375,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 364.859375,
+              "y": 102.84375,
+              "right": 478.765625,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 498.765625,
+              "y": 102.84375,
+              "right": 613.03125,
+              "bottom": 265.140625,
+              "fit": "contain"
+            }
+          ]
+        }
+      ],
+      "selectionPersistsWithoutQuery": true
+    },
+    {
+      "engine": "edge",
+      "map": "crystal-tide",
+      "native": {
+        "map": {
+          "id": "crystal-tide",
+          "name": "Crystal Tide",
+          "scenery": "crystal-tide.png",
+          "floor": "crystal-tide-floor.png",
+          "road": "crystal-tide-road.png",
+          "enemySpacing": 95,
+          "route": [
+            {
+              "x": -450,
+              "y": 760
+            },
+            {
+              "x": 390,
+              "y": 620
+            },
+            {
+              "x": 390,
+              "y": 280
+            },
+            {
+              "x": -350,
+              "y": 280
+            },
+            {
+              "x": -350,
+              "y": -120
+            },
+            {
+              "x": 300,
+              "y": -190
+            }
+          ]
+        },
+        "ready": true,
+        "errors": [],
+        "gridApplied": true,
+        "pathApplied": true,
+        "tiles": 28,
+        "roadPatches": 91,
+        "path": [
+          {
+            "x": -450.00000000000017,
+            "y": 759.9999999999999
+          },
+          {
+            "x": 390.0000000000001,
+            "y": 620.0000000000001
+          },
+          {
+            "x": 390.0000000000001,
+            "y": 280.00000000000006
+          },
+          {
+            "x": -350.00000000000006,
+            "y": 280.00000000000006
+          },
+          {
+            "x": -350.00000000000006,
+            "y": -120.00000000000003
+          },
+          {
+            "x": 299.99999999999994,
+            "y": -190.00000000000003
+          }
+        ],
+        "save": {
+          "version": 1,
+          "selected": "crystal-tide",
+          "completed": []
+        }
+      },
+      "views": [
+        {
+          "size": {
+            "width": 390,
+            "height": 844
+          },
+          "viewport": {
+            "width": 390,
+            "height": 780,
+            "bodyWidth": 390,
+            "bodyHeight": 780
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 35,
+              "y": 216.203125,
+              "right": 355,
+              "bottom": 325.390625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 35,
+              "y": 335.390625,
+              "right": 355,
+              "bottom": 444.578125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 35,
+              "y": 454.578125,
+              "right": 355,
+              "bottom": 563.765625,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 320,
+            "height": 568
+          },
+          "viewport": {
+            "width": 320,
+            "height": 504,
+            "bodyWidth": 320,
+            "bodyHeight": 504
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 19.203125,
+              "y": 115.984375,
+              "right": 300.796875,
+              "bottom": 199.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 19.203125,
+              "y": 209.984375,
+              "right": 300.796875,
+              "bottom": 293.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 19.203125,
+              "y": 303.984375,
+              "right": 300.796875,
+              "bottom": 387.984375,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 1280,
+            "height": 720
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 686,
+            "bodyWidth": 1280,
+            "bodyHeight": 686
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 290,
+              "y": 208.84375,
+              "right": 510,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 530,
+              "y": 208.84375,
+              "right": 750,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 770,
+              "y": 208.84375,
+              "right": 990,
+              "bottom": 481.125,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 844,
+            "height": 390
+          },
+          "viewport": {
+            "width": 844,
+            "height": 356,
+            "bodyWidth": 844,
+            "bodyHeight": 356
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 230.953125,
+              "y": 102.84375,
+              "right": 344.859375,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 364.859375,
+              "y": 102.84375,
+              "right": 478.765625,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 498.765625,
+              "y": 102.84375,
+              "right": 613.03125,
+              "bottom": 265.140625,
+              "fit": "contain"
+            }
+          ]
+        }
+      ],
+      "selectionPersistsWithoutQuery": true
+    },
+    {
+      "engine": "edge",
+      "map": "emberleaf-ruins",
+      "native": {
+        "map": {
+          "id": "emberleaf-ruins",
+          "name": "Emberleaf Ruins",
+          "scenery": "emberleaf-ruins.png",
+          "floor": "emberleaf-ruins-floor.png",
+          "road": "emberleaf-ruins-road.png",
+          "enemySpacing": 85,
+          "route": [
+            {
+              "x": -400,
+              "y": 760
+            },
+            {
+              "x": -400,
+              "y": 420
+            },
+            {
+              "x": 370,
+              "y": 420
+            },
+            {
+              "x": 370,
+              "y": 90
+            },
+            {
+              "x": -300,
+              "y": 90
+            },
+            {
+              "x": 300,
+              "y": -180
+            }
+          ]
+        },
+        "ready": true,
+        "errors": [],
+        "gridApplied": true,
+        "pathApplied": true,
+        "tiles": 22,
+        "roadPatches": 85,
+        "path": [
+          {
+            "x": -400.00000000000017,
+            "y": 759.9999999999999
+          },
+          {
+            "x": -400.00000000000017,
+            "y": 420.0000000000001
+          },
+          {
+            "x": 369.99999999999994,
+            "y": 420.0000000000001
+          },
+          {
+            "x": 369.99999999999994,
+            "y": 90.00000000000001
+          },
+          {
+            "x": -300.0000000000001,
+            "y": 90.00000000000001
+          },
+          {
+            "x": 299.99999999999994,
+            "y": -180.00000000000003
+          }
+        ],
+        "save": {
+          "version": 1,
+          "selected": "emberleaf-ruins",
+          "completed": []
+        }
+      },
+      "views": [
+        {
+          "size": {
+            "width": 390,
+            "height": 844
+          },
+          "viewport": {
+            "width": 390,
+            "height": 780,
+            "bodyWidth": 390,
+            "bodyHeight": 780
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 35,
+              "y": 216.203125,
+              "right": 355,
+              "bottom": 325.390625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 35,
+              "y": 335.390625,
+              "right": 355,
+              "bottom": 444.578125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 35,
+              "y": 454.578125,
+              "right": 355,
+              "bottom": 563.765625,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 320,
+            "height": 568
+          },
+          "viewport": {
+            "width": 320,
+            "height": 504,
+            "bodyWidth": 320,
+            "bodyHeight": 504
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 19.203125,
+              "y": 115.984375,
+              "right": 300.796875,
+              "bottom": 199.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 19.203125,
+              "y": 209.984375,
+              "right": 300.796875,
+              "bottom": 293.984375,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 19.203125,
+              "y": 303.984375,
+              "right": 300.796875,
+              "bottom": 387.984375,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 1280,
+            "height": 720
+          },
+          "viewport": {
+            "width": 1280,
+            "height": 686,
+            "bodyWidth": 1280,
+            "bodyHeight": 686
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 290,
+              "y": 208.84375,
+              "right": 510,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 530,
+              "y": 208.84375,
+              "right": 750,
+              "bottom": 481.125,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 770,
+              "y": 208.84375,
+              "right": 990,
+              "bottom": 481.125,
+              "fit": "contain"
+            }
+          ]
+        },
+        {
+          "size": {
+            "width": 844,
+            "height": 390
+          },
+          "viewport": {
+            "width": 844,
+            "height": 356,
+            "bodyWidth": 844,
+            "bodyHeight": 356
+          },
+          "cards": [
+            {
+              "name": "Play Lantern Garden",
+              "x": 230.953125,
+              "y": 102.84375,
+              "right": 344.859375,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Crystal Tide",
+              "x": 364.859375,
+              "y": 102.84375,
+              "right": 478.765625,
+              "bottom": 265.140625,
+              "fit": "contain"
+            },
+            {
+              "name": "Play Emberleaf Ruins",
+              "x": 498.765625,
+              "y": 102.84375,
+              "right": 613.03125,
+              "bottom": 265.140625,
+              "fit": "contain"
+            }
+          ]
+        }
+      ],
+      "selectionPersistsWithoutQuery": true
+    }
+  ],
+  "scope": "Actual client iframe selection, native path/grid, loaded image proportions, pause/return and saved selection/reload; no injected clears, synthetic wins or new full-campaign win claim."
+}

@@ -56,3 +56,10 @@ starter build. Those two alpha regions intentionally replace the old leek and
 matchstick; do not restore them using historical whole-atlas alpha assumptions.
 Preserve native meshes/timing and the other approved art. Client build update,
 QA and commit/push are authorized; see CRITTER-TEST-UPDATE.md.
+
+The owner's next Critter update on 2026-12-14 adds three authored maps, chooser,
+next/retry and saved clears. Include all nine runtime map PNGs and the current
+host, preserve approved heroes/weapons, and update client metadata/artwork/QA.
+Commit/push this client build as requested. See source MAPS-HANDOFF.md and client
+CRITTER-TEST-UPDATE.md; distinguish authored map/progression work from preserved
+compiled combat and referenced source campaign-win tests from new client checks.

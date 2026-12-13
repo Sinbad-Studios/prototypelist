@@ -138,12 +138,12 @@
             if (edit.key.startsWith("[")) {
               const path = JSON.parse(edit.key);
               let target = value;
-              for (const key of path.slice(0, -1)) {
-                if (!target[key] || typeof target[key] !== "object") {
+              for (const key2 of path.slice(0, -1)) {
+                if (!target[key2] || typeof target[key2] !== "object") {
                   target = void 0;
                   break;
                 }
-                target = target[key];
+                target = target[key2];
               }
               if (target) target[path.at(-1)] = result2;
             } else value[edit.key] = result2;
@@ -258,9 +258,329 @@
     return result2;
   }
 
+  // projects/critter-defense/src/levels/MapContent.ts
+  var BATTLE_MAPS = [
+    { id: "lantern-garden", name: "Lantern Garden", scenery: "lantern-garden.png", floor: "lantern-garden-floor.png", road: "lantern-garden-road.png", enemySpacing: 105, route: [{ x: -440, y: 760 }, { x: 370, y: 540 }, { x: -370, y: 200 }, { x: -200, y: -80 }, { x: 200, y: 40 }, { x: 300, y: -160 }] },
+    { id: "crystal-tide", name: "Crystal Tide", scenery: "crystal-tide.png", floor: "crystal-tide-floor.png", road: "crystal-tide-road.png", enemySpacing: 95, route: [{ x: -450, y: 760 }, { x: 390, y: 620 }, { x: 390, y: 280 }, { x: -350, y: 280 }, { x: -350, y: -120 }, { x: 300, y: -190 }] },
+    { id: "emberleaf-ruins", name: "Emberleaf Ruins", scenery: "emberleaf-ruins.png", floor: "emberleaf-ruins-floor.png", road: "emberleaf-ruins-road.png", enemySpacing: 85, route: [{ x: -400, y: 760 }, { x: -400, y: 420 }, { x: 370, y: 420 }, { x: 370, y: 90 }, { x: -300, y: 90 }, { x: 300, y: -180 }] }
+  ];
+  var MAP_GRID = { width: 5, height: 18, columnStep: 220, rowStep: 66, top: 730, left: -440 };
+  function cellPoint(row, column) {
+    return { x: MAP_GRID.left + column * MAP_GRID.columnStep + (row % 2 ? 110 : 0), y: MAP_GRID.top - row * MAP_GRID.rowStep };
+  }
+  function closestRoute(point, map) {
+    let best = { distance: Infinity, segment: 0 };
+    for (let i = 0; i < map.route.length - 1; i++) {
+      const a = map.route[i], b = map.route[i + 1], dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy))), distance = Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy);
+      if (distance < best.distance)
+        best = { distance, segment: i };
+    }
+    return best;
+  }
+  function createMapGrid(map) {
+    return Array.from({ length: MAP_GRID.height }, (_, row) => Array.from({ length: MAP_GRID.width }, (_2, column) => row < 4 || column === 0 || column === MAP_GRID.width - 1 || closestRoute(cellPoint(row, column), map).distance < 62 ? -1 : 0));
+  }
+  function chooseStarter(grid) {
+    for (const row of [9, 10, 8, 11, 12, 7])
+      for (const column of [2, 1, 3, 0, 4])
+        if (grid[row][column] === 0)
+          return { row, column };
+    throw Error("Map has no safe starter cell");
+  }
+  function validateMaps() {
+    if (BATTLE_MAPS.length !== 3 || new Set(BATTLE_MAPS.map((m) => m.id)).size !== 3)
+      throw Error("Three unique authored maps required");
+    for (const map of BATTLE_MAPS) {
+      if (map.route.length !== 6)
+        throw Error("Native path renderer expects six points");
+      const grid = createMapGrid(map);
+      chooseStarter(grid);
+      if (grid.flat().filter((c) => c === 0).length < 24)
+        throw Error("Insufficient deployment area " + map.id);
+      if (map.route.some((p, i) => i && Math.hypot(p.x - map.route[i - 1].x, p.y - map.route[i - 1].y) < 100))
+        throw Error("Degenerate map route");
+    }
+  }
+  validateMaps();
+
+  // projects/critter-defense/src/levels/Campaign.ts
+  var key = "critter-anime-maps-v1";
+  function readCampaign(storage = localStorage) {
+    try {
+      const v = JSON.parse(storage.getItem(key) ?? "null");
+      return { version: 1, selected: BATTLE_MAPS.some((m) => m.id === v?.selected) ? v.selected : BATTLE_MAPS[0].id, completed: Array.isArray(v?.completed) ? [...new Set(v.completed.filter((id) => BATTLE_MAPS.some((m) => m.id === id)))] : [] };
+    } catch {
+      return { version: 1, selected: BATTLE_MAPS[0].id, completed: [] };
+    }
+  }
+  function writeCampaign(save, storage = localStorage) {
+    try {
+      storage.setItem(key, JSON.stringify(save));
+    } catch {
+    }
+  }
+  function selectedMap(search = location.search, save = readCampaign()) {
+    const id = new URLSearchParams(search).get("map") ?? save.selected;
+    return BATTLE_MAPS.find((m) => m.id === id) ?? BATTLE_MAPS[0];
+  }
+  function finishMap(save, map) {
+    return { ...save, completed: [.../* @__PURE__ */ new Set([...save.completed, map.id])] };
+  }
+  function nextMap(map) {
+    return BATTLE_MAPS[BATTLE_MAPS.findIndex((m) => m.id === map.id) + 1];
+  }
+  function selectMap(map) {
+    writeCampaign({ ...readCampaign(), selected: map.id });
+    const url = new URL(location.href);
+    url.searchParams.set("map", map.id);
+    location.assign(url.href);
+  }
+
+  // projects/critter-defense/src/levels/NativeMapRuntime.ts
+  function installMapRuntime() {
+    const w = window, map = selectedMap(), status = { ready: false, map, hooks: false, gridApplied: false, pathApplied: false, tiles: 0, roadPatches: 0, errors: [], route: map.route, grid: [] };
+    w.__critterMaps = status;
+    let installed = false;
+    writeCampaign({ ...readCampaign(), selected: map.id });
+    const timer = setInterval(() => {
+      if (installed || !w.__require || !w.cc?.Texture2D || !w.cc?.SpriteFrame)
+        return;
+      try {
+        const g = w.__require("Global").default, Pet = w.__require("PetManager").default, Zombie = w.__require("ZombieManager").default;
+        if (!Pet?.prototype?.initPosition || !Zombie?.prototype?.initPath)
+          return;
+        installed = true;
+        clearInterval(timer);
+        status.hooks = true;
+        const textures = /* @__PURE__ */ new Map();
+        const assetsReady = Promise.all([map.scenery, map.floor, map.road].map(async (file) => {
+          const image = await new Promise((resolve, reject) => {
+            const image2 = new Image();
+            image2.onload = () => resolve(image2);
+            image2.onerror = () => reject(Error("Map image failed: " + file));
+            image2.src = "./maps/" + file;
+          });
+          await new Promise((resolve) => {
+            const check = setInterval(() => {
+              if (typeof w.cc?.Texture2D === "function" && w.cc.director?.getScene?.()) {
+                clearInterval(check);
+                resolve();
+              }
+            }, 10);
+          });
+          const texture = new w.cc.Texture2D();
+          texture.initWithElement(image);
+          texture.handleLoadedTexture();
+          textures.set(file, texture);
+        }));
+        const originalPath = Zombie.prototype.initPath;
+        Zombie.prototype.initPath = function() {
+          const cc = w.cc;
+          g.ZombieDensity = map.enemySpacing;
+          if (this.zombiePath.children.length !== map.route.length) throw Error("Map route point-count mismatch");
+          this.zombiePath.children.forEach((node, i) => {
+            const point = map.route[i];
+            node.setPosition(node.parent.convertToNodeSpaceAR(this.node.convertToWorldSpaceAR(cc.v3(point.x, point.y, 0))));
+            node._components.filter((c) => c.__classname__ === "cc.Sprite").forEach((c) => c.enabled = false);
+          });
+          const end = map.route.at(-1);
+          this.fenceBarNode.x = end.x - 40;
+          this.fenceBarNode.y = end.y - 70;
+          for (const [name, point] of [["startPos_LightGate", map.route[0]], ["endPos_LightGate", end]]) {
+            const gate = this.node.children.find((n) => n.name === name);
+            if (gate) {
+              gate.x = point.x;
+              gate.y = point.y;
+            }
+          }
+          originalPath.call(this);
+          status.pathApplied = true;
+        };
+        const originalGrid = Pet.prototype.initPosition;
+        Pet.prototype.initPosition = function() {
+          const cc = w.cc;
+          originalGrid.call(this);
+          if (g.petPosition.length !== MAP_GRID.height)
+            throw Error("Map must be installed before first native pet");
+          const oldPositions = g.petPosition;
+          const grid = createMapGrid(map);
+          g.petPosition = grid.map((row, r) => row.map((_, c) => {
+            const p = cellPoint(r, c), near = closestRoute(p, map);
+            return { position: cc.v3(p.x, p.y, 0), pathIndex: g.ZombieLevel[near.segment] - 1 };
+          }));
+          if (this.petPosList.length !== MAP_GRID.width * MAP_GRID.height)
+            throw Error("Native drop-anchor count mismatch");
+          for (let r = 0; r < MAP_GRID.height; r++)
+            for (let c = 0; c < MAP_GRID.width; c++) {
+              const point = cellPoint(r, c), anchor = this.petPosList[r * MAP_GRID.width + c];
+              anchor.setPosition(anchor.parent.convertToNodeSpaceAR(this.node.convertToWorldSpaceAR(cc.v3(point.x, point.y + 5, 0))));
+            }
+          for (const [index, hint] of this.combinebgLevel.children.entries()) {
+            const row = Math.floor(index / MAP_GRID.width), column = index % MAP_GRID.width, old = oldPositions[row]?.[column];
+            if (!old)
+              continue;
+            const before = this.node.convertToNodeSpaceAR(hint.convertToWorldSpaceAR(cc.v3())), point = cellPoint(row, column);
+            hint.setPosition(hint.parent.convertToNodeSpaceAR(this.node.convertToWorldSpaceAR(cc.v3(point.x + before.x - old.position.x, point.y + before.y - old.position.y, 0))));
+          }
+          g.petList = grid;
+          const first = chooseStarter(grid);
+          g.fristPetPoint.x = first.column;
+          g.fristPetPoint.y = first.row;
+          status.grid = grid.map((r) => r.slice());
+          status.gridApplied = true;
+          const manager = this;
+          void assetsReady.then(() => {
+            const cc2 = w.cc;
+            const scene = cc2.director.getScene();
+            if (!scene)
+              throw Error("Map scene disappeared");
+            let background;
+            function clearOldTerrain(node, path) {
+              path += "/" + node.name;
+              if (path.endsWith("/all/bg")) background = node;
+              if (path.endsWith("/all/bg/ground") || path.endsWith("/all/\u4E0A\u5C42\u690D\u7269")) node.active = false;
+              if (/^node_\d+_\d+$/.test(node.name) && !path.includes("/guildPos/")) {
+                const hide = (part) => {
+                  for (const component of part._components) if (component.__classname__ === "cc.Sprite") component.enabled = false;
+                  part.children.forEach(hide);
+                };
+                hide(node);
+              }
+              node.children.forEach((child) => clearOldTerrain(child, path));
+            }
+            clearOldTerrain(scene, "");
+            if (!background)
+              throw Error("Native background node missing");
+            const bg = background, scenery = bg.children.find((n) => n.name === "newBg");
+            if (!scenery)
+              throw Error("Native backdrop sprite missing");
+            const backdrop = textures.get(map.scenery), sprite = scenery._components.find((c) => c.__classname__ === "cc.Sprite");
+            sprite.spriteFrame = new cc2.SpriteFrame(backdrop);
+            scenery.width = backdrop.width;
+            scenery.height = backdrop.height;
+            scenery.scale = Math.max(1100 / backdrop.width, 2e3 / backdrop.height);
+            scenery.x = 55;
+            scenery.y = 130;
+            const floorRoot = new cc2.Node("authored-map-floor");
+            floorRoot.parent = bg;
+            floorRoot.zIndex = 20;
+            const roadRoot = new cc2.Node("authored-map-route");
+            roadRoot.parent = bg;
+            roadRoot.zIndex = 21;
+            const image = (parent, name, file, point, width) => {
+              const texture = textures.get(file), node = new cc2.Node(name);
+              node.parent = parent;
+              node.width = texture.width;
+              node.height = texture.height;
+              node.scale = width / texture.width;
+              node.setPosition(parent.convertToNodeSpaceAR(manager.node.convertToWorldSpaceAR(cc2.v3(point.x, point.y, 0))));
+              const sprite2 = node.addComponent(cc2.Sprite);
+              sprite2.spriteFrame = new cc2.SpriteFrame(texture);
+              return node;
+            };
+            for (let r = 0; r < MAP_GRID.height; r++)
+              for (let c = 0; c < MAP_GRID.width; c++) {
+                if (grid[r][c] !== 0)
+                  continue;
+                image(floorRoot, `floor-${r}-${c}`, map.floor, cellPoint(r, c), 220);
+                status.tiles++;
+              }
+            for (let s = 0; s < map.route.length - 1; s++) {
+              const a = map.route[s], b = map.route[s + 1], length = Math.hypot(b.x - a.x, b.y - a.y), steps = Math.ceil(length / 36);
+              for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                image(roadRoot, `route-${s}-${i}`, map.road, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, 160);
+                status.roadPatches++;
+              }
+            }
+            status.ready = status.gridApplied && status.pathApplied;
+          }).catch((error) => {
+            status.errors.push(String(error));
+            console.error("Authored map failed", error);
+          });
+        };
+      } catch (error) {
+        status.errors.push(String(error));
+        clearInterval(timer);
+      }
+    }, 0);
+  }
+
+  // projects/critter-defense/src/levels/MapMenu.ts
+  function createMapMenu(setPaused2) {
+    const style = document.createElement("style");
+    style.textContent = `.critter-map-menu{position:fixed;inset:0;z-index:10003;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;box-sizing:border-box;isolation:isolate;color:#35283d;font:700 18px/1.3 system-ui}.critter-map-menu[hidden]{display:none}.critter-map-menu h2{margin:0}.critter-map-cards{display:flex;gap:20px}.critter-map-card{background:transparent;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;color:inherit;font:inherit;max-width:230px}.critter-map-card img{display:block;width:clamp(140px,20vw,220px);height:clamp(140px,20vw,220px);object-fit:contain}.critter-map-close{background:transparent;border:0;padding:0;width:64px;height:64px;cursor:pointer}.critter-map-close img{width:100%;height:100%;object-fit:contain}.critter-map-caption{display:flex;flex-direction:column;align-items:center;gap:4px}.critter-map-status{font-size:13px}.critter-next-map{position:fixed;bottom:12px;left:calc(50% + 10px);width:70px;height:70px;border:0;background:transparent;padding:0;z-index:10000;cursor:pointer}.critter-next-map img{width:100%;height:100%;object-fit:contain}.critter-next-map[hidden]{display:none}.critter-retry.with-next{left:calc(50% - 80px)}@media(max-width:600px){.critter-map-menu{gap:12px}.critter-map-cards{flex-direction:column;gap:10px}.critter-map-card{flex-direction:row;width:min(320px,88vw);max-width:none;gap:18px}.critter-map-card img{width:clamp(84px,14vh,120px);height:clamp(84px,14vh,120px)}.critter-map-caption{align-items:flex-start;font-size:17px}}`;
+    style.textContent += `@media(max-height:450px) and (min-width:601px){.critter-map-menu{gap:8px;padding:8px}.critter-map-card img{width:min(20vw,32vh);height:min(20vw,32vh)}.critter-map-close{width:48px;height:48px}.critter-map-caption{font-size:15px}}`;
+    document.head.append(style);
+    const panel = document.createElement("section");
+    panel.className = "critter-map-menu";
+    panel.hidden = true;
+    panel.ariaLabel = "Choose a map";
+    const paper = new Image();
+    paper.src = "./anime/ui/paper.png";
+    paper.alt = "";
+    paper.className = "critter-paper";
+    const title = document.createElement("h2");
+    title.textContent = "Choose a map";
+    const note = document.createElement("span");
+    note.className = "critter-map-status";
+    note.textContent = "Switching maps starts a new battle.";
+    const cards = document.createElement("div");
+    cards.className = "critter-map-cards";
+    const close = document.createElement("button");
+    close.className = "critter-map-close";
+    close.ariaLabel = "Return to game";
+    const icon = new Image();
+    icon.src = "./anime/ui/continue.png";
+    icon.alt = "";
+    close.append(icon);
+    close.onclick = () => {
+      panel.hidden = true;
+      setPaused2(false);
+    };
+    panel.append(paper, title, note, cards, close);
+    document.body.append(panel);
+    function open() {
+      const save = readCampaign(), current = selectedMap();
+      title.textContent = save.completed.length === BATTLE_MAPS.length ? "All maps cleared" : "Choose a map";
+      cards.replaceChildren();
+      for (const map of BATTLE_MAPS) {
+        const button = document.createElement("button");
+        button.className = "critter-map-card";
+        button.ariaLabel = "Play " + map.name;
+        button.setAttribute("aria-current", String(current.id === map.id));
+        const image = new Image();
+        image.src = "./maps/" + map.scenery;
+        image.alt = "";
+        const caption = document.createElement("span");
+        caption.className = "critter-map-caption";
+        const name = document.createElement("span");
+        name.textContent = map.name;
+        const status = document.createElement("span");
+        status.className = "critter-map-status";
+        status.textContent = save.completed.includes(map.id) ? "Cleared" : current.id === map.id ? "Current map" : "Ready to play";
+        caption.append(name, status);
+        button.append(image, caption);
+        button.onclick = () => selectMap(map);
+        cards.append(button);
+      }
+      panel.hidden = false;
+      setPaused2(true);
+      close.focus();
+    }
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) {
+        panel.hidden = true;
+        setPaused2(false);
+      }
+    });
+    return { open };
+  }
+
   // projects/critter-defense/src/preview/CritterLocalHost.ts
   var global = window;
   enforceNoDownloads();
+  installMapRuntime();
   installAnimeArt();
   var state = { ready: false, blockedLinks: 0, result: null };
   global.__critterPreview = state;
@@ -307,7 +627,7 @@
   function initialize() {
     document.title = "Game";
     const style = document.createElement("style");
-    style.textContent = `html,body{overscroll-behavior:none!important;overflow:hidden!important}.critter-tools{position:fixed;top:8px;right:8px;display:flex;gap:8px;z-index:10000}.critter-tools button,.critter-panel button,.critter-retry{border:0;background:transparent;padding:0;width:44px;height:44px;cursor:pointer}.critter-tools img,.critter-panel button img,.critter-retry img{width:100%;height:100%;object-fit:contain;display:block}.critter-tools button[aria-pressed=true]{opacity:.5}.critter-panel,.critter-loading{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;color:#4e5144;font:700 20px/1.4 system-ui;isolation:isolate}.critter-panel[hidden],.critter-loading[hidden],.critter-retry[hidden]{display:none}.critter-paper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}.critter-panel button{width:70px;height:70px}.critter-retry{position:fixed;bottom:12px;left:calc(50% - 35px);width:70px;height:70px;z-index:10000}`;
+    style.textContent = `html,body{width:100vw!important;height:100vh!important;overscroll-behavior:none!important;overflow:hidden!important}.critter-tools{position:fixed;top:8px;right:8px;display:flex;gap:8px;z-index:10000}.critter-tools button,.critter-panel button,.critter-retry{border:0;background:transparent;padding:0;width:44px;height:44px;cursor:pointer}.critter-tools img,.critter-panel button img,.critter-retry img{width:100%;height:100%;object-fit:contain;display:block}.critter-tools button[aria-pressed=true]{opacity:.5}.critter-panel,.critter-loading{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;color:#4e5144;font:700 20px/1.4 system-ui;isolation:isolate}.critter-panel[hidden],.critter-loading[hidden],.critter-retry[hidden]{display:none}.critter-paper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}.critter-panel button{width:70px;height:70px}.critter-retry{position:fixed;bottom:12px;left:calc(50% - 35px);width:70px;height:70px;z-index:10000}`;
     document.head.append(style);
     const button = (label2, image, action) => {
       const node = document.createElement("button");
@@ -327,9 +647,10 @@
       image.className = "critter-paper";
       return image;
     };
+    const maps = createMapMenu(setPaused);
     const tools = document.createElement("div");
     tools.className = "critter-tools";
-    tools.append(button("Pause game", "pause", () => {
+    tools.append(button("Choose map", "home", () => maps.open()), button("Pause game", "pause", () => {
       menu.hidden = false;
       setPaused(true);
     }), button("Mute sound", "sound", (node) => {
@@ -357,10 +678,23 @@
     result.className = "critter-retry";
     result.hidden = true;
     document.body.append(tools, menu, loading, result);
+    const next = button("Next map", "continue", () => {
+      const map = nextMap(selectedMap());
+      if (map) selectMap(map);
+      else maps.open();
+    });
+    next.className = "critter-next-map";
+    next.hidden = true;
+    document.body.append(next);
+    let recordedWin = false;
     const hidden = /* @__PURE__ */ new Set(["Canvas/UI/constUI/gameUI/const/logo", "Canvas/UI/constUI/gameUI/const/playNow", "Canvas/UI/constUI/endCard/win/logo", "Canvas/UI/constUI/endCard/win/downLoad", "Canvas/UI/constUI/endCard/fail/logo", "Canvas/UI/constUI/endCard/fail/downLoad"]);
     function scan() {
-      const scene = global.cc?.director.getScene();
-      if (!scene || window.__critterAnime?.ready !== true) return;
+      const scene = global.cc?.director.getScene(), map = window.__critterMaps;
+      if (map?.errors.length) {
+        label.textContent = "Map could not load. Please reload.";
+        return;
+      }
+      if (!scene || window.__critterAnime?.ready !== true || !map?.ready) return;
       state.ready = true;
       loading.hidden = true;
       function walk(node, path, ancestors) {
@@ -370,6 +704,15 @@
         if (visible && /^Canvas\/UI\/constUI\/endCard\/(win|fail)$/.test(full)) {
           state.result = node.name;
           result.hidden = false;
+          if (node.name === "win") {
+            if (!recordedWin) {
+              writeCampaign(finishMap(readCampaign(), selectedMap()));
+              recordedWin = true;
+            }
+            next.hidden = false;
+            next.ariaLabel = nextMap(selectedMap()) ? "Next map" : "Choose map after campaign";
+            result.classList.add("with-next");
+          }
         }
         for (const child of node.children ?? []) walk(child, full, visible);
       }

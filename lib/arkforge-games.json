@@ -375,8 +375,8 @@
     "title": "Critter Defense",
     "author": "Arkforge",
     "category": "Strategy",
-    "description": "Place and merge anime defenders, strengthen their weapons and hold the line against approaching waves.",
-    "notes": "Updated anime presentation with genuinely new emerald-sword and ruby-dagger starters fitted to native meshes. Approved characters, original-size rotating motion, native unit reveals and combat are preserved. Session time and ratings use the client tracker; per-level telemetry is not instrumented. Supplied compiled Cocos gameplay remains; this is not an authored TypeScript gameplay rewrite.",
+    "description": "Defend three anime battlefields: Lantern Garden, Crystal Tide and Emberleaf Ruins. Place and merge defenders, clear five waves per map and save your cleared maps.",
+    "notes": "Three authored map routes/deployment layouts, map chooser, next/retry and saved clears; switching maps starts a fresh battle. Approved anime characters and emerald/ruby starter weapons remain. Session time and ratings use the client tracker; per-map/per-level telemetry is not instrumented. Typed map/progression extension surrounds supplied compiled Cocos combat; this is not a complete authored combat rewrite.",
     "src": "/games/critter-defense/index.html",
     "external": false,
     "reference": {
@@ -399,7 +399,8 @@
         "Approved anime artwork for all 12 hero tiers and four enemy characters; matching HUD, guides, combat effects, introduction and result presentation.",
         "The original leek and matchstick starters are replaced by complete transparent emerald-sword and ruby-dagger silhouettes fitted within original UV meshes. These two alpha regions intentionally change; the other fourteen weapon-atlas regions remain unchanged.",
         "Original atlas rectangles, pivots, meshes, weapon counts/scales, attack reach and clip timing remain; original-size weapon/trail registration is preserved.",
-        "TypeScript presentation/lifecycle controls, pause/audio/retry and reviewed promotional-path removal; neutral in-game presentation without studio branding or store/download actions."
+        "TypeScript presentation/lifecycle controls, pause/audio/retry and reviewed promotional-path removal; neutral in-game presentation without studio branding or store/download actions.",
+        "Three newly authored anime environments with distinct enemy routes, legal deployment layouts and spawn spacing; TypeScript map selection, saved clears and next/retry flow. These maps are new content, not recovered original commercial levels."
       ],
       "notReplicatedOrUnverified": [
         "This is an adaptation of the supplied playable scenario, not an independently rewritten game or the complete Play Store release.",
@@ -407,9 +408,10 @@
       ],
       "evidenceRecords": [
         "references/critter-defense/provenance.json",
+        "projects/critter-defense/MAPS-HANDOFF.md",
         "projects/critter-defense/STARTER-WEAPONS.md",
-        "projects/critter-defense/WEAPON-SIZE-V2.md",
         "projects/critter-defense/FULL-RESKIN-HANDOFF.md",
+        "qa/critter-map-delivery.json",
         "qa/critter-client-update.json"
       ],
       "suppliedExport": {
