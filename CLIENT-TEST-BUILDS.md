@@ -80,6 +80,17 @@ the remote branch hash, and state the migration status in the handoff.
 
 ## Verification recorded for this handoff
 
+Media-format follow-up: fetched `origin/main` on 2026-12-13 before reviewing the
+current client schema, listing and dashboard. The existing catalog has no video
+or screenshot-gallery field, and the site has no gameplay-video component. Each
+new game includes a real 224x224 WebP listing thumbnail and a 960x600 JPEG under
+`public/screenshots/`; those screenshots are delivered assets, not a rendered
+gallery. No gameplay video was included. The admin table and detail panel now
+use the same optional catalog icon as the public/internal lists, with SVG fallback
+for older entries. Authenticated admin browser QA was not performed in this
+follow-up; production compilation verifies that the server passes the icon field
+through to both dashboard image locations.
+
 - Normal production build and TypeScript check passed.
 - All 563 delivered runtime files match the recorded SHA-256 hashes.
 - All five listing links and WebP icons are present in the rendered homepage.

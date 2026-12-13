@@ -1,0 +1,89 @@
+{
+  "checkedAt": "2026-12-13T13:47:53.610Z",
+  "passed": true,
+  "clientHasGameplayVideoFieldOrPlayer": false,
+  "authenticatedAdminBrowserTested": false,
+  "dashboardIconWiringChecked": true,
+  "reports": [
+    {
+      "slug": "tidy-room",
+      "icon": {
+        "path": "/icons/tidy-room.webp",
+        "format": "webp",
+        "width": 224,
+        "height": 224
+      },
+      "screenshot": {
+        "path": "/screenshots/tidy-room.jpg",
+        "format": "jpeg",
+        "width": 960,
+        "height": 600
+      },
+      "gameplayVideoIncluded": false
+    },
+    {
+      "slug": "bus-fever",
+      "icon": {
+        "path": "/icons/bus-fever.webp",
+        "format": "webp",
+        "width": 224,
+        "height": 224
+      },
+      "screenshot": {
+        "path": "/screenshots/bus-fever.jpg",
+        "format": "jpeg",
+        "width": 960,
+        "height": 600
+      },
+      "gameplayVideoIncluded": false
+    },
+    {
+      "slug": "sand-blocks",
+      "icon": {
+        "path": "/icons/sand-blocks.webp",
+        "format": "webp",
+        "width": 224,
+        "height": 224
+      },
+      "screenshot": {
+        "path": "/screenshots/sand-blocks.jpg",
+        "format": "jpeg",
+        "width": 960,
+        "height": 600
+      },
+      "gameplayVideoIncluded": false
+    },
+    {
+      "slug": "sandy-bus",
+      "icon": {
+        "path": "/icons/sandy-bus.webp",
+        "format": "webp",
+        "width": 224,
+        "height": 224
+      },
+      "screenshot": {
+        "path": "/screenshots/sandy-bus.jpg",
+        "format": "jpeg",
+        "width": 960,
+        "height": 600
+      },
+      "gameplayVideoIncluded": false
+    },
+    {
+      "slug": "tasty-travels",
+      "icon": {
+        "path": "/icons/tasty-travels.webp",
+        "format": "webp",
+        "width": 224,
+        "height": 224
+      },
+      "screenshot": {
+        "path": "/screenshots/tasty-travels.jpg",
+        "format": "jpeg",
+        "width": 960,
+        "height": 600
+      },
+      "gameplayVideoIncluded": false
+    }
+  ]
+}

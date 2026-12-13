@@ -11,7 +11,7 @@ import { setGameStatus, signOut } from './actions';
 
 export type DashboardData = {
   email: string | null;
-  games: { slug: string; title: string; author: string; external: boolean; status: GameStatus; inDb: boolean }[];
+  games: { slug: string; title: string; author: string; external: boolean; status: GameStatus; inDb: boolean; icon?: string }[];
   demo: DemoRow[];
   quits: QuitRow[];
   uniquePlayers: number;
@@ -167,7 +167,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenSlug(g.slug); } }}>
                     <td className="rank">{i + 1}</td>
                     <td>
-                      <img className="game-icon" src={`/icons/${g.slug}.svg`} alt="" width={28} height={28} loading="lazy" />
+                      <img className="game-icon" src={g.icon ?? `/icons/${g.slug}.svg`} alt="" width={28} height={28} loading="lazy" />
                       <span className="name">{g.title}</span>
                       {m.players < LOW_SAMPLE && <span className="flag" title={`Fewer than ${LOW_SAMPLE} players`}>low sample</span>}
                     </td>
@@ -358,7 +358,7 @@ function Detail({ game, data, dark, metric, onClose, onTip, onTipEnd }: {
   return (
     <dialog ref={ref} className="detail" aria-labelledby="d-title" onCancel={(e) => { e.preventDefault(); onClose(); }}>
       <div className="dhead">
-        <img className="game-icon lg" src={`/icons/${game.slug}.svg`} alt="" width={44} height={44} />
+        <img className="game-icon lg" src={game.icon ?? `/icons/${game.slug}.svg`} alt="" width={44} height={44} />
         <h2 id="d-title">{game.title}</h2>
         <span className={`status ${game.status}`}>{statusLabel(game.status)}</span>
         <button className="btn close" type="button" onClick={onClose}>Close</button>

@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-13 - Check client media format and fix admin thumbnails
+
+- Fetch the client remote before auditing the current catalog and media components.
+- Pass the configured image icon to the admin table and detail panel, retaining SVG fallback for older prototypes.
+- Document that all five new games include WebP thumbnails and JPEG screenshots; the current client site has no gameplay-video field/player or screenshot gallery, and this handoff contains no gameplay videos.
+
 ## 2026-12-13 - Deliver five neutral browser test builds to the client repository
 
 - Add compiled Tidy Room, Bus Fever, Sand Blocks, Sandy Bus and Tasty Travels builds under public/games with all runtime media/content, neutral catalog labels and real gameplay-image icons. Preserve upstream prototypes and the normal build configuration.
