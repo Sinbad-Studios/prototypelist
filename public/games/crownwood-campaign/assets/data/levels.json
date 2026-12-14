@@ -1,0 +1,1176 @@
+[
+  {
+    "id": 1,
+    "title": "First patrol",
+    "brief": "Recruit two followers. Defeat all six invaders.",
+    "coins": 6,
+    "followers": 0,
+    "castleTier": 1,
+    "towers": [],
+    "upgradedTowers": [],
+    "padLimits": {
+      "recruit-scouts": 1
+    },
+    "objectives": [
+      {
+        "kind": "pad",
+        "pad": "recruit-scouts",
+        "count": 1,
+        "label": "Recruit two followers"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 100,
+            "path": 6,
+            "count": 2,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.7
+          }
+        ],
+        "breakSeconds": 6,
+        "requires": {
+          "kind": "pad",
+          "pad": "recruit-scouts",
+          "count": 1,
+          "label": "Recruit two followers"
+        }
+      },
+      {
+        "lanes": [
+          {
+            "id": 103,
+            "path": 6,
+            "count": 2,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.7
+          }
+        ],
+        "breakSeconds": 6
+      },
+      {
+        "lanes": [
+          {
+            "id": 106,
+            "path": 6,
+            "count": 2,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.7
+          }
+        ],
+        "breakSeconds": 6
+      }
+    ],
+    "enemyHealth": 0.8,
+    "enemyDamage": 25
+  },
+  {
+    "id": 2,
+    "title": "Growing squad",
+    "brief": "Recruit six followers and clear three waves.",
+    "coins": 12,
+    "followers": 0,
+    "castleTier": 1,
+    "towers": [],
+    "upgradedTowers": [],
+    "padLimits": {
+      "recruit-scouts": 3
+    },
+    "objectives": [
+      {
+        "kind": "pad",
+        "pad": "recruit-scouts",
+        "count": 3,
+        "label": "Recruit six followers"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 200,
+            "path": 6,
+            "count": 6,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.7
+          }
+        ],
+        "breakSeconds": 4,
+        "requires": {
+          "kind": "pad",
+          "pad": "recruit-scouts",
+          "count": 1,
+          "label": "Recruit two followers"
+        }
+      },
+      {
+        "lanes": [
+          {
+            "id": 203,
+            "path": 6,
+            "count": 6,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.7
+          }
+        ],
+        "breakSeconds": 4
+      },
+      {
+        "lanes": [
+          {
+            "id": 206,
+            "path": 6,
+            "count": 6,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.7
+          }
+        ],
+        "breakSeconds": 4
+      }
+    ],
+    "enemyHealth": 1.2,
+    "enemyDamage": 35
+  },
+  {
+    "id": 3,
+    "title": "First watchtower",
+    "brief": "Improve the barracks, recruit guards, then build and staff the first tower.",
+    "coins": 45,
+    "followers": 6,
+    "castleTier": 1,
+    "towers": [],
+    "upgradedTowers": [],
+    "padLimits": {
+      "upgrade-barracks": 1,
+      "recruit-guards": 1,
+      "build-east-rear": 1,
+      "staff-east-rear": 4
+    },
+    "objectives": [
+      {
+        "kind": "pad",
+        "pad": "upgrade-barracks",
+        "count": 1,
+        "label": "Improve the barracks"
+      },
+      {
+        "kind": "pad",
+        "pad": "recruit-guards",
+        "count": 1,
+        "label": "Recruit four guards"
+      },
+      {
+        "kind": "towers",
+        "towers": [
+          "east-rear"
+        ],
+        "label": "Staff 1 towers"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 300,
+            "path": 6,
+            "count": 5,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 4
+      },
+      {
+        "lanes": [
+          {
+            "id": 303,
+            "path": 6,
+            "count": 5,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 4
+      },
+      {
+        "lanes": [
+          {
+            "id": 306,
+            "path": 6,
+            "count": 5,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 4
+      },
+      {
+        "lanes": [
+          {
+            "id": 309,
+            "path": 6,
+            "count": 5,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 4
+      }
+    ],
+    "enemyHealth": 1.8,
+    "enemyDamage": 40
+  },
+  {
+    "id": 4,
+    "title": "Two approaches",
+    "brief": "Add the second tower and defend both approaches.",
+    "coins": 25,
+    "followers": 2,
+    "castleTier": 2,
+    "towers": [
+      "east-rear"
+    ],
+    "upgradedTowers": [],
+    "padLimits": {
+      "recruit-guards": 1,
+      "build-east-front": 1,
+      "staff-east-front": 4
+    },
+    "objectives": [
+      {
+        "kind": "towers",
+        "towers": [
+          "east-rear",
+          "east-front"
+        ],
+        "label": "Staff 2 towers"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 400,
+            "path": 6,
+            "count": 6,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 4
+      },
+      {
+        "lanes": [
+          {
+            "id": 403,
+            "path": 6,
+            "count": 6,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 4
+      },
+      {
+        "lanes": [
+          {
+            "id": 406,
+            "path": 6,
+            "count": 6,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 4
+      },
+      {
+        "lanes": [
+          {
+            "id": 409,
+            "path": 6,
+            "count": 6,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 4
+      }
+    ],
+    "enemyHealth": 2.2,
+    "enemyDamage": 50
+  },
+  {
+    "id": 5,
+    "title": "Armored challenger",
+    "brief": "Defeat the boss and its escort. Protect the barracks.",
+    "coins": 0,
+    "followers": 2,
+    "castleTier": 2,
+    "towers": [
+      "east-rear",
+      "east-front"
+    ],
+    "upgradedTowers": [],
+    "padLimits": {},
+    "objectives": [
+      {
+        "kind": "bosses",
+        "count": 1,
+        "label": "Defeat the armored boss"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 500,
+            "path": 6,
+            "count": 4,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          },
+          {
+            "id": 501,
+            "path": 8,
+            "count": 1,
+            "interval": 1,
+            "delay": 1,
+            "enemy": "enemy-3",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 503,
+            "path": 6,
+            "count": 4,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 506,
+            "path": 6,
+            "count": 4,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 509,
+            "path": 6,
+            "count": 4,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 512,
+            "path": 6,
+            "count": 4,
+            "interval": 1.2,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      }
+    ],
+    "enemyHealth": 3,
+    "enemyDamage": 55
+  },
+  {
+    "id": 6,
+    "title": "Inner defenses",
+    "brief": "Build and staff two more towers. Clear both attack lanes.",
+    "coins": 100,
+    "followers": 2,
+    "castleTier": 2,
+    "towers": [
+      "east-rear",
+      "east-front"
+    ],
+    "upgradedTowers": [],
+    "padLimits": {
+      "recruit-guards": 2,
+      "build-west-front": 1,
+      "build-west-rear": 1,
+      "staff-west-front": 4,
+      "staff-west-rear": 4
+    },
+    "objectives": [
+      {
+        "kind": "towers",
+        "towers": [
+          "east-rear",
+          "east-front",
+          "west-front",
+          "west-rear"
+        ],
+        "label": "Staff 4 towers"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 600,
+            "path": 6,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 603,
+            "path": 12,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 606,
+            "path": 6,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 609,
+            "path": 12,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 612,
+            "path": 6,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      }
+    ],
+    "enemyHealth": 4,
+    "enemyDamage": 65
+  },
+  {
+    "id": 7,
+    "title": "Forged strength",
+    "brief": "Forge bows and upgrade eight tower guards.",
+    "coins": 40,
+    "followers": 2,
+    "castleTier": 2,
+    "towers": [
+      "east-rear",
+      "east-front",
+      "west-front",
+      "west-rear"
+    ],
+    "upgradedTowers": [],
+    "padLimits": {
+      "forge-bows": 1,
+      "upgrade-east-rear": 4,
+      "upgrade-east-front": 4
+    },
+    "objectives": [
+      {
+        "kind": "pad",
+        "pad": "forge-bows",
+        "count": 1,
+        "label": "Forge the first bows"
+      },
+      {
+        "kind": "upgrades",
+        "count": 8,
+        "label": "Upgrade eight tower guards"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 700,
+            "path": 6,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 703,
+            "path": 12,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 706,
+            "path": 6,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 709,
+            "path": 12,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 712,
+            "path": 6,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 715,
+            "path": 12,
+            "count": 6,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      }
+    ],
+    "enemyHealth": 5,
+    "enemyDamage": 75
+  },
+  {
+    "id": 8,
+    "title": "Outer perimeter",
+    "brief": "Build and staff both outer towers. Hold the expanded ground.",
+    "coins": 100,
+    "followers": 2,
+    "castleTier": 2,
+    "towers": [
+      "east-rear",
+      "east-front",
+      "west-front",
+      "west-rear"
+    ],
+    "upgradedTowers": [
+      "east-rear",
+      "east-front"
+    ],
+    "padLimits": {
+      "recruit-guards": 2,
+      "build-east-outer": 1,
+      "build-west-outer": 1,
+      "staff-east-outer": 4,
+      "staff-west-outer": 4
+    },
+    "objectives": [
+      {
+        "kind": "towers",
+        "towers": [
+          "east-rear",
+          "east-front",
+          "west-front",
+          "west-rear",
+          "east-outer",
+          "west-outer"
+        ],
+        "label": "Staff 6 towers"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 800,
+            "path": 6,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 803,
+            "path": 12,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 806,
+            "path": 6,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 809,
+            "path": 12,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 812,
+            "path": 6,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 815,
+            "path": 12,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      }
+    ],
+    "enemyHealth": 6,
+    "enemyDamage": 85
+  },
+  {
+    "id": 9,
+    "title": "Veteran defenders",
+    "brief": "Upgrade all 24 tower guards and defeat two bosses.",
+    "coins": 60,
+    "followers": 2,
+    "castleTier": 2,
+    "towers": [
+      "east-rear",
+      "east-front",
+      "west-front",
+      "west-rear",
+      "east-outer",
+      "west-outer"
+    ],
+    "upgradedTowers": [
+      "east-rear",
+      "east-front"
+    ],
+    "padLimits": {
+      "forge-bows": 2,
+      "upgrade-west-front": 4,
+      "upgrade-west-rear": 4,
+      "upgrade-east-outer": 4,
+      "upgrade-west-outer": 4
+    },
+    "objectives": [
+      {
+        "kind": "upgrades",
+        "count": 24,
+        "label": "Upgrade all 24 tower guards"
+      },
+      {
+        "kind": "bosses",
+        "count": 2,
+        "label": "Defeat both bosses"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 900,
+            "path": 6,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          },
+          {
+            "id": 901,
+            "path": 8,
+            "count": 1,
+            "interval": 1,
+            "delay": 1,
+            "enemy": "enemy-3",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 903,
+            "path": 12,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 906,
+            "path": 6,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 909,
+            "path": 12,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          },
+          {
+            "id": 910,
+            "path": 14,
+            "count": 1,
+            "interval": 1,
+            "delay": 1,
+            "enemy": "enemy-3",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 912,
+            "path": 6,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 915,
+            "path": 12,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      }
+    ],
+    "enemyHealth": 8,
+    "enemyDamage": 95
+  },
+  {
+    "id": 10,
+    "title": "The final stand",
+    "brief": "Earn 80 coins, call elite reinforcements and defeat the final assault.",
+    "coins": 0,
+    "followers": 2,
+    "castleTier": 2,
+    "towers": [
+      "east-rear",
+      "east-front",
+      "west-front",
+      "west-rear",
+      "east-outer",
+      "west-outer"
+    ],
+    "upgradedTowers": [
+      "east-rear",
+      "east-front",
+      "west-front",
+      "west-rear",
+      "east-outer",
+      "west-outer"
+    ],
+    "padLimits": {
+      "reinforcements": 1
+    },
+    "objectives": [
+      {
+        "kind": "reinforcements",
+        "label": "Call elite reinforcements"
+      },
+      {
+        "kind": "bosses",
+        "count": 3,
+        "label": "Defeat all three bosses"
+      }
+    ],
+    "waves": [
+      {
+        "lanes": [
+          {
+            "id": 1000,
+            "path": 6,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          },
+          {
+            "id": 1001,
+            "path": 8,
+            "count": 1,
+            "interval": 1,
+            "delay": 1,
+            "enemy": "enemy-3",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 1003,
+            "path": 12,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 1006,
+            "path": 6,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 1009,
+            "path": 12,
+            "count": 8,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 1012,
+            "path": 6,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          },
+          {
+            "id": 1013,
+            "path": 8,
+            "count": 1,
+            "interval": 1,
+            "delay": 1,
+            "enemy": "enemy-3",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 1015,
+            "path": 12,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5,
+        "requires": {
+          "kind": "reinforcements",
+          "label": "Call elite reinforcements"
+        }
+      },
+      {
+        "lanes": [
+          {
+            "id": 1018,
+            "path": 6,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-4",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      },
+      {
+        "lanes": [
+          {
+            "id": 1021,
+            "path": 12,
+            "count": 7,
+            "interval": 0.65,
+            "delay": 0,
+            "enemy": "enemy-6",
+            "once": true,
+            "entry": 0.4
+          },
+          {
+            "id": 1022,
+            "path": 14,
+            "count": 1,
+            "interval": 1,
+            "delay": 1,
+            "enemy": "enemy-3",
+            "once": true,
+            "entry": 0.4
+          }
+        ],
+        "breakSeconds": 5
+      }
+    ],
+    "enemyHealth": 10,
+    "enemyDamage": 110
+  }
+]

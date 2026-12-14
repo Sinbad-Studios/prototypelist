@@ -343,6 +343,20 @@ export const GAMES: Game[] = [
     "src": "/games/brain-twist/index.html",
     "external": false
   },
+  {
+    "slug": "crownwood-campaign",
+    "title": "Crownwood Campaign",
+    "author": "Anthony Castor",
+    "showAuthorCredit": true,
+    "hideStudioBranding": true,
+    "category": "Strategy",
+    "description": "Ride through ten woodland defense missions. Recruit followers, build and staff towers, upgrade your army and protect the barracks from finite enemy waves.",
+    "notes": "Authored TypeScript browser rules, progression and rendering with supplied coherent 3D media. Ten missions are an authored extension, not recovered commercial levels. Mission completion/unlocks save locally; Next and retry are supported. Client session/rating tracking and genuine mission-progress events use the standard playtest wrapper.",
+    "src": "/games/crownwood-campaign/index.html",
+    "external": false,
+    "progressTracking": "levels",
+    "icon": "/icons/crownwood-campaign.svg"
+  },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
     // Imported runtime telemetry is a capability, independent of its byline.
