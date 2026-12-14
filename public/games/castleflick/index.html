@@ -15,10 +15,7 @@ button:disabled{cursor:default;background:#e3dfde;color:#65556a;box-shadow:0 2px
 #hud,#actions{position:absolute;z-index:1;left:var(--left);right:var(--right);display:flex;justify-content:space-between;align-items:start;gap:5px;pointer-events:none}
 #game[data-menu] #hud,#game[data-menu] #actions{visibility:hidden}
 #hud{top:var(--top);display:grid;grid-template-columns:44px minmax(0,1fr) auto;justify-items:center}
-#actions{bottom:var(--bottom);display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:end;justify-items:center}
-#sound{grid-column:1;grid-row:2}
-#pulse{grid-column:2;grid-row:2}
-#full{grid-column:3;grid-row:2}
+#actions{bottom:var(--bottom);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}
 #hud button,#actions button{pointer-events:auto}
 #status,#stats{min-height:44px;border:2px solid var(--ink);border-radius:12px;background:#214865;color:#f0fcff;box-shadow:0 3px var(--shadow),inset 0 1px #80d9ee; padding:4px 7px}
 #status{
@@ -191,9 +188,17 @@ button:disabled{cursor:default;background:#e3dfde;color:#65556a;box-shadow:0 2px
   text-align:left;padding:6px 9px;border:1px solid #7bbccd;border-radius:9px;
   background:#142e49e8;color:#ecfaff;font-size:12px;
 }
-#game[data-screen="pause"] #overlay{background:#102135ce}
+#game[data-screen="pause"] #overlay{background:#102135ce;grid-template-columns:minmax(0,1fr)}
+#game[data-screen="pause"] #panel{width:min(100%,310px);padding:18px;border:2px solid var(--cyan);border-radius:24px;background:var(--navy)}
+#settings{display:none}
+#game[data-screen="pause"] #settings{display:grid;gap:9px;padding:12px 0;border-top:1px solid #80e3ee55;border-bottom:1px solid #80e3ee55}
+#settings h2{margin:0;font:800 18px/1.2 var(--display);color:var(--cyan)}
+#settings button{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;border-radius:13px}
+#settings span{color:#006363}
+#game[data-screen="pause"] #choices{margin:10px 0 14px}
+#game[data-screen="pause"] #choices button{background:#274867;color:white;border-color:#527b99}
 #game[data-screen="pause"] #panelTitle{color:#ebfbff;text-shadow:0 3px #172444}
-#game[data-screen="pause"] #start{width:min(100%,225px)}
+#game[data-screen="pause"] #start{margin-inline:auto;background:linear-gradient(#fff287,var(--yellow) 70%,#ffac21)}
 
 
 
@@ -330,12 +335,22 @@ button:disabled{cursor:default;background:#e3dfde;color:#65556a;box-shadow:0 2px
       <p id="message" aria-live="polite"></p>
       <div id="sceneHero"></div>
       <div id="stageSelect" role="region" aria-label="Stage previews" tabindex="0"></div><div id="meta"></div>
+      <section id="settings" aria-labelledby="settingsTitle">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="sound" aria-label="Sound" aria-pressed="true">Sound <span id="soundState">On</span></button>
+        <button id="full" aria-label="Fullscreen" aria-pressed="false">Fullscreen <span id="fullState">Off</span></button>
+      </section>
       <div id="choices"></div>
       <button id="start">Play Stage 1</button>
     </div></div>
   </div>
   <div id="hud">
-    <button class="icon" id="pause" aria-label="Pause">Ⅱ</button>
+    <button class="icon" id="pause" aria-label="Pause">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="display:block;margin:auto">
+        <rect x="3" y="1" width="5" height="18" rx="1.5"/>
+        <rect x="12" y="1" width="5" height="18" rx="1.5"/>
+      </svg>
+    </button>
     <div id="status">
       <span id="wave"></span>
       <div id="health" role="progressbar" aria-label="Crystal health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="fill"></div></div>
@@ -345,8 +360,6 @@ button:disabled{cursor:default;background:#e3dfde;color:#65556a;box-shadow:0 2px
   <div id="actions">
     <div id="objective"></div>
     <button id="pulse">Shockwave · 3 turns</button>
-    <button class="icon" id="sound" aria-label="Mute sound">🔊</button>
-    <button class="icon" id="full" aria-label="Toggle fullscreen">⛶</button>
   </div>
   <button hidden id="testBadge">Debug · D</button>
 </main>
@@ -832,7 +845,6 @@ function start(number,firstWave=1){
   $('start').disabled=false;
   showOverlay(false);
   $('pause').setAttribute('aria-label','Pause');
-  $('pause').textContent='Ⅱ';
   sfx('wave');
   ui();
   if(!originalSave)window.Playtest?.progress(stage,'stage '+stage);
@@ -907,7 +919,29 @@ function activateShockwave(){
   endPlayerTurn();
 }
 $('pulse').onclick=activateShockwave;
-$('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-label',muted?'Unmute sound':'Mute sound');$('sound').textContent=muted?'🔇':'🔊';if(!muted)sfx('buy')};$('pause').onclick=()=>{
+$('sound').onclick=()=>{
+  muted=!muted;
+  $('sound').setAttribute('aria-pressed',String(!muted));
+  $('soundState').textContent=muted?'Off':'On';
+  if(!muted)sfx('buy');
+};
+function syncFullscreen(){
+  const active=Boolean(document.fullscreenElement);
+  $('full').disabled=!document.fullscreenEnabled&&!active;
+  $('full').setAttribute('aria-pressed',String(active));
+  $('fullState').textContent=$('full').disabled?'Unavailable':active?'On':'Off';
+}
+document.addEventListener('fullscreenchange',syncFullscreen);
+syncFullscreen();
+$('full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{
+    $('fullState').textContent='Unavailable';
+  }
+};
+$('pause').onclick=()=>{
   if(mode!=='play')return;
   mode='pause';
   $('game').setAttribute('data-screen','pause');
@@ -925,7 +959,8 @@ $('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-label',muted?
     showOverlay(false);
     ui();
   };
-};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Fullscreen is not supported by this browser. The game already fills the available viewport.')}};function ui(){
+};
+function ui(){
   $('wave').textContent='Wave '+wave+'/5';
   $('gold').textContent=gold;
   const healthPercent=hp/maxHp*100;
