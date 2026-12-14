@@ -18,8 +18,29 @@
   .lv small{display:block;font-size:11px;color:#7a4a1c;letter-spacing:1px;min-height:14px}
   .lv:disabled{background:#d8cbb5;box-shadow:0 3px 0 #b3a68f;color:#8b7d68;cursor:default}
   .lv.tut{background:#7cc4a0;box-shadow:0 3px 0 #3f8a64}
-  .pstats{font-size:12px;color:#6b5240;background:#f3e6c9;border-radius:10px;padding:8px 10px;line-height:1.5;text-align:left}
-  .pstats b{color:#3a2414}
+  /* main menu: a sari-sari storefront */
+  #menu{background:radial-gradient(ellipse at 50% 30%,rgba(255,196,110,.25),rgba(0,0,0,0) 60%),linear-gradient(#7fc4e8 0,#bfe3f2 38%,#c9b48a 38.2%,#a8916a 100%)}
+  .panel.store{padding:0;width:min(372px,94vw);border:0;border-radius:6px 6px 10px 10px;background:#3f8f5a;overflow-x:hidden;box-shadow:0 14px 40px rgba(0,0,0,.45);position:relative}
+  .store .roof{height:30px;background:repeating-linear-gradient(90deg,#c9d0d6 0 7px,#8e979f 7px 9px,#e9edf0 9px 12px,#a7b0b8 12px 14px);border-bottom:3px solid #5b636b;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);position:relative}
+  .store .roof::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:9px;background:radial-gradient(circle at 7px -1px,#c9d0d6 6px,#5b636b 6.5px 7.5px,transparent 8px) 0 0/14px 9px repeat-x}
+  .store .bunting{display:flex;justify-content:space-between;padding:0 6px;height:18px;margin-top:9px;background:linear-gradient(#6b4a2a,#6b4a2a) 0 2px/100% 1.5px no-repeat}
+  .store .bunting i{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:15px solid #e2402b;margin-top:3px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+  .store .bunting i:nth-child(5n+2){border-top-color:#ffd23f}.store .bunting i:nth-child(5n+3){border-top-color:#2f7fd1}
+  .store .bunting i:nth-child(5n+4){border-top-color:#fff3c4}.store .bunting i:nth-child(5n){border-top-color:#3aa66a}
+  .store .sign{margin:4px 14px 0;background:repeating-linear-gradient(0deg,#f4dfa8 0 13px,#e6cb8b 13px 15px);color:#c4281c;border:4px solid #7a4a1c;border-radius:4px;padding:8px 6px 7px;letter-spacing:3px;font-size:13px;box-shadow:0 4px 0 #4e2d10,inset 0 0 0 2px #f9ecc4;text-shadow:none}
+  .store .sign b{color:#1f5fa8;font-size:31px;letter-spacing:2px;text-shadow:2px 2px 0 #fff6d8,3px 3px 0 #7a4a1c;font-family:"Arial Black",system-ui,sans-serif}
+  .store .facade{margin:12px 0 0;line-height:0;border-top:4px solid #2a5e3c;border-bottom:4px solid #2a5e3c}
+  .store .facade img{width:100%;image-rendering:pixelated;display:block}
+  .store .counter{background:repeating-linear-gradient(0deg,#9a6638 0 17px,#7c4e28 17px 19px);padding:12px 14px 12px;border-top:6px solid #c88a4c;box-shadow:inset 0 6px 0 rgba(0,0,0,.18)}
+  .store .sub{color:#fff3dc;text-shadow:0 1px 0 #3a2414;margin:0 0 10px;font-size:13px}
+  .store .sub b{color:#ffd23f}
+  .store .wallet{color:#fff3c4;background:rgba(40,22,10,.45);border-radius:8px;padding:5px 0;text-shadow:0 1px 0 #000}
+  .store .lv{background:linear-gradient(#e9b56a,#d39a4e);color:#fff8e2;text-shadow:0 2px 0 #6b3d14;border:2px solid #6b3d14;border-radius:4px;box-shadow:0 3px 0 #4e2d10,inset 0 0 0 2px rgba(255,236,190,.45);background-image:linear-gradient(transparent 46%,rgba(107,61,20,.35) 46% 54%,transparent 54%),linear-gradient(#e9b56a,#d39a4e)}
+  .store .lv small{color:#ffe27a;text-shadow:0 1px 0 #6b3d14}
+  .store .lv.tut{background-image:linear-gradient(transparent 46%,rgba(20,70,40,.35) 46% 54%,transparent 54%),linear-gradient(#6cc092,#45a06f);border-color:#1f5c38;box-shadow:0 3px 0 #163f27,inset 0 0 0 2px rgba(220,255,230,.4)}
+  .store .lv:disabled{background-image:linear-gradient(transparent 46%,rgba(60,50,40,.25) 46% 54%,transparent 54%),linear-gradient(#b9a98f,#a39279);color:#e9dfcc;text-shadow:0 1px 0 #5a4c3a;border-color:#5a4c3a;box-shadow:0 3px 0 #3e3428}
+  .store #marketBtn{background:#e2402b;color:#fff;border:3px solid #fff3c4;border-radius:10px;box-shadow:0 4px 0 #8e1d12;letter-spacing:1px;text-shadow:0 2px 0 #8e1d12}
+  .store .links a{color:#ffe7b5}
   .btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:9px;font-weight:800;font-size:16px;cursor:pointer;font-family:inherit;background:#e8b04a;color:#3a2414;box-shadow:0 3px 0 #a8742a}
   .btn.green{background:#3aa66a;color:#fff;box-shadow:0 3px 0 #23704a}
   .btn.ghost{background:#efe2c6;box-shadow:0 3px 0 #c9b796}
@@ -74,14 +95,18 @@
 <body>
 <canvas id="c"></canvas>
 
-<div id="menu" class="ov show"><div class="panel">
+<div id="menu" class="ov show"><div class="panel store">
+  <div class="roof"></div>
+  <div class="bunting"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="sign">TINDAHAN<b>SARI-SARI STACK</b></div>
+  <div class="facade"><img src="ui/storefront.png" alt="" width="256" height="160"></div>
+  <div class="counter">
   <p class="sub">Stock the shelves in threes. Split bundles <b>tingi</b> on the counter. Hang sachets and <b>rip the strip</b>. Beat closing time!</p>
   <div id="mwal" class="wallet"></div>
   <div id="levels" class="grid"></div>
-  <button class="btn green" id="marketBtn" style="margin:0 0 12px">🛒 Tiangge Market</button>
-  <div id="pstats" class="pstats"></div>
+  <button class="btn" id="marketBtn" style="margin:0 0 4px">🛒 Tiangge Market</button>
   <div class="links"><a id="howBtn">How to play</a><a id="unlockBtn">Unlock all (testing)</a><a id="resetBtn">Reset</a></div>
+  </div>
 </div></div>
 
 <div id="dlg" class="ov"><div class="panel" id="dlgp"></div></div>
@@ -217,6 +242,21 @@ const DRAW={
     rr(-5,-24,9,8,2);fillP('#c48a5a');txt('CHOCO',0,-10,7,'#ffcf9e')},
   ketsap(){crimp(-17,-42,34,40,6);fillP('#d7302b');gloss(-17,34);outl('#7c1512');ctx.beginPath();ctx.arc(0,-34,9,.35,Math.PI-.35);ctx.lineWidth=4.5;ctx.strokeStyle='#ffd43b';ctx.stroke();txt('KETSAP',0,-12,6.5,'#ffe066')},
 };
+// PixelLab pixel-art sprites. Each is trimmed to its opaque bounds on load, fitted to a box
+// (items: loose 46×58, sachet 34×40) and bottom-centred on the origin. draw() returns false until
+// the image is ready, so callers keep their vector drawing as the fallback.
+function sprite(src){
+  const im=new Image();let tb=null;
+  im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+    const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1>=0)tb={x0,y0,w:x1-x0+1,h:y1-y0+1}};
+  im.src=src;
+  return{draw(mw,mh){if(!tb)return false;const s=Math.min(mw/tb.w,mh/tb.h),dw=tb.w*s,dh=tb.h*s,sm=ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled=false;ctx.drawImage(im,tb.x0,tb.y0,tb.w,tb.h,-dw/2,-dh,dw,dh);ctx.imageSmoothingEnabled=sm;return true}};
+}
+for(const k in DRAW){const vec=DRAW[k],sp=sprite('items/'+k+'.png'),[mw,mh]=isSachet(k)?[34,40]:[46,58];DRAW[k]=()=>{if(!sp.draw(mw,mh))vec()}}
+const LATA_SPR=sprite('ui/lata.png');
 function drawPack(t){
   const n=t.n,k=t.of;
   ctx.save();ctx.globalAlpha*=.96;
@@ -624,9 +664,9 @@ function drawCounter(banner){
   // lata
   const b=S.lataBump>0?1+.12*Math.sin(S.lataBump/.25*Math.PI):1;
   ctx.save();ctx.translate(LATA.x,LATA.y);ctx.scale(b,b);
-  const lg=ctx.createLinearGradient(-17,0,17,0);lg.addColorStop(0,'#8e959e');lg.addColorStop(.35,'#eef1f4');lg.addColorStop(1,'#7b828b');
+  if(!LATA_SPR.draw(34,42)){const lg=ctx.createLinearGradient(-17,0,17,0);lg.addColorStop(0,'#8e959e');lg.addColorStop(.35,'#eef1f4');lg.addColorStop(1,'#7b828b');
   rr(-17,-46,34,44,3);ctx.fillStyle=lg;ctx.fill();outl('#5b6169',1);for(let y=-40;y<-4;y+=7){ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(-17,y,34,1.5)}
-  ell(0,-46,17,4.5,'#3b3f45');txt('LATA',0,-22,8,'#555',null,800);ctx.restore();
+  ell(0,-46,17,4.5,'#3b3f45');txt('LATA',0,-22,8,'#555',null,800)}ctx.restore();
   circ(LATA.x-14,656,8,'#ffcf3a');ctx.beginPath();ctx.arc(LATA.x-14,656,8,0,Math.PI*2);outl('#b8860b',1.4);
   txt(String(Math.round(S.coinsShown)),LATA.x+6,656.5,13,'#fff3c4','#5a3218');
 }
@@ -804,9 +844,6 @@ function showMenu(){
   for(let i=0;i<NLEVELS;i++){const b=document.createElement('button');b.className='lv'+(i<HAND.length?' tut':'');b.disabled=i>prog.unlocked;
     const st=prog.stars[i]||0;b.innerHTML=`${i+1}<small>${i>prog.unlocked?'🔒':'★'.repeat(st)+'☆'.repeat(3-st)}</small>`;b.onclick=()=>{ac();startLevel(i)};grid.appendChild(b)}
   $('mwal').innerHTML=`<span>🪙 ${wallet.coins}</span><span>💎 ${wallet.gems}</span><span>★ ${totalStars()}</span>`;
-  const g=gstats,sachTot=g.sachetShelf+g.sachetStrip;
-  $('pstats').innerHTML=`<b>Playtest signals</b> (kill gate: do players split and rip?)<br>Shifts played: <b>${g.shifts}</b> · won: <b>${g.wins}</b><br>Facings: <b>${g.facings}</b> · packs split: <b>${g.splits}</b> · strips ripped: <b>${g.rips}</b><br>Sachet triples sold via strip: <b>${sachTot?Math.round(g.sachetStrip/sachTot*100)+'%':'–'}</b> (${g.sachetStrip} strip / ${g.sachetShelf} shelf)
-  <br><br><b>Monetization signals</b> (simulated)<br>Market opens: <b>${g.market}</b> · test purchases: <b>${g.purchases}</b> ($${g.usd.toFixed(2)})<br>Rewarded ads watched: <b>${g.ads}</b> · boosters used: <b>${g.boosters}</b><br>Continues: <b>${g.contAd}</b> by ad · <b>${g.contGems}</b> by gems · gems spent: <b>${g.gemsSpent}</b>`;
   $('menu').classList.add('show');
 }
 $('marketBtn').onclick=()=>{ac();openMarket('featured',showMenu)};
