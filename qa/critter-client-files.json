@@ -203,8 +203,8 @@
   "media": [
     {
       "path": "public/icons/critter-defense.svg",
-      "bytes": 595689,
-      "sha256": "75e0a6eaa5639f07b9db96c8fc2224223cd03d8ebf16e19882c5fab7f09c4640"
+      "bytes": 160429,
+      "sha256": "08f9c4884ce0d749e20bd9b4895b9c4646360195f6f85197dd97e86ab0a29180"
     },
     {
       "path": "public/screenshots/critter-defense.jpg",

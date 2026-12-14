@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-14 - Match the client's illustrated app-icon style
+
+- Pull and preserve six upstream commits through 6a2e3de, including three new games and other developers' artwork updates.
+- Replace our 19 screenshot/simple-symbol icons with generated close-up game illustrations, keeping optimized 512x512 SVG files, current app names and Anthony Castor bylines. Preserve runtime games, JPEG screenshots and other developers' icons.
+- Record artwork hashes and phone/desktop card QA; development originals/prompts stay organized in the parent workspace, and future copy helpers preserve approved icon art. Build/typecheck passes; 327 unit assertions pass with six unchanged older-game failures.
+
 ## 2026-12-14 - Add Brain Twist
 
 - Add Brain Twist, a tricky brain-teaser with 20 lateral-thinking levels (tap traps, draggable objects and question words, number-pad riddles, multiple choice), lightbulb hints and skips, synthesised sound effects with a mute toggle, and a no-scroll phone layout for portrait and landscape.

@@ -1018,7 +1018,7 @@
           "sha256": "6cd8276f6415bc5c9a6b11c5a782fd49cfb3127db12c85f3cce57992b1e2d5be"
         }
       ],
-      "iconSha256": "11a84fcc5f8669ec2b9c732c29f46660b7ca33be12028574e069865115b4dfe2",
+      "iconSha256": "a82af6b09ca178a510f256ed39dd160e2013e51e31068d3335fc8bda3f6dc1ae",
       "iconPath": "/icons/tidy-room.svg"
     },
     {
@@ -1381,7 +1381,7 @@
           "sha256": "bdd8854b9283b4ea6a52e682a75698e2cdf152bbc6c36566ce8447fe7c20cbac"
         }
       ],
-      "iconSha256": "8d29e80706e5bbae3b7790c9748e330296d1da5ada31e9572905b56e8eff6695",
+      "iconSha256": "3c3b7a844c11b1494dd1da46bcf449698aa8189666e3cd8cd8b75f4560705d88",
       "iconPath": "/icons/bus-fever.svg"
     },
     {
@@ -1709,7 +1709,7 @@
           "sha256": "974ada9b1142ece288dcbf17ba9cfe536f6815c243bd7e30b1d10d73ee1ea61f"
         }
       ],
-      "iconSha256": "0c58e50e5bcfb0dd6615e1c6de048fe2aeeee8b7b825bd3f56321bf33629df69",
+      "iconSha256": "6225b76c25b5aa4468cc162a9332011244ca335f0ea0e225753e46fb4a2d3cbb",
       "iconPath": "/icons/sand-blocks.svg"
     },
     {
@@ -2017,7 +2017,7 @@
           "sha256": "3666acbd4cdcf3a588188eb6a6a1b9388221bac9c8f97fdfb54f2dc1049ae468"
         }
       ],
-      "iconSha256": "0f2da674b98782823f846da76ce4c5a5932507e714e07ad3647c584e6732603f",
+      "iconSha256": "ecdde5f6b28f152ec53f7bf5291a9d3f4419e28d0611fc49d1f4b63f1db202ff",
       "iconPath": "/icons/sandy-bus.svg"
     },
     {
@@ -2855,7 +2855,7 @@
           "sha256": "18d59bf51acf294d9b64cd4b6598f250e3073b4ddc8b8ebdd3c3c442a53cfedd"
         }
       ],
-      "iconSha256": "5a7d739cfe04d33d059c3b53a58c6d90b52a32ae134e62768194a9f359160398",
+      "iconSha256": "20a8e80d247139637650781a6f98b29688978eefb763b5c319aabd05020515c9",
       "iconPath": "/icons/tasty-travels.svg"
     }
   ],

@@ -88,8 +88,8 @@
   "media": [
     {
       "path": "public/icons/supermarket-tycoon.svg",
-      "bytes": 338137,
-      "sha256": "14049bcb7825aa3a97ac1f4238cd1e33bdd6d98b0958e0cea8412c6a52126f72"
+      "bytes": 158493,
+      "sha256": "52235ba7881359db9f5b1b164c47fd2f0cc400b46accd4e02e31141ecde009a6"
     },
     {
       "path": "public/screenshots/supermarket-tycoon.jpg",

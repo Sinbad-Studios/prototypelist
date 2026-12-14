@@ -80,3 +80,9 @@ alongside `hideStudioBranding`; admin contributor data uses the same author.
 Public player grids retain their existing no-byline format. Do not rename app
 titles to include the author or add personal names to game artwork. Telemetry
 capability must use `progressTracking`, not tests against an author's name.
+
+Owner icon-style request (2026-12-14): our19 listing icons use the approved
+generated illustrated app-icon family, not screenshot crops. Keep the standard
+512x512 SVG paths, personal credits and app names. Preserve these illustrations
+when refreshing gameplay builds; do not regenerate screenshot icons over them.
+Only our icons are replaced; preserve other developers' assets. See APP-ICON-ART.md.
