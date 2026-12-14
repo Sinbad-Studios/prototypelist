@@ -461,6 +461,15 @@ ICONS['magniflick'] = (('#2563eb', '#1a1446'), f'''
 <rect x="61" y="16" width="18" height="11" rx="2" fill="#e5e7eb" {S}/>
 <circle cx="50" cy="44" r="8" fill="#fbbf24" {S}/>
 <path d="M50 30 V22 M40 34 L35 29 M60 34 L65 29" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>''')
+ICONS['live-wire'] = (('#ffd23f', '#e0762b'), f'''
+<path d="M8 30 C30 30 34 64 50 64" fill="none" stroke="{OL}" stroke-width="11" stroke-linecap="round"/>
+<path d="M8 30 C30 30 34 64 50 64" fill="none" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/>
+<path d="M92 30 C70 30 66 64 50 64" fill="none" stroke="{OL}" stroke-width="11" stroke-linecap="round"/>
+<path d="M92 30 C70 30 66 64 50 64" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/>
+<rect x="36" y="52" width="28" height="18" rx="6" fill="#2a3050" {S}/>
+<path d="M54 12 L36 46 H50 L44 76 L66 38 H52 L60 12Z" fill="#fff6c7" {S}/>
+<rect x="40" y="70" width="5" height="12" rx="1.5" fill="#c9ccd6" {S}/>
+<rect x="55" y="70" width="5" height="12" rx="1.5" fill="#c9ccd6" {S}/>''')
 
 ICONS['draw-a-bridge'] = (('#6fa8ff', '#2f5bea'), f'''
 <path d="M8 70 H30 V100 H8Z" fill="#c98f5a" {S}/>

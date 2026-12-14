@@ -323,6 +323,16 @@ export const GAMES: Game[] = [
     "src": "/games/draw-a-bridge/index.html",
     "external": false
   },
+  {
+    "slug": "live-wire",
+    "title": "Live Wire",
+    "author": "kvillafranca",
+    "category": "Sort Puzzle",
+    "description": "A whole apartment block is in a brownout. Drag plugs between terminal rows until each tenant's row holds four plugs of their colour, before their patience runs out. Damaged wires must be repaired first, each with its own hands-on tool action: wrap tape over bare spots, crank pliers to twist strands, snip out burnt sections, crimp sleeves and more. Fill a row with a damaged wire still in it and the breaker trips.",
+    "notes": "A new repair tool unlocks every 3 blocks (Tape, Pliers, Hands, Cutters, Crimper, Heat gun, Strippers, Iron, Breaker), each with an intro card, so players learn them one at a time. Wires need a single fix until Block 10, then repairs grow into random multi-step procedures (strip, twist, solder, seal, kill a live line). Hint highlights the next move and Skip has the crew do it; crew upgrades buy more of each, and finishing a block with no help doubles the coins.",
+    "src": "/games/live-wire/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
     // Imported runtime telemetry is a capability, independent of its byline.

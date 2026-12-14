@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Live Wire: Power the Block</title>
+<!-- playtest tracking: no-op unless served by the prototype-list site -->
+<script src="/playtest/shim.js" data-game="live-wire"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#14182B;--panel:#232846;--card:#F4F1EA;--y:#FFD23F;--muted:#B8BED6;--dark:#14182B;--red:#E5484D}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#0B0E1C;font-family:Nunito,system-ui,sans-serif;color:var(--card)}
+  body{display:flex;justify-content:center;overscroll-behavior:none}
+  #app{position:relative;width:100%;max-width:430px;height:100%;max-height:932px;background:var(--bg);overflow:hidden}
+  h1,h2,.f{font-family:Rubik,system-ui,sans-serif}
+  button{font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:22px 16px 20px;gap:12px;overflow-y:auto}
+  .screen.on{display:flex}
+  .icon-btn{width:44px;height:44px;border-radius:14px;border:none;background:var(--panel);display:flex;align-items:center;justify-content:center;flex:none}
+  .big{display:flex;align-items:center;justify-content:center;height:56px;border-radius:18px;border:none;background:var(--y);color:var(--dark);font-family:Rubik,sans-serif;font-weight:700;font-size:19px;width:100%;flex:none}
+  .big:active{transform:scale(.98)}
+  .ghost{height:50px;border-radius:16px;border:none;background:var(--panel);color:var(--card);font-family:Rubik,sans-serif;font-weight:600;font-size:16px;width:100%;flex:none}
+  .lcard{background:var(--card);color:var(--dark);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center}
+  .lcard b{font-family:Rubik,sans-serif;font-weight:600;font-size:15px;display:block;margin-bottom:2px}
+  .lcard span{font-size:13px;line-height:1.35;color:#4B5168}
+  .topbar{display:flex;align-items:center;justify-content:space-between}
+  .alert{background:#232846;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:8px;min-height:34px}
+  #board{flex:1;min-height:300px;position:relative;border-radius:20px;background:#1A1F38;border:3px solid #2E3456;overflow:hidden;touch-action:none}
+  #cv{position:absolute;left:0;top:0;touch-action:none}
+  .tools{display:flex;gap:8px;align-items:stretch;flex:none}
+  .tool{width:58px;border-radius:14px;background:var(--panel);color:var(--card);padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800}
+  .tools button.tool{border:none}
+  .act{flex:1;border:none;border-radius:16px;background:var(--panel);color:var(--card);display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px}
+  .act.skip{background:var(--y);color:var(--dark)}
+  .act[disabled]{opacity:.45}
+  .act .lbl{font-weight:700;font-size:17px}
+  .act .sub{font-size:11px;font-weight:800}
+  #autoBtn{flex:1;border:none;border-radius:16px;background:var(--y);color:var(--dark);display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px}
+  #autoBtn.running{background:#22A55B;color:#fff}
+  #autoBtn.running svg{stroke:#fff}
+  #autoBtn[disabled]{background:#3A3F5C;color:#8c92ad}
+  #autoBtn[disabled] svg{stroke:#8c92ad}
+  .toast{position:absolute;left:16px;right:16px;top:150px;background:#0B0E1C;border:2px solid var(--y);color:var(--card);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:800;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+  #repair{position:absolute;inset:0;background:rgba(7,10,22,.88);display:none;align-items:flex-start;justify-content:center;padding:12px;z-index:10;overflow-y:auto}
+  #repair.on{display:flex}
+  .rcard{width:100%;margin:auto 0;background:var(--card);color:var(--dark);border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .steps div{border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;font-weight:800;background:#E3E6F2;color:#4B5168}
+  .steps .now{background:var(--y);color:var(--dark)}
+  .steps .did{background:#22A55B;color:#fff}
+  #pad{position:relative;height:190px;border-radius:16px;background:#2A3050;overflow:hidden;touch-action:none}
+  #pad .spark{animation:blink .16s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .rtools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .rtool{border:none;border-radius:10px;background:#E3E6F2;color:#14182B;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;font-weight:800;min-height:46px}
+  .rtool svg{width:22px;height:22px}
+  #rTools .rtool{width:52px;height:52px;flex:none;justify-content:center;border-radius:14px}
+  #rTools .rtool svg{width:28px;height:28px}
+  #newTool{position:absolute;inset:0;background:rgba(7,10,22,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:12}
+  #newTool.on{display:flex}
+  .rtool.sel{background:#22A55B;color:#fff}
+  .rtool.bad{background:#E5484D;color:#fff;animation:shake .3s}
+  .rtool.glow{box-shadow:0 0 0 3px #FFD23F;animation:pulse 1s infinite}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,210,63,.4)}}
+  #padTimer{height:8px;border-radius:5px;background:#E3E6F2;overflow:hidden}
+  #padTimer i{display:block;height:100%;background:var(--red);width:100%}
+  .crew{background:var(--card);color:var(--dark);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center}
+  .crew .lv{width:48px;height:48px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Rubik,sans-serif;font-weight:700;font-size:13px;flex:none}
+  .crew b{font-family:Rubik,sans-serif;font-weight:600;font-size:15px;display:block}
+  .crew span{font-size:12px;font-weight:700;line-height:1.35;color:#4B5168}
+  .buy{height:44px;min-width:64px;padding:0 12px;border:none;border-radius:12px;background:var(--y);color:var(--dark);font-family:Rubik,sans-serif;font-weight:700;font-size:14px;flex:none}
+  .buy[disabled]{background:#D8DBE6;color:#6b7088}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--panel);border-radius:14px;padding:4px;gap:4px}
+  .seg button{height:52px;border:none;border-radius:11px;background:transparent;color:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+  .seg button small{font-size:11px;font-weight:700;color:var(--muted)}
+  .seg button.on{background:var(--y);color:var(--dark)}
+  .seg button.on small{color:var(--dark)}
+  .wcard{width:100%;background:var(--card);color:var(--dark);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+  .stats b{font-family:Rubik,sans-serif;font-size:22px;display:block}
+  .stats span{font-size:12px;font-weight:800;color:#4B5168}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOW TO -->
+<section id="howto" class="screen on">
+  <div class="topbar">
+    <div style="width:44px"></div>
+    <span class="f" style="font-weight:600;font-size:15px;color:var(--muted)">How to Play</span>
+    <div style="width:44px"></div>
+  </div>
+  <div>
+    <h1 style="margin:0;font-weight:700;font-size:32px;color:var(--y)">Live Wire</h1>
+    <p style="margin:6px 0 0;font-size:14px;font-weight:700;color:var(--muted)">The whole block is in a brownout. Re-plug the wires into the right terminals, fix the broken ones and power every tenant.</p>
+  </div>
+  <div class="lcard"><svg width="60" height="56" viewBox="0 0 64 60"><rect width="64" height="60" rx="10" fill="#E3E6F2"/><rect x="6" y="4" width="52" height="10" rx="3" fill="#4B5168"/><path d="M16 14 C16 30 40 24 44 44" stroke="#E5484D" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="39" y="40" width="10" height="13" rx="3" fill="#E5484D"/><circle cx="44" cy="55" r="3" fill="#14182B"/></svg><div><b>1 · Drag a plug to a terminal</b><span>Pull the top plug of a row and drop it on a row whose top plug is the same color, or on an empty row.</span></div></div>
+  <div class="lcard"><svg width="60" height="56" viewBox="0 0 64 56"><rect width="64" height="56" rx="10" fill="#E3E6F2"/><path d="M14 30 L32 14 L50 30 V48 H14 Z" fill="#2A3050"/><rect x="22" y="32" width="8" height="8" fill="#FFD23F"/><rect x="34" y="32" width="8" height="8" fill="#FFD23F"/></svg><div><b>2 · 4 matching plugs = lights on</b><span>Each house has its own row. Fill it with 4 plugs of its color. Use the Spare rows to park plugs.</span></div></div>
+  <div class="lcard" style="flex-direction:column;align-items:stretch;gap:6px"><b>3 · Fix damaged wires (when their plug is on top)</b>
+    <span>Tap a damaged plug and your tool is ready. Do its action to fix the wire. You start with Tape, and a new tool unlocks every 3 blocks (pliers, cutters, crimper, heat gun…). Later blocks can need a few steps in a row.</span>
+  </div>
+  <div style="background:#3A1E26;border:2px solid var(--red);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4">Fill a house row while a damaged wire is in it and the breaker trips. 3 fuses per block.</div>
+  <div style="background:var(--panel);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4">4 · Stuck? Tap <b style="color:var(--y)">Hint</b> to see the next move, or <b style="color:var(--y)">Skip</b> to have your crew do it (moves or repairs). Upgrade your <b style="color:var(--y)">Crew</b> for more. Finish a block with no help for double coins.</div>
+  <div style="flex:1"></div>
+  <button class="big" onclick="startBlock()">Start Wiring</button>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen" style="gap:10px">
+  <div class="topbar">
+    <div style="width:58px"></div>
+    <div style="display:flex;flex-direction:column;align-items:center">
+      <span class="f" id="blockTitle" style="font-weight:700;font-size:19px">Block 1</span>
+      <span id="blockName" style="font-size:12px;font-weight:700;color:var(--muted)">Mabini St.</span>
+    </div>
+    <div id="fuses" style="display:flex;gap:2px" role="img" aria-label="Fuses"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted)"><span>Tenants powered <b id="poweredCount" style="color:var(--y)">0 / 0</b></span><span>Coins <b id="coinTop" style="color:var(--y)">0</b></span></div>
+  <div class="alert" id="alert"></div>
+  <div id="board"><canvas id="cv"></canvas></div>
+  <div class="tools">
+    <button class="tool" onclick="openCrew()" aria-label="Crew and upgrades"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.4 5 2.8 5 5.8"/></svg><span>Crew</span></button>
+    <button class="act" id="hintBtn" onclick="useHint()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span style="display:flex;flex-direction:column;line-height:1.15;text-align:left"><span class="f lbl">Hint</span><span class="sub" id="hintSub">3 left</span></span></button>
+    <button class="act skip" id="skipBtn" onclick="useSkip()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14182B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7zM18 5v14"/></svg><span style="display:flex;flex-direction:column;line-height:1.15;text-align:left"><span class="f lbl">Skip</span><span class="sub" id="skipSub">1 left</span></span></button>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <div id="newTool">
+    <div class="rcard" style="align-items:center;text-align:center">
+      <span id="ntSub" style="font-size:12px;font-weight:800;color:#4B5168"></span>
+      <div id="ntIcon" style="width:96px;height:96px;border-radius:24px;background:#FFD23F;display:flex;align-items:center;justify-content:center"></div>
+      <h2 id="ntName" style="margin:0;font-size:26px"></h2>
+      <p id="ntDesc" style="margin:0;font-size:14px;font-weight:700;line-height:1.45;color:#2A3050"></p>
+      <span id="ntNext" style="font-size:12px;font-weight:800;color:#8A5A00"></span>
+      <button class="big" onclick="closeNewTool()">Got it</button>
+    </div>
+  </div>
+  <div id="repair">
+    <div class="rcard">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><span id="rSub" style="font-size:12px;font-weight:800;color:#4B5168">Row 1 · Blue</span><h2 id="rTitle" style="margin:0;font-size:24px">Splice the cut</h2></div>
+        <span id="rTime" class="f" style="background:#14182B;color:var(--y);border-radius:10px;padding:6px 10px;font-weight:700;font-size:16px">0:08</span>
+      </div>
+      <div class="steps" id="rSteps"></div>
+      <div id="pad"></div>
+      <div id="padTimer"><i></i></div>
+      <div id="rHelp" style="background:#FFF4CC;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4"></div>
+      <div id="rTools" style="display:flex;gap:10px;align-items:center"></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <button class="ghost" style="background:#E3E6F2;color:#14182B" onclick="closeRepair(false)">Cancel</button>
+        <button class="ghost" id="rLine" style="background:#14182B;color:var(--y)" onclick="useSkip()">Skip repair</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CREW -->
+<section id="crew" class="screen">
+  <div class="topbar">
+    <button class="icon-btn" aria-label="Back" onclick="backFromCrew()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h2 style="margin:0;font-size:22px">Crew &amp; Upgrades</h2>
+    <span id="crewCoins" style="background:var(--panel);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;color:var(--y)">0</span>
+  </div>
+  <div id="offline" style="display:none;background:var(--y);color:var(--dark);border-radius:16px;padding:12px 14px;align-items:center;gap:10px">
+    <div style="flex:1"><b class="f" style="font-size:15px;display:block">While you were away</b><span id="offlineTxt" style="font-size:12px;font-weight:800"></span></div>
+    <button class="buy" style="background:#14182B;color:var(--y)" onclick="collectOffline()">Collect</button>
+  </div>
+  <div id="crewList" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div style="flex:1"></div>
+  <button class="big" id="crewGo" onclick="backFromCrew()">Back to Block</button>
+  <button class="ghost" onclick="if(confirm('Reset all progress?'))resetSave()" style="height:40px;font-size:13px;background:transparent;color:var(--muted)">Reset progress</button>
+</section>
+
+<!-- END -->
+<section id="end" class="screen" style="align-items:center">
+  <svg id="endArt" width="100%" height="160" viewBox="0 0 354 160" style="max-width:360px;flex:none"></svg>
+  <span id="endSub" style="font-size:13px;font-weight:800;color:var(--muted)"></span>
+  <h1 id="endTitle" style="margin:0;font-size:36px;color:var(--y);text-align:center">Block Powered!</h1>
+  <span id="endLine" style="font-size:15px;font-weight:800"></span>
+  <div class="wcard">
+    <div class="stats">
+      <div><b id="eTime">0:00</b><span>Time</span></div>
+      <div><b id="eFuse">3 / 3</b><span>Fuses left</span></div>
+      <div><b id="eRep">0</b><span>Repairs</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span id="eYou">Your moves 0</span><span id="eCrew" style="color:#4B5168">Crew moves 0</span></div>
+      <div style="height:10px;border-radius:6px;background:#C9CCD6;overflow:hidden;display:flex"><i id="eYouBar" style="display:block;height:100%;background:#14182B"></i><i id="eCrewBar" style="display:block;height:100%;background:var(--y)"></i></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#FFF4CC;border-radius:12px;padding:10px 12px"><span id="eTipLbl" style="font-size:13px;font-weight:800">Coins earned</span><span id="eTip" class="f" style="font-weight:700;font-size:18px;color:#8A5A00">+0</span></div>
+    <span id="eQuote" style="font-size:13px;font-weight:700;line-height:1.4;color:#4B5168"></span>
+  </div>
+  <div style="flex:1"></div>
+  <button class="big" id="endGo">Next Block</button>
+  <button class="ghost" onclick="openCrew()">Upgrade Crew</button>
+</section>
+</div>
+
+<script>
+// ================= DATA =================
+const COLORS = [
+  {hex:'#E5484D',dark:'#9E2A2F',name:'Red'},{hex:'#3B82F6',dark:'#1F4FA8',name:'Blue'},{hex:'#22A55B',dark:'#146B3A',name:'Green'},
+  {hex:'#8B5CF6',dark:'#5B35B8',name:'Purple'},{hex:'#F59E0B',dark:'#A86A05',name:'Orange'},{hex:'#14B8A6',dark:'#0B7A6E',name:'Teal'}];
+const TENANTS = ['Aling Rosa','Mang Ben','Joy','Kuya Rey','Ate Liza','Lolo Ising'];
+const QUOTES = ['his rice cooker is back on.','her electric fan is spinning again.','the karaoke can finally start.','the ref is cold again.','the kids can charge their tablets.','the teleserye is back on TV.'];
+const STREETS = ['Mabini St.','Rizal Ave.','Bonifacio Rd.','Luna St.','Del Pilar St.','Aguinaldo Blvd.','Jacinto Lane','Burgos St.'];
+const CAP = 4, SPARES = 2;
+const HINTS = [0,3,4,5,6,8];      // hints per block by Spotter level
+const APP_COST = [0,0,250,500,900,1500];
+const LINE_COST = [400,800,1400];
+const BREAKER_COST = 500, ROBO_COST = 3000, ROBO_BLOCK = 15;
+const SKIPS = [1,2,3,4];          // skips per block by Lineman level
+const DMG_LABEL = {worn:'Worn', cut:'Cut', burnt:'Burnt', tangled:'Tangled'};
+
+let save = { block:1, coins:0, crew:{apprentice:1, lineman:0, breaker:0, robo:0}, style:'assist', lastSeen:Date.now(), pendingOffline:0 };
+try { const s = JSON.parse(localStorage.getItem('livewire-save')); if (s) save = Object.assign(save, s, {crew:Object.assign(save.crew, s.crew||{})}); } catch(e){}
+function persist(){ save.lastSeen = Date.now(); try{ localStorage.setItem('livewire-save', JSON.stringify(save)); }catch(e){} }
+(function(){
+  const mins = (Date.now() - (save.lastSeen||Date.now()))/60000;
+  if (mins >= 5 && save.crew.apprentice > 0) {
+    const coins = Math.round(Math.min(mins, 480)/10 * 12 * save.crew.apprentice * (save.crew.robo?2:1));
+    if (coins > 0) save.pendingOffline = (save.pendingOffline||0) + coins;
+  }
+  persist();
+})();
+setInterval(persist, 15000);
+
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random()*n);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if (id==='game') resize(); }
+let toastT;
+function toast(msg, ms=2000){ const t=$('toast'); t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0, ms); }
+function fmtTime(s){ s=Math.floor(s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+// ================= SOLVER (fixed targets: row r < k wants color r) =================
+function solve(rows, k, ignoreDmg, maxNodes){
+  maxNodes = maxNodes || 60000;
+  const seen = new Set(); let nodes = 0;
+  const R = rows.length;
+  // damaged wires stay damaged until their plug is on top; then we assume it gets repaired
+  const st = rows.map(r=>r.map(x=>({c:x.c, d:ignoreDmg?null:(x.dmg||null)})));
+  st.forEach(r=>{ if (r.length) r[r.length-1].d = null; });
+  const key = s => s.slice(0,k).map(r=>r.map(x=>x.c+(x.d?'d':'')).join('')).join('|') + '#' + s.slice(k).map(r=>r.map(x=>x.c+(x.d?'d':'')).join('')).sort().join('|');
+  const settled = (s, r) => r < k && s[r].every(x=>x.c===r && !x.d);
+  const goal = s => { for (let r=0;r<k;r++){ if (s[r].length!==CAP || !settled(s,r)) return false; } return true; };
+  function moves(s){
+    const out = [];
+    for (let a=0;a<R;a++){
+      const A = s[a]; if (!A.length) continue;
+      const top = A[A.length-1]; if (top.d) continue;
+      if (settled(s,a)) continue;
+      let emptySpareTried = false;
+      for (let b=0;b<R;b++){
+        if (a===b) continue; const B = s[b];
+        if (B.length>=CAP) continue;
+        let score = 0;
+        if (B.length){ const tb=B[B.length-1]; if (tb.c!==top.c || tb.d) continue; score = 10; if (b===top.c && settled(s,b)) score = 60;
+          // never complete a house row while a damaged wire is buried in it (that trips the breaker)
+          if (b < k && b === top.c && B.length === CAP-1 && B.every(x=>x.c===b) && B.some(x=>x.d)) continue; }
+        else {
+          if (b < k && b === top.c) score = 70;
+          else if (b < k) score = 2;
+          else { if (emptySpareTried) continue; emptySpareTried = true; score = 4; }
+          if (A.length===1 && !(b<k && b===top.c)) continue; // moving a lone plug to another empty row is pointless
+        }
+        // uncovering a plug that belongs to this row's own house is good
+        if (a < k && A.length>1 && A[A.length-2].c === a) score += 3;
+        out.push({a,b,score});
+      }
+    }
+    return out.sort((x,y)=>y.score-x.score);
+  }
+  const path = [];
+  function dfs(s){
+    if (goal(s)) return true;
+    if (++nodes > maxNodes) return false;
+    const kk = key(s); if (seen.has(kk)) return false; seen.add(kk);
+    for (const m of moves(s)){
+      s[m.b].push(s[m.a].pop()); path.push([m.a,m.b]);
+      const A = s[m.a], nt = A.length ? A[A.length-1] : null, wasD = nt && nt.d; if (wasD) nt.d = null;
+      if (dfs(s)) return true;
+      if (wasD) nt.d = wasD;
+      path.pop(); s[m.a].push(s[m.b].pop());
+    }
+    return false;
+  }
+  return dfs(st) ? path : null;
+}
+
+// ================= GAME STATE =================
+let G = null;
+function genBlock(n){
+  const k = Math.min(3 + Math.floor((n-1)/2), 6);
+  const types = ['worn','cut','burnt','tangled'].filter(t => recipePool(t, n).length);
+  const dmgCount = Math.min(1 + Math.floor(n/2), k*2);
+  let rows;
+  for (let tries=0; tries<80; tries++){
+    const pool = [];
+    for (let c=0;c<k;c++) for (let i=0;i<CAP;i++) pool.push({c});
+    shuffle(pool);
+    rows = [];
+    for (let r=0;r<k;r++) rows.push(pool.slice(r*CAP, r*CAP+CAP));
+    for (let s=0;s<SPARES;s++) rows.push([]);
+    if (rows.slice(0,k).some((r,i)=>r.every(x=>x.c===i))) continue;
+    if (solve(rows, k, true, 80000)) break;
+  }
+  // build wires
+  const wires = [];
+  rows.forEach(r=>r.forEach(x=>{ x.id = wires.length; x.dmg = null; wires.push(x); }));
+  shuffle(wires.slice()).slice(0, dmgCount).forEach(w=>w.dmg = types[rnd(types.length)]);
+  const order = shuffle([...Array(6).keys()]).slice(0,k);
+  const baseSec = Math.max(100, 220 - n*6);
+  const tenants = [...Array(k)].map((_,c)=>({ c, name:TENANTS[order[c]], quote:QUOTES[order[c]], patience:100, rate: 100/(baseSec*(0.8+Math.random()*0.5)), powered:false }));
+  const count = t => wires.filter(x=>x.dmg===t).length;
+  // anchors on the junction box, shuffled so wires cross
+  const anchorOrder = shuffle(wires.map((_,i)=>i));
+  wires.forEach((w,i)=>{ w.anchorIdx = anchorOrder[i]; w.pts = null; w.anim = null; });
+  return { n, k, rows, wires, tenants, fuses:3, shield: save.crew.breaker?1:0,
+    sel:null, drag:null, time:0, repairs:0, youMoves:0, crewMoves:0, hintsUsed:0, skipsUsed:0, hint:null,
+    over:false, tripped:new Set(), powered:new Set(), street:STREETS[(n-1)%STREETS.length], earned:0 };
+}
+function startBlock(){
+  G = genBlock(save.block);
+  show('game'); layout(); initRopes(); renderHUD();
+  window.Playtest?.progress(G.n, 'block ' + G.n);
+  if (!showNewTool()) toast(`Block ${G.n}: power ${G.k} tenants on ${G.street}`, 2600);
+}
+
+// ================= LAYOUT =================
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 360, H = 500, dpr = 1, L = {};
+function resize(){
+  const r = $('board').getBoundingClientRect();
+  if (!r.width) return;
+  dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  cv.width = W*dpr; cv.height = H*dpr; cv.style.width = W+'px'; cv.style.height = H+'px';
+  if (G) layout();
+}
+window.addEventListener('resize', resize);
+function layout(){
+  const R = G.rows.length;
+  const boxY = 10, boxH = 30;
+  const rowH = Math.min(56, Math.max(40, (H - 150) / R));
+  const rowsTop = H - R*rowH - 8;
+  const labelW = Math.min(124, W*0.34);
+  const sx0 = labelW + 18, sx1 = W - 22;
+  const sockets = [];
+  for (let r=0;r<R;r++){ sockets.push([]); for (let s=0;s<CAP;s++) sockets[r].push({ x: sx0 + (sx1-sx0)*(s/(CAP-1)), y: rowsTop + r*rowH + rowH*0.66 }); }
+  const nW = G.wires.length;
+  const anchors = []; for (let i=0;i<nW;i++) anchors.push({ x: 22 + (W-44)*(nW===1?0.5:i/(nW-1)), y: boxY + boxH });
+  L = { boxY, boxH, rowH, rowsTop, labelW, sockets, anchors };
+}
+function rowAt(y){ const r = Math.floor((y - L.rowsTop)/L.rowH); return (r>=0 && r<G.rows.length) ? r : -1; }
+
+// ================= ROPES (verlet) =================
+const N = 16;
+function plugPos(w){
+  if (G.drag && G.drag.id === w.id) return { x:G.drag.x, y:G.drag.y };
+  const loc = findWire(w.id);
+  const base = L.sockets[loc.r][loc.s];
+  let x = base.x, y = base.y;
+  if (G.sel && G.sel.id === w.id) y -= 16;
+  if (w.anim) { const t = Math.min(1, w.anim.t); const e = t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; x = w.anim.x0 + (x - w.anim.x0)*e; y = w.anim.y0 + (y - w.anim.y0)*e - Math.sin(t*Math.PI)*60; }
+  return { x, y };
+}
+function findWire(id){ for (let r=0;r<G.rows.length;r++){ const s = G.rows[r].findIndex(x=>x.id===id); if (s>=0) return {r, s}; } return null; }
+function initRopes(){
+  G.wires.forEach(w=>{
+    const a = L.anchors[w.anchorIdx], p = plugPos(w);
+    w.pts = []; for (let i=0;i<N;i++){ const t=i/(N-1); const x=a.x+(p.x-a.x)*t, y=a.y+(p.y-a.y)*t + Math.sin(t*Math.PI)*30; w.pts.push({x,y,ox:x,oy:y}); }
+  });
+}
+function simRopes(dt){
+  const g = 1400*dt*dt;
+  G.wires.forEach(w=>{
+    if (!w.pts) return;
+    const a = L.anchors[w.anchorIdx], p = plugPos(w);
+    const end = { x:p.x, y:p.y - 14 };
+    const dist = Math.hypot(end.x-a.x, end.y-a.y);
+    const seg = (dist*1.1 + 26) / (N-1);
+    for (let i=1;i<N-1;i++){ const q=w.pts[i]; const vx=(q.x-q.ox)*0.97, vy=(q.y-q.oy)*0.97; q.ox=q.x; q.oy=q.y; q.x+=vx; q.y+=vy+g; }
+    for (let it=0; it<14; it++){
+      w.pts[0].x=a.x; w.pts[0].y=a.y; w.pts[N-1].x=end.x; w.pts[N-1].y=end.y;
+      for (let i=0;i<N-1;i++){
+        const p1=w.pts[i], p2=w.pts[i+1]; const dx=p2.x-p1.x, dy=p2.y-p1.y; const d=Math.hypot(dx,dy)||0.001;
+        const diff=(d-seg)/d*0.5; const ox=dx*diff, oy=dy*diff;
+        if (i>0){ p1.x+=ox; p1.y+=oy; } if (i+1<N-1){ p2.x-=ox; p2.y-=oy; }
+      }
+    }
+    w.pts[0].x=a.x; w.pts[0].y=a.y; w.pts[N-1].x=end.x; w.pts[N-1].y=end.y;
+  });
+}
+
+// ================= DRAW =================
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  const R = G.rows.length, k = G.k;
+  const valid = new Set();
+  const moving = G.drag ? G.drag.id : (G.sel ? G.sel.id : null);
+  if (moving !== null) { const from = findWire(moving).r; for (let r=0;r<R;r++) if (canDrop(from, r)) valid.add(r); }
+  // rows
+  for (let r=0;r<R;r++){
+    const y = L.rowsTop + r*L.rowH;
+    const isHouse = r < k, t = isHouse ? G.tenants[r] : null;
+    ctx.fillStyle = isHouse ? (t.powered ? '#2C3A2A' : '#232846') : '#1C2036';
+    rr(6, y+3, W-12, L.rowH-6, 12); ctx.fill();
+    if (G.hint && G.hint.to === r && performance.now() < G.hint.until) { ctx.strokeStyle = `rgba(255,210,63,${0.55+0.45*Math.sin(performance.now()/140)})`; ctx.lineWidth = 4; rr(6, y+3, W-12, L.rowH-6, 12); ctx.stroke(); }
+    if (valid.has(r)) { ctx.setLineDash([6,5]); ctx.strokeStyle='#FFD23F'; ctx.lineWidth=2.5; ctx.stroke(); ctx.setLineDash([]); }
+    if (isHouse && !t.powered && t.patience < 30) { ctx.strokeStyle = (Math.floor(performance.now()/400)%2)?'#E5484D':'#7a2a33'; ctx.lineWidth=2; rr(6, y+3, W-12, L.rowH-6, 12); ctx.stroke(); }
+    // sockets
+    L.sockets[r].forEach(s=>{ ctx.beginPath(); ctx.arc(s.x, s.y, 8, 0, Math.PI*2); ctx.fillStyle='#0B0E1C'; ctx.fill(); ctx.strokeStyle='#4B5168'; ctx.lineWidth=2; ctx.stroke(); });
+  }
+  // junction box
+  ctx.fillStyle = '#4B5168'; rr(8, L.boxY, W-16, L.boxH, 8); ctx.fill();
+  ctx.fillStyle = '#C9CCD6'; ctx.font='800 10px Nunito, sans-serif'; ctx.textAlign='center'; ctx.fillText('JUNCTION BOX', W/2, L.boxY+12);
+  L.anchors.forEach(a=>{ ctx.fillStyle='#2A3050'; ctx.fillRect(a.x-3, a.y-6, 6, 6); });
+  // wires (non-moving first, then top plugs, moving last)
+  const order = [];
+  G.rows.forEach((row,r)=>row.forEach((w,s)=>order.push({w, z: (w.id===moving||w.anim)?999:s})));
+  order.sort((a,b)=>a.z-b.z).forEach(o=>drawWire(o.w));
+  drawLabels();
+  // plugs
+  order.forEach(o=>drawPlug(o.w));
+}
+function drawLabels(){
+  const R = G.rows.length, k = G.k;
+  for (let r=0;r<R;r++){
+    const y = L.rowsTop + r*L.rowH;
+    const isHouse = r < k, t = isHouse ? G.tenants[r] : null;
+    ctx.fillStyle = isHouse ? (t.powered ? 'rgba(44,58,42,.92)' : 'rgba(35,40,70,.92)') : 'rgba(28,32,54,.92)';
+    rr(9, y+8, L.labelW+4, L.rowH-16, 9); ctx.fill();
+    const cy = y + L.rowH/2;
+    if (isHouse) {
+      const lit = t.powered ? '#FFD23F' : '#141829';
+      ctx.fillStyle = '#3A3F5C'; ctx.beginPath(); ctx.moveTo(14, cy+2); ctx.lineTo(27, cy-11); ctx.lineTo(40, cy+2); ctx.lineTo(40, cy+13); ctx.lineTo(14, cy+13); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = lit; ctx.fillRect(19, cy+3, 6, 6); ctx.fillRect(29, cy+3, 6, 6);
+      ctx.fillStyle = '#F4F1EA'; ctx.font = '800 11px Nunito, sans-serif'; ctx.textBaseline='alphabetic'; ctx.textAlign='left';
+      ctx.fillText(t.name, 46, cy-3, L.labelW-40);
+      ctx.fillStyle = COLORS[r].hex; rr(46, cy+2, 20, 5, 2.5); ctx.fill();
+      if (t.powered) { ctx.fillStyle='#9BE3B4'; ctx.font='800 10px Nunito, sans-serif'; ctx.fillText('LIVE', 70, cy+8); }
+      else { const bw = L.labelW - 74; ctx.fillStyle='#3A3F5C'; rr(70, cy+2, bw, 5, 2.5); ctx.fill(); ctx.fillStyle = t.patience<30?'#E5484D':t.patience<60?'#FFD23F':'#9BE3B4'; rr(70, cy+2, Math.max(2,bw*t.patience/100), 5, 2.5); ctx.fill(); }
+    } else {
+      ctx.fillStyle = '#8C92AD'; ctx.font='800 11px Nunito, sans-serif'; ctx.textAlign='left'; ctx.fillText('Spare terminal', 14, cy+4);
+    }
+  }
+}
+function strokeRope(pts, from, to, width, col){ ctx.beginPath(); ctx.moveTo(pts[from].x, pts[from].y); for (let i=from+1;i<=to;i++){ const p=pts[i-1], q=pts[i]; ctx.quadraticCurveTo(p.x, p.y, (p.x+q.x)/2, (p.y+q.y)/2); } ctx.lineTo(pts[to].x, pts[to].y); ctx.lineWidth=width; ctx.strokeStyle=col; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke(); }
+function drawWire(w){
+  if (!w.pts) return; const col = COLORS[w.c]; const p = w.pts; const m = Math.floor(N/2);
+  if (w.dmg === 'cut') {
+    [[0,m-1],[m+1,N-1]].forEach(([a,b])=>{ strokeRope(p,a,b,8,'#0B0E1C'); strokeRope(p,a,b,6,col.hex); });
+    [p[m-1], p[m+1]].forEach(q=>{ ctx.strokeStyle='#D9822B'; ctx.lineWidth=1.6; for (let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x+(p[m].x-q.x)*0.6+i*3, q.y+(p[m].y-q.y)*0.6+i*2); ctx.stroke(); } });
+    return;
+  }
+  strokeRope(p,0,N-1,8,'#0B0E1C'); strokeRope(p,0,N-1,6,col.hex);
+  strokeRope(p,0,N-1,1.5,'rgba(255,255,255,.25)');
+  const q = p[m];
+  if (w.dmg === 'worn') { ctx.strokeStyle='#F4F1EA'; ctx.lineWidth=1.6; ctx.beginPath(); for (let i=-3;i<=3;i++){ ctx.moveTo(q.x+i*3, q.y-6); ctx.lineTo(q.x+i*3+2, q.y+6); } ctx.stroke(); ctx.fillStyle='#D9822B'; ctx.beginPath(); ctx.arc(q.x, q.y, 2.5, 0, Math.PI*2); ctx.fill(); }
+  if (w.dmg === 'tangled') { ctx.strokeStyle=col.hex; ctx.lineWidth=5; for (let i=0;i<2;i++){ ctx.beginPath(); ctx.arc(q.x+(i?6:-6), q.y, 8, 0, Math.PI*2); ctx.stroke(); } ctx.strokeStyle='#0B0E1C'; ctx.lineWidth=1; for (let i=0;i<2;i++){ ctx.beginPath(); ctx.arc(q.x+(i?6:-6), q.y, 10.5, 0, Math.PI*2); ctx.stroke(); } }
+  if (w.dmg === 'burnt') { const e = p[N-3]; ctx.fillStyle='rgba(20,20,20,.9)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 9, 7, 0, 0, Math.PI*2); ctx.fill(); }
+}
+function drawPlug(w){
+  if (!w.pts) return;
+  const pos = plugPos(w); const col = COLORS[w.c];
+  const loc = findWire(w.id); const top = loc && loc.s === G.rows[loc.r].length-1;
+  const grabbable = top && !G.powered.has(loc.r) && !G.drag && !G.sel;
+  ctx.save(); ctx.translate(pos.x, pos.y);
+  ctx.fillStyle='#9AA0B8'; ctx.fillRect(-5, -2, 3, 8); ctx.fillRect(2, -2, 3, 8);
+  ctx.fillStyle = w.dmg==='burnt' ? '#1E1E1E' : col.hex; rr(-9, -24, 18, 23, 5); ctx.fill();
+  ctx.strokeStyle='#0B0E1C'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.fillStyle = w.dmg==='burnt' ? '#E5484D' : col.dark; ctx.fillRect(-6, -17, 12, 3); ctx.fillRect(-6, -11, 12, 3);
+  if (grabbable && !G.over) { ctx.strokeStyle = w.dmg ? '#E5484D' : 'rgba(255,210,63,.9)'; ctx.lineWidth=2.5; rr(-12, -27, 24, 29, 7); ctx.stroke(); }
+  if (G.hint && G.hint.id === w.id && performance.now() < G.hint.until) { ctx.strokeStyle = `rgba(255,210,63,${0.55+0.45*Math.sin(performance.now()/140)})`; ctx.lineWidth = 4; rr(-15, -30, 30, 35, 9); ctx.stroke(); }
+  if ((G.sel && G.sel.id===w.id) || (G.drag && G.drag.id===w.id)) { ctx.strokeStyle='#FFD23F'; ctx.lineWidth=3; rr(-12, -27, 24, 29, 7); ctx.stroke(); }
+  if (top && w.dmg) { ctx.fillStyle='#E5484D'; ctx.beginPath(); ctx.arc(10, -24, 7, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='900 10px Nunito, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('!', 10, -23.5); ctx.textBaseline='alphabetic'; }
+  ctx.restore();
+}
+
+// ================= RULES =================
+function isSettled(r){ return r < G.k && G.rows[r].every(x=>x.c===r); }
+function canTake(r){ const row = G.rows[r]; return row.length && !G.powered.has(r); }
+function canDrop(from, to){
+  if (from === to || to < 0 || G.powered.has(to)) return false;
+  const A = G.rows[from], B = G.rows[to];
+  if (!A.length || A[A.length-1].dmg) return false;
+  if (B.length >= CAP) return false;
+  if (!B.length) return true;
+  const tb = B[B.length-1];
+  return !tb.dmg && tb.c === A[A.length-1].c;
+}
+function doMove(a, b, byCrew){
+  const A = G.rows[a], B = G.rows[b];
+  const w = A[A.length-1];
+  const before = plugPos(w);
+  B.push(A.pop());
+  G.hint = null;
+  if (byCrew) { w.anim = { x0:before.x, y0:before.y, t:0 }; G.crewMoves++; } else G.youMoves++;
+  checkRow(b);
+  renderHUD();
+  return true;
+}
+function checkRow(r){
+  if (r >= G.k) return;
+  const row = G.rows[r];
+  if (row.length < CAP || !row.every(x=>x.c===r)) { G.tripped.delete(r); return; }
+  if (row.some(x=>x.dmg)) {
+    if (G.tripped.has(r)) return;
+    G.tripped.add(r);
+    if (G.shield > 0) { G.shield--; toast('Smart Breaker blocked a trip! Fix the damaged wire in that row.', 2600); }
+    else loseFuse(`Breaker tripped! ${G.tenants[r].name}'s row has a damaged wire.`);
+    return;
+  }
+  const t = G.tenants[r];
+  if (!t.powered) {
+    t.powered = true; G.powered.add(r);
+    const earn = Math.round(20 + 5*G.n + Math.round(t.patience/4));
+    save.coins += earn; G.earned += earn;
+    toast(`${t.name}'s lights are on! +${earn} coins`, 1800);
+    if (G.tenants.every(x=>x.powered)) setTimeout(()=>endBlock(true), 1000);
+  }
+}
+function loseFuse(msg){ G.fuses--; toast(msg, 2600); renderHUD(); if (G.fuses <= 0) setTimeout(()=>endBlock(false), 900); }
+
+// ================= INPUT =================
+let down = null;
+function pt(e){ const r = cv.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+function topPlugHit(p){
+  // grab the top plug whose body is under the finger; else the row under the finger
+  for (let r=0;r<G.rows.length;r++){ const row = G.rows[r]; if (!row.length) continue; const w = row[row.length-1]; const q = plugPos(w); if (Math.abs(p.x-q.x) < 20 && p.y > q.y-34 && p.y < q.y+12) return r; }
+  return rowAt(p.y);
+}
+cv.addEventListener('pointerdown', e=>{
+  if (!G || G.over || REP) return;
+  const p = pt(e);
+  cv.setPointerCapture(e.pointerId);
+  down = { p, r: topPlugHit(p), moved:false };
+});
+cv.addEventListener('pointermove', e=>{
+  if (!down) return;
+  const p = pt(e);
+  if (!down.moved && Math.hypot(p.x-down.p.x, p.y-down.p.y) > 8) {
+    down.moved = true;
+    const r = G.sel ? findWire(G.sel.id).r : down.r;
+    if (r >= 0 && canTake(r)) {
+      const w = G.rows[r][G.rows[r].length-1];
+      if (w.dmg) { G.sel = null; openRepair(r); down = null; return; }
+      G.sel = null; G.drag = { id:w.id, from:r, x:p.x, y:p.y };
+    }
+  }
+  if (G.drag) { G.drag.x = p.x; G.drag.y = p.y + 14; }
+});
+function endDown(e){
+  if (!down) return;
+  const p = pt(e);
+  if (G.drag) {
+    const to = rowAt(p.y + 6);
+    const from = G.drag.from; const w = G.wires[G.drag.id];
+    const before = { x:G.drag.x, y:G.drag.y };
+    G.drag = null;
+    if (canDrop(from, to)) doMove(from, to, false);
+    else { w.anim = { x0:before.x, y0:before.y, t:0.35 }; if (to >= 0 && to !== from) toast(G.rows[to].length>=CAP ? 'That row is full.' : 'The top plug there is a different color.', 1300); }
+  } else if (!down.moved) tapRow(down.r);
+  down = null;
+}
+cv.addEventListener('pointerup', endDown);
+cv.addEventListener('pointercancel', endDown);
+function tapRow(r){
+  if (r < 0) { G.sel = null; return; }
+  if (G.sel) {
+    const from = findWire(G.sel.id).r;
+    if (r === from) { G.sel = null; return; }
+    if (canDrop(from, r)) { G.sel = null; doMove(from, r, false); return; }
+    G.sel = null;
+  }
+  if (!canTake(r)) { if (G.powered.has(r)) toast('This house already has power.', 1200); return; }
+  const w = G.rows[r][G.rows[r].length-1];
+  if (w.dmg) { openRepair(r); return; }
+  G.sel = { id:w.id };
+}
+
+// ================= HUD + LOOP =================
+function renderHUD(){
+  if (!G) return;
+  $('blockTitle').textContent = 'Block ' + G.n;
+  $('blockName').textContent = G.street + ' Apartments';
+  $('fuses').innerHTML = [0,1,2].map(i=>`<svg width="18" height="22" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="${i<G.fuses?'#FFD23F':'#3A3F5C'}"/></svg>`).join('') + (G.shield?`<svg width="18" height="22" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="#22A55B"/></svg>`:'');
+  $('fuses').setAttribute('aria-label', `Fuses: ${G.fuses} of 3`);
+  $('poweredCount').textContent = G.powered.size + ' / ' + G.k;
+  $('coinTop').textContent = save.coins.toLocaleString();
+
+  const worst = G.tenants.filter(t=>!t.powered).sort((a,b)=>a.patience-b.patience)[0];
+  const al = $('alert');
+  if (worst && worst.patience < 45) { al.style.background='#3A1E26'; al.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-linecap="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>${worst.name} is losing patience. ${COLORS[worst.c].name} first!`; }
+  else { al.style.background='#232846'; al.textContent = hintText(); }
+  renderHelp();
+}
+function hintText(){
+  if (G.hint && performance.now() < G.hint.until) return G.hint.text;
+  if (G.sel) return 'Now tap the row where this plug should go.';
+  const r = G.rows.findIndex((row,i)=>row.length && row[row.length-1].dmg && !G.powered.has(i));
+  if (r >= 0) return `A ${DMG_LABEL[G.rows[r][G.rows[r].length-1].dmg].toLowerCase()} wire is on top of ${r<G.k?G.tenants[r].name+"'s row":'a spare row'} — tap its plug to repair.`;
+  return 'Drag a top plug to another row (or tap it, then tap the row).';
+}
+let lastT = performance.now(), hudT = 0;
+function loop(t){
+  const dt = Math.min(0.05, (t-lastT)/1000); lastT = t;
+  if (G && $('game').classList.contains('on')) {
+    if (!G.over && !REP && !G.paused) {
+      G.time += dt;
+      G.tenants.forEach(tn=>{ if (tn.powered) return; tn.patience -= tn.rate*dt; if (tn.patience <= 0) { tn.patience = 60; loseFuse(`${tn.name} got tired of waiting and complained! −1 fuse`); } });
+
+      hudT += dt; if (hudT > 0.3) { hudT = 0; renderHUD(); }
+    } else if (REP) repairTick(dt);
+    G.wires.forEach(w=>{ if (w.anim) { w.anim.t += dt/0.45; if (w.anim.t >= 1) w.anim = null; } });
+    simRopes(1/60);
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ================= HELP: HINT + SKIP =================
+function hintsLeft(){ return save.crew.robo ? Infinity : Math.max(0, HINTS[save.crew.apprentice] - G.hintsUsed); }
+function skipsLeft(){ return Math.max(0, SKIPS[save.crew.lineman] - G.skipsUsed); }
+function renderHelp(){
+  const h = hintsLeft(), k = skipsLeft();
+  $('hintSub').textContent = h === Infinity ? 'unlimited' : h + ' left';
+  $('skipSub').textContent = k + ' left';
+  $('hintBtn').disabled = G.over || h <= 0;
+  $('skipBtn').disabled = G.over || k <= 0;
+}
+function damagedTopRow(){ return G.rows.findIndex((row,i)=>row.length && !G.powered.has(i) && row[row.length-1].dmg); }
+function nextAction(){
+  const m = bestMove();
+  if (m) return { type:'move', from:m[0], to:m[1] };
+  const r = damagedTopRow();
+  if (r >= 0) return { type:'repair', r };
+  return null;
+}
+function rowName(r){ return r < G.k ? G.tenants[r].name + "'s row" : 'a spare row'; }
+function useHint(){
+  if (!G || G.over || REP) return;
+  if (hintsLeft() <= 0) { toast('No hints left this block. Upgrade the Spotter in Crew.'); return; }
+  G.sel = null;
+  const a = nextAction();
+  if (!a) { toast('No clear move right now. Try parking a plug in a spare row.'); return; }
+  let text;
+  if (a.type === 'move') {
+    const w = G.rows[a.from][G.rows[a.from].length-1];
+    text = `Hint: move the ${COLORS[w.c].name} plug to ${a.to < G.k ? G.tenants[a.to].name + "'s row" : 'a spare row'}.`;
+    G.hint = { id:w.id, to:a.to, until: performance.now()+5000, text };
+  } else {
+    const w = G.rows[a.r][G.rows[a.r].length-1];
+    if (!w.recipe) makeRecipe(w);
+    const tool = TOOLS.find(t=>t.id===STEPS[w.recipe[w.rstep]].tool).name;
+    text = `Hint: repair the ${COLORS[w.c].name} wire in ${rowName(a.r)} with the ${tool}.`;
+    G.hint = { id:w.id, to:-1, until: performance.now()+5000, text };
+  }
+  G.hintsUsed++; toast(text, 2600); renderHUD();
+}
+function skipRepair(r){
+  const w = G.rows[r][G.rows[r].length-1];
+  w.dmg = null; w.recipe = null; G.repairs++; G.crewMoves++;
+}
+function useSkip(){
+  if (!G || G.over) return;
+  if (skipsLeft() <= 0) { toast('No skips left this block. Upgrade the Lineman in Crew.'); return; }
+  if (REP) {
+    const r = REP.r; skipRepair(r); clearTimeout(REP.msgT); REP = null;
+    $('repair').classList.remove('on'); $('pad').innerHTML = '';
+    G.skipsUsed++; toast('Your crew fixed it for you.', 1400); checkRow(r); renderHUD(); return;
+  }
+  if (G.drag) return;
+  G.sel = null;
+  const a = nextAction();
+  if (!a) { toast('Nothing to skip right now.'); return; }
+  G.skipsUsed++;
+  if (a.type === 'move') { doMove(a.from, a.to, true); toast('Your crew made the next move.', 1300); }
+  else { skipRepair(a.r); toast('Your crew repaired the wire.', 1300); checkRow(a.r); }
+  renderHUD();
+}
+function stateKey(){ return G.rows.map(r=>r.map(x=>x.c).join('')).join('|'); }
+function bestMove(){
+  const k = stateKey();
+  let m = null;
+  if (G.plan && G.plan.length && G.planKey === k) m = G.plan.shift();
+  else { const plan = solve(G.rows, G.k, false, 60000); if (!plan || !plan.length) { G.plan = null; return null; } m = plan[0]; G.plan = plan.slice(1); }
+  if (!canDrop(m[0], m[1])) { G.plan = null; return null; }
+  const sim = G.rows.map(r=>r.map(x=>x.c)); sim[m[1]].push(sim[m[0]].pop());
+  G.planKey = sim.map(r=>r.join('')).join('|');
+  return m;
+}
+// ================= REPAIR: random tool-based procedures =================
+let REP = null, PW = 320, PH = 190, WY = 110;
+const COPPER = '#D9822B';
+const TXT = 'font-family="Nunito,sans-serif" font-weight="800" font-size="12"';
+const TOOLS = [
+  {id:'breaker', name:'Breaker', icon:'<rect x="6" y="3" width="12" height="18" rx="2"/><rect x="9" y="12" width="6" height="5" rx="1" fill="currentColor"/>'},
+  {id:'strip', name:'Strippers', icon:'<path d="M5 21l6-9M19 21l-6-9M11 12l1-9 1 9"/><circle cx="12" cy="12" r="1.5"/>'},
+  {id:'pliers', name:'Pliers', icon:'<path d="M8 21l3-9M16 21l-3-9M11 12C9 9 9 5 12 3c3 2 3 6 1 9"/>'},
+  {id:'tape', name:'Tape', icon:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M20 12h3"/>'},
+  {id:'iron', name:'Iron', icon:'<path d="M3 21l5-5M8 16l9-9 2.5 2.5-9 9zM17 7l3-3"/>'},
+  {id:'crimp', name:'Crimper', icon:'<path d="M6 21l4-8M18 21l-4-8M8 13h8M10 13V5h4v8"/>'},
+  {id:'heat', name:'Heat gun', icon:'<path d="M3 6h13v6H3zM7 12l-2 8h4l1.5-8M16 8h4M17.5 5.5l2-2M17.5 10.5l2 2"/>'},
+  {id:'cutters', name:'Cutters', icon:'<circle cx="7" cy="18" r="3"/><circle cx="17" cy="18" r="3"/><path d="M9 16l7-13M15 16L8 3"/>'},
+  {id:'hands', name:'Hands', icon:'<path d="M8 13V6a1.5 1.5 0 013 0v5M11 11V4a1.5 1.5 0 013 0v7M14 11V6a1.5 1.5 0 013 0v7c0 4-2 8-6 8-3 0-5-2-6-5l-1-3a1.5 1.5 0 012.6-1.4L8 14"/>'},
+];
+const STEPS = {
+  breaker:{tool:'breaker', short:'Power', title:'Kill the power', clue:'Sparks are crackling off the line. It is still live.', help:'Drag the breaker lever all the way down to OFF.'},
+  strip:{tool:'strip', short:'Strip', title:'Strip the end', clue:'The copper is still sealed inside its jacket.', help:'Read the gauge tag on the wire, tap the matching notch, then pull right to slide the jacket off.'},
+  twist:{tool:'pliers', short:'Twist', title:'Twist the strands', clue:'Bare strands are splayed loose and not touching.', help:'Crank the pliers handle all the way down and back up. Each full stroke is one turn. Stop inside the green, then tap Lock. Too many and they snap.'},
+  tape:{tool:'tape', short:'Tape', title:'Wrap with tape', clue:'Bare copper is peeking through the jacket in spots.', help:'Drag up and down across each bare spot to wrap it. Every spot needs 2 wraps.'},
+  solder:{tool:'iron', short:'Solder', title:'Solder the joint', clue:'The joint is twisted but still wobbles. It needs a metal bond.', help:'Press and hold to heat the joint. Let go while the needle is in the green flow window. Too early is a cold joint, too late scorches.'},
+  crimp:{tool:'crimp', short:'Crimp', title:'Crimp a sleeve', clue:'Two clean ends with nothing holding them together.', help:'Drag the sleeve onto the joint, then tap fast to squeeze it shut. Slow down and it springs back.'},
+  shrink:{tool:'heat', short:'Seal', title:'Shrink the sleeve', clue:'A loose plastic sleeve is sitting over the joint.', help:'Sweep back and forth over the sleeve until every part shrinks tight. Hold still and it scorches.'},
+  cutout:{tool:'cutters', short:'Cut out', title:'Cut out the char', clue:'A crumbly, charred section that will never carry current.', help:'Snip just outside each end of the charred section. Not inside it, and not too far away.'},
+  untangle:{tool:'hands', short:'Untangle', title:'Untangle the knot', clue:'The wire has looped over itself into a knot.', help:'Pull the loops away one at a time, starting with the one on top. A pinned loop will not budge.'},
+};
+// Tool unlocks: one new tool every 3 blocks, so players learn them one at a time.
+const TOOL_UNLOCK = { tape:1, pliers:4, hands:7, cutters:10, crimp:13, heat:16, strip:19, iron:22, breaker:25 };
+const TOOL_INFO = {
+  tape:'Fixes worn wires. Drag up and down across each bare spot to wrap it.',
+  pliers:'Fixes cut wires. Crank the handle down and up to twist the strands, stop in the green, then tap Lock.',
+  hands:'Fixes tangled wires. Pull the loops off one at a time, starting with the one on top.',
+  cutters:'Fixes burnt wires. Snip just outside both ends of the charred part.',
+  crimp:'Another way to join cut wires. Drag a sleeve onto the joint, then tap fast to squeeze it shut.',
+  heat:'Seals worn spots and joints. Sweep back and forth over the sleeve. Holding still scorches it.',
+  strip:'Some wires now need stripping first. Tap the notch that matches the gauge tag, then pull.',
+  iron:'Bonds twisted joints. Hold to heat, then let go inside the green window.',
+  breaker:'Some lines are now live! Drag the breaker lever down to OFF before you work on them.',
+};
+function toolUnlocked(id, n){ return n >= TOOL_UNLOCK[id]; }
+function newestTool(n){ let best = null; for (const id in TOOL_UNLOCK) if (TOOL_UNLOCK[id] <= n && (!best || TOOL_UNLOCK[id] > TOOL_UNLOCK[best])) best = id; return best; }
+const ALL_RECIPES = {
+  worn:[['tape'],['shrink'],['tape','shrink'],['cutout','strip','twist','tape']],
+  tangled:[['untangle'],['untangle','tape'],['untangle','shrink']],
+  cut:[['twist'],['crimp'],['strip','twist'],['strip','crimp'],['strip','twist','tape'],['strip','crimp','shrink'],['strip','twist','solder'],['strip','twist','solder','shrink']],
+  burnt:[['cutout'],['cutout','strip'],['cutout','strip','crimp'],['cutout','strip','twist','tape'],['cutout','strip','twist','solder'],['cutout','strip','crimp','shrink']],
+};
+function maxSteps(n){ return Math.min(5, 1 + Math.floor((n-1)/10)); }   // 1 step until Block 10, 2 until 20, ...
+function recipePool(dmg, n){ return ALL_RECIPES[dmg].filter(r => r.length <= maxSteps(n) && r.every(st => toolUnlocked(STEPS[st].tool, n))); }
+function makeRecipe(w){
+  const n = G.n, newest = newestTool(n);
+  let pool = recipePool(w.dmg, n); if (!pool.length) pool = [ALL_RECIPES[w.dmg][0]];
+  const fresh = newest && n - TOOL_UNLOCK[newest] < 3;   // feature the newest tool for its first 3 blocks
+  const bag = []; pool.forEach(r=>{ const k = fresh && r.some(st=>STEPS[st].tool===newest) ? 3 : 1; for (let i=0;i<k;i++) bag.push(r); });
+  const r = bag[rnd(bag.length)].slice();
+  if (toolUnlocked('breaker', n) && Math.random() < (newest==='breaker' && fresh ? 0.6 : 0.3)) r.unshift('breaker');
+  w.recipe = r; w.rstep = 0;
+}
+// New-tool intro card
+function showNewTool(){
+  save.seenTools = save.seenTools || [];
+  const id = Object.keys(TOOL_UNLOCK).sort((a,b)=>TOOL_UNLOCK[a]-TOOL_UNLOCK[b]).find(t => toolUnlocked(t, G.n) && !save.seenTools.includes(t));
+  if (!id) return false;
+  const t = TOOLS.find(x=>x.id===id);
+  $('ntIcon').innerHTML = `<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#14182B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>`;
+  $('ntName').textContent = t.name;
+  $('ntSub').textContent = id === 'tape' ? 'Your first repair tool' : `New tool unlocked · Block ${TOOL_UNLOCK[id]}`;
+  $('ntDesc').textContent = TOOL_INFO[id];
+  $('ntNext').textContent = (()=>{ const nx = Object.keys(TOOL_UNLOCK).filter(k=>TOOL_UNLOCK[k] > G.n).sort((a,b)=>TOOL_UNLOCK[a]-TOOL_UNLOCK[b])[0]; return nx ? `Next tool at Block ${TOOL_UNLOCK[nx]}` : 'You have every tool now.'; })();
+  G.paused = true; G.ntId = id;
+  $('newTool').classList.add('on');
+  return true;
+}
+function closeNewTool(){
+  save.seenTools = save.seenTools || [];
+  if (G.ntId && !save.seenTools.includes(G.ntId)) save.seenTools.push(G.ntId);
+  persist();
+  $('newTool').classList.remove('on');
+  if (!showNewTool()) G.paused = false;
+}
+function openRepair(r){
+  const row = G.rows[r], cable = row[row.length-1], type = cable.dmg;
+  const toolKey = {worn:'tape', tangled:'tape', cut:'splice', burnt:'spare'}[type];
+  if (!cable.recipe) makeRecipe(cable);
+  const left = cable.recipe.length - cable.rstep;
+  const per = Math.max(5, 8 - G.n*0.2);
+  const limit = Math.ceil(left*per + 3);
+  REP = { r, cable, type, toolKey, t:limit, limit, si:cable.rstep, armed:false, busy:false, stepT:0 };
+  $('rSub').textContent = `${r<G.k?G.tenants[r].name+"'s row":'Spare row'} · ${COLORS[cable.c].name} wire · ${DMG_LABEL[type]}`;
+  $('rLine').style.display = skipsLeft() > 0 ? '' : 'none'; $('rLine').textContent = `Skip repair (${skipsLeft()})`; G.hint = null;
+  $('repair').classList.add('on');
+  renderStep();
+}
+function closeRepair(done){
+  if (!REP) return;
+  clearTimeout(REP.msgT);
+  if (done) { REP.cable.dmg = null; REP.cable.recipe = null; G.repairs++; toast('Fixed! That plug can be moved now.', 1400); checkRow(REP.r); }
+  REP = null; $('repair').classList.remove('on'); $('pad').innerHTML = ''; renderHUD();
+}
+
+function repairTick(dt){
+  REP.t -= dt; REP.stepT += dt;
+  $('rTime').textContent = fmtTime(Math.max(0, Math.ceil(REP.t)));
+  $('padTimer').firstElementChild.style.width = Math.max(0, Math.min(100, REP.t/REP.limit*100)) + '%';
+  if (REP.armed && REP.tick) REP.tick(dt);
+  if (!REP) return;
+  if (false) { const b = document.querySelector(`.rtool[data-tool="${STEPS[REP.cable.recipe[REP.si]].tool}"]`); if (b) b.classList.add('glow'); }
+  if (REP.t <= 0) { clearTimeout(REP.msgT); REP = null; $('repair').classList.remove('on'); $('pad').innerHTML=''; loseFuse('Zap! The repair took too long. −1 fuse'); }
+}
+function buildTray(){
+  $('rTools').innerHTML = TOOLS.map(t=>`<button class="rtool" data-tool="${t.id}" onclick="pickTool('${t.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${t.icon}</svg>${t.name}</button>`).join('');
+}
+function drawSteps(){
+  const rec = REP.cable.recipe, el = $('rSteps');
+  el.style.gridTemplateColumns = `repeat(${rec.length},minmax(0,1fr))`;
+  el.innerHTML = rec.map((s,i)=> i<REP.si ? `<div class="did">${STEPS[s].short} ✓</div>` : i===REP.si ? `<div class="now">${STEPS[s].short}</div>` : `<div>?</div>`).join('');
+}
+function padMsg(msg, kind){
+  const m = $('padMsg'); if (!m || !REP) return;
+  m.textContent = msg; m.style.background = kind==='good' ? '#22A55B' : kind==='bad' ? '#E5484D' : '#14182B'; m.style.opacity = 1;
+  clearTimeout(REP.msgT); REP.msgT = setTimeout(()=>{ m.style.opacity = 0; }, 1300);
+}
+function penalty(s, msg){ if (!REP) return; REP.t -= s; padMsg(msg, 'bad'); }
+function renderStep(){
+  const pad = $('pad'); PW = pad.clientWidth || 320; PH = pad.clientHeight || 190; WY = Math.round(PH*0.58);
+  const st = REP.cable.recipe[REP.si], info = STEPS[st], tool = TOOLS.find(t=>t.id===info.tool);
+  REP.armed = true; REP.busy = false; REP.stepT = 0; REP.h = null; REP.tick = null;
+  $('rTitle').textContent = REP.cable.recipe.length > 1 ? `${REP.si+1}/${REP.cable.recipe.length} · ${info.title}` : info.title;
+  $('rHelp').textContent = info.help;
+  $('rTools').innerHTML = `<div class="rtool sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${tool.icon}</svg></div><div style="display:flex;flex-direction:column;justify-content:center"><b style="font-family:Rubik,sans-serif;font-size:15px">${tool.name}</b><span style="font-size:12px;font-weight:700;color:#4B5168">${info.clue}</span></div>`;
+  drawSteps();
+  SCENES[st]();
+}
+function pickTool(id){
+  if (!REP || REP.armed || REP.busy) return;
+  const st = REP.cable.recipe[REP.si], info = STEPS[st], btn = document.querySelector(`.rtool[data-tool="${id}"]`);
+  if (info.tool === id) {
+    REP.armed = true; btn.classList.remove('glow'); btn.classList.add('sel');
+    $('rTitle').textContent = info.title; $('rHelp').textContent = info.help; drawSteps(); return;
+  }
+  btn.classList.remove('bad'); void btn.offsetWidth; btn.classList.add('bad'); setTimeout(()=>btn.classList.remove('bad'), 600);
+  if (REP.cable.recipe.slice(REP.si).includes('breaker')) { penalty(2.5, 'ZAP! The line is still live. −2.5 s'); const p = $('pad'); if (p.animate) p.animate([{background:'#E5484D'},{background:'#2A3050'}], {duration:400}); }
+  else penalty(1.5, `${TOOLS.find(t=>t.id===id).name} won't help here. −1.5 s`);
+}
+function stepDone(){
+  if (!REP || REP.busy) return;
+  REP.busy = true; REP.armed = false; REP.h = null; REP.tick = null;
+  REP.si++; REP.cable.rstep = REP.si; drawSteps(); padMsg('Done!', 'good');
+  const rep = REP;
+  setTimeout(()=>{ if (REP !== rep) return; if (rep.si >= rep.cable.recipe.length) closeRepair(true); else renderStep(); }, 550);
+}
+function col(){ return COLORS[REP.cable.c]; }
+function scene(svg, extra){
+  $('pad').innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${PW} ${PH}" style="position:absolute;inset:0">${svg}</svg>${extra||''}<div id="padMsg" style="position:absolute;left:50%;top:34px;transform:translateX(-50%);max-width:92%;padding:5px 10px;border-radius:9px;font-size:12px;font-weight:800;color:#fff;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;white-space:nowrap"></div>`;
+}
+function wpath(x0, x1, th, c, cap){ cap = cap || 'round'; return `<path d="M${x0} ${WY}H${x1}" stroke="#0B0E1C" stroke-width="${th+4}" stroke-linecap="${cap}"/><path d="M${x0} ${WY}H${x1}" stroke="${c}" stroke-width="${th}" stroke-linecap="${cap}"/>`; }
+function helix(x0, x1, turns, amp){ let s=''; [0,Math.PI].forEach(ph=>{ let d=''; for (let i=0;i<=40;i++){ const x = x0+(x1-x0)*i/40, y = WY+Math.sin(i/40*turns*Math.PI*2+ph)*amp; d += (i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1); } s += `<path d="${d}" stroke="${COPPER}" stroke-width="3.5" fill="none"/>`; }); return s; }
+
+const SCENES = {
+breaker(){
+  const c = col(), bx = PW-92, by = 12, bh = PH-24, top = by+20, bot = by+bh-20-26, kx = bx+35;
+  let sp = ''; for (let i=0;i<6;i++){ const a = -Math.PI/2 + (i-2.5)*0.45; sp += `<path d="M${bx-70} ${WY} l${(Math.cos(a)*22).toFixed(1)} ${(Math.sin(a)*22).toFixed(1)}" stroke="#FFD23F" stroke-width="2.5" stroke-linecap="round"/>`; }
+  scene(`${wpath(14, bx-40, 12, c.hex)}<path d="M${bx-40} ${WY}H${bx}" stroke="#4B5168" stroke-width="6"/><g class="spark">${sp}</g>
+    <rect x="${bx}" y="${by}" width="70" height="${bh}" rx="10" fill="#4B5168"/>
+    <rect x="${kx-11}" y="${top}" width="22" height="${bot-top+26}" rx="7" fill="#14182B"/>
+    <text x="${kx}" y="${by+15}" ${TXT} fill="#F4F1EA" text-anchor="middle">ON</text><text x="${kx}" y="${by+bh-5}" ${TXT} fill="#F4F1EA" text-anchor="middle">OFF</text>
+    <rect id="lev" x="${kx-22}" y="${top}" width="44" height="26" rx="7" fill="#E5484D" stroke="#FFD23F" stroke-width="3"/>`);
+  let drag = null;
+  REP.h = {
+    down:p=>{ const ly = +$('lev').getAttribute('y'); if (Math.abs(p.x-kx) < 50 && p.y > ly-24 && p.y < ly+50) drag = { y0:p.y, l0:ly }; },
+    move:p=>{ if (!drag) return; const y = Math.max(top, Math.min(bot, drag.l0 + p.y - drag.y0)); $('lev').setAttribute('y', y);
+      if (y >= bot-1) { drag = null; $('lev').setAttribute('fill','#22A55B'); const s = document.querySelector('#pad .spark'); if (s) s.style.display='none'; stepDone(); } },
+    up:()=>{ if (drag) { drag = null; $('lev').setAttribute('y', top); } }
+  };
+},
+strip(){
+  const c = col(), gs = [10,12,14], g = gs[rnd(3)], th = {10:20,12:15,14:10}[g], notches = shuffle(gs.slice());
+  const endX = Math.round(PW*0.56), sx = endX-56, jx = PW-74, nh = (PH-40)/3;
+  const nhtml = notches.map((n,i)=>{ const y = 22+i*nh, h = nh-8; return `<rect id="nt${i}" x="${jx}" y="${y}" width="58" height="${h}" rx="8" fill="#14182B" stroke="#8C92AD" stroke-width="2"/><circle cx="${jx+15}" cy="${y+h/2}" r="${{10:9,12:6.5,14:4.5}[n]}" fill="#2A3050" stroke="#8C92AD"/><text x="${jx+40}" y="${y+h/2+4}" ${TXT} fill="#F4F1EA" text-anchor="middle">${n}</text>`; }).join('');
+  scene(`${wpath(10, sx, th, c.hex)}<path d="M${sx} ${WY}H${endX}" stroke="${COPPER}" stroke-width="${Math.max(4,th-6)}"/>
+    <g id="slug">${wpath(sx, endX, th, c.hex, 'butt')}</g>
+    <path d="M60 ${WY+th/2+2}v14" stroke="#F4F1EA" stroke-width="1.5"/><rect x="32" y="${WY+th/2+16}" width="58" height="20" rx="4" fill="#F4F1EA"/><text x="61" y="${WY+th/2+30}" ${TXT} font-size="11" fill="#14182B" text-anchor="middle">${g} AWG</text>
+    <rect x="${jx-8}" y="12" width="74" height="${PH-24}" rx="10" fill="#4B5168"/>${nhtml}
+    <g id="clamp" style="display:none"><rect x="${sx-6}" y="${WY-th/2-14}" width="12" height="12" rx="2" fill="#E5484D"/><rect x="${sx-6}" y="${WY+th/2+2}" width="12" height="12" rx="2" fill="#E5484D"/><text x="${sx+34}" y="${WY-th/2-18}" ${TXT} fill="#FFD23F" text-anchor="middle">pull →</text></g>`);
+  let clamped = false, drag = null;
+  REP.h = {
+    down:p=>{
+      if (!clamped) {
+        for (let i=0;i<3;i++){ const y0 = 22+i*nh; if (p.x >= jx-6 && p.x <= jx+64 && p.y >= y0-4 && p.y <= y0+nh-4) {
+          if (notches[i] === g) { clamped = true; $('nt'+i).setAttribute('stroke','#22A55B'); $('clamp').style.display=''; padMsg('Clamped. Now pull →', 'info'); }
+          else { $('nt'+i).setAttribute('stroke','#E5484D'); penalty(1.5, `Wrong notch (${notches[i]}). Nicked the copper!`); }
+          return; } }
+        padMsg('Tap the notch that fits this wire.', 'info'); return;
+      }
+      drag = { x0:p.x };
+    },
+    move:p=>{ if (!drag) return; const d = Math.max(0, Math.min(110, p.x - drag.x0)); $('slug').setAttribute('transform', `translate(${d} 0)`); if (d >= 80) { drag = null; $('slug').style.opacity = .35; stepDone(); } },
+    up:()=>{ if (drag) { drag = null; $('slug').setAttribute('transform',''); } }
+  };
+},
+twist(){
+  const c = col(), lo = 3+rnd(3), hi = lo+1, MAX = 8, cx = Math.round((PW-70)/2), kx = PW-34, ky0 = 48, ky1 = PH-22, gx0 = 16, gw = PW-92;
+  let turns = 0, phase = 'top', drag = false;
+  scene(`${wpath(10, cx-60, 12, c.hex)}${wpath(cx+60, PW-80, 12, c.hex)}<g id="tw"></g>
+    <rect x="${gx0}" y="12" width="${gw}" height="14" rx="7" fill="#14182B"/>
+    <rect x="${gx0+gw*(lo-0.5)/MAX}" y="12" width="${gw*(hi-lo+1)/MAX}" height="14" fill="#22A55B"/>
+    <rect id="gf" x="${gx0}" y="16" width="0" height="6" rx="3" fill="#FFD23F"/>
+    <text id="tn" x="${gx0}" y="${PH-14}" ${TXT} fill="#F4F1EA">0 turns</text>
+    <rect x="${kx-6}" y="${ky0}" width="12" height="${ky1-ky0}" rx="6" fill="#14182B"/>
+    <text x="${kx}" y="${ky0-14}" ${TXT} font-size="11" fill="#B8BED6" text-anchor="middle">crank</text>
+    <circle id="knob" cx="${kx}" cy="${ky0}" r="16" fill="#E5484D" stroke="#FFD23F" stroke-width="3"/>`,
+    `<button id="lockBtn" style="position:absolute;left:${cx-36}px;bottom:8px;height:34px;width:72px;border:none;border-radius:10px;background:#FFD23F;color:#14182B;font-family:Rubik,sans-serif;font-weight:700;font-size:14px">Lock</button>`);
+  const drawTw = ()=>{
+    let s = '';
+    if (!turns) [-10,0,10].forEach(o=>{ s += `<path d="M${cx-60} ${WY}L${cx-12} ${WY+o*1.6}" stroke="${COPPER}" stroke-width="3"/><path d="M${cx+60} ${WY}L${cx+12} ${WY-o*1.6}" stroke="${COPPER}" stroke-width="3"/>`; });
+    else s = helix(cx-60, cx+60, turns, 7);
+    $('tw').innerHTML = s; $('gf').setAttribute('width', Math.min(gw, gw*turns/MAX)); $('tn').textContent = turns + (turns===1?' turn':' turns');
+  };
+  REP.h = {
+    down:p=>{ if (Math.abs(p.x-kx) < 40) drag = true; },
+    move:p=>{ if (!drag) return; const y = Math.max(ky0, Math.min(ky1, p.y)); $('knob').setAttribute('cy', y);
+      if (phase==='top' && y >= ky1-6) { phase = 'bottom'; turns++; if (turns > hi) { turns = 0; penalty(1.5, 'Over-twisted! The strands snapped.'); } drawTw(); }
+      else if (phase==='bottom' && y <= ky0+16) phase = 'top'; },
+    up:()=>{ drag = false; }
+  };
+  $('lockBtn').onclick = ()=>{ if (!REP || !REP.armed) { padMsg('Pick a tool first.', 'info'); return; } if (turns >= lo && turns <= hi) stepDone(); else penalty(1, turns ? 'Too loose. It needs more turns.' : 'Twist it first.'); };
+  drawTw();
+},
+tape(){
+  const c = col(), segs = 6, x0 = 20, x1 = PW-20, sw = (x1-x0)/segs, nb = 2+rnd(2), bare = shuffle([...Array(segs).keys()]).slice(0,nb), wraps = {};
+  bare.forEach(b=>wraps[b]=0);
+  let bs = '';
+  bare.forEach(b=>{ const bx = x0+b*sw; bs += `<rect x="${bx+8}" y="${WY-6}" width="${sw-16}" height="12" fill="${COPPER}"/><path d="M${bx+8} ${WY-8}l3 4 3-4 3 4M${bx+sw-8} ${WY+8}l-3-4-3 4-3-4" stroke="#0B0E1C" stroke-width="1.5" fill="none"/><rect id="tp${b}" x="${bx+3}" y="${WY-12}" width="${sw-6}" height="24" rx="3" fill="url(#tapePat)" opacity="0"/>`; });
+  scene(`<defs><pattern id="tapePat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(55)"><rect width="8" height="8" fill="#2b2b2b"/><rect width="3" height="8" fill="#4a4a4a"/></pattern></defs>${wpath(x0, x1, 16, c.hex)}${bs}`);
+  let side = 0, down = false;
+  REP.h = {
+    down:p=>{ down = true; side = Math.sign(p.y-WY); },
+    move:p=>{ if (!down) return; const s = Math.sign(p.y-WY); if (!s) return;
+      if (side && s !== side) { const b = Math.floor((p.x - x0)/sw);
+        if (b in wraps && wraps[b] < 2) { wraps[b]++; $('tp'+b).setAttribute('opacity', wraps[b]===1 ? .55 : 1); if (bare.every(k=>wraps[k]>=2)) { down = false; stepDone(); return; } } }
+      side = s; },
+    up:()=>{ down = false; }
+  };
+},
+solder(){
+  const c = col(), a = 0.42+Math.random()*0.33, w = 0.12, rate = 0.4+Math.random()*0.3, cx = PW/2, gx0 = 20, gw = PW-40;
+  let temp = 0, holding = false;
+  scene(`${wpath(10, cx-45, 12, c.hex)}${wpath(cx+45, PW-10, 12, c.hex)}${helix(cx-45, cx+45, 4, 6)}
+    <ellipse id="jt" cx="${cx}" cy="${WY}" rx="42" ry="11" fill="#FF6B1A" opacity="0"/>
+    <g transform="translate(${cx+18} ${WY-12})"><path d="M0 0L34 -34" stroke="#9AA0B8" stroke-width="5" stroke-linecap="round"/><path d="M34 -34L64 -64" stroke="#E5484D" stroke-width="12" stroke-linecap="round"/></g>
+    <rect x="${gx0}" y="12" width="${gw}" height="14" rx="7" fill="#14182B"/>
+    <rect x="${gx0+gw*a}" y="12" width="${gw*w}" height="14" fill="#22A55B"/>
+    <rect id="ndl" x="${gx0-2}" y="8" width="4" height="22" rx="2" fill="#FFD23F"/>
+    <text x="${gx0}" y="${PH-14}" ${TXT} fill="#B8BED6">hold anywhere to heat</text>`);
+  const upd = ()=>{ $('ndl').setAttribute('x', gx0 + gw*Math.min(1,temp) - 2); $('jt').setAttribute('opacity', Math.min(.85, temp)); };
+  REP.h = {
+    down:()=>{ holding = true; },
+    move:()=>{},
+    up:()=>{ if (!holding) return; holding = false;
+      if (temp >= a && temp <= a+w) { $('jt').setAttribute('fill','#C9CCD6'); $('jt').setAttribute('opacity',1); stepDone(); }
+      else if (temp < a) { penalty(1, 'Cold joint. The solder did not flow.'); temp = 0; upd(); }
+      else { penalty(1.5, 'Too hot! You scorched the jacket.'); temp = 0; upd(); } }
+  };
+  REP.tick = dt=>{ if (holding) { temp += rate*dt; if (temp >= 1) { holding = false; temp = 0; penalty(1.5, 'Way too hot! Scorched the jacket.'); } } else temp = Math.max(0, temp - dt*0.6); upd(); };
+},
+crimp(){
+  const c = col(), need = 4+rnd(4), cx = PW/2, sx0 = 24, sy0 = PH-42;
+  let phase = 0, sq = 0, last = 0, drag = null, sx = sx0, sy = sy0;
+  let pips = ''; for (let i=0;i<need;i++) pips += `<circle id="pp${i}" cx="${PW/2-(need-1)*9+i*18}" cy="20" r="6" fill="#14182B" stroke="#8C92AD" stroke-width="1.5"/>`;
+  scene(`${wpath(10, cx-24, 12, c.hex)}<path d="M${cx-24} ${WY}H${cx-5}" stroke="${COPPER}" stroke-width="5"/>${wpath(cx+24, PW-10, 12, c.hex)}<path d="M${cx+5} ${WY}H${cx+24}" stroke="${COPPER}" stroke-width="5"/>
+    <rect id="ghost" x="${cx-30}" y="${WY-13}" width="60" height="26" rx="7" fill="none" stroke="#FFD23F" stroke-width="2" stroke-dasharray="5 4"/>
+    <g id="pips" style="display:none">${pips}</g>
+    <g id="jaws" style="display:none"><rect id="jw1" x="${cx-36}" y="${WY-44}" width="72" height="18" rx="5" fill="#4B5168"/><rect id="jw2" x="${cx-36}" y="${WY+26}" width="72" height="18" rx="5" fill="#4B5168"/></g>
+    <rect id="slv" x="${sx}" y="${sy}" width="56" height="22" rx="6" fill="#9AA0B8" stroke="#FFD23F" stroke-width="3"/>`);
+  const setS = ()=>{ $('slv').setAttribute('x', sx); $('slv').setAttribute('y', sy); };
+  const pip = ()=>{ for (let i=0;i<need;i++) $('pp'+i).setAttribute('fill', i<sq ? '#22A55B' : '#14182B'); };
+  REP.h = {
+    down:p=>{
+      if (phase === 0) { if (p.x > sx-20 && p.x < sx+76 && p.y > sy-20 && p.y < sy+42) drag = { dx:p.x-sx, dy:p.y-sy }; return; }
+      sq++; last = performance.now(); pip();
+      $('jw1').setAttribute('y', WY-30); $('jw2').setAttribute('y', WY+12);
+      setTimeout(()=>{ const a1 = $('jw1'), a2 = $('jw2'); if (a1 && a2) { a1.setAttribute('y', WY-44); a2.setAttribute('y', WY+26); } }, 90);
+      if (sq >= need) { $('slv').setAttribute('height', 16); $('slv').setAttribute('y', WY-8); stepDone(); }
+    },
+    move:p=>{ if (!drag) return; sx = p.x-drag.dx; sy = p.y-drag.dy; setS(); },
+    up:()=>{ if (!drag) return; drag = null;
+      if (Math.abs(sx+28-cx) < 30 && Math.abs(sy+11-WY) < 26) { sx = cx-28; sy = WY-11; setS(); phase = 1; $('slv').setAttribute('stroke','#4B5168'); $('ghost').style.display='none'; $('jaws').style.display=''; $('pips').style.display=''; padMsg(`Squeeze ×${need}! Fast!`, 'info'); }
+      else { sx = sx0; sy = sy0; setS(); } }
+  };
+  REP.tick = ()=>{ if (phase===1 && sq>0 && sq<need && performance.now()-last > 850) { sq--; last = performance.now(); pip(); padMsg('It sprang back. Faster!', 'bad'); } };
+},
+shrink(){
+  const c = col(), tw = 120+rnd(50), tx = 24+Math.random()*(PW-48-tw), Z = 4, zw = tw/Z, heat = [0,0,0,0];
+  let cur = null, last = null, still = 0;
+  let zs = ''; for (let i=0;i<Z;i++) zs += `<rect id="z${i}" x="${tx+i*zw}" y="${WY-18}" width="${zw+0.5}" height="36" fill="rgba(235,235,245,.5)" stroke="rgba(255,255,255,.6)" stroke-width="1"/>`;
+  scene(`${wpath(10, PW-10, 12, c.hex)}<path d="M${tx+tw/2-20} ${WY}h40" stroke="${COPPER}" stroke-width="6"/>${zs}
+    <g id="gun" style="display:none;pointer-events:none"><path d="M0 -24l-11 -16h22z" fill="#FF6B1A" opacity=".75"/><rect x="-14" y="-72" width="28" height="32" rx="6" fill="#4B5168"/></g>`);
+  const zoneAt = p => (Math.abs(p.y-WY) < 55 && p.x >= tx && p.x <= tx+tw) ? Math.min(Z-1, Math.floor((p.x-tx)/zw)) : -1;
+  const upd = i=>{ const h = 36 - 18*Math.min(1,heat[i]), z = $('z'+i), v = Math.round(235-180*heat[i]); z.setAttribute('height', h); z.setAttribute('y', WY-h/2); z.setAttribute('fill', heat[i]>=1 ? 'rgba(30,30,40,.95)' : `rgba(${v},${v},${v+10},.6)`); };
+  const gun = p=>{ const g = $('gun'); if (g) { g.style.display=''; g.setAttribute('transform', `translate(${p.x} ${p.y})`); } };
+  REP.h = {
+    down:p=>{ cur = last = p; still = 0; gun(p); },
+    move:p=>{ if (!cur) return; gun(p); cur = p; const d = Math.hypot(p.x-last.x, p.y-last.y);
+      if (d > 3) { still = 0; last = p; const i = zoneAt(p); if (i >= 0 && heat[i] < 1) { heat[i] = Math.min(1, heat[i] + d*0.007); upd(i); if (heat.every(h=>h>=1)) { cur = null; stepDone(); } } } },
+    up:()=>{ cur = null; const g = $('gun'); if (g) g.style.display='none'; }
+  };
+  REP.tick = dt=>{ if (!cur) return; const i = zoneAt(cur); if (i < 0) return; still += dt; if (still > 0.6) { still = 0; heat[i] = Math.max(0, heat[i]-0.5); upd(i); penalty(0.5, 'Scorched! Keep the heat moving.'); } };
+},
+cutout(){
+  const c = col(), cw = 50+rnd(50), c0 = 40+Math.random()*(PW-80-cw), c1 = c0+cw, cuts = {};
+  let em = ''; for (let i=0;i<6;i++) em += `<circle cx="${(c0+8+Math.random()*(cw-16)).toFixed(1)}" cy="${(WY-6+Math.random()*12).toFixed(1)}" r="${(1.5+Math.random()*2).toFixed(1)}" fill="#FF6B1A"/>`;
+  scene(`${wpath(10, PW-10, 14, c.hex)}<g id="char"><rect x="${c0}" y="${WY-11}" width="${cw}" height="22" rx="4" fill="#1E1E1E"/>${em}</g><g id="cuts"></g>`);
+  REP.h = {
+    down:p=>{
+      if (Math.abs(p.y-WY) > 45) return;
+      if (p.x > c0 && p.x < c1) { penalty(1, 'Still charred there. Snip outside it.'); return; }
+      const side = (p.x <= c0 && c0-p.x <= 24) ? 'l' : (p.x >= c1 && p.x-c1 <= 24) ? 'r' : null;
+      if (!side) { penalty(0.8, 'Too far out. You are wasting good wire.'); return; }
+      if (cuts[side]) return;
+      cuts[side] = true;
+      $('cuts').insertAdjacentHTML('beforeend', `<path d="M${p.x-5} ${WY-18}L${p.x+5} ${WY+18}" stroke="#FFD23F" stroke-width="3"/>`);
+      if (cuts.l && cuts.r) { $('char').style.opacity = .15; stepDone(); }
+    }, move:()=>{}, up:()=>{}
+  };
+},
+untangle(){
+  const c = col(), n = 2+rnd(3), cx = PW/2, R = 26;
+  const loops = [...Array(n)].map((_,i)=>({ i, x: cx + (i-(n-1)/2)*17, y: WY + (rnd(3)-1)*8, gone:false }));
+  const z = shuffle(loops.map(l=>l.i));
+  const ring = l => `<g id="lp${l.i}"><circle cx="${l.x}" cy="${l.y}" r="${R}" fill="none" stroke="#0B0E1C" stroke-width="12"/><circle cx="${l.x}" cy="${l.y}" r="${R}" fill="none" stroke="${c.hex}" stroke-width="8"/></g>`;
+  scene(`${wpath(10, PW-10, 8, c.hex)}${z.map(i=>ring(loops[i])).join('')}`);
+  let drag = null;
+  const alive = ()=> z.filter(i=>!loops[i].gone);
+  REP.h = {
+    down:p=>{
+      const al = alive(), hit = al.filter(i=>Math.hypot(p.x-loops[i].x, p.y-loops[i].y) < R+10);
+      if (!hit.length) return;
+      const pick = hit[hit.length-1];
+      if (pick !== al[al.length-1]) { penalty(0.8, 'That loop is pinned under another one.'); return; }
+      drag = { i:pick, x0:p.x, y0:p.y };
+    },
+    move:p=>{ if (!drag) return; const dx = p.x-drag.x0, dy = p.y-drag.y0; $('lp'+drag.i).setAttribute('transform', `translate(${dx} ${dy})`);
+      if (Math.hypot(dx,dy) > 70) { loops[drag.i].gone = true; $('lp'+drag.i).style.display='none'; drag = null; if (!alive().length) stepDone(); } },
+    up:()=>{ if (drag) { $('lp'+drag.i).setAttribute('transform',''); drag = null; } }
+  };
+},
+};
+(function(){
+  const pad = $('pad');
+  const lp = e=>{ const r = pad.getBoundingClientRect(); return { x:(e.clientX-r.left)*PW/r.width, y:(e.clientY-r.top)*PH/r.height }; };
+  pad.addEventListener('pointerdown', e=>{
+    if (!REP || e.target.closest('button')) return;
+    if (!REP.armed) { if (!REP.busy) padMsg('Pick a tool first.', 'info'); return; }
+    if (!REP.h) return;
+    try { pad.setPointerCapture(e.pointerId); } catch(_) {}
+    REP.h.down(lp(e));
+  });
+  pad.addEventListener('pointermove', e=>{ if (REP && REP.armed && REP.h) REP.h.move(lp(e)); });
+  ['pointerup','pointercancel'].forEach(ev=>pad.addEventListener(ev, e=>{ if (REP && REP.armed && REP.h) REP.h.up(lp(e)); }));
+})();
+
+// ================= END =================
+function endBlock(won){
+  if (G.over) return; G.over = true; window.Playtest?.progress(G.n, won ? 'won' : 'game over'); G.sel = null; G.drag = null;
+  $('endArt').innerHTML = skyline(won);
+  $('endSub').textContent = `Block ${G.n} · ${G.street} Apartments`;
+  $('endTitle').textContent = won ? 'Block Powered!' : 'Lights Out…';
+  $('endTitle').style.color = won ? '#FFD23F' : '#E5484D';
+  $('endLine').textContent = `${G.powered.size} / ${G.k} tenants have electricity`;
+  $('eTime').textContent = fmtTime(G.time); $('eFuse').textContent = `${Math.max(0,G.fuses)} / 3`; $('eRep').textContent = G.repairs;
+  const tot = Math.max(1, G.youMoves + G.crewMoves);
+  $('eYou').textContent = 'Your moves ' + G.youMoves; $('eCrew').textContent = 'Skipped ' + G.crewMoves;
+  $('eYouBar').style.width = (G.youMoves/tot*100)+'%'; $('eCrewBar').style.width = (G.crewMoves/tot*100)+'%';
+  const noHelp = G.hintsUsed === 0 && G.skipsUsed === 0;
+  $('eTipLbl').textContent = won && noHelp ? 'Coins earned (no-help bonus ×2)' : 'Coins earned';
+  let bonus = 0; if (won) { bonus = G.fuses * 25 + (noHelp ? G.earned + G.fuses * 25 : 0); save.coins += bonus; }
+  $('eTip').textContent = '+' + (G.earned + bonus);
+  const happy = G.tenants.find(t=>t.powered);
+  $('eQuote').textContent = won ? `${happy.name} says thanks — ${happy.quote}` : 'You ran out of fuses. Try a different order, or use a Hint or Skip.';
+  const go = $('endGo');
+  if (won) { save.block++; go.textContent = 'Next Block'; } else go.textContent = 'Retry Block';
+  go.onclick = startBlock;
+  persist(); show('end');
+}
+function skyline(lit){
+  const c = lit ? '#FFD23F' : '#1A1E33'; let w = '';
+  [[34,72],[66,72],[34,96],[66,96],[34,120],[66,120],[116,52],[156,52],[116,78],[156,78],[116,104],[156,104],[116,130],[156,130],[204,82],[234,82],[204,108],[234,108],[278,96],[306,96],[278,122],[306,122]].forEach(([x,y])=>w+=`<rect x="${x}" y="${y}" width="14" height="12" fill="${c}"/>`);
+  return `<rect width="354" height="160" rx="18" fill="#1C2140"/><circle cx="300" cy="34" r="15" fill="#F4F1EA"/><rect x="24" y="60" width="70" height="100" fill="#2A3050"/><rect x="104" y="40" width="80" height="120" fill="#323A5E"/><rect x="194" y="70" width="64" height="90" fill="#2A3050"/><rect x="268" y="84" width="62" height="76" fill="#323A5E"/>${w}<path d="M0 30 Q90 52 180 34 T354 26" fill="none" stroke="#4B5168" stroke-width="2"/>`;
+}
+
+// ================= CREW =================
+let crewReturn = 'game';
+function openCrew(){ crewReturn = (G && !G.over && $('game').classList.contains('on')) ? 'game' : 'next'; if (G) { G.sel = null; } renderCrew(); show('crew'); }
+function backFromCrew(){
+  if (crewReturn === 'game' && G && !G.over) { show('game'); renderHUD(); }
+  else startBlock();
+}
+function buy(cost, fn){ if (save.coins < cost) { toast('Not enough coins.'); return; } save.coins -= cost; fn(); persist(); renderCrew(); }
+function renderCrew(){
+  $('crewCoins').textContent = save.coins.toLocaleString() + ' coins';
+  $('crewGo').textContent = crewReturn === 'game' ? `Back to Block ${G?G.n:save.block}` : `Start Block ${save.block}`;
+  const off = $('offline');
+  if (save.pendingOffline > 0) { off.style.display='flex'; $('offlineTxt').textContent = `Your crew kept working on other blocks · +${save.pendingOffline} coins`; } else off.style.display='none';
+
+  const a = save.crew.apprentice, l = save.crew.lineman;
+  const items = [
+    { col:'#3B82F6', lv:`Lv ${a}`, name:'Spotter', desc: a<HINTS.length-1 ? `${HINTS[a]} hints per block → Lv ${a+1}: ${HINTS[a+1]} hints` : `Max level · ${HINTS[a]} hints per block`, cost: a<HINTS.length-1 ? APP_COST[a+1] : null, act:()=>save.crew.apprentice++ },
+    { col:'#22A55B', lv:`Lv ${l+1}`, name:'Lineman', desc: l<SKIPS.length-1 ? `${SKIPS[l]} skip${SKIPS[l]>1?'s':''} per block (moves or repairs) → Lv ${l+2}: ${SKIPS[l+1]} skips` : `Max level · ${SKIPS[l]} skips per block`, cost: l<SKIPS.length-1 ? LINE_COST[l] : null, act:()=>save.crew.lineman++ },
+    { col:'#8B5CF6', lv: save.crew.breaker?'Own':'Buy', name:'Smart Breaker', desc:'Stops 1 breaker trip per block', cost: save.crew.breaker ? null : BREAKER_COST, act:()=>save.crew.breaker=1 },
+    { col: save.block>=ROBO_BLOCK?'#F59E0B':'#3A3F5C', lv: save.crew.robo?'Own':(save.block>=ROBO_BLOCK?'Buy':'LOCK'), name:'Master Electrician', desc: save.block>=ROBO_BLOCK ? 'Unlimited hints every block' : `Unlimited hints · unlocks at Block ${ROBO_BLOCK} (you're on ${save.block})`, cost: (!save.crew.robo && save.block>=ROBO_BLOCK) ? ROBO_COST : null, act:()=>save.crew.robo=1 }
+  ];
+  $('crewList').innerHTML = '';
+  items.forEach(it=>{
+    const d = document.createElement('div'); d.className='crew';
+    d.innerHTML = `<div class="lv" style="background:${it.col}">${it.lv==='LOCK'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B8BED6" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>':it.lv}</div><div style="flex:1"><b>${it.name}</b><span>${it.desc}</span></div>`;
+    if (it.cost != null) { const b = document.createElement('button'); b.className='buy'; b.textContent = it.cost.toLocaleString(); b.disabled = save.coins < it.cost; b.onclick = ()=>buy(it.cost, it.act); d.appendChild(b); }
+    $('crewList').appendChild(d);
+  });
+}
+function collectOffline(){ save.coins += save.pendingOffline; toast(`+${save.pendingOffline} coins collected`); save.pendingOffline = 0; persist(); renderCrew(); }
+function resetSave(){ try{ localStorage.removeItem('livewire-save'); }catch(e){} location.reload(); }
+
+window.__lw = { get G(){ return G; }, get REP(){ return REP; }, pickTool, stepDone, save, startBlock, closeNewTool, makeRecipe, recipePool, useHint, useSkip, nextAction, bestMove, openRepair, closeRepair, doMove, canDrop, tapRow, plugPos, findWire, get L(){ return L; } };
+</script>
+</body>
+</html>
