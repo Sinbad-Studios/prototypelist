@@ -7,7 +7,7 @@
 
 ## 2026-12-14 - Add Draw-a-Bridge
 
-- Add Draw-a-Bridge, a physics drawing puzzle: draw ramps and bridges, press Play and get the toy car to the flag. 24 levels, with bees, spiders, ladybugs, saws, bridge-eating termites, moving platforms, wind and no-draw zones from level 7. Every level checked solvable by a headless solver.
+- Add Draw-a-Bridge, a physics drawing puzzle: draw ramps and bridges, press Play and get the toy car to the flag. 24 levels, with bees, spiders, ladybugs, saws, bridge-eating termites, moving platforms, wind and no-draw zones from level 7. Synthesised sound effects (pencil, engine, coin, crashes, win jingle) with a mute toggle. Every level checked solvable by a headless solver.
 - Load the playtest shim and Sinbad splash, and report progress at each level start, win and game over. Add its icon, thumbnail and the public.games migration.
 
 ## 2026-12-14 - Use the client's developer-credit format

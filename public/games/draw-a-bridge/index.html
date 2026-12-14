@@ -81,7 +81,7 @@
     <div style="background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
       <span class="f" style="font-weight:600;font-size:16px">Controls</span>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;font-size:13px;font-weight:700">
-        <span>Drag — draw</span><span>Two-finger tap — undo</span><span>Eraser — tap a line</span><span>Ctrl+Z — undo (PC)</span><span>Space — play / stop</span><span>Dashed path — hazard route</span>
+        <span>Drag — draw</span><span>Two-finger tap — undo</span><span>Eraser — tap a line</span><span>Ctrl+Z — undo (PC)</span><span>Space — play / stop</span><span>Speaker — sound on/off</span><span>Dashed path — hazard route</span>
       </div>
     </div>
     <div style="flex:1"></div>
@@ -108,7 +108,7 @@
           <span class="f" id="lvlTitle" style="font-weight:700;font-size:22px">Level 1</span>
           <span id="lvlName" style="font-size:12px;font-weight:700;color:var(--muted)">First Gap</span>
         </div>
-        <div class="stars" id="starPreview"></div>
+        <div style="display:flex;align-items:center;gap:8px"><div class="stars" id="starPreview"></div><button class="icon-btn" id="muteBtn" aria-label="Sound on" style="width:38px;height:38px;border-radius:12px"></button></div>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800"><span>Ink left</span><span id="inkPct" style="color:var(--blue)">100%</span></div>
       <div class="inkbar"><div class="inkfill" id="inkFill" style="width:100%"></div><div class="mark" id="m3"></div><div class="mark" id="m2"></div></div>
@@ -272,6 +272,72 @@ function renderLevels(){
   });
 }
 
+
+// ---------- sound (synthesised with Web Audio, no files) ----------
+const SFX = (()=>{
+  let ac = null, master = null, engine = null, noiseBuf = null;
+  let muted = false; try { muted = localStorage.getItem('dab-muted') === '1'; } catch(e){}
+  function init(){
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return true; }
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+    ac = new C(); master = ac.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    return true;
+  }
+  const ok = ()=> ac && !muted;
+  function tone(freq, dur, {type='sine', vol=0.3, slide=0, delay=0, attack=0.005}={}){
+    if (!ok()) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq*slide), t+dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+attack); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.02);
+  }
+  function noise(dur, {freq=1200, q=1, vol=0.2, type='bandpass', delay=0, slide=0}={}){
+    if (!ok()) return; const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; f.type = type; f.frequency.setValueAtTime(freq, t); if (slide) f.frequency.exponentialRampToValueAtTime(freq*slide, t+dur); f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()*0.5); s.stop(t+dur+0.02);
+  }
+  let lastScratch = 0;
+  return {
+    init,
+    get muted(){ return muted; },
+    toggleMute(){ muted = !muted; try { localStorage.setItem('dab-muted', muted?'1':'0'); } catch(e){} init(); if (master) master.gain.value = muted ? 0 : 0.5; if (muted) this.engineStop(); return muted; },
+    scratch(){ const n = performance.now(); if (n - lastScratch < 45) return; lastScratch = n; noise(0.05, {freq:2600+Math.random()*1800, q:2.5, vol:0.07}); },
+    penDown(){ tone(880, 0.05, {type:'triangle', vol:0.06}); },
+    lineDone(){ tone(660, 0.07, {type:'triangle', vol:0.08}); tone(990, 0.08, {type:'triangle', vol:0.06, delay:0.05}); },
+    erase(){ noise(0.12, {freq:900, q:0.8, vol:0.12, slide:0.4}); tone(420, 0.1, {type:'square', vol:0.04, slide:0.6}); },
+    undo(){ tone(520, 0.09, {type:'triangle', vol:0.1, slide:0.6}); },
+    denied(){ tone(160, 0.16, {type:'square', vol:0.06}); tone(120, 0.18, {type:'square', vol:0.05, delay:0.08}); },
+    go(){ tone(330, 0.09, {type:'square', vol:0.07}); tone(495, 0.09, {type:'square', vol:0.07, delay:0.09}); tone(660, 0.14, {type:'square', vol:0.08, delay:0.18}); },
+    engineStart(){
+      if (!ok() || engine) return; const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 55; o2.frequency.value = 27.5; f.type = 'lowpass'; f.frequency.value = 420;
+      g.gain.value = 0.0001; g.gain.exponentialRampToValueAtTime(0.05, ac.currentTime + 0.15);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(master); o.start(); o2.start(); engine = {o, o2, g, f};
+    },
+    engineSet(speed, grounded){ if (!engine) return; const t = ac.currentTime, hz = 50 + Math.min(speed, 260)*0.32;
+      engine.o.frequency.setTargetAtTime(hz, t, 0.06); engine.o2.frequency.setTargetAtTime(hz/2, t, 0.06);
+      engine.f.frequency.setTargetAtTime(grounded ? 520 : 300, t, 0.1); engine.g.gain.setTargetAtTime(grounded ? 0.05 : 0.025, t, 0.1); },
+    engineStop(){ if (!engine) return; const e = engine; engine = null; const t = ac.currentTime; e.g.gain.cancelScheduledValues(t); e.g.gain.setTargetAtTime(0.0001, t, 0.05); e.o.stop(t+0.3); e.o2.stop(t+0.3); },
+    thump(v){ noise(0.12, {freq:180, q:0.7, vol:Math.min(0.35, v/1400), type:'lowpass'}); },
+    coin(){ tone(1046, 0.09, {type:'square', vol:0.08}); tone(1568, 0.22, {type:'square', vol:0.08, delay:0.08}); },
+    chomp(){ noise(0.04, {freq:1800, q:4, vol:0.12}); tone(240, 0.04, {type:'square', vol:0.05}); },
+    crash(kind){
+      noise(0.45, {freq:700, q:0.6, vol:0.3, slide:0.25}); tone(300, 0.4, {type:'sawtooth', vol:0.08, slide:0.3});
+      if (kind==='bee') { tone(240, 0.25, {type:'sawtooth', vol:0.08, slide:1.6}); tone(1400, 0.12, {type:'square', vol:0.05, delay:0.02}); }
+      if (kind==='saw') noise(0.3, {freq:5000, q:6, vol:0.12, slide:0.6});
+      if (kind==='spider') tone(180, 0.3, {type:'triangle', vol:0.1, slide:2.2});
+      if (kind==='beetle') tone(500, 0.12, {type:'square', vol:0.08, slide:0.5});
+    },
+    fail(){ tone(392, 0.16, {type:'triangle', vol:0.1, delay:0.35}); tone(330, 0.16, {type:'triangle', vol:0.1, delay:0.5}); tone(262, 0.3, {type:'triangle', vol:0.1, delay:0.65}); },
+    win(stars){ [523,659,784,1046].forEach((f,i)=>tone(f, 0.18, {type:'square', vol:0.08, delay:i*0.1}));
+      for (let i=0;i<stars;i++) tone(1568 + i*220, 0.25, {type:'triangle', vol:0.09, delay:0.55 + i*0.18}); },
+    click(){ tone(700, 0.04, {type:'triangle', vol:0.06}); },
+  };
+})();
+document.addEventListener('pointerdown', ()=>SFX.init(), {capture:true});
+document.addEventListener('keydown', ()=>SFX.init(), {capture:true});
+
 // ---------- game state ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const stage = document.getElementById('stage');
@@ -283,7 +349,7 @@ let drawing = null;    // current stroke
 let inkUsed = 0;
 let tool = 'pen';
 let mode = 'draw';     // draw | run | done
-let car, coinTaken, simTime, stuckTime, terrainSegs = [], crash = null;
+let car, coinTaken, simTime, stuckTime, terrainSegs = [], crash = null, crashKind = null;
 let toastTimer;
 
 function resize(){
@@ -321,7 +387,7 @@ function startLevel(i, fresh){
 }
 function resetCar(){
   car = { x:L.car[0], y:L.car[1], vx:0, vy:0, ang:0, grounded:false, spin:0, onPlat:null };
-  coinTaken = false; simTime = 0; stuckTime = 0; crash = null;
+  coinTaken = false; simTime = 0; stuckTime = 0; crash = null; crashKind = null;
   runLines = lines;
 }
 function inkLeftFrac(){ return Math.max(0, 1 - inkUsed / L.ink); }
@@ -344,7 +410,7 @@ const activePointers = new Map();
 let twoFingerAt = 0;
 function finishStroke(){
   if (drawing) {
-    if (drawing.length > 1 && lineLen(drawing) > 8) lines.push(drawing);
+    if (drawing.length > 1 && lineLen(drawing) > 8) { lines.push(drawing); SFX.lineDone(); }
     drawing = null; recomputeInk(); draw();
   }
 }
@@ -355,9 +421,9 @@ cv.addEventListener('pointerdown', e=>{
   cv.setPointerCapture(e.pointerId);
   const p = toWorld(e);
   if (tool === 'erase') { eraseAt(p); return; }
-  if (inkLeftFrac() <= 0) { toast('Out of ink! Undo or erase a line'); return; }
-  if (inNoDraw(p[0], p[1])) { toast('No drawing in the striped zone!', 1400); return; }
-  drawing = [p];
+  if (inkLeftFrac() <= 0) { SFX.denied(); toast('Out of ink! Undo or erase a line'); return; }
+  if (inNoDraw(p[0], p[1])) { SFX.denied(); toast('No drawing in the striped zone!', 1400); return; }
+  drawing = [p]; SFX.penDown();
 });
 cv.addEventListener('pointermove', e=>{
   if (!drawing || activePointers.size > 1) return;
@@ -365,10 +431,10 @@ cv.addEventListener('pointermove', e=>{
   let d = Math.hypot(p[0]-last[0], p[1]-last[1]);
   if (d < 5) return;
   const remaining = L.ink - inkUsed - lineLen(drawing);
-  if (remaining <= 0) { toast('Out of ink!'); return; }
+  if (remaining <= 0) { if (!drawing.outOfInk) { drawing.outOfInk = true; SFX.denied(); } toast('Out of ink!'); return; }
   if (d > remaining) { const t = remaining/d; p[0] = last[0]+(p[0]-last[0])*t; p[1] = last[1]+(p[1]-last[1])*t; }
-  if (segHitsNoDraw(last, p)) { finishStroke(); toast('No drawing in the striped zone!', 1400); return; }
-  drawing.push(p); draw();
+  if (segHitsNoDraw(last, p)) { finishStroke(); SFX.denied(); toast('No drawing in the striped zone!', 1400); return; }
+  drawing.push(p); SFX.scratch(); draw();
   const f = Math.max(0, 1 - (inkUsed + lineLen(drawing))/L.ink);
   document.getElementById('inkFill').style.width = (f*100)+'%';
   document.getElementById('inkPct').textContent = Math.round(f*100)+'%';
@@ -385,17 +451,24 @@ cv.addEventListener('pointercancel', endPointer);
 function eraseAt(p){
   for (let i = lines.length-1; i >= 0; i--) {
     const l = lines[i];
-    for (let k=1;k<l.length;k++){ if (distToSeg(p[0],p[1],l[k-1][0],l[k-1][1],l[k][0],l[k][1]).d < 16) { lines.splice(i,1); recomputeInk(); draw(); return; } }
+    for (let k=1;k<l.length;k++){ if (distToSeg(p[0],p[1],l[k-1][0],l[k-1][1],l[k][0],l[k][1]).d < 16) { lines.splice(i,1); SFX.erase(); recomputeInk(); draw(); return; } }
   }
 }
-function undo(){ if (mode!=='draw') return; lines.pop(); recomputeInk(); draw(); toast('Undo', 900); }
+function undo(){ if (mode!=='draw') return; if (lines.length) SFX.undo(); lines.pop(); recomputeInk(); draw(); toast('Undo', 900); }
 document.addEventListener('keydown', e=>{ if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); undo(); } if (e.key===' ' && document.getElementById('game').classList.contains('on')) { e.preventDefault(); togglePlay(); } });
 
 const tPen = document.getElementById('tPen'), tErase = document.getElementById('tErase');
-tPen.onclick = ()=>{ tool='pen'; tPen.classList.add('sel'); tErase.classList.remove('sel'); };
-tErase.onclick = ()=>{ tool='erase'; tErase.classList.add('sel'); tPen.classList.remove('sel'); toast('Tap a line to erase it', 1500); };
+tPen.onclick = ()=>{ SFX.click(); tool='pen'; tPen.classList.add('sel'); tErase.classList.remove('sel'); };
+tErase.onclick = ()=>{ SFX.click(); tool='erase'; tErase.classList.add('sel'); tPen.classList.remove('sel'); toast('Tap a line to erase it', 1500); };
 document.getElementById('tUndo').onclick = undo;
 document.getElementById('playBtn').onclick = togglePlay;
+const muteBtn = document.getElementById('muteBtn');
+function paintMute(){ muteBtn.innerHTML = SFX.muted
+  ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1E2235"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
+  : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1E2235"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+  muteBtn.setAttribute('aria-label', SFX.muted ? 'Sound off' : 'Sound on'); }
+muteBtn.onclick = ()=>{ SFX.toggleMute(); paintMute(); if (!SFX.muted) SFX.click(); };
+paintMute();
 
 function setPlayBtn(){
   const b = document.getElementById('playBtn');
@@ -405,10 +478,11 @@ function setPlayBtn(){
 function beginRun(){ resetCar(); L.hz.forEach(h=>h._hit=false); runLines = lines.map(resample); }
 function togglePlay(){
   if (mode === 'run') { stopSim(); return; }
-  if (lines.length === 0) { toast('Draw something first!'); return; }
+  if (lines.length === 0) { SFX.denied(); toast('Draw something first!'); return; }
+  SFX.init(); SFX.go(); SFX.engineStart();
   beginRun(); mode = 'run'; setPlayBtn(); lastT = performance.now(); acc = 0; requestAnimationFrame(loop);
 }
-function stopSim(){ if (mode==='run'){ mode='draw'; resetCar(); setPlayBtn(); draw(); } }
+function stopSim(){ SFX.engineStop(); if (mode==='run'){ mode='draw'; resetCar(); setPlayBtn(); draw(); } }
 
 // ---------- motion ----------
 function mpos(m, t){
@@ -443,6 +517,7 @@ function collide(segs, extra, plat){
       const nx = (car.x - r.cx)/r.d, ny = (car.y - r.cy)/r.d;
       car.x += nx*(minD - r.d); car.y += ny*(minD - r.d);
       const vn = car.vx*nx + car.vy*ny;
+      if (vn < -260 && mode === 'run' && simTime - (car.lastThump||-1) > 0.25) { car.lastThump = simTime; SFX.thump(-vn); }
       if (vn < 0) { car.vx -= 1.05*vn*nx; car.vy -= 1.05*vn*ny; }
       if (ny < -0.35) { // standing surface
         car.grounded = true;
@@ -478,9 +553,9 @@ function step(dt){
   car.spin += (car.vx*dt)/R;
   simTime = t1;
   if (Math.hypot(car.vx, car.vy) < 8 && !car.onPlat) stuckTime += dt; else stuckTime = 0;
-  if (!coinTaken && L.coin && Math.hypot(car.x-L.coin[0], car.y-L.coin[1]) < R+12) { coinTaken = true; }
+  if (!coinTaken && L.coin && Math.hypot(car.x-L.coin[0], car.y-L.coin[1]) < R+12) { coinTaken = true; if (mode === 'run') SFX.coin(); }
   const hp = carHitPoint();
-  for (const h of L.hz) { if (h.k === 'termite') continue; const q = mpos(h.m, t1); if (Math.hypot(hp[0]-q[0], hp[1]-q[1]) < 15 + h.r*0.8) { crash = HIT_MSG[h.k]; h._hit = true; } }
+  for (const h of L.hz) { if (h.k === 'termite') continue; const q = mpos(h.m, t1); if (Math.hypot(hp[0]-q[0], hp[1]-q[1]) < 15 + h.r*0.8) { crash = HIT_MSG[h.k]; crashKind = h.k; h._hit = true; } }
 }
 function chew(c, rad){
   let changed = false; const out = [];
@@ -492,7 +567,7 @@ function chew(c, rad){
     }
     if (piece.length > 1) out.push(piece);
   }
-  if (changed) runLines = out;
+  if (changed) { runLines = out; if (mode === 'run') SFX.chomp(); }
 }
 function outcome(){
   if (crash) return crash;
@@ -513,12 +588,13 @@ function loop(t){
     const o = outcome();
     if (o) { draw(); if (o === 'win') win(); else fail(o); return; }
   }
+  SFX.engineSet(Math.hypot(car.vx, car.vy), car.grounded);
   draw(); requestAnimationFrame(loop);
 }
-function fail(msg){ window.Playtest?.progress(cur+1, 'game over'); mode='draw'; setPlayBtn(); toast(msg, 2800); setTimeout(()=>{ if(mode==='draw'){ L.hz.forEach(h=>h._hit=false); resetCar(); draw(); } }, 900); }
+function fail(msg){ window.Playtest?.progress(cur+1, 'game over'); SFX.engineStop(); if (crashKind || /spikes/.test(msg)) SFX.crash(crashKind); SFX.fail(); mode='draw'; setPlayBtn(); toast(msg, 2800); setTimeout(()=>{ if(mode==='draw'){ L.hz.forEach(h=>h._hit=false); resetCar(); draw(); } }, 900); }
 function win(){
-  mode = 'done'; setPlayBtn();
-  const stars = starsFor();
+  mode = 'done'; setPlayBtn(); SFX.engineStop();
+  const stars = starsFor(); SFX.win(stars);
   window.Playtest?.progress(cur+1, 'won');
   const usedPct = Math.round((1-inkLeftFrac())*100);
   const prevBest = progress.bestInk[cur];
@@ -690,11 +766,11 @@ function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w
 
 // headless simulation (used for testing level solvability)
 function simulate(i, ls){
-  const saved = { cur, L, lines, runLines, car, simTime, stuckTime, crash, coinTaken };
+  const saved = { cur, L, lines, runLines, car, simTime, stuckTime, crash, crashKind, coinTaken };
   loadLevel(i); lines = ls; beginRun();
   let o = null; while (!o) { step(1/240); o = outcome(); }
   const res = { o, t: simTime, coin: coinTaken, ink: ls.reduce((a,l)=>a+lineLen(l),0) };
-  ({ cur, L, lines, runLines, car, simTime, stuckTime, crash, coinTaken } = saved); loadLevel(cur);
+  ({ cur, L, lines, runLines, car, simTime, stuckTime, crash, crashKind, coinTaken } = saved); loadLevel(cur);
   return res;
 }
 window.__dab = { get state(){ return { mode, cur, lines: lines.length, inkUsed, car: {...car} }; }, setLines(ls){ lines = ls; recomputeInk(); draw(); }, togglePlay, startLevel, simulate, LEVELS, segHitsNoDraw: (a,b,i)=>{ const s=L; L=LEVELS[i]; const r=segHitsNoDraw(a,b); L=s; return r; } };
