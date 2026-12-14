@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-14 - Match card captions to app names
+
+- Replace Game 1–5 placeholders with Tidy Room, Bus Fever, Sand Blocks, Sandy Bus and Tasty Travels; rename the toy-workshop card to Toy Tide Workshop. Critter Defense already matches.
+- Reuse the same catalog names for card captions, player headers, iframe accessibility titles, page metadata and admin labels. Keep slugs, session/status IDs, runtime artwork and original reference identities.
+- Include a title-only database upsert migration without resetting status or feedback. Live database application is not claimed; the catalog controls the visible UI names.
+
 ## 2026-12-14 - Include Critter Defense three-map campaign
 
 - Verify all 41 deployed runtime/media hashes and repeat three-map/24-viewport chooser/route/save plus bounded combat/control checks live in Chromium/Edge. Save public verification evidence in qa/.

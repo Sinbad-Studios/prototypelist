@@ -2,7 +2,7 @@
 
 ## Client delivery target
 
-Updated existing game: [Supermarket Tycoon / Toy Tide Workshop](SUPERMARKET-TEST-UPDATE.md) at `/play/supermarket-tycoon`.
+Updated existing game: [Toy Tide Workshop](SUPERMARKET-TEST-UPDATE.md) at `/play/supermarket-tycoon` (existing game ID retained).
 
 Latest existing-game update: [Critter Defense anime browser build](CRITTER-TEST-UPDATE.md), replacing the previous client build at `/play/critter-defense`.
 

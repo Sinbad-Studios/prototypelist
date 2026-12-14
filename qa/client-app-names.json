@@ -1,0 +1,72 @@
+{
+  "checkedAt": "2026-12-14T01:07:54.902Z",
+  "base": "http://127.0.0.1:4326",
+  "passed": true,
+  "runtimeRetested": false,
+  "scope": "Actual rendered card captions, decoded thumbnails, player headers, iframe accessible titles and browser-page metadata; shared catalog also supplies admin names, but authenticated admin was not browser-tested.",
+  "reports": [
+    {
+      "slug": "tidy-room",
+      "title": "Tidy Room",
+      "cardCaptionMatches": true,
+      "thumbnailDecoded": true,
+      "playerHeaderMatches": true,
+      "iframeAccessibleNameMatches": true,
+      "pageMetadataMatches": true
+    },
+    {
+      "slug": "bus-fever",
+      "title": "Bus Fever",
+      "cardCaptionMatches": true,
+      "thumbnailDecoded": true,
+      "playerHeaderMatches": true,
+      "iframeAccessibleNameMatches": true,
+      "pageMetadataMatches": true
+    },
+    {
+      "slug": "sand-blocks",
+      "title": "Sand Blocks",
+      "cardCaptionMatches": true,
+      "thumbnailDecoded": true,
+      "playerHeaderMatches": true,
+      "iframeAccessibleNameMatches": true,
+      "pageMetadataMatches": true
+    },
+    {
+      "slug": "sandy-bus",
+      "title": "Sandy Bus",
+      "cardCaptionMatches": true,
+      "thumbnailDecoded": true,
+      "playerHeaderMatches": true,
+      "iframeAccessibleNameMatches": true,
+      "pageMetadataMatches": true
+    },
+    {
+      "slug": "tasty-travels",
+      "title": "Tasty Travels",
+      "cardCaptionMatches": true,
+      "thumbnailDecoded": true,
+      "playerHeaderMatches": true,
+      "iframeAccessibleNameMatches": true,
+      "pageMetadataMatches": true
+    },
+    {
+      "slug": "critter-defense",
+      "title": "Critter Defense",
+      "cardCaptionMatches": true,
+      "thumbnailDecoded": true,
+      "playerHeaderMatches": true,
+      "iframeAccessibleNameMatches": true,
+      "pageMetadataMatches": true
+    },
+    {
+      "slug": "supermarket-tycoon",
+      "title": "Toy Tide Workshop",
+      "cardCaptionMatches": true,
+      "thumbnailDecoded": true,
+      "playerHeaderMatches": true,
+      "iframeAccessibleNameMatches": true,
+      "pageMetadataMatches": true
+    }
+  ]
+}

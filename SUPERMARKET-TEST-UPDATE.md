@@ -1,10 +1,11 @@
-# Supermarket Tycoon — Toy Tide Workshop browser update
+# Toy Tide Workshop — browser update
 
 Owner request: include the latest `projects/supermarket-tycoon` concept build in
 the existing client repository. This replaces the older browser copy at
-`/play/supermarket-tycoon`; the catalog name and game ID remain **Supermarket
-Tycoon** so existing tracking/status/reference records continue to identify it.
-The updated concept is called **Toy Tide Workshop** in project documentation.
+`/play/supermarket-tycoon`. At the owner's request, the displayed app/card name is
+now **Toy Tide Workshop**, matching the current browser concept. The existing
+`supermarket-tycoon` game ID/route remains so tracking/status/reference records
+continue to identify the same game.
 
 Catch floating wooden toy kits, process them into star blocks, carry/stock the
 gift counter, sell orders and collect round tokens. The original continuous

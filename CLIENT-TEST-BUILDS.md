@@ -16,13 +16,19 @@ must be preserved.
 
 ## Included builds
 
+Owner naming correction, 2026-12-14: card captions use the actual app names
+below. The same catalog titles drive player headers, metadata and admin labels.
+`20261214010000_align_client_app_names.sql` aligns database titles while keeping
+slugs/status/feedback. This migration is included, not applied to the live
+database here; visible UI titles come directly from the client catalog.
+
 | Client label | Game folder / play route | Status |
 | --- | --- | --- |
-| Game 1 — Object Sorting | `/play/tidy-room` | Supplied 201-object room and saved-room creator; its source record declares scoped local completion |
-| Game 2 — Passenger Buses | `/play/bus-fever` | Work-in-progress test build |
-| Game 3 — Sand Containers | `/play/sand-blocks` | Work-in-progress test build |
-| Game 4 — Sand Buses | `/play/sandy-bus` | Work-in-progress test build |
-| Game 5 — Food Merging | `/play/tasty-travels` | Work-in-progress test build |
+| Tidy Room | `/play/tidy-room` | Supplied 201-object room and saved-room creator; its source record declares scoped local completion |
+| Bus Fever | `/play/bus-fever` | Work-in-progress test build |
+| Sand Blocks | `/play/sand-blocks` | Work-in-progress test build |
+| Sandy Bus | `/play/sandy-bus` | Work-in-progress test build |
+| Tasty Travels | `/play/tasty-travels` | Work-in-progress test build |
 
 The five complete compiled outputs are under `public/games/<slug>/`. Their
 runtime files total about 95 MB. Normal `npm ci` and `npm run build` include

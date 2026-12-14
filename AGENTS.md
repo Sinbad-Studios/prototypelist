@@ -63,3 +63,11 @@ host, preserve approved heroes/weapons, and update client metadata/artwork/QA.
 Commit/push this client build as requested. See source MAPS-HANDOFF.md and client
 CRITTER-TEST-UPDATE.md; distinguish authored map/progression work from preserved
 compiled combat and referenced source campaign-win tests from new client checks.
+
+Owner naming correction (2026-12-14): thumbnail/card captions must match current
+app names. Use Tidy Room, Bus Fever, Sand Blocks, Sandy Bus, Tasty Travels and
+Toy Tide Workshop; Critter Defense already matches. Do not restore numbered
+Game 1–5 placeholders or the retired Supermarket Tycoon display title. Preserve
+slugs, tracking/status and original reference identities. Client catalog names
+also drive player headers, metadata and admin names. This is a display-name
+correction, not permission to add branding inside the neutral game canvases.
