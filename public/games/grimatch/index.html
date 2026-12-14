@@ -60,7 +60,7 @@
           <h1 id="location" tabindex="-1">Choose Your Route</h1>
         </div>
         <div class="run-controls">
-          <span class="run-time"><span>Time left</span><strong id="time"></strong></span>
+          <span class="run-time"><span id="time-label">Time left</span><strong id="time"></strong></span>
           <button id="pause" aria-label="Pause expedition"><span aria-hidden="true" class="pause-icon"></span>Pause</button>
         </div>
       </header>
@@ -73,15 +73,25 @@
               <span>Health <strong id="health-text"></strong></span>
               <progress id="health" aria-label="Health"></progress>
             </div>
-            <div class="meter lantern">
-              <span>Lantern <strong id="lantern-text"></strong></span>
+            <div class="meter lantern" id="lantern-meter">
+              <span><span class="lantern-label">Lantern <span class="lantern-help-mark" aria-hidden="true">?</span></span><strong id="lantern-text"></strong></span>
               <progress id="lantern" aria-label="Lantern energy"></progress>
+              <p class="lantern-status" id="lantern-status" role="status">Burns in combat</p>
+              <button class="lantern-help" id="lantern-help" type="button" aria-label="How lantern energy works" aria-describedby="lantern-status" aria-haspopup="dialog"></button>
             </div>
           </div>
           <div class="hud-stats">
             <span><img src="grimatch-assets/inked/shield.webp" alt="" width="20" height="20">Armor <strong id="armor"></strong></span>
             <span><img src="grimatch-assets/inked/gold.webp" alt="" width="20" height="20">Gold <strong id="gold"></strong></span>
           </div>
+          <section id="equipped-relics" class="equipped-relics" aria-labelledby="equipped-relics-title" hidden>
+            <h2 id="equipped-relics-title">Equipped Relics</h2>
+            <ul id="equipped-relic-list"></ul>
+            <div id="relic-preview" class="relic-preview" aria-hidden="true" hidden>
+              <strong></strong>
+              <p></p>
+            </div>
+          </section>
         </div>
         <div class="combo">
           <label for="combo">Combo</label>

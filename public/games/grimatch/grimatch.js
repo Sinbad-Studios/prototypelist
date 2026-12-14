@@ -11,8 +11,19 @@
   }
 
   const { expedition, round } = content;
-  const inkedArtPath = "grimatch-assets/inked/";
+  const relicCatalog = [...content.relics, content.bossReward];
+  const artPath = "grimatch-assets/";
+  const inkedArtPath = `${artPath}inked/`;
   const posesPath = `${inkedArtPath}poses/`;
+  const routeRooms = {
+    combat: { label: "Battle", icon: "inked/sword.webp" },
+    elite: { label: "Elite Hunt", icon: "inked/shield.webp" },
+    treasure: { label: "Treasury", icon: "inked/gold.webp" },
+    rest: { label: "Shrine", icon: "inked/lantern-upgrade.webp" },
+    merchant: { label: "Merchant", icon: "inked/food.webp" },
+    boss: { label: "Boss Gate", icon: "hollow-knight-crest.webp" },
+  };
+  const routeStates = { current: "Current room.", traveled: "Cleared room.", passed: "Passed branch.", upcoming: "Later floor." };
   const journey = get("journey");
   const boardElement = get("board");
   const boardEffects = get("board-effects");
@@ -24,8 +35,12 @@
   const panel = get("panel");
   const panelBody = get("panel-body");
   const panelClose = get("close-panel");
+  const equippedRelics = get("equipped-relics");
+  const equippedRelicList = get("equipped-relic-list");
+  const relicPreview = get("relic-preview");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const storageKey = "grimatch.web.v1";
+  const lanternIntroKey = "grimatch.web.lantern-intro.v1";
   const shopReserveKey = "grimatch.web.demo-gold.v1";
   const emptyShopReserve = Object.freeze({ gold: 0, potions: 0, lanternUpgrades: 0 });
   const goldPack = 50;
@@ -33,6 +48,8 @@
   const adGold = 15;
   const adSeconds = 8;
   const reviveLantern = 25;
+  const lampEnergy = 25;
+  const lanternStatus = { lit: "Burns in combat", low: "Low light · refill soon", out: "Darkness drains health" };
   const potionHealing = 25;
   const lanternUpgradeEnergy = 20;
   const shopItems = [
@@ -41,7 +58,9 @@
   ];
   const settings = { master: 0.8, music: 0.55, sfx: 0.8, motion: false, contrast: false };
   const discovered = new Set();
+  let lanternIntroSeen = false;
   try {
+    lanternIntroSeen = localStorage.getItem(lanternIntroKey) === "1";
     const saved = JSON.parse(localStorage.getItem(storageKey));
     Object.assign(settings, saved?.settings);
     if (Array.isArray(saved?.discovered)) saved.discovered.forEach(id => discovered.add(id));
@@ -55,6 +74,7 @@
   let rewardedAd;
   let sessionShopReserve;
   let startingExpedition = false;
+  let freezeExpeditionTimer = false;
   let lastTick = performance.now();
   let pointer;
   let ignoreClick = false;
@@ -163,10 +183,59 @@
   function updateHud() {
     meter("health", run.health, run.maxHealth);
     meter("lantern", run.lantern, run.maxLantern);
+    const light = run.lantern === 0 ? "out" : run.lantern <= run.maxLantern / 5 ? "low" : "lit";
+    const lantern = get("lantern-meter");
+    if (lantern.dataset.light !== light) {
+      lantern.dataset.light = light;
+      setText(get("lantern-status"), lanternStatus[light]);
+    }
     setText(get("armor"), run.armor);
     setText(get("gold"), run.gold);
+    setText(get("time-label"), freezeExpeditionTimer ? "Timer frozen" : "Time left");
     setText(get("time"), clock(run.time));
     get("time").classList.toggle("danger", run.time <= 20);
+  }
+
+  function renderEquippedRelics() {
+    const items = [];
+    for (const relic of relicCatalog) {
+      const count = run.relics[relic.id];
+      if (!count) continue;
+      const stackLabel = count > 1 ? `${count} stacks` : "";
+      const control = button("", () => {
+        const details = [el("p", "", relic.description)];
+        if (stackLabel) details.push(el("p", "", `Equipped · ${stackLabel}`));
+        showPanel("relic-detail", relic.name, ...details);
+      }, "equipped-relic");
+      const description = el("span", "", relic.description);
+      description.id = `equipped-description-${relic.id}`;
+      description.hidden = true;
+      control.setAttribute("aria-label", stackLabel ? `${relic.name}, ${stackLabel}` : relic.name);
+      control.setAttribute("aria-describedby", description.id);
+      control.setAttribute("aria-haspopup", "dialog");
+      const icon = el("img");
+      icon.src = relic.icon;
+      icon.alt = "";
+      icon.width = icon.height = 30;
+      control.append(icon);
+      if (stackLabel) {
+        const badge = el("span", "relic-stack", `×${count}`);
+        badge.setAttribute("aria-hidden", "true");
+        control.append(badge);
+      }
+      control.addEventListener("pointerenter", event => {
+        if (event.pointerType !== "mouse") return;
+        setText(relicPreview.firstElementChild, stackLabel ? `${relic.name} · ${stackLabel}` : relic.name);
+        setText(relicPreview.lastElementChild, relic.description);
+        relicPreview.hidden = false;
+      });
+      const item = el("li");
+      item.append(control, description);
+      items.push(item);
+    }
+    relicPreview.hidden = true;
+    equippedRelicList.replaceChildren(...items);
+    equippedRelics.hidden = items.length === 0;
   }
 
   function log(message) {
@@ -220,6 +289,7 @@
 
   function showFrame(label, floor) {
     menuOpen = false;
+    relicPreview.hidden = true;
     const fighting = run.phase === "combat";
     if (!fighting) clearCombatEffects();
     get("menu").hidden = true;
@@ -238,19 +308,23 @@
   async function start() {
     if (startingExpedition) return;
     const relics = discovered.has(content.bossReward.id) ? { [content.bossReward.id]: 1 } : {};
-    const modifiers = content.buildModifiers({ relics });
+    const gear = [...content.gear];
+    const modifiers = content.buildModifiers({ gear, relics });
     const maxHealth = 100 + modifiers.maximumHealthBonus;
     const maxLantern = 100 + modifiers.maximumLanternBonus;
     startingExpedition = true;
     try {
       const { before: { gold, potions, lanternUpgrades } } = await changeShopReserve(() => emptyShopReserve);
+      const map = content.createRouteMap();
       run = {
         floor: 0, rooms: 0, enemies: 0, gold, potions, earned: 0, armor: 0,
+        map, route: [map[0][0]],
         time: expedition.startingTime, health: maxHealth, maxHealth,
         lantern: Math.min(maxLantern, 60 + modifiers.maximumLanternBonus), maxLantern,
-        drainElapsed: 0, darknessElapsed: 0, relics, modifiers, discoveries: 0, lastSparkUsed: false,
+        drainElapsed: 0, darknessElapsed: 0, gear, relics, modifiers, discoveries: 0, lastSparkUsed: false,
       };
       upgradeLantern(lanternUpgrades);
+      renderEquippedRelics();
       const supplies = [gold && `${gold} gold`, potions && `${potions} healing ${potions === 1 ? "potion" : "potions"}`,
         lanternUpgrades && `+${lanternUpgrades * lanternUpgradeEnergy} lantern capacity`].filter(Boolean).join(" · ");
       showRoute(supplies ? `Shop supplies · ${supplies}` : undefined);
@@ -270,21 +344,113 @@
 
   function showRoute(message) {
     run.phase = "route";
-    const floor = run.floor + 1;
-    showFrame("Choose Your Route", floor);
+    showFrame("Catacomb Map", run.floor + 1);
+    const layout = el("div", "route-layout");
+    const guide = el("aside", "route-guide");
+    if (run.floor >= expedition.minimumExtractionFloor) {
+      guide.append(button("Extract from Dungeon", () => finish("extracted"), "secondary"));
+    }
+    guide.append(routeLegend());
+    layout.append(renderRouteMap(), guide);
     journey.replaceChildren();
     if (message) journey.append(el("p", "intro", message));
-    const cards = el("div", "cards");
-    for (const room of content.routeFor(floor)) {
-      const card = button("", () => enterRoom(room), `room ${room.type}`);
-      card.append(el("span", "name", room.title), el("small", "", room.danger),
-        el("span", "reward", `${room.description} ${room.reward}.`));
-      cards.append(card);
+    journey.append(layout);
+    layout.querySelector("button.route-node")?.scrollIntoView({ block: "nearest" });
+  }
+
+  function mapPosition(node) {
+    const centered = !node.room || node.room.type === "boss";
+    return {
+      x: centered ? 50 : 50 + (node.column - 1) * 26 + (node.floor % 2 ? 3 : -3),
+      y: 92 - node.floor * 84 / expedition.maximumFloors,
+    };
+  }
+
+  function routeIcon(path) {
+    const image = el("img");
+    image.src = `${artPath}${path}`;
+    image.alt = "";
+    return image;
+  }
+
+  function routeLegend() {
+    const legend = el("section", "route-legend card");
+    const list = el("ul");
+    for (const [type, { label, icon }] of Object.entries(routeRooms)) {
+      const entry = el("li");
+      const text = el("div");
+      text.append(el("strong", "", label), el("span", "", content.rooms[type].reward));
+      entry.append(routeIcon(icon), text);
+      list.append(entry);
     }
-    journey.append(cards);
-    if (run.floor >= expedition.minimumExtractionFloor) {
-      journey.append(button("Extract from Dungeon", () => finish("extracted"), "secondary"));
+    legend.append(el("h2", "rail-heading", "Room Key"), list);
+    return legend;
+  }
+
+  function renderRouteMap() {
+    const current = run.route.at(-1);
+    const frame = el("section", "route-panel card");
+    const map = el("div", "route-map");
+    map.setAttribute("role", "group");
+    map.setAttribute("aria-label", "Catacomb route map");
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const paths = document.createElementNS(svgNamespace, "svg");
+    paths.setAttribute("viewBox", "0 0 100 100");
+    paths.setAttribute("preserveAspectRatio", "none");
+    paths.setAttribute("class", "route-paths");
+    paths.setAttribute("aria-hidden", "true");
+    const visiblePaths = [];
+    map.append(paths);
+
+    for (const level of run.map) {
+      if (level[0].floor) {
+        const floor = el("span", "route-floor", level[0].floor);
+        floor.style.top = `${mapPosition(level[0]).y}%`;
+        floor.setAttribute("aria-hidden", "true");
+        map.append(floor);
+      }
+
+      for (const node of level) {
+        const { x, y } = mapPosition(node);
+        const visited = run.route.indexOf(node);
+        const available = current.next.includes(node);
+        const type = node.room?.type || "entrance";
+        const art = routeRooms[type] || { label: "Entrance", icon: "inked/lantern-keeper.webp" };
+        const state = node === current ? "current" : available ? "available" : visited >= 0 ? "traveled"
+          : node.floor <= current.floor ? "passed" : "upcoming";
+        const marker = available ? button("", () => enterRoom(node), "route-node") : el("span", "route-node");
+        if (!available) marker.setAttribute("role", "img");
+        if (node === current) marker.setAttribute("aria-current", "location");
+        const label = node.room
+          ? `Floor ${node.floor}, ${node.room.title}. ${available ? `${node.room.danger}. ${node.room.reward}.` : routeStates[state]}`
+          : "Catacomb entrance";
+        marker.setAttribute("aria-label", label);
+        marker.title = label;
+        marker.dataset.room = type;
+        marker.dataset.state = state;
+        marker.style.setProperty("--node-x", `${x}%`);
+        marker.style.setProperty("--node-y", `${y}%`);
+        marker.append(routeIcon(art.icon));
+        if (available || node === current || type === "boss") {
+          marker.append(el("span", "route-node-label", node === current && node.room ? "You Are Here" : art.label));
+        }
+        map.append(marker);
+
+        for (const child of node.next) {
+          const next = mapPosition(child);
+          const middle = (y + next.y) / 2;
+          const path = document.createElementNS(svgNamespace, "path");
+          path.setAttribute("d", `M ${x} ${y} C ${x} ${middle}, ${next.x} ${middle}, ${next.x} ${next.y}`);
+          if (node === current) path.setAttribute("class", "available");
+          else if (visited >= 0 && run.route[visited + 1] === child) path.setAttribute("class", "traveled");
+          if (path.hasAttribute("class")) visiblePaths.push(path);
+          else paths.append(path);
+        }
+      }
     }
+    paths.append(...visiblePaths);
+    frame.append(el("p", "route-instruction", "Choose a lit room to continue."), map);
+    return frame;
   }
 
   function discover(relic) {
@@ -292,6 +458,27 @@
     discovered.add(relic.id);
     run.discoveries++;
     save();
+  }
+
+  function refreshRunModifiers() {
+    const previous = run.modifiers;
+    run.modifiers = content.buildModifiers({ gear: run.gear, relics: run.relics });
+    const healthGain = run.modifiers.maximumHealthBonus - previous.maximumHealthBonus;
+    const lanternGain = run.modifiers.maximumLanternBonus - previous.maximumLanternBonus;
+    run.maxHealth += healthGain;
+    run.maxLantern += lanternGain;
+    run.health = Math.min(run.maxHealth, run.health + Math.max(0, healthGain));
+    run.lantern = Math.min(run.maxLantern, run.lantern + Math.max(0, lanternGain));
+  }
+
+  function acquireRelic(relic, { recordDiscovery = true } = {}) {
+    const stacks = run.relics[relic.id] || 0;
+    if (stacks >= relic.maximumStacks) return false;
+    run.relics[relic.id] = stacks + 1;
+    refreshRunModifiers();
+    if (recordDiscovery) discover(relic);
+    renderEquippedRelics();
+    return true;
   }
 
   function showRelics(next, message) {
@@ -305,10 +492,8 @@
     const cards = el("div", "cards");
     for (const relic of choices) {
       const card = button("", () => {
-        run.relics[relic.id] = (run.relics[relic.id] || 0) + 1;
-        discover(relic);
-        run.modifiers = content.buildModifiers({ relics: run.relics });
-        next();
+        if (acquireRelic(relic)) next();
+        else showRelics(next, "That relic is at its stack limit. Choose another.");
       }, "room relic");
       const icon = el("img");
       icon.src = relic.icon;
@@ -321,11 +506,22 @@
     journey.replaceChildren(el("p", "intro", message), cards);
   }
 
-  function enterRoom(room) {
-    run.floor++;
+  function enterRoom(node) {
+    if (run.phase !== "route" || menuOpen || panel.open || !run.route.at(-1).next.includes(node)) return;
+    const { room } = node;
+    run.route.push(node);
+    run.floor = node.floor;
     window.Playtest?.progress(run.floor, `floor ${run.floor}`);
     if (["combat", "elite", "boss"].includes(room.type)) {
       startCombat(content.encounterFor(room.type, run.floor));
+      return;
+    }
+    if (room.type === "merchant") {
+      run.rooms++;
+      run.phase = "merchant";
+      run.merchantStock = content.merchantStock(run.gear, run.relics);
+      showFrame(room.title, run.floor);
+      renderMerchantRoom();
       return;
     }
     const reward = content.resolveRoom(room.type, run, run.modifiers);
@@ -345,6 +541,91 @@
     };
     if (room.type === "treasure") showRelics(showEvent, reward.message);
     else showEvent();
+  }
+
+  function merchantBlock(offer) {
+    const { item, kind, price } = offer;
+    if (offer.sold) return "Sold";
+    if (kind === "gear" && run.gear.some(equipped => equipped.id === item.id)) return "Equipped";
+    if (kind === "relic" && (run.relics[item.id] || 0) >= item.maximumStacks) return "Stack limit";
+    if (kind === "supplies" && run.health === run.maxHealth && run.lantern === run.maxLantern) return "Already full";
+    return run.gold < price ? "Insufficient gold" : "";
+  }
+
+  function buyMerchantOffer(offer) {
+    const { item, kind, price } = offer;
+    let message = `Purchased ${item.name}.`;
+    if (kind === "relic") acquireRelic(item);
+    else if (kind === "gear") {
+      const slot = run.gear.findIndex(equipped => equipped.category === item.category);
+      run.gear[slot] = item;
+      refreshRunModifiers();
+      message = `${item.name} equipped for this expedition.`;
+    } else {
+      const supplies = content.resolveRoom("merchant", run, run.modifiers);
+      run.health += supplies.health;
+      run.lantern += supplies.lantern;
+      message = supplies.message;
+    }
+    run.gold -= price;
+    offer.sold = true;
+    sound?.play("loot");
+    updateHud();
+    if (run.phase === "combat") updateCombat();
+    return message;
+  }
+
+  function renderMerchant(stock) {
+    const owner = run;
+    const market = el("div", "merchant-stock");
+    const purse = shopBalance("Expedition gold", run.gold);
+    const gold = purse.querySelector("strong");
+    const status = el("p", "shop-status");
+    status.setAttribute("role", "status");
+    const controls = [];
+    const refresh = () => {
+      setText(gold, `${run.gold} gold`);
+      for (const { offer, purchase } of controls) {
+        const blocked = merchantBlock(offer);
+        purchase.disabled = Boolean(blocked);
+        purchase.title = blocked;
+        setText(purchase, blocked && blocked !== "Insufficient gold" ? blocked : `Buy · ${offer.price} gold`);
+        purchase.setAttribute("aria-label", `Buy ${offer.item.name} for ${offer.price} gold${blocked ? ` · ${blocked}` : ""}`);
+      }
+    };
+
+    market.append(purse, el("p", "merchant-note", "Relics apply at once. Equipment replaces the item in its slot for this expedition."), status);
+    for (const [kind, heading] of [["relic", "Relics"], ["gear", "Equipment"], ["supplies", "Recovery"]]) {
+      const section = el("section", "merchant-section");
+      section.append(el("h2", "shop-heading", heading));
+      const offers = stock.filter(offer => offer.kind === kind);
+      if (!offers.length) section.append(el("p", "merchant-note", "No offers available."));
+      for (const offer of offers) {
+        const { item } = offer;
+        const detail = kind === "gear" ? `${title(item.category)} · ${item.description}` : item.description;
+        const purchase = button("", () => {
+          if (run !== owner || run.phase === "ended" || merchantBlock(offer)) return;
+          setText(status, buyMerchantOffer(offer));
+          refresh();
+        });
+        controls.push({ offer, purchase });
+        section.append(shopOffer(item.name, detail, purchase, item.icon));
+      }
+      market.append(section);
+    }
+    refresh();
+    return market;
+  }
+
+  function renderMerchantRoom() {
+    const stock = run.merchantStock;
+    const market = renderMerchant(stock);
+    market.classList.add("card");
+    journey.replaceChildren(market, button("Continue Deeper", () => {
+      if (run.phase !== "merchant" || panel.open || run.merchantStock !== stock) return;
+      run.merchantStock = undefined;
+      showRoute();
+    }, "primary"));
   }
 
   function completeFight() {
@@ -540,6 +821,7 @@
     announce(hint || "Swap adjacent tiles to make a match.");
     renderBoard();
     updateCombat();
+    if (!lanternIntroSeen) showLanternIntro();
   }
 
   function heal(amount) {
@@ -713,7 +995,7 @@
     fight.locked = locked;
     boardElement.dataset.resolving = String(locked);
     boardElement.setAttribute("aria-busy", String(locked));
-    for (const id of ["pause", "hint", "help", "settings"]) get(id).disabled = locked;
+    for (const id of ["pause", "hint", "help", "settings", "lantern-help"]) get(id).disabled = locked;
   }
 
   function boardPitch() {
@@ -887,7 +1169,7 @@
         log(`${text}.`);
       }
       if (resolution.lanterns) {
-        const energy = Math.min(run.maxLantern - run.lantern, 25 * resolution.lanterns);
+        const energy = Math.min(run.maxLantern - run.lantern, lampEnergy * resolution.lanterns);
         run.lantern += energy;
         log(`Lantern restores ${energy} energy.`);
         if (energy) actions.set("lantern", false);
@@ -1038,7 +1320,7 @@
     if (menuOpen || panel.open || !run || run.phase === "ended" || run.fight?.locked) return;
     if (run.phase !== "combat" && expedition.pauseSurvivalDuringRouteSelection) return;
 
-    run.time = Math.max(0, run.time - delta);
+    if (!freezeExpeditionTimer) run.time = Math.max(0, run.time - delta);
     if (run.time <= 0) {
       finish("timeout");
       return;
@@ -1087,17 +1369,79 @@
   }
 
   function showPanel(mode, label, ...children) {
+    relicPreview.hidden = true;
     panelMode = mode;
     get("panel-title").textContent = label;
     panelBody.replaceChildren(...children);
     panelBody.inert = false;
-    const back = ["pause-shop", "checkout", "pause-checkout"].includes(mode);
-    const closeLabel = mode === "rewarded-ad" ? "Skip Ad" : back ? "Back" : "Close";
+    const closeLabels = {
+      "rewarded-ad": "Skip Ad", "lantern-intro": "Skip", "pause-shop": "Back", "pause-equipment": "Back",
+      checkout: "Back", "pause-checkout": "Back", debug: "Back", "pause-debug": "Back",
+      "debug-merchant": "Back", "pause-debug-merchant": "Back",
+    };
+    const closeLabel = closeLabels[mode] || "Close";
     panelClose.textContent = closeLabel;
     panelClose.setAttribute("aria-label", closeLabel === "Close" ? "Close dialog" : closeLabel);
     panelClose.disabled = false;
     if (!panel.open) panel.showModal();
     panelClose.focus();
+  }
+
+  function showLanternIntro() {
+    const display = el("div", "lantern-intro-display");
+    const image = el("img");
+    image.src = `${inkedArtPath}lantern-upgrade.webp`;
+    image.alt = "";
+    image.width = 48;
+    image.height = 48;
+    const reading = el("div", "meter lantern");
+    const label = el("span");
+    label.append("Lantern Energy", el("strong", "", `${run.lantern}/${run.maxLantern}`));
+    const gauge = el("progress");
+    gauge.max = run.maxLantern;
+    gauge.value = run.lantern;
+    gauge.setAttribute("aria-label", "Lantern energy at the start of combat");
+    reading.append(label, gauge);
+    display.append(image, reading);
+
+    const warning = el("p");
+    warning.append("Your lantern uses energy while you fight. ", el("strong", "", "At zero energy, darkness drains your health."));
+    const startFight = button("Start Fight", dismissLanternIntro, "primary");
+    showPanel("lantern-intro", "Keep Your Lantern Lit", display, warning,
+      el("p", "", `Match 4 Food tiles in a line to create a Lamp. Match the Lamp with Food to restore ${lampEnergy} energy. Lantern Shrines can refill it too.`),
+      el("p", "lantern-intro-tip", "Select the Lantern meter any time for the full guide."), startFight);
+    startFight.focus();
+  }
+
+  function setLanternIntroSeen(seen) {
+    lanternIntroSeen = seen;
+    try {
+      if (seen) localStorage.setItem(lanternIntroKey, "1");
+      else localStorage.removeItem(lanternIntroKey);
+    } catch {
+      // The tutorial state is still available for the current session.
+    }
+  }
+
+  function dismissLanternIntro() {
+    setLanternIntroSeen(true);
+    panel.close();
+  }
+
+  function showLanternHelp() {
+    const rules = el("div", "lantern-rules");
+    const duringCombat = el("section");
+    duringCombat.append(el("h3", "", "While you fight"),
+      el("p", "", "Your lantern burns through energy as time passes in combat. The meter shows how much light you have left."));
+    const inDarkness = el("section");
+    inDarkness.append(el("h3", "", "When the light goes out"),
+      el("p", "", "At zero energy, darkness drains your health over time. Refill the lantern to stop the damage."));
+    const refill = el("section");
+    refill.append(el("h3", "", "How to refill it"),
+      el("p", "", `Match 4 Food tiles to create a Lamp. Then match the Lamp with Food to restore ${lampEnergy} energy.`),
+      el("p", "", "You can also visit a Lantern Shrine, buy supplies from a Lost Merchant, or get a Lantern Upgrade from the Shop in the pause menu."));
+    rules.append(duringCombat, inDarkness, refill);
+    showPanel("lantern-help", "Lantern Energy", rules);
   }
 
   function pause() {
@@ -1124,24 +1468,31 @@
       potion.disabled = run.health >= run.maxHealth;
       actions.push(potion);
     }
-    actions.push(button("Settings", () => showSettings(true)), button("Shop", () => showShop(true)), button("Main Menu", () => {
+    const mainMenu = button("Main Menu", () => {
       panel.close();
       showMenu();
-    }));
+    });
+    actions.push(button("Settings", () => showSettings(true)), button("Shop", () => showShop(true)),
+      button("Equipment", () => showEquipment(true)), mainMenu);
     if (message) actions.push(el("p", "shop-status", message));
     showPanel("pause", "Expedition Paused", ...actions);
   }
 
   function closePanel() {
     if (panelClose.disabled) return;
-    if (rewardedAd) {
+    if (panelMode === "lantern-intro") dismissLanternIntro();
+    else if (rewardedAd) {
       if (!rewardedAd.remaining) return;
       const { onSkip } = rewardedAd;
       rewardedAd = undefined;
       onSkip();
     } else if (panelMode === "checkout" || panelMode === "pause-checkout") {
       showShop(panelMode === "pause-checkout");
-    } else if (panelMode === "pause-settings" || panelMode === "pause-shop") showPausePanel();
+    } else if (panelMode === "debug-merchant" || panelMode === "pause-debug-merchant") {
+      showDebugSettings(panelMode === "pause-debug-merchant");
+    } else if (panelMode === "debug" || panelMode === "pause-debug") {
+      showSettings(panelMode === "pause-debug");
+    } else if (["pause-settings", "pause-shop", "pause-equipment"].includes(panelMode)) showPausePanel();
     else panel.close();
   }
 
@@ -1149,7 +1500,7 @@
     const offer = el("div", icon ? "shop-offer shop-offer-with-icon" : "shop-offer");
     if (icon) {
       const image = el("img", "shop-offer-icon");
-      image.src = `${inkedArtPath}${icon}`;
+      image.src = icon;
       image.alt = "";
       image.width = 38;
       image.height = 38;
@@ -1204,7 +1555,7 @@
       const detail = item.key === "potions"
         ? `Restores ${healing} health when used. Packed: ${supplies.potions}.`
         : `Adds ${lanternUpgradeEnergy} lantern capacity and energy.${fromPause ? "" : ` Packed: ${supplies.lanternUpgrades}.`}`;
-      return shopOffer(item.name, detail, purchase, item.icon);
+      return shopOffer(item.name, detail, purchase, `${inkedArtPath}${item.icon}`);
     });
 
     const pack = shopOffer("Expedition Gold Pack", `${goldPack} gold · ${goldPackPrice}`,
@@ -1282,6 +1633,7 @@
     menuOpen = false;
     get("menu").hidden = true;
     get("expedition").hidden = false;
+    if (run.phase === "merchant") renderMerchantRoom();
     lastTick = performance.now();
     heading.focus({ preventScroll: true });
   }
@@ -1311,7 +1663,122 @@
       label.append(control);
       fields.push(label);
     }
-    showPanel(fromPause ? "pause-settings" : "settings", "Settings", ...fields);
+    showPanel(fromPause ? "pause-settings" : "settings", "Settings", ...fields,
+      button("Debug Settings", () => showDebugSettings(fromPause)));
+  }
+
+  function debugRelicPicker(activeRun, report) {
+    const picker = el("div", "debug-relic-picker");
+    const select = el("select");
+    select.id = "debug-relic";
+    select.disabled = !activeRun;
+    const label = el("label", "", "Relic");
+    label.htmlFor = select.id;
+    const description = el("p", "debug-note");
+    description.id = "debug-relic-description";
+    description.setAttribute("aria-live", "polite");
+    select.setAttribute("aria-describedby", description.id);
+    const placeholder = el("option", "", "Choose a relic");
+    placeholder.value = "";
+    placeholder.disabled = placeholder.selected = true;
+    select.append(placeholder);
+    const options = relicCatalog.map(relic => {
+      const option = el("option");
+      option.value = relic.id;
+      select.append(option);
+      return { relic, option };
+    });
+    const refresh = () => {
+      for (const { relic, option } of options) {
+        const stacks = activeRun?.relics[relic.id] || 0;
+        setText(option, `${relic.name} (${stacks}/${relic.maximumStacks})`);
+      }
+      const relic = relicCatalog.find(item => item.id === select.value);
+      const capped = relic && (activeRun?.relics[relic.id] || 0) >= relic.maximumStacks;
+      setText(description, relic?.description ?? "");
+      description.hidden = !relic;
+      grant.disabled = !activeRun || activeRun.phase === "ended" || !relic || capped;
+    };
+    const grant = button("Grant Relic", () => {
+      const relic = relicCatalog.find(item => item.id === select.value);
+      if (!activeRun || activeRun !== run || activeRun.phase === "ended" || !relic) return;
+      if (!acquireRelic(relic, { recordDiscovery: false })) return;
+      if (activeRun.phase === "combat") updateCombat();
+      const stacks = activeRun.relics[relic.id];
+      report(`Granted ${relic.name} · ${stacks}/${relic.maximumStacks} stacks.`);
+      refresh();
+      if (grant.disabled) select.focus();
+    });
+    select.addEventListener("change", refresh);
+    refresh();
+    picker.append(label, select, description, grant);
+    return picker;
+  }
+
+  function showDebugSettings(fromPause) {
+    const activeRun = run && !menuOpen && run.phase !== "ended" ? run : null;
+    const status = el("p", "debug-status");
+    status.setAttribute("role", "status");
+    const report = message => {
+      if (activeRun) updateHud();
+      setText(status, message);
+    };
+
+    const timer = el("input");
+    timer.type = "checkbox";
+    timer.checked = freezeExpeditionTimer;
+    timer.addEventListener("input", () => {
+      freezeExpeditionTimer = timer.checked;
+      report(timer.checked ? "Expedition timer frozen." : "Expedition timer running.");
+    });
+    const timerLabel = el("label", "", "Freeze expedition timer");
+    timerLabel.append(timer);
+
+    const gold = button(activeRun ? "Add 50 Gold" : "Add 50 Gold to Next Expedition", async () => {
+      if (activeRun) {
+        activeRun.gold += 50;
+        report("Added 50 gold to this expedition.");
+      } else {
+        gold.disabled = true;
+        await creditShopGold(50);
+        gold.disabled = false;
+        report("Added 50 gold to your next expedition.");
+      }
+    });
+    const restore = button("Restore Health and Lantern", () => {
+      activeRun.health = activeRun.maxHealth;
+      activeRun.lantern = activeRun.maxLantern;
+      activeRun.drainElapsed = activeRun.darknessElapsed = 0;
+      report("Health and lantern energy restored.");
+    });
+    const empty = button("Empty Lantern", () => {
+      activeRun.lantern = 0;
+      activeRun.drainElapsed = activeRun.darknessElapsed = 0;
+      report("Lantern emptied. Darkness damage starts during combat.");
+    });
+    const reset = button("Reset Lantern Tutorial", () => {
+      setLanternIntroSeen(false);
+      report("The lantern tutorial will appear before your next fight.");
+    });
+    const merchant = button("Open Merchant", () => {
+      const stock = activeRun.merchantStock
+        || (activeRun.debugMerchantStock ??= content.merchantStock(activeRun.gear, activeRun.relics));
+      showPanel(fromPause ? "pause-debug-merchant" : "debug-merchant", "Lost Merchant", renderMerchant(stock));
+    });
+    const defeat = button("Test Defeat", () => {
+      activeRun.health = 0;
+      panel.close();
+      finish("defeat");
+    });
+    restore.disabled = empty.disabled = merchant.disabled = !activeRun;
+    defeat.disabled = activeRun?.phase !== "combat";
+    const actions = el("div", "debug-actions");
+    actions.append(gold, restore, empty, reset, merchant, defeat);
+    const availability = !activeRun ? "Start or resume an expedition to test its resources."
+      : activeRun.phase === "combat" ? "Test Defeat opens the defeat screen for this fight." : "Test Defeat is available during combat.";
+    showPanel(fromPause ? "pause-debug" : "debug", "Debug Settings", timerLabel,
+      el("p", "debug-note", "The timer setting applies until you reload the page."), actions,
+      el("p", "debug-note", availability), debugRelicPicker(activeRun, report), status);
   }
 
   function catalogItem(item, label) {
@@ -1326,8 +1793,17 @@
     return row;
   }
 
+  function showEquipment(fromPause = false) {
+    const equipped = run && run.phase !== "ended" ? run.gear : content.gear;
+    showPanel(fromPause ? "pause-equipment" : "equipment", "Equipment",
+      ...equipped.map(item => catalogItem(item, title(item.category))));
+  }
+
+  equippedRelics.addEventListener("pointerleave", () => { relicPreview.hidden = true; });
   window.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !panel.open) pause();
+    if (event.key !== "Escape" || panel.open) return;
+    if (!relicPreview.hidden) relicPreview.hidden = true;
+    else pause();
   });
   panel.addEventListener("cancel", event => {
     event.preventDefault();
@@ -1337,6 +1813,7 @@
     if (panel.open) return;
     rewardedAd = undefined;
     lastTick = performance.now();
+    if (run?.phase === "merchant" && !menuOpen) renderMerchantRoom();
   });
   document.addEventListener("visibilitychange", () => { lastTick = performance.now(); });
 
@@ -1346,17 +1823,18 @@
   bind(panelClose, closePanel);
   bind(get("shop"), () => showShop());
   bind(get("hint"), showHint);
+  bind(get("lantern-help"), showLanternHelp);
   bind(get("settings"), () => showSettings());
   bind(get("help"), () => showPanel("help", "How to Play",
     el("p", "", "Tap two adjacent tiles or drag a tile toward its neighbor. Match three or more in a line. A successful swap advances the enemy’s attack."),
     el("p", "", "Sword and Magic deal damage. Shield adds armor, Food restores health, and Gold fills your purse."),
     el("p", "", "Large matches can create Bomb, Bolt, or Lamp tiles. Match them again to clear tiles or restore lantern energy."),
-    el("p", "", "Choose rooms to recover, collect relics, or fight. Extract after clearing two floors, or descend to face the Hollow Knight."),
+    el("p", "", "Lantern energy drains during combat. At zero, darkness damages you. Select the Lantern meter for refill tips."),
+    el("p", "", "Choose a lit room on the map to recover, collect relics, or fight. Extract after clearing two floors, or descend to face the Hollow Knight."),
     el("p", "", "On a keyboard, use the arrow keys to move between tiles and Enter or Space to select. Use Escape to pause.")));
-  bind(get("equipment"), () => showPanel("equipment", "Equipment",
-    ...content.gear.map(item => catalogItem(item, title(item.category)))));
+  bind(get("equipment"), () => showEquipment());
   bind(get("relics"), () => showPanel("relics", "Relic Collection",
-    ...[...content.relics, content.bossReward].map(item =>
+    ...relicCatalog.map(item =>
       catalogItem(item, discovered.has(item.id) ? "Discovered" : "Undiscovered"))));
 
   applySettings();
