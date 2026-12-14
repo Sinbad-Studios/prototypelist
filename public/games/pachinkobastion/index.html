@@ -31,11 +31,36 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .coin{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c4,var(--gold) 50%,#b8720a);border:2px solid #8a520a;display:inline-block;flex:none}
 .bar{height:8px;background:#050c1e;border-radius:5px;overflow:hidden;margin:4px 0;box-shadow:inset 0 1px 2px #0008}.bar i{display:block;height:100%;background:linear-gradient(#fff3b0,var(--gold));border-radius:5px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.stat{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px;font-size:12px;color:var(--mute)}.stat b{display:block;font-size:24px;color:var(--gold)}.sec{font-weight:900;color:var(--gold);letter-spacing:2px;align-self:flex-start;text-transform:uppercase;font-size:13px}
-</style></head><body><div id=g><canvas id=c></canvas><div id=ui></div></div><script>
+#debug{position:absolute;bottom:6px;left:6px;max-width:calc(100% - 12px);font-size:13px;color:var(--ink)}
+#debug summary{cursor:pointer;background:var(--gold);color:var(--navy);border-radius:8px;padding:6px 10px;font-weight:900;width:fit-content}
+#debug section{background:var(--navy);border:2px solid var(--line);border-radius:12px;padding:10px;margin-top:4px;width:288px;max-width:100%;box-shadow:0 4px 24px #0009}
+#debug div{display:flex;gap:5px;align-items:center;margin-top:7px}
+#debug :is(button,select,input[type=number]){background:var(--panel);border:1px solid var(--line);color:inherit;border-radius:7px;font:700 13px system-ui;padding:7px;flex:1;min-width:0;cursor:pointer}
+#debug button:disabled{opacity:.45;cursor:default}
+#debug button:hover{border-color:var(--gold)}
+#debug output{color:var(--gold);font-weight:bold}
+#debug label{display:flex;align-items:center;gap:4px}
+</style></head><body><div id=g><canvas id=c></canvas><div id=ui></div></div>
+<details id="debug" hidden>
+<summary>DEBUG · <span id="rate">1×</span></summary>
+<section>
+<output id="readout"></output>
+<div>Speed <select id="speed" aria-label="Simulation speed">
+<option value="0">Frozen</option><option value=".25">¼×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+</select><label><input type="checkbox" id="god">Invincible</label></div>
+<div>Wave <input id="waveNum" aria-label="Target wave" type="number" min="1" max="999" required value="1"><button id="jump">Go</button></div>
+<div><select id="enemy" aria-label="Enemy"></select><button id="spawnEnemy">Spawn</button></div>
+<div><button id="heal">Full HP</button><button id="clearWave">Clear wave</button><button id="lose">Game over</button></div>
+<div><button id="fund">+10,000 coins &amp; return to menu</button></div>
+<div id="debugSave">Separate debug save</div>
+<div><button id="closeDebug">Keep playing</button><button id="exitDebug">Return to normal</button></div>
+</section>
+</details><script>
 const W=360,H=640,WY=78,CX=180,CY=76,PI=Math.PI,$=i=>document.getElementById(i),cv=$('c'),C=cv.getContext('2d'),ui=$('ui'),G=$('g');
 let K=1;function rs(){const s=Math.min(innerWidth/W,innerHeight/H);G.style.transform=`translate(-50%,-50%) scale(${s})`;K=Math.min(s*(devicePixelRatio||1),3);cv.width=W*K;cv.height=H*K}addEventListener('resize',rs);rs();
 let S={coins:0,life:0,best:0,kills:0,cmb:0,own:['steel'],ball:'steel',sk:{p:0,f:0,h:0,o:0},cos:{cn:0,tr:0,wl:0},ownc:['cn0','tr0','wl0'],m:1,s:1,noads:0};
-const save=()=>{try{localStorage.setItem('pb1',JSON.stringify(S))}catch(e){}};
+let testing=false, speed=1, invincible=false;
+const save=()=>{if(testing)return saveDebug();try{localStorage.setItem('pb1',JSON.stringify(S))}catch(e){}};
 try {
   const current = localStorage.getItem('pb1');
   if (current !== null) {
@@ -85,14 +110,14 @@ function skills(){let h=TT('Skill Tree')+cr();for(const k in SK){const [n,mx,,f]
 function buyS(k){const l=S.sk[k],c=sc(k,l);if(S.coins<c||l>=SK[k][1])return;S.coins-=c;S.sk[k]++;save();sfx('upg');skills()}
 function shop(){let h=TT('Shop')+cr()+'<small>★ Premium = simulated purchase, no real payment</small>';for(const k in SH){h+=`<div class=sec>${SH[k][0]}</div>`;SH[k][1].forEach((it,i)=>{const o=S.ownc.includes(k+i);h+=`<div class=card${S.cos[k]==i?' style="border-color:var(--gold)"':''}><i class=orb style="--c:${it[1]&&it[1]!='rainbow'?it[1]:'#fff'};${it[1]=='rainbow'?'background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':it[1]?'':'background:#8a85a8'};animation:none"></i><div><b>${it[0]}</b></div>${S.cos[k]==i?'<b style="color:var(--gold)">ON</b>':o?B('Equip',`cs('${k}',${i})`,'s g'):B(`<i class=coin></i>${it[2]}`,`cs('${k}',${i})`,S.coins<it[2]?'s d':'s')}</div>`})}scr(h+B('Back','menu()','d'))}
 function cs(k,i){const it=SH[k][1][i],id=k+i;if(!S.ownc.includes(id)){if(S.coins<it[2])return;S.coins-=it[2];S.ownc.push(id)}S.cos[k]=i;save();shop()}
-function sets(){scr(`${TT('Settings')}${B('Music: '+(S.m?'ON':'OFF'),"tg('m')",S.m?'g':'d')}${B('Sound FX: '+(S.s?'ON':'OFF'),"tg('s')",S.s?'g':'d')}${B('Remove ads: '+(S.noads?'ON':'OFF'),"tg('noads')",S.noads?'g':'d')}<small>Ads and purchases are simulated placeholders.</small>${B('Back','menu()','d')}`)}
+function sets(){scr(`${TT('Settings')}${B('Music: '+(S.m?'ON':'OFF'),"tg('m')",S.m?'g':'d')}${B('Sound FX: '+(S.s?'ON':'OFF'),"tg('s')",S.s?'g':'d')}${B('Remove ads: '+(S.noads?'ON':'OFF'),"tg('noads')",S.noads?'g':'d')}<small>Ads and purchases are simulated placeholders.</small>${B('Debug tools','openDebug()','d s')}${B('Back','menu()','d')}`)}
 function tg(k){S[k]=S[k]?0:1;save();sets()}
-const ad=f=>{if(S.noads)return f();scr(`${TT('Simulated Ad',22)}<p>Placeholder - no real ad is shown.</p>`);setTimeout(f,1200)};
+const ad=f=>{if(S.noads)return f();scr(`${TT('Simulated Ad',22)}<p>Placeholder - no real ad is shown.</p>`);const owner=run;setTimeout(()=>{if(run===owner)f()},1200)};
 /* game */
-function play(){A_();clr();const h=S.sk.h;run={wave:0,max:100+15*S.sk.f,dmg:1+S.sk.p,cd:Math.max(.15,1.2*(1-.08*h)),multi:0,em:0,fr:0,ve:0,coins:0,kills:0,cmb:0,mx:0,ct:0,t:0,fire:.5,ang:PI/2,rev:0,dbl:0,rr:0,q:[],sp:0,tr:0,ban:null,env:0,tot:1,dn:0,mil:null,cm:0};run.wall=run.max;E=[];balls.length=P.length=F.length=R.length=Ar.length=0;st='play';startWave()}
+function play(firstWave=1){A_();clr();const h=S.sk.h;run={wave:firstWave-1,max:100+15*S.sk.f,dmg:1+S.sk.p,cd:Math.max(.15,1.2*(1-.08*h)),multi:0,em:0,fr:0,ve:0,coins:0,kills:0,cmb:0,mx:0,ct:0,t:0,fire:.5,ang:PI/2,rev:0,dbl:0,rr:0,q:[],sp:0,tr:0,ban:null,env:0,tot:1,dn:0,mil:null,cm:0};run.wall=run.max;E=[];balls.length=P.length=F.length=R.length=Ar.length=0;st='play';startWave()}
 function startWave(){const r=run,w=++r.wave,en=Math.floor((w-1)/5)%4,av=['grunt','grunt'];if(w>=3)av.push('brute');if(w>=4)av.push('shield');if(w>=6)av.push('healer');if(w>=7)av.push('splitter');
 r.q=[];for(let i=0;i<5+w*2;i++)r.q.push(av[Math.floor(Math.random()*av.length)]);if(w==3)r.q[2]='brute';if(w%5==0)r.q.splice(3,0,'boss');r.tot=r.q.length;r.dn=0;r.sp=.5;
-window.Playtest?.progress(w, 'wave '+w);
+if(!testing)window.Playtest?.progress(w, 'wave '+w);
 if(en!=r.env||w==1)r.tr=1.2;r.env=en;r.ban={t:2.2,s:(w%5==0?'BOSS WAVE ':'WAVE '+w)+' - '+ENVS[en].n};if(w%5==0)sfx('boss')}
 function spawn(k,x,y,hp){const t=T[k],mh=hp||Math.ceil(t.hp*(2+run.wave*.9));E.push({id:++eid,t:k,r:t.r,x:x??rnd(t.r+6,W-t.r-6),y:y??H+t.r,hp:mh,mhp:mh,shp:mh,sp:t.sp*(1+run.wave*.03),sh:k=='shield'?3:0,hit:0,slow:0,pois:0,pt:0,pd:1,ph:rnd(0,6),hl:rnd(0,2),dead:0,dt:0,vx:0,vy:0,rot:0,rv:0})}
 const gr=y=>y<140?35:y>240?260:35+(y-140)/100*225;
@@ -126,7 +151,7 @@ e.shp+=(e.hp-e.shp)*Math.min(1,dt*8);if(e.slow>0)e.slow-=dt;
 if(e.pois>0){e.pois-=dt;e.pt-=dt;if(e.pt<=0){e.pt=1;hurt(e,e.pd,'#7dff3a');spark(e.x,e.y,'#7dff3a',4)}if(e.dead)continue}
 if(e.t=='healer'){e.hl-=dt;if(e.hl<=0){e.hl=2;ring(e.x,e.y,80,'#ff8fc7');E.forEach(o=>!o.dead&&o!=e&&dist(o,e)<80&&(o.hp=Math.min(o.mhp,o.hp+Math.ceil(o.mhp*.15))))}}
 e.y-=e.sp*(e.slow>0?.5:1)*dt;
-if(e.y-e.r<=WY){r.wall-=T[e.t].dmg;flash=1;shake=8;if(e.t!='mini')r.dn++;spark(e.x,WY,'#ff5a5a',14);fling(e);sfx('wall');if(r.wall<=0){r.wall=0;return gameOver()}}}
+if(e.y-e.r<=WY){if(!invincible)r.wall-=T[e.t].dmg;flash=1;shake=8;if(e.t!='mini')r.dn++;spark(e.x,WY,'#ff5a5a',14);fling(e);sfx('wall');if(r.wall<=0){r.wall=0;return gameOver()}}}
 for(let i=0;i<E.length;i++){const a=E[i];if(a.dead)continue;for(let j=i+1;j<E.length;j++){const b=E[j];if(b.dead)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,ov=a.r+b.r-d;if(ov>0){a.x-=dx/d*ov*.25;b.x+=dx/d*ov*.25;a.y-=dy/d*ov*.1;b.y+=dy/d*ov*.1;a.x=Math.min(W-a.r,Math.max(a.r,a.x));b.x=Math.min(W-b.r,Math.max(b.r,b.x))}}}
 E=E.filter(e=>!(e.dead&&(e.dt>1||e.y>H+80)));
 if(!r.q.length&&!E.some(e=>!e.dead))waveDone()}
@@ -134,12 +159,12 @@ function waveDone(){st='upg';run.rr=0;for(let i=0;i<70;i++)P.push({x:rnd(0,W),y:
 function showUpg(){const o=UPG.slice().sort(()=>Math.random()-.5).slice(0,3);scr(`${TT('Choose an upgrade')}${o.map(u=>`<div class=card  onclick="pick('${u.k}')"><svg width=40 height=40 viewBox="0 0 40 40" fill="${u.c}" stroke="#0006" stroke-width=1.5><circle cx=20 cy=20 r=19 fill="#0004" stroke=none />${u.i}</svg><div><b style="color:var(--gold)">${u.n}</b><br>${u.d}</div></div>`).join('')}${run.rr?'':B('Reroll (ad, simulated)','rr()','d s')}`)}
 function rr(){ad(()=>{run.rr=1;showUpg()})}
 function pick(k){const r=run;if(k=='dmg')r.dmg++;if(k=='rap')r.cd=Math.max(.15,r.cd*.8);if(k=='spl')r.multi++;if(k=='rep')r.wall=Math.min(r.max,r.wall+30);if(k=='em')r.em++;if(k=='fr')r.fr++;if(k=='ve')r.ve++;sfx('upg');spark(CX,300,'var(--gold)',30);clr();startWave();st='play'}
-function gameOver(){st='over';window.Playtest?.progress(run.wave, 'game over');sfx('over');shake=0;showOver()}
+function gameOver(){st='over';if(!testing)window.Playtest?.progress(run.wave, 'game over');sfx('over');shake=0;showOver()}
 function showOver(){const r=run,nw=r.wave>S.best;scr(`<div class=t style="font-size:36px">GAME OVER</div>${nw?'<div class=chip style="color:var(--gold);animation:pls 1s infinite">★ NEW RECORD ★</div>':''}<div class=stats><div class=stat>Wave<b>${r.wave}</b></div><div class=stat>Defeated<b>${r.kills}</b></div><div class=stat>Best combo<b>${r.mx}</b></div><div class=stat>Coins<b>+${r.coins}</b></div></div>${r.rev?'':B('Revive (ad, simulated)','rev()','g s')}${r.dbl?'':B('Double coins (ad, simulated)','dbl()','g s')}${B('RETRY','cm();play()','g')}<div style="display:flex;gap:8px">${B('Upgrades','cm();skills()','s')}${B('Menu','cm();menu()','d s')}</div>`)}
 function cm(){const r=run;if(!r||r.cm)return;r.cm=1;S.coins+=r.coins;S.life+=r.coins;S.kills+=r.kills;S.cmb=Math.max(S.cmb,r.mx);S.best=Math.max(S.best,r.wave);save()}
 function dbl(){ad(()=>{run.coins*=2;run.dbl=1;showOver()})}
 function rev(){ad(()=>{run.rev=1;run.wall=Math.round(run.max*.5);E.forEach(e=>{if(!e.dead&&e.y<300)fling(e)});clr();st='play'})}
-function pauseG(){st='pause';scr(`${TT('PAUSED',30)}${B('Resume','resume()','g')}${B('Quit run','cm();menu()','d')}`)}
+function pauseG(){st='pause';scr(`${TT('PAUSED',30)}${B('Resume','resume()','g')}${B('Debug tools','openDebug()','d s')}${B('Quit run','cm();menu()','d')}`)}
 function resume(){clr();st='play'}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st=='play')pauseG()});
 /* input */
@@ -208,7 +233,105 @@ for(let i=R.length-1;i>=0;i--){const r=R[i];r.l-=dt;r.r+=(r.mr-r.r)*Math.min(1,d
 for(let i=Ar.length-1;i>=0;i--){Ar[i].l-=dt;if(Ar[i].l<=0)Ar.splice(i,1)}
 if(run){if(run.ban){run.ban.t-=dt;if(run.ban.t<=0)run.ban=null}if(run.mil){run.mil.t-=dt;if(run.mil.t<=0)run.mil=null}if(run.tr>0)run.tr-=dt}}
 const ME=['grunt','brute','healer','shield'].map((k,i)=>({t:k,r:T[k].r,x:60+i*80,y:330+(i%2)*90,ph:i,hit:0,slow:0,pois:0,sh:k=='shield'?3:0,dead:0,nb:1,hp:1,mhp:1,shp:1}));
+const panel=$('debug');
+G.append(panel);
+for(const key of Object.keys(T)) $('enemy').add(new Option(key,key));
+const debugKey='pb1.debug.v1';
+function saveDebug(){
+  if(!testing||!$('waveNum').validity.valid)return;
+  try{
+    localStorage.setItem(debugKey,JSON.stringify({
+      profile:S,speed,invincible,wave:$('waveNum').valueAsNumber,enemy:$('enemy').value
+    }));
+  }catch{$('debugSave').textContent='Debug storage unavailable'}
+}
+function openDebug(){
+  if(!testing){
+    let prefs;
+    try{prefs=JSON.parse(localStorage.getItem(debugKey))}catch{}
+    testing=true;
+    $('waveNum').value=prefs?.wave??run?.wave??1;
+    $('enemy').value=prefs?.enemy??'grunt';
+    $('god').checked=invincible=prefs?.invincible??false;
+    $('speed').value=speed=prefs?.speed??1;
+    $('rate').textContent=speed?speed+'×':'Frozen';
+    if(!run&&prefs?.profile){S=prefs.profile;menu()}
+  }
+  panel.hidden=false;
+  panel.open=true;
+  refreshDebug();
+}
+const debugActive=()=>st==='play'||st==='pause';
+function refreshDebug(){
+  const active=debugActive();
+  for(const id of ['heal','clearWave','lose']) $(id).disabled=!active;
+  $('spawnEnemy').disabled=$('jump').disabled=!active&&st!=='menu';
+  $('jump').textContent=active?'Go':'Start run';
+  $('readout').textContent=run
+    ? 'Wave '+run.wave+' · '+run.wall+' HP · '+E.filter(e=>!e.dead).length+' alive · '+run.q.length+' queued'
+    : 'Menu · '+S.coins+' coins';
+}
+document.addEventListener('keydown',e=>{
+  if(e.code!=='Backquote'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(panel.open)panel.open=false;
+  else openDebug();
+});
+$('speed').onchange=e=>{
+  speed=Number(e.target.value);
+  $('rate').textContent=speed?speed+'×':'Frozen';
+};
+$('god').onchange=e=>invincible=e.target.checked;
+$('jump').onclick=()=>{
+  if(!$('waveNum').reportValidity())return;
+  const wave=$('waveNum').valueAsNumber;
+  if(st==='menu'){play(wave);panel.open=false;return}
+  if(!debugActive())return;
+  resume();
+  E.length=balls.length=P.length=F.length=R.length=Ar.length=0;
+  run.wave=wave-1;
+  run.cmb=run.ct=0;
+  run.fire=.5;
+  startWave();
+  panel.open=false;
+};
+$('spawnEnemy').onclick=()=>{
+  if(st==='menu'){
+    if(!$('waveNum').reportValidity())return;
+    play($('waveNum').valueAsNumber);
+  }else if(st==='pause')resume();
+  else if(!debugActive())return;
+  const key=$('enemy').value;
+  spawn(key,undefined,H*.65);
+  if(key!=='mini')run.tot++;
+  panel.open=false;
+};
+$('heal').onclick=()=>{if(debugActive())run.wall=run.max};
+$('clearWave').onclick=()=>{
+  if(!debugActive())return;
+  E.length=balls.length=run.q.length=0;
+  run.dn=run.tot;
+  waveDone();
+  panel.open=false;
+};
+$('lose').onclick=()=>{
+  if(!debugActive())return;
+  run.wall=0;
+  gameOver();
+  panel.open=false;
+};
+$('fund').onclick=()=>{
+  S.coins+=10000;
+  saveDebug();
+  menu();
+  panel.open=false;
+};
+panel.addEventListener('change',saveDebug);
+$('closeDebug').onclick=()=>{panel.open=false;if(st==='pause')resume()};
+$('exitDebug').onclick=()=>{saveDebug();location.reload()};
 let last=0;function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.033,(ts-last)/1000||0);last=ts;bud=6;
-if(st=='play')upd(dt);if(st=='menu'){E=ME;ME.forEach(e=>e.ph+=dt*5)}if(st!='pause')fx(dt);draw(dt)}
+const scale=st==='play'?speed:1;
+for(let i=0;i<scale&&st==='play';i++)upd(dt*Math.min(1,scale));
+if(testing&&panel.open)refreshDebug();
+if(st=='menu'){E=ME;ME.forEach(e=>e.ph+=dt*5)}if(st!='pause'&&scale)fx(dt*scale);draw(dt*scale)}
 menu();requestAnimationFrame(loop);
 </script></body></html>
