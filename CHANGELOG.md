@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-14 - Add Brain Twist
+
+- Add Brain Twist, a tricky brain-teaser with 20 lateral-thinking levels (tap traps, draggable objects and question words, number-pad riddles, multiple choice), lightbulb hints and skips, synthesised sound effects with a mute toggle, and a no-scroll phone layout for portrait and landscape.
+- Load the playtest shim and report progress at each level start and on finishing all 20. Add its icon and the public.games migration.
+
 ## 2026-12-14 - Add Live Wire
 
 - Add Live Wire, a wire-sorting puzzle with hands-on repair tools that unlock every 3 blocks, Hint and Skip helpers and crew upgrades.

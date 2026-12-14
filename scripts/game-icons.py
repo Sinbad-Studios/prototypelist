@@ -488,6 +488,19 @@ ICONS['draw-a-bridge'] = (('#6fa8ff', '#2f5bea'), f'''
 <ellipse cx="19" cy="21" rx="4" ry="5" fill="#e8f4ff" {S}/>
 {sparkle(64, 30, 5, '#fff7c2')}''')
 
+ICONS['brain-twist'] = (('#3fa9f5', '#2563eb'), f'''
+<circle cx="50" cy="48" r="25" fill="{OL}"/><circle cx="30" cy="46" r="17" fill="{OL}"/><circle cx="70" cy="46" r="17" fill="{OL}"/>
+<circle cx="40" cy="30" r="16" fill="{OL}"/><circle cx="60" cy="30" r="16" fill="{OL}"/><circle cx="37" cy="62" r="16" fill="{OL}"/><circle cx="63" cy="62" r="16" fill="{OL}"/>
+<circle cx="50" cy="48" r="22" fill="#ff8fb6"/><circle cx="30" cy="46" r="14" fill="#ff8fb6"/><circle cx="70" cy="46" r="14" fill="#ff8fb6"/>
+<circle cx="40" cy="30" r="13" fill="#ff8fb6"/><circle cx="60" cy="30" r="13" fill="#ff8fb6"/><circle cx="37" cy="62" r="13" fill="#ff8fb6"/><circle cx="63" cy="62" r="13" fill="#ff8fb6"/>
+<path d="M30 33 q6 -6 12 0 M58 30 q6 -6 12 1" fill="none" stroke="#d9567f" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="42" cy="50" r="7" fill="#fff" {S}/><circle cx="58" cy="50" r="7" fill="#fff" {S}/>
+<circle cx="44" cy="51" r="3" fill="{OL}"/><circle cx="60" cy="51" r="3" fill="{OL}"/>
+<path d="M43 62 q7 7 14 0" fill="none" stroke="{OL}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M76 70 q10 6 6 16 q-4 8 -12 4" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>
+<path d="M66 86 l6 6 l2 -9z" fill="#ffd23f"/>
+{sparkle(84, 18, 7, '#fff7c2')}{sparkle(16, 80, 5, '#fff7c2')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'

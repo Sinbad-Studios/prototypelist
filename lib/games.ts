@@ -333,6 +333,16 @@ export const GAMES: Game[] = [
     "src": "/games/live-wire/index.html",
     "external": false
   },
+  {
+    "slug": "brain-twist",
+    "title": "Brain Twist",
+    "author": "kvillafranca",
+    "category": "Puzzle",
+    "description": "A tricky brain-teaser in the style of Brain Test. Twenty lateral-thinking levels where the obvious answer is usually wrong: drag the word GREEN out of the question onto a traffic light, shove a doormat aside to find a key, sink the sun so a baby can sleep, or spot the fifth star hiding in the level title. Tap, drag and type to outsmart each riddle.",
+    "notes": "Lightbulb economy: start with 5, a hint costs 1, a skip costs 2, and every solved level pays 1 back. Puzzles mix tap traps, draggable objects, draggable question words, number-pad riddles and multiple choice, with a short explanation of the trick after each solve. Synthesised sound effects with a mute toggle, and a layout that fits phones in portrait and landscape without scrolling. Progress is saved in the browser.",
+    "src": "/games/brain-twist/index.html",
+    "external": false
+  },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
     // Imported runtime telemetry is a capability, independent of its byline.
