@@ -311,6 +311,15 @@ button:disabled{cursor:default;background:#e3dfde;color:#65556a;box-shadow:0 2px
 @media(max-height:550px){#game[data-screen="home"] h1{font-size:clamp(23px,8cqw,31px)}#panel{padding:10px}#panel h1{font-size:29px}}
 @media(prefers-reduced-motion:reduce){#stats[data-coin-arrival] #coinIcon{transform:none;box-shadow:none}#fill{transition:none}button:active:not(:disabled){transform:none}}
 @media(orientation:landscape) and (pointer:coarse){#game{display:none}#rotateNotice{min-height:100dvh;display:grid;place-items:center;padding:16px;text-align:center;color:var(--cream);font-size:clamp(18px,4vw,26px)}}
+#tools{width:min(94vw,350px);max-height:92dvh;border:3px solid var(--mint);border-radius:22px;background:var(--navy);color:var(--cream);padding:16px;font:700 16px/1.3 var(--display)}
+#tools::backdrop{background:#101429a8}
+#tools section{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#tools select{width:100%;min-width:0;border-radius:10px;padding:8px;color:var(--navy);font:inherit}
+#tools .wide{grid-column:1/-1}
+#tools header{display:flex;align-items:center;justify-content:space-between;font-size:21px}
+#tools small{display:block;margin-top:10px}
+#tools .primary,#testBadge{background:var(--yellow)}
+#testBadge{position:absolute;z-index:10;right:8px;top:10%;font-size:12px;min-height:32px}
 </style><script src="/playtest/shim.js" data-game="castleflick"></script>
 <script src="/brand/splash.js"></script>
 </head><body><div id="rotateNotice">Rotate your device to portrait to play.</div><main id="game" data-menu data-screen="home">
@@ -339,7 +348,26 @@ button:disabled{cursor:default;background:#e3dfde;color:#65556a;box-shadow:0 2px
     <button class="icon" id="sound" aria-label="Mute sound">🔊</button>
     <button class="icon" id="full" aria-label="Toggle fullscreen">⛶</button>
   </div>
-</main><script>
+  <button hidden id="testBadge">Debug · D</button>
+</main>
+<dialog id="tools" aria-labelledby="toolsTitle">
+  <header><strong id="toolsTitle">Debug tools</strong><button id="closeTools">Close</button></header>
+  <small id="inspect"></small>
+  <section>
+    <select class="wide" id="testStage" aria-label="Stage"></select>
+    <select id="testWave" aria-label="Wave"></select>
+    <button class="primary" id="jump">Start fresh</button>
+  </section>
+  <section id="battleTools">
+    <button id="heal">Full health</button><button id="critical">Set 1 HP</button>
+    <button id="charge">Ready shockwave</button><button id="spawnEnemy">Spawn next</button>
+    <button id="clearWave">Clear wave</button><button id="lose">Force defeat</button>
+    <select class="wide" id="equip" aria-label="Equip upgrade"></select>
+  </section>
+  <small>Using a tool starts a temporary session. Progress won’t be saved. Starting fresh resets upgrades.</small>
+  <section><button class="wide" id="exitTest">End test &amp; return home</button></section>
+</dialog>
+<script>
 const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
 const arenaInset=16, spawnHopDuration=.36, hitDuration=.23;let W,H,X,Y,D,fieldTop,fieldBottom,mode='menu',hp=100,gold=0,kills=0,wave=1,pulseCooldown=3,pulseUsed=false,pulseFlash=0,time=0,spawn=0,shake=0,combo=0,ct=0,banner=0,muted=false,audio,ptr=null,knight=null,E=[],P=[],T=[],defeated=[],coinFlights=[],coinArrival=0;const rnd=(a,b)=>a+Math.random()*(b-a),cl=(x,a,b)=>Math.max(a,Math.min(b,x));function resize(){
   const r=c.getBoundingClientRect();
@@ -381,7 +409,8 @@ const campaign = [
 ];
 const enemyTypes = {g:0,r:1,a:2,b:2};
 const healthGoal = 60;
-const save = {stage:1,gems:0,records:{}};
+let save = {stage:1,gems:0,records:{}};
+let originalSave=null;
 try {
   const saved = JSON.parse(localStorage.getItem('castleFlick2'));
   if (saved) {
@@ -422,6 +451,7 @@ function add(symbol, index) {
     hp:maxHp,maxHp,armor:boss?4:0,speed:(speed+wave*2+stage*2)*.54,vx:0,vy:0,stun:0,hit:0,age:0,spawnLeft:motionPreference.matches?0:spawnHopDuration});
 }
 function persist(){
+  if(originalSave)return;
   try {localStorage.setItem('castleFlick2',JSON.stringify(save))}
   catch {storageOK=false}
 }
@@ -533,7 +563,7 @@ function home(){
   play.onclick=()=>start(selectedStage);
 }
 function finish(win){
-  window.Playtest?.progress(stage,win?'won':'game over');
+  if(!originalSave)window.Playtest?.progress(stage,win?'won':'game over');
   const config=currentStage();
   const healthy=hp/maxHp>=healthGoal/100;
   const challenged=challengeProgress[config.metric]>=config.target;
@@ -777,7 +807,7 @@ function prepareWave(){
   if(wave<5)spawnNext();
   banner=2;
 }
-function start(number){
+function start(number,firstWave=1){
   if(!campaign[number-1]||number>save.stage)return;
   selectedStage=stage=number;
   hp=maxHp;
@@ -785,7 +815,7 @@ function start(number){
   gold=kills=time=combo=ct=0;
   pulseCooldown=3;
   pulseFlash=readyAge=0;
-  wave=1;
+  wave=firstWave;
   upgrades.clear();
   run={lastStand:false,emergency:false,mend:false,secondShot:false,missed:false,momentum:false,guard:false};
   shot=null;
@@ -805,7 +835,7 @@ function start(number){
   $('pause').textContent='Ⅱ';
   sfx('wave');
   ui();
-  window.Playtest?.progress(stage,'stage '+stage);
+  if(!originalSave)window.Playtest?.progress(stage,'stage '+stage);
 }
 const shockwaveRadius=()=>125+(has('widePulse')?25:0);
 function pulseReady(){
@@ -882,6 +912,7 @@ $('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-label',muted?
   mode='pause';
   $('game').setAttribute('data-screen','pause');
   resetPanel('Paused');
+  $('choices').append(menuButton('Debug tools · D','',openTools));
   $('message').textContent='Wave '+wave+' of 5';
   const resume=$('start');
   resume.textContent='Resume';
@@ -1852,6 +1883,79 @@ mobileLandscape.addEventListener('change', () => {
   aimTarget = null;
   if (!mobileLandscape.matches) resize();
 });
-let last=performance.now();function loop(n){let dt=Math.min(.035,(n-last)/1000);last=n;if(!mobileLandscape.matches&&W&&H){if(mode==='play'&&!aimTarget)update(dt);readyAge=pulseReady()?readyAge+dt:0;draw();if(mode==='play')drawCoins(dt)}requestAnimationFrame(loop)}home();ui();requestAnimationFrame(loop);
+const tools=$('tools');
+campaign.forEach(({name},i)=>$('testStage').add(new Option((i+1)+' · '+name,i+1)));
+function waveOptions(number){
+  $('testWave').replaceChildren();
+  campaign[number-1].waves.forEach((_,i)=>$('testWave').add(new Option('Wave '+(i+1),i+1)));
+}
+$('testStage').onchange=()=>waveOptions(+$('testStage').value);
+function openTools(){
+  ptr=aimTarget=null;
+  const battle=mode==='play'||mode==='pause';
+  const number=mode==='menu'?selectedStage:stage;
+  $('testStage').value=number;
+  waveOptions(number);
+  $('testWave').value=mode==='menu'?1:wave;
+  $('battleTools').style.display=battle?'grid':'none';
+  $('exitTest').hidden=!originalSave;
+  $('inspect').textContent=battle
+    ? 'HP '+hp+'/'+maxHp+' · '+turn+' · '+E.filter(e=>!e.dead).length+' active · '+remaining+' queued'
+    : 'Choose a stage and wave to test.';
+  $('spawnEnemy').disabled=!remaining;
+  $('equip').replaceChildren(new Option('Equip an upgrade…',''));
+  for(const [id,name] of upgradePool)if(!has(id))$('equip').add(new Option(name,id));
+  tools.showModal();
+}
+$('testBadge').onclick=openTools;
+$('closeTools').onclick=()=>tools.close();
+document.addEventListener('keydown',event=>{
+  if(event.key.toLowerCase()!=='d'||event.repeat||event.ctrlKey||event.altKey||event.metaKey)return;
+  if(tools.open&&event.target.tagName==='SELECT')return;
+  event.preventDefault();
+  if(tools.open)tools.close();
+  else openTools();
+});
+function testAction(action){
+  if(!originalSave){
+    originalSave=save;
+    save=JSON.parse(JSON.stringify(save));
+    save.stage=campaign.length;
+    $('testBadge').hidden=false;
+  }
+  tools.close();
+  if(mode==='pause')$('start').click();
+  action();
+  ui();
+}
+$('exitTest').onclick=()=>{
+  tools.close();
+  save=originalSave;
+  originalSave=null;
+  $('testBadge').hidden=true;
+  selectedStage=Math.min(save.stage,campaign.length);
+  home();
+};
+$('jump').onclick=()=>testAction(()=>start(+$('testStage').value,+$('testWave').value));
+$('heal').onclick=()=>testAction(()=>healCrystal(maxHp));
+$('critical').onclick=()=>testAction(()=>hp=1);
+$('charge').onclick=()=>testAction(()=>pulseCooldown=0);
+$('spawnEnemy').onclick=()=>testAction(spawnNext);
+$('equip').onchange=()=>{
+  const id=$('equip').value;
+  if(id)testAction(()=>{
+    upgrades.add(id);
+    if(id==='fastRecharge')pulseCooldown=Math.min(pulseCooldown,2);
+  });
+};
+$('lose').onclick=()=>testAction(()=>hp=0);
+$('clearWave').onclick=()=>testAction(()=>{
+  E=[];defeated=[];remaining=0;
+  shot=null;
+  knight.phase='ready';
+  knight.vx=knight.vy=0;
+  turn='player';
+});
+let last=performance.now();function loop(n){let dt=Math.min(.035,(n-last)/1000);last=n;if(!tools.open&&!mobileLandscape.matches&&W&&H){if(mode==='play'&&!aimTarget)update(dt);readyAge=pulseReady()?readyAge+dt:0;draw();if(mode==='play')drawCoins(dt)}requestAnimationFrame(loop)}home();ui();requestAnimationFrame(loop);if(new URLSearchParams(location.search).has('debug'))openTools();
 </script>
 </body></html>
