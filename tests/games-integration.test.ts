@@ -17,8 +17,8 @@ const external = GAMES.filter((g) => g.external);
 /** Folders in public/games that are deliberately not in the catalog. */
 const UNLISTED_FOLDERS = new Set(['balatroclone', 'kaijukeeper']);
 
-/** Arkforge imports are documented as not emitting per-level progress (README). */
-const NO_PROGRESS_EXPECTED = new Set(GAMES.filter((g) => g.author === 'Arkforge' || g.progressTracking === 'session-only').map((g) => g.slug));
+/** Explicit capability disclosure, independent of a developer's display name. */
+const NO_PROGRESS_EXPECTED = new Set(GAMES.filter((g) => g.progressTracking === 'session-only').map((g) => g.slug));
 
 /** Slugs inserted into public.games by any migration. */
 function seededSlugs(): Set<string> {

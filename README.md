@@ -2,6 +2,8 @@
 
 ## Client delivery target
 
+Our 19 submissions use the existing developer-credit format **by Anthony Castor** on internal cards and the same author in admin data. Personal credits are explicitly permitted while studio artwork remains hidden. Other developers and the public grid's existing no-byline presentation are preserved.
+
 Updated existing game: [Toy Tide Workshop](SUPERMARKET-TEST-UPDATE.md) at `/play/supermarket-tycoon` (existing game ID retained).
 
 Latest existing-game update: [Critter Defense anime browser build](CRITTER-TEST-UPDATE.md), replacing the previous client build at `/play/critter-defense`.

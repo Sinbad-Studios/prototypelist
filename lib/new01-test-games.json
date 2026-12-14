@@ -2,7 +2,7 @@
   {
     "slug": "tidy-room",
     "title": "Tidy Room",
-    "author": "Prototype team",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Sort objects into matching boxes, manage the holding tray, and test the supplied room and saved-room creator.",
     "notes": "Client browser test build. Recorded complete for supplied single-room scope; exported-build smoke verification is separate. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
@@ -10,12 +10,13 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/tidy-room.svg"
+    "icon": "/icons/tidy-room.svg",
+    "showAuthorCredit": true
   },
   {
     "slug": "bus-fever",
     "title": "Bus Fever",
-    "author": "Prototype team",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Dispatch buses from the parking area and match waiting passenger groups. Work-in-progress browser test build.",
     "notes": "Client browser test build. Work-in-progress test build; authored-source acceptance incomplete. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
@@ -23,12 +24,13 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/bus-fever.svg"
+    "icon": "/icons/bus-fever.svg",
+    "showAuthorCredit": true
   },
   {
     "slug": "sand-blocks",
     "title": "Sand Blocks",
-    "author": "Prototype team",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Move containers, collect matching sand and try the current board collection and puzzle creator. Work-in-progress browser test build.",
     "notes": "Client browser test build. Work-in-progress test build; authored-source acceptance incomplete. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
@@ -36,12 +38,13 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/sand-blocks.svg"
+    "icon": "/icons/sand-blocks.svg",
+    "showAuthorCredit": true
   },
   {
     "slug": "sandy-bus",
     "title": "Sandy Bus",
-    "author": "Prototype team",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Release buses into the track to collect matching sand while managing limited parking space. Work-in-progress browser test build.",
     "notes": "Client browser test build. Work-in-progress test build; authored-source acceptance incomplete. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
@@ -49,12 +52,13 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/sandy-bus.svg"
+    "icon": "/icons/sandy-bus.svg",
+    "showAuthorCredit": true
   },
   {
     "slug": "tasty-travels",
     "title": "Tasty Travels",
-    "author": "Prototype team",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Drop and merge pieces, fill orders and try the saved-board creator. Work-in-progress browser test build.",
     "notes": "Client browser test build. Work-in-progress test build; authored-source acceptance incomplete. Session time and ratings use the existing client tracker; per-level progress is not instrumented.",
@@ -62,6 +66,7 @@
     "external": false,
     "hideStudioBranding": true,
     "progressTracking": "session-only",
-    "icon": "/icons/tasty-travels.svg"
+    "icon": "/icons/tasty-travels.svg",
+    "showAuthorCredit": true
   }
 ]

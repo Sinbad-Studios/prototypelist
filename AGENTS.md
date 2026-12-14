@@ -71,3 +71,12 @@ Game 1–5 placeholders or the retired Supermarket Tycoon display title. Preserv
 slugs, tracking/status and original reference identities. Client catalog names
 also drive player headers, metadata and admin names. This is a display-name
 correction, not permission to add branding inside the neutral game canvases.
+
+Owner developer-name request (2026-12-14): use the existing separate card byline
+format `by Anthony Castor` for our fourteen imported games and five new previews.
+Keep studio artwork hidden and preserve other developers' credits and original
+reference identities. `showAuthorCredit` explicitly allows this personal credit
+alongside `hideStudioBranding`; admin contributor data uses the same author.
+Public player grids retain their existing no-byline format. Do not rename app
+titles to include the author or add personal names to game artwork. Telemetry
+capability must use `progressTracking`, not tests against an author's name.

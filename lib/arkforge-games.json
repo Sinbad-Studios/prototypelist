@@ -2,7 +2,7 @@
   {
     "slug": "snugglebox-nook",
     "title": "Snugglebox Nook",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Pack storybooks, plush friends and cozy treasures into their matching boxes. Clear layered piles across thirty original room-sorting puzzles, keep space in the holding tray and enjoy a quiet, ad-free study nook.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -39,12 +39,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "puddlepatch-rooms",
     "title": "Puddlepatch Rooms",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Decorate cozy storybook rooms with cheerful furniture, plants and toy friends. Match twenty-five stickers to each scene, collect your decorations and capture a postcard of your finished room.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -82,12 +84,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "petalpatch-pals",
     "title": "Petalpatch Pals",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Match cheerful felt fruits across thirty original puzzles. Earn stars, choose cozy garden styles and finish twelve tasks over three blooming days. Visit Poppy’s flower stand and solve a gentle four-pin greenhouse puzzle.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -124,12 +128,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "pebblepair-picnic",
     "title": "Pebblepair Picnic",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Meet smiling nature tiles in a cheerful picnic garden. Uncover matching pairs, keep room in the four-slot holder, and explore sixty original solvable layered puzzles.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -164,12 +170,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "doodlewing-trails",
     "title": "Doodlewing Trails",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Untangle crayon trails and help every arrow fly free. Explore sixty original solvable puzzles, try a dated Expert daily challenge, and save each adventure separately.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -205,12 +213,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "bubblebud-bay",
     "title": "Bubblebud Bay",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Match smiling seashells and clear golden sand across thirty original puzzles. Earn coins, adopt six cheerful sea friends and decorate a tiny underwater garden with cuddly coral, plants and toy treasures.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -246,12 +256,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "wispwell-potions",
     "title": "Wispwell Potions",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Pour cheerful pastel colors between smiling glass bottles. Master sixty original solvable puzzles, keep your progress, and make room with undo, targeted shuffle and extra bottles.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -287,12 +299,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "tilehaven-trails",
     "title": "Tiny Tile Parade",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Meet smiling toy tiles in a soft pastel storybook world. Gather matching triples, keep space in your seven-slot tray, and explore thirty original puzzles across five cheerful destinations.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -328,12 +342,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "prism-foundry",
     "title": "Prism Foundry",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Make room for smiling jelly blocks on a soft pastel eight-by-eight board. Clear rows and columns, build a scoring chain, and personalize placed blocks with a picture saved on your device.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -368,12 +384,14 @@
       ],
       "suppliedExport": null
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "critter-defense",
     "title": "Critter Defense",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Strategy",
     "description": "Defend three anime battlefields: Lantern Garden, Crystal Tide and Emberleaf Ruins. Place and merge defenders, clear five waves per map and save your cleared maps.",
     "notes": "Three authored map routes/deployment layouts, map chooser, next/retry and saved clears; switching maps starts a fresh battle. Approved anime characters and emerald/ruby starter weapons remain. Session time and ratings use the client tracker; per-map/per-level telemetry is not instrumented. Typed map/progression extension surrounds supplied compiled Cocos combat; this is not a complete authored combat rewrite.",
@@ -420,12 +438,14 @@
         "exportLabel": "12475c9fc14d62fcd5c275d7fa1b21cb2ae4b589.html"
       }
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "supermarket-tycoon",
     "title": "Toy Tide Workshop",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Simulation",
     "description": "Catch floating wooden toy kits, turn them into star blocks, stock the gift counter and earn tokens to expand your workshop.",
     "notes": "Updated Toy Tide Workshop concept. Existing catch/carry/stock/sell and six-upgrade scenario retained; resets on reload. Supplied compiled gameplay remains, not an authored TypeScript simulation rewrite. Session time and ratings use the existing client tracker; per-level telemetry is not instrumented.",
@@ -467,12 +487,14 @@
         "exportLabel": "355d0142661b35716acbb98e00fc3c62f0716db1.html"
       }
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "lumber-city",
     "title": "Lumber City",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Simulation",
     "description": "Step into a snowy forest, gather lumber and grow your settlement. Follow the trail from a small camp to a lively town.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -512,12 +534,14 @@
         "exportLabel": "9c8761a3af5b8a859cf9c82244e3b788aba18be9.html"
       }
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "slime-tower",
     "title": "Slime Tower",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Arcade",
     "description": "Climb a bright, bouncy tower of slime, keys and playful platforms. Find your footing and make it to the top.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -558,12 +582,14 @@
         "exportLabel": "e88490e059ec03857f24dfea1da168f59ce313cb.html"
       }
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   },
   {
     "slug": "arrow-puzzle",
     "title": "Arrow Puzzle 3D",
-    "author": "Arkforge",
+    "author": "Anthony Castor",
     "category": "Puzzle",
     "description": "Turn a maze-covered cube and find the arrows that can escape. Clear the board, one satisfying move at a time.",
     "notes": "Browser build. Session time and ratings use the client playtest system; per-level telemetry is not instrumented in this release.",
@@ -604,6 +630,8 @@
         "exportLabel": "f625f7cd19fc7c5e4ba0fd466b53ec845ef76d3b.html"
       }
     },
-    "hideStudioBranding": true
+    "hideStudioBranding": true,
+    "showAuthorCredit": true,
+    "progressTracking": "session-only"
   }
 ]

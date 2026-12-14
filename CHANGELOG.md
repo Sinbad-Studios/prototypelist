@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-14 - Use the client's developer-credit format
+
+- Fetch origin and inspect other developers' existing separate `by <author>` card line; no newer remote commits were available at the start of this change.
+- Credit our 19 entries as Anthony Castor, using the same card component and admin contributor data. Explicitly permit the personal byline while keeping studio artwork hidden; preserve other developers, original references and the public grid format.
+- Describe session-only telemetry explicitly rather than deriving capability from the former Arkforge author value. Build/typecheck pass; the unit suite retains the same six older-game failures (309 pass).
+
 ## 2026-12-14 - Match card captions to app names
 
 - Verify all seven names on the live site across card captions, decoded thumbnails, player headers, iframe accessible titles and browser metadata; record evidence in qa/client-app-names-live.json. Production build/typecheck passed.

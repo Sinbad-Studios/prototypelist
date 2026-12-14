@@ -18,6 +18,8 @@ export type Game = {
   reference?: GameReference;
   /** Temporary client-review presentation flag; provenance remains recorded. */
   hideStudioBranding?: boolean;
+  /** Owner-requested personal byline can remain visible with studio artwork hidden. */
+  showAuthorCredit?: boolean;
   /** Explicitly disclose imports without per-level telemetry. */
   progressTracking?: 'levels' | 'session-only';
   /** Real gameplay-image thumbnail; older prototypes keep their SVG icon path. */
@@ -313,6 +315,8 @@ export const GAMES: Game[] = [
   },
   ...ARKFORGE_GAMES.map(game => ({
     ...game,
+    // Imported runtime telemetry is a capability, independent of its byline.
+    progressTracking: 'session-only' as const,
     // Temporary review presentation only; keep original provenance in JSON.
     reference: game.hideStudioBranding ? { ...game.reference, modified: game.reference.modified.map(text => text.replaceAll('Arkforge', 'studio')) } : game.reference,
   })),
