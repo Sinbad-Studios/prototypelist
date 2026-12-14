@@ -1,19 +1,21 @@
 import { DungeonAudio } from './audio.js';
-import { DIRECTIONS, EXCHANGES, GEM_REROLL_COST } from './config.js';
-import { DungeonRun } from './game.js';
+import { DIRECTIONS, EXCHANGES, GEM_REROLL_COST, UPGRADES } from './config.js';
+import { DungeonRun } from './game.js?v=3';
 import { bindMovement } from './input.js';
-import { ProfileStore, SAVE_KEY } from './save.js';
+import { ProfileStore, SAVE_KEY } from './save.js?v=2';
 import { AdService } from './services/ad-service.js';
 import { IAPService } from './services/iap-service.js';
-import { renderDialog, renderGame, renderMenu, renderResults, renderSettings, renderShop, renderTalents } from './ui.js';
+import { renderDialog, renderGame, renderMenu, renderResults, renderSettings, renderShop, renderTalents } from './ui.js?v=3';
 
 const app = document.querySelector('#app');
 const overlay = document.querySelector('#overlay');
 const notice = document.querySelector('#notice');
-const developer = new URLSearchParams(location.search).get('dev') === '1' ? { ad: 'completed', purchase: 'success' } : null;
+const debugFromUrl = new URLSearchParams(location.search).get('dev') === '1';
+const simulation = { ad: 'completed', purchase: 'success' };
 const store = new ProfileStore();
-const ads = new AdService({ outcome: () => developer?.ad ?? 'completed' });
-const iap = new IAPService(store, { outcome: () => developer?.purchase ?? 'success' });
+const debugEnabled = () => store.profile.settings.debug ?? debugFromUrl;
+const ads = new AdService({ outcome: () => debugEnabled() ? simulation.ad : 'completed' });
+const iap = new IAPService(store, { outcome: () => debugEnabled() ? simulation.purchase : 'success' });
 const audio = new DungeonAudio(() => store.profile.settings);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -33,9 +35,10 @@ function visibleDialog() {
   return null;
 }
 
-function render(animate = false) {
+function render(animate = false, dialogFocus = '') {
   const previousButton = app.contains(document.activeElement) ? document.activeElement.closest('button[data-action]') : null;
   const profile = store.profile;
+  const debugSettings = debugEnabled() ? simulation : null;
   document.body.dataset.screen = screen;
   if (screen === 'game') {
     app.innerHTML = !animating && ['victory', 'defeat'].includes(run.status)
@@ -48,7 +51,7 @@ function render(animate = false) {
   } else if (screen === 'talents') {
     app.innerHTML = renderTalents(profile, busy);
   } else if (screen === 'settings') {
-    app.innerHTML = renderSettings(profile, developer, busy);
+    app.innerHTML = renderSettings(profile, debugSettings, busy);
   } else {
     app.innerHTML = renderMenu(profile);
   }
@@ -56,9 +59,12 @@ function render(animate = false) {
   const modal = visibleDialog();
   if (modal) {
     overlay.classList.toggle('full-ad', modal.type === 'ad');
-    overlay.innerHTML = renderDialog(modal, store, run, ads.active, busy);
+    overlay.innerHTML = renderDialog(modal, store, run, ads.active, busy, debugSettings);
     if (!overlay.open) overlay.showModal();
-    else overlay.querySelector('button:not([disabled])')?.focus();
+    else {
+      const target = dialogFocus ? overlay.querySelector(dialogFocus) : null;
+      (target ?? overlay.querySelector('button:not([disabled])'))?.focus();
+    }
     if (modal.type === 'ad') updateAd();
   } else if (overlay.open) {
     overlay.close();
@@ -238,6 +244,16 @@ const actions = {
   settings: () => navigate('settings'),
   move: id => move(DIRECTIONS[Number(id)]),
   resume: () => { dialog = null; render(); },
+  runDebug: () => {
+    if (dialog?.type !== 'pause') return;
+    dialog = { type: 'runDebug', skill: Object.keys(UPGRADES)[0] };
+    render();
+  },
+  closeRunDebug: () => { dialog = { type: 'pause' }; render(false, '[data-action="runDebug"]'); },
+  debugUpgrade: () => {
+    if (dialog?.type !== 'runDebug' || !debugEnabled() || !run.debugUpgrade(dialog.skill)) return;
+    render(false, '[data-action="debugUpgrade"]:enabled, [data-action="closeRunDebug"]');
+  },
   abandon: () => { dialog = { type: 'abandon' }; render(); },
   end: () => {
     if (run.end()) {
@@ -251,7 +267,7 @@ const actions = {
   closeHelp: () => { dialog = dialog.previous; render(); },
   close: () => { dialog = null; render(); },
   buyTalent: id => transact(() => store.buyTalent(id)),
-  setting: id => transact(() => store.toggleSetting(id)),
+  setting: id => transact(() => store.toggleSetting(id, id === 'debug' && debugFromUrl)),
   claim: async () => { if (await claimRun(false)) audio.play('claim'); },
   claimDouble: () => showAd('double', 'Double the gold earned on this run.', () => claimRun(true)),
   revive: () => showAd('revive', 'Return to the dungeon with half your maximum health.', () => {
@@ -324,15 +340,20 @@ overlay.addEventListener('cancel', event => {
   if (busy) return;
   if (dialog?.type === 'ad' && ads.active?.placementId !== 'interstitial') actions.cancelAd();
   else if (dialog?.type === 'pause' || dialog?.type === 'abandon') actions.resume();
+  else if (dialog?.type === 'runDebug') actions.closeRunDebug();
   else if (dialog?.type === 'help') actions.closeHelp();
   else if (dialog?.type === 'product') actions.cancelPurchase();
   else if (dialog?.type === 'exchange') actions.close();
 });
 
 document.addEventListener('change', event => {
-  if (!developer) return;
-  if (event.target.id === 'test-ad') developer.ad = event.target.value;
-  if (event.target.id === 'test-purchase') developer.purchase = event.target.value;
+  if (!debugEnabled()) return;
+  if (event.target.id === 'debug-skill' && dialog?.type === 'runDebug' && Object.hasOwn(UPGRADES, event.target.value)) {
+    dialog.skill = event.target.value;
+    render(false, '#debug-skill');
+  }
+  if (event.target.id === 'test-ad') simulation.ad = event.target.value;
+  if (event.target.id === 'test-purchase') simulation.purchase = event.target.value;
 });
 
 window.addEventListener('storage', event => {

@@ -1,17 +1,22 @@
 import {
   BONUS_CHOICES, CHAPTER, COMBOS, DIRECTIONS, EXCHANGES, FIRST_CLEAR_GEMS, GEM_REROLL_COST,
-  LAST_ROOM, ROOMS, TALENTS, UPGRADES, xpRequired,
+  LAST_ROOM, ROOMS, SIZE, TALENTS, UPGRADES, xpRequired,
 } from './config.js';
 import { at, same } from './grid.js';
-import { talentCost } from './save.js';
+import { talentCost } from './save.js?v=2';
 
-const icons = {
-  coin: '●', gem: '◆', heart: '♥', swords: '⚔', shield: '⬟', crown: '♛', chest: '▣',
-  skull: '☠', potion: '✚', flame: '♨', bolt: 'ϟ', burst: '✹', push: '»', moon: '☾',
-  book: '▤', pause: 'Ⅱ', gear: '⚙', play: '▶', back: '‹', shop: '▥', star: '✦', ad: '▸',
+// Cell order in the six-column, five-row UI icon sheet.
+const icons = [
+  'coin', 'gem', 'heart', 'swords', 'shield', 'crown', 'chest', 'skull', 'potion', 'flame', 'bolt', 'burst',
+  'push', 'moon', 'book', 'pause', 'gear', 'play', 'back', 'shop', 'star', 'ad', 'right', 'up',
+  'down', 'left', 'close', 'check',
+];
+
+const icon = name => {
+  const index = icons.indexOf(name);
+  if (index < 0) return '';
+  return `<i class="icon icon-${name}" aria-hidden="true" style="--ix:${index % 6 * 20}%;--iy:${Math.floor(index / 6) * 25}%"></i>`;
 };
-
-const icon = name => `<i class="icon icon-${name}" aria-hidden="true">${icons[name] ?? ''}</i>`;
 const amount = value => new Intl.NumberFormat('en-US').format(value);
 const disabled = value => value ? ' disabled' : '';
 const button = (label, action, { id, style = '', off = false, aria = '' } = {}) =>
@@ -29,34 +34,33 @@ const bar = (type, value, max, label) =>
 
 export function renderMenu(profile) {
   return `<section class="menu-screen" aria-labelledby="wordmark">
-    <div class="menu-frame">
-      <div class="cover-art" role="img" aria-label="A knight with a violet sword stands in a ruined dungeon among green slimes"></div>
-      <header class="menu-header">
-        ${wallet(profile)}
-        ${button(icon('gear'), 'settings', { style: 'square glass', aria: 'Settings' })}
-      </header>
-      <div class="title-lockup">
-        <div class="logo-mark" aria-hidden="true"><span></span>${icon('swords')}<span></span></div>
-        <h1 id="wordmark">DEADSTEP</h1>
-      </div>
-      <div class="menu-actions">
-        <div class="chapter-label"><span></span> Chapter I <span></span></div>
-        <h2>${CHAPTER}</h2>
-        ${button(`${icon('play')} Play`, 'play', { style: 'primary play-button' })}
-        <div class="menu-secondary">
-          ${button(`${icon('shield')} Talents`, 'talents', { style: 'secondary' })}
-          ${button(`${icon('shop')} Shop`, 'shop', { style: 'secondary' })}
-        </div>
-      </div>
+    <div class="cover-art" role="img" aria-label="A silver knight and a green slime stand beneath a torchlit stone arch"></div>
+    <header class="menu-header">
+      ${wallet(profile)}
+      ${button(icon('gear'), 'settings', { style: 'square secondary', aria: 'Settings' })}
+    </header>
+    <div class="title-lockup">
+      <h1 id="wordmark">Deadstep</h1>
     </div>
-    <footer class="menu-footer">${icon('crown')} <span>Best room</span> <strong>${profile.bestRoom || '—'} / ${LAST_ROOM}</strong></footer>
+    <div class="menu-actions">
+      <div class="chapter-card parchment">
+        <div class="chapter-crest">${icon('swords')}</div>
+        <div class="chapter-name"><p>Chapter I</p><h2>${CHAPTER}</h2></div>
+        <div class="chapter-record"><span>Best room</span><strong>${profile.bestRoom || '—'} / ${LAST_ROOM}</strong></div>
+      </div>
+      ${button(`Enter Dungeon ${icon('right')}`, 'play', { style: 'primary play-button' })}
+      <nav class="menu-secondary" aria-label="Main menu">
+        ${button(`${icon('shield')} Talents`, 'talents', { style: 'secondary' })}
+        ${button(`${icon('shop')} Shop`, 'shop', { style: 'secondary' })}
+      </nav>
+    </div>
   </section>`;
 }
 
 function subpage(title, profile, content) {
   return `<section class="subpage" aria-labelledby="screen-title">
     <header class="sub-header">${back()}<h1 id="screen-title">${title}</h1>${wallet(profile)}</header>
-    <div class="sub-body">${content}</div>
+    <div class="sub-body parchment">${content}</div>
   </section>`;
 }
 
@@ -123,26 +127,39 @@ export function renderShop(store, iap, busy) {
   `);
 }
 
-export function renderSettings(profile, developer, busy) {
-  const settings = [['music', 'Music'], ['sound', 'Sound Effects'], ['shake', 'Screen Shake']];
-  const rows = settings.map(([id, label]) => `<div class="setting-row">
-    <span>${label}</span>
-    <button type="button" class="switch" data-action="setting" data-id="${id}" role="switch" aria-label="${label}" aria-checked="${profile.settings[id]}"${disabled(busy)}><span></span></button>
-  </div>`).join('');
-  const options = (items, value) => items.map(([id, label]) =>
-    `<option value="${id}"${value === id ? ' selected' : ''}>${label}</option>`).join('');
+function settingRow(id, label, checked, busy, description = '') {
+  return `<div class="setting-row">
+    <div>${label}${description ? `<p id="${id}-description" class="setting-description">${description}</p>` : ''}</div>
+    <button type="button" class="switch" data-action="setting" data-id="${id}" role="switch" aria-label="${label}" aria-checked="${checked}"${description ? ` aria-describedby="${id}-description"` : ''}${disabled(busy)}><span></span></button>
+  </div>`;
+}
+
+function simulationControls(simulation, busy) {
+  const select = (id, label, choices, value) => `<label>${label} <select id="${id}"${disabled(busy)}>${choices.map(([key, name]) =>
+    `<option value="${key}"${value === key ? ' selected' : ''}>${name}</option>`).join('')}</select></label>`;
+  return `<div class="dev-panel">
+    ${select('test-ad', 'Ad outcome', [['completed', 'Completed'], ['failed', 'Failed'], ['unavailable', 'Unavailable']], simulation.ad)}
+    ${select('test-purchase', 'Purchase outcome', [['success', 'Successful'], ['canceled', 'Canceled'], ['failed', 'Failed'], ['owned', 'Already owned'], ['unavailable', 'Unavailable']], simulation.purchase)}
+  </div>`;
+}
+
+export function renderSettings(profile, simulation, busy) {
+  const settings = [
+    ['music', 'Music', profile.settings.music],
+    ['sound', 'Sound Effects', profile.settings.sound],
+    ['shake', 'Screen Shake', profile.settings.shake],
+    ['debug', 'Debug Mode', Boolean(simulation), 'Test simulated ads, purchases, and run skills.'],
+  ];
+  const rows = settings.map(([id, label, checked, description]) => settingRow(id, label, checked, busy, description)).join('');
   return subpage('Settings', profile, `${rows}
+    ${simulation ? `<section><h2 class="section-title">Simulation Test Controls</h2>${simulationControls(simulation, busy)}</section>` : ''}
     ${button('How to Play', 'help', { style: 'secondary wide restore' })}
-    ${developer ? `<section class="dev-panel"><h2 class="section-title">Simulation Test Controls</h2>
-      <label>Ad outcome <select id="test-ad">${options([['completed', 'Completed'], ['failed', 'Failed'], ['unavailable', 'Unavailable']], developer.ad)}</select></label>
-      <label>Purchase outcome <select id="test-purchase">${options([['success', 'Successful'], ['canceled', 'Canceled'], ['failed', 'Failed'], ['owned', 'Already owned'], ['unavailable', 'Unavailable']], developer.purchase)}</select></label>
-    </section>` : ''}
   `);
 }
 
 const coordinates = point => `--x:${point.x};--y:${point.y}`;
 
-function renderTile(tile, run, warning) {
+function renderTile(tile, run, warning, torch) {
   const fire = run.room.fire.some(point => same(point, tile));
   const enemy = run.enemyAt(tile);
   const hero = same(run.player, tile);
@@ -151,11 +168,12 @@ function renderTile(tile, run, warning) {
     wall: 'Wall', entrance: 'Inactive entrance', floor: 'Floor', trap: 'Spikes', gold: 'Gold', potion: 'Potion',
   }[tile.kind];
   const content = {
-    door: room ? `<span class="portal">${icon(tile.locked ? 'shield' : room.icon)}</span>` : '',
+    door: room ? `<span class="portal"><span class="door-sigil">${icon(tile.locked ? 'shield' : room.icon)}</span></span>` : '',
     trap: '<span class="spikes" aria-hidden="true"></span>',
-    gold: icon('coin'),
-    potion: icon('potion'),
+    gold: '<span class="loot loot-gold" aria-hidden="true"></span>',
+    potion: '<span class="loot loot-potion" aria-hidden="true"></span>',
     entrance: '<span class="entrance-mark" aria-hidden="true"></span>',
+    wall: torch ? '<span class="wall-torch" aria-hidden="true"></span>' : '',
   }[tile.kind] ?? '';
   return `<div role="gridcell" class="tile tile-${tile.kind} ${room ? `door-${tile.destination === 'victory' ? 'boss' : tile.destination}` : ''}${tile.locked ? ' locked' : ''}${warning ? ` warning warning-${warning}` : ''}${fire ? ' burning' : ''}" aria-label="${[label, hero ? 'Knight' : enemy?.name, warning ? 'Attack incoming' : '', fire ? 'Fire' : ''].filter(Boolean).join(', ')}" title="${label}">${content}</div>`;
 }
@@ -195,16 +213,20 @@ function effects(events) {
   return result.join('');
 }
 
-function renderBoard(run, animate, shake) {
-  const warnings = run.telegraphs();
+function renderBoard(run, animate, shake, warnings) {
   const events = animate ? run.events : [];
   const combo = events.find(event => event.type === 'combo');
   const cleared = events.some(event => event.type === 'clear');
   const shaking = shake && events.some(event => ['blast', 'slam', 'charge'].includes(event.type) || event.target === 'player');
   const entering = events.some(event => event.type === 'room');
   return `<div class="board-shell${shaking ? ' shake' : ''}${entering ? ' entering' : ''}" id="swipe-board">
-    <div class="board" role="grid" aria-label="Dungeon board" aria-rowcount="7" aria-colcount="7">
-      ${Array.from({ length: 7 }, (_, row) => `<div class="board-row" role="row">${run.room.tiles.slice(row * 7, row * 7 + 7).map(tile => renderTile(tile, run, warnings.get(at(tile)))).join('')}</div>`).join('')}
+    <div class="board" role="grid" aria-label="Dungeon board" aria-rowcount="${SIZE}" aria-colcount="${SIZE}">
+      ${Array.from({ length: SIZE }, (_, row) => `<div class="board-row" role="row">${run.room.tiles.slice(row * SIZE, (row + 1) * SIZE).map(tile => {
+        const index = at(tile);
+        const below = run.room.tiles[index + SIZE];
+        const torch = tile.kind === 'wall' && below && below.kind !== 'wall';
+        return renderTile(tile, run, warnings.get(index), torch);
+      }).join('')}</div>`).join('')}
     </div>
     <div class="entity-layer" aria-hidden="true">
       ${[...run.room.enemies, run.player].map(actor => entitySprite(actor, events, animate)).join('')}
@@ -214,10 +236,10 @@ function renderBoard(run, animate, shake) {
   </div>`;
 }
 
-function roomHint(run) {
-  if (run.telegraphs().size) return 'Marked tiles will be hit next turn.';
+function roomHint(run, warnings) {
+  if (warnings.size) return 'Marked tiles will be hit next turn.';
   if (run.room.number === 1) {
-    if (run.turn === 0) return 'Swipe or use WASD / arrow keys to move.';
+    if (run.turn === 0) return 'Swipe the board or tap an arrow to move.';
     if (!run.room.cleared) return 'Step toward a slime to attack it.';
     return 'Step onto a door to enter the next room.';
   }
@@ -231,36 +253,43 @@ export function renderGame(run, profile, { animate = false, locked = false } = {
   const boss = run.room.enemies.find(enemy => enemy.type === 'king');
   const doors = [...run.room.doors].sort((first, second) => first.edge - second.edge);
   const upgrades = Object.entries(run.upgrades);
+  const warnings = run.telegraphs();
   return `<section class="game-screen" aria-label="Forgotten Ruins dungeon">
-    <header class="game-header">
-      <div><p class="eyebrow">Chapter I</p><h1>${CHAPTER}</h1></div>
-      <div class="game-header-right"><span class="room-count">Room <strong>${run.room.number}<span> / ${LAST_ROOM}</span></strong></span>
-        ${button(icon('pause'), 'pause', { style: 'square secondary', aria: 'Pause', off: locked })}</div>
-    </header>
-    <div class="run-hud">
-      <div class="hud-health"><span>${icon('heart')} <strong>${run.player.hp}<span>/${run.player.maxHp}</span></strong></span>
-        ${bar('hp', run.player.hp, run.player.maxHp, `Health ${run.player.hp} of ${run.player.maxHp}`)}</div>
-      <div class="hud-xp"><span>Level <strong>${run.level}</strong></span>${bar('xp', run.xp, xpRequired(run.level), 'Experience')}</div>
-      <div class="run-wallet">${icon('coin')} <strong>${amount(run.gold)}</strong><small>Run Gold</small></div>
-    </div>
-    ${boss ? `<div class="boss-banner">${icon('crown')} <strong>Slime King</strong> ${bar('boss', boss.hp, boss.maxHp, 'Slime King health')} <span>${boss.hp}/${boss.maxHp}</span></div>` : ''}
-    ${renderBoard(run, animate, profile.settings.shake)}
-    <div class="room-meta">
-      <p class="room-hint">${roomHint(run)}</p>
-      <div class="door-legend" aria-label="Doors">${doors.map(door => {
-        const key = door.destination === 'victory' ? 'boss' : door.destination;
-        const room = ROOMS[key];
-        return `<span class="door-tag door-${key}" title="${room.description}">${icon(door.locked ? 'shield' : room.icon)} ${DIRECTIONS[door.edge].name} <b>${door.locked ? 'Locked' : room.name}</b></span>`;
-      }).join('')}</div>
-    </div>
-    <div class="game-bottom">
-      <div class="upgrade-strip"><span class="eyebrow">Active Upgrades</span>
-        ${upgrades.length ? `<div class="upgrade-chips">${upgrades.map(([id, level]) => `<span title="${UPGRADES[id].text}">${icon(UPGRADES[id].icon)} ${UPGRADES[id].name} <b>${level}</b></span>`).join('')}</div>` : '<span class="muted">None yet</span>'}
+    <div class="game-top">
+      <header class="game-header">
+        <div class="hero-portrait" aria-hidden="true"><img src="./assets/knight.png" alt="" draggable="false"></div>
+        <div class="game-location"><h1>${CHAPTER}</h1><p class="room-count">Room <strong>${run.room.number} <span>/ ${LAST_ROOM}</span></strong></p></div>
+        ${button(icon('pause'), 'pause', { style: 'square secondary', aria: 'Pause', off: locked })}
+      </header>
+      <div class="run-hud">
+        <div class="hud-health"><span>${icon('heart')} <strong>${run.player.hp}<span>/${run.player.maxHp}</span></strong></span>
+          ${bar('hp', run.player.hp, run.player.maxHp, `Health ${run.player.hp} of ${run.player.maxHp}`)}</div>
+        <div class="hud-xp"><span>Level <strong>${run.level}</strong></span>${bar('xp', run.xp, xpRequired(run.level), 'Experience')}</div>
+        <div class="run-wallet" aria-label="${amount(run.gold)} run gold">${icon('coin')} <strong>${amount(run.gold)}</strong></div>
       </div>
-      <div class="turn-stat"><span class="eyebrow">Turn</span><strong>${run.turn}</strong></div>
     </div>
-    <nav class="move-controls" aria-label="Movement">${[['←', 3], ['↑', 0], ['↓', 2], ['→', 1]].map(([label, id]) =>
-      button(label, 'move', { id, style: 'secondary move-key', aria: `Move ${DIRECTIONS[id].name.toLowerCase()}` })).join('')}</nav>
+    <div class="game-stage">
+      ${boss ? `<div class="boss-banner">${icon('crown')} <strong>Slime King</strong> ${bar('boss', boss.hp, boss.maxHp, 'Slime King health')} <span>${boss.hp}/${boss.maxHp}</span></div>` : ''}
+      ${renderBoard(run, animate, profile.settings.shake, warnings)}
+      <div class="room-meta${warnings.size ? ' room-danger' : ''}">
+        <p class="room-hint">${roomHint(run, warnings)}</p>
+        <div class="door-legend" aria-label="Doors">${doors.map(door => {
+          const key = door.destination === 'victory' ? 'boss' : door.destination;
+          const room = ROOMS[key];
+          return `<span class="door-tag door-${key}" title="${room.description}">${icon(door.locked ? 'shield' : room.icon)} ${DIRECTIONS[door.edge].name} <b>${door.locked ? 'Locked' : room.name}</b></span>`;
+        }).join('')}</div>
+      </div>
+    </div>
+    <div class="control-dock">
+      <nav class="move-controls" aria-label="Movement">${['up', 'right', 'down', 'left'].map((symbol, id) =>
+        button(icon(symbol), 'move', { id, style: 'secondary move-key', aria: `Move ${DIRECTIONS[id].name.toLowerCase()}` })).join('')}</nav>
+      <div class="run-details">
+        <div class="turn-stat"><span class="eyebrow">Turn</span><strong>${run.turn}</strong></div>
+        ${upgrades.length ? `<div class="upgrade-strip"><span class="eyebrow">Active upgrades</span>
+          <div class="upgrade-chips">${upgrades.map(([id, level]) => `<span title="${UPGRADES[id].text}">${icon(UPGRADES[id].icon)} ${UPGRADES[id].name} <b>${level}</b></span>`).join('')}</div>
+        </div>` : ''}
+      </div>
+    </div>
   </section>`;
 }
 
@@ -275,15 +304,17 @@ export function renderResults(run, profile, claim, busy) {
   return `<section class="results-screen panel" aria-labelledby="result-title">
     <div class="result-emblem ${won ? 'won' : ''}">${icon(won ? 'crown' : 'skull')}</div>
     <p class="eyebrow">${CHAPTER}</p><h1 id="result-title">${won ? 'Victory!' : 'Defeat'}</h1>
-    <dl class="result-stats">${stats.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    <div class="reward-summary">
-      <div><span>Gold Earned</span><strong>${icon('coin')} ${amount(run.gold)}</strong></div>
-      ${claim && claim.gold > run.gold ? `<div><span>Advertisement Bonus</span><strong>${icon('coin')} ${amount(claim.gold - run.gold)}</strong></div>` : ''}
-      ${claim && claim.gold > run.gold ? `<div><span>Total Gold</span><strong>${icon('coin')} ${amount(claim.gold)}</strong></div>` : ''}
-      ${first ? `<div><span>First Chapter Clear</span><strong>${icon('gem')} ${FIRST_CLEAR_GEMS}</strong></div>` : ''}
+    <div class="results-ledger parchment">
+      <dl class="result-stats">${stats.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
+      <div class="reward-summary">
+        <div><span>Gold Earned</span><strong>${icon('coin')} ${amount(run.gold)}</strong></div>
+        ${claim && claim.gold > run.gold ? `<div><span>Advertisement Bonus</span><strong>${icon('coin')} ${amount(claim.gold - run.gold)}</strong></div>` : ''}
+        ${claim && claim.gold > run.gold ? `<div><span>Total Gold</span><strong>${icon('coin')} ${amount(claim.gold)}</strong></div>` : ''}
+        ${first ? `<div><span>First Chapter Clear</span><strong>${icon('gem')} ${FIRST_CLEAR_GEMS}</strong></div>` : ''}
+      </div>
     </div>
     <div class="stack-actions">
-      ${claim ? `<p class="claimed-label">Rewards claimed</p>
+      ${claim ? `<p class="claimed-label">${icon('check')} Rewards claimed</p>
         ${button('Play Again', 'play', { style: 'primary wide', off: busy })}
         ${button('Return to Main Menu', 'menu', { style: 'secondary wide', off: busy })}` :
     `${button('Claim Rewards', 'claim', { style: 'primary wide', off: busy })}
@@ -292,26 +323,28 @@ export function renderResults(run, profile, claim, busy) {
   </section>`;
 }
 
-const modal = (title, content, symbol = '') => `<div class="dialog-body">
-  ${symbol ? `<div class="dialog-emblem">${icon(symbol)}</div>` : ''}
-  <h2 id="dialog-title">${title}</h2>${content}</div>`;
+const modal = (title, content, symbol) => `<div class="dialog-body">
+  <header class="dialog-heading">
+    <div class="dialog-emblem">${icon(symbol)}</div>
+    <h2 id="dialog-title">${title}</h2>
+  </header>
+  ${content}</div>`;
 
-export function renderDialog(state, store, run, ad, busy) {
+export function renderDialog(state, store, run, ad, busy, simulation) {
   switch (state.type) {
     case 'levelUp': {
       const cards = run.levelUp.choices.map(id => {
         const upgrade = UPGRADES[id] ?? BONUS_CHOICES[id];
         const level = run.upgrades[id] ?? 0;
-        return `<article class="upgrade-card">
-          <div class="card-icon">${icon(upgrade.icon)}</div>
-          <div class="card-copy"><h3>${upgrade.name}</h3><p>${upgrade.text}</p>${UPGRADES[id] ? `<span class="upgrade-level">Lv. ${level} → ${level + 1}</span>` : ''}</div>
-          ${button('Select', 'upgrade', { id, style: 'secondary', off: busy, aria: `Select ${upgrade.name}` })}
-        </article>`;
+        return button(`<span class="card-icon">${icon(upgrade.icon)}</span>
+          <span class="card-copy"><strong>${upgrade.name}</strong><span class="upgrade-description">${upgrade.text}</span>
+            ${UPGRADES[id] ? `<span class="upgrade-level">Lv. ${level} → ${level + 1}</span>` : ''}
+          </span><span class="upgrade-arrow">${icon('right')}</span>`, 'upgrade', { id, style: 'upgrade-card', off: busy });
       }).join('');
-      return modal('Level Up!', `<p>Choose an upgrade for this run.</p><div class="upgrade-options">${cards}</div>
+      return modal('Choose an Upgrade', `<div class="upgrade-options parchment">${cards}</div>
         <div class="reroll-actions">
-          ${button(`${icon('ad')} Watch Ad to Reroll`, 'adReroll', { style: 'secondary', off: busy || run.levelUp.rerolled })}
-          ${button(`${icon('gem')} Reroll for ${GEM_REROLL_COST} Gems`, 'gemReroll', { style: 'secondary', off: busy || run.levelUp.rerolled || store.profile.gems < GEM_REROLL_COST })}
+          ${button(`${icon('ad')} Reroll with Ad`, 'adReroll', { style: 'secondary', off: busy || run.levelUp.rerolled })}
+          ${button(`${icon('gem')} Reroll · ${GEM_REROLL_COST} Gems`, 'gemReroll', { style: 'secondary', off: busy || run.levelUp.rerolled || store.profile.gems < GEM_REROLL_COST })}
         </div>
         ${run.levelUp.rerolled ? '<p class="modal-note">Reroll used for this level.</p>' : ''}`, 'bolt');
     }
@@ -321,10 +354,30 @@ export function renderDialog(state, store, run, ad, busy) {
         ${button('End Run', 'end', { style: 'secondary wide', off: busy })}</div>`, 'skull');
     case 'pause':
       return modal('Paused', `<div class="stack-actions">
-        ${button('Resume', 'resume', { style: 'primary wide' })}
-        ${button('How to Play', 'help', { style: 'secondary wide' })}
-        ${button('End Run', 'abandon', { style: 'secondary wide' })}
+        ${button(`${icon('play')} Resume`, 'resume', { style: 'primary wide' })}
+        ${button(`${icon('book')} How to Play`, 'help', { style: 'secondary wide' })}
+        ${button(`${icon('gear')} Debug`, 'runDebug', { style: 'secondary wide' })}
+        ${button(`${icon('close')} End Run`, 'abandon', { style: 'secondary wide' })}
       </div>`, 'pause');
+    case 'runDebug': {
+      const skill = UPGRADES[state.skill];
+      const rank = run.upgrades[state.skill] ?? 0;
+      const maxed = rank >= skill.max;
+      const choices = Object.entries(UPGRADES).map(([id, upgrade]) =>
+        `<option value="${id}"${id === state.skill ? ' selected' : ''}>${upgrade.name} · ${run.upgrades[id] ?? 0}/${upgrade.max}</option>`).join('');
+      return modal('Run Debug', `<div class="debug-skills parchment">
+        ${settingRow('debug', 'Debug Mode', Boolean(simulation), busy, 'Enable skill and simulation controls.')}
+        ${simulation ? `<div class="debug-skill-picker">
+          <label for="debug-skill">Skill</label>
+          <select id="debug-skill"${disabled(busy)}>${choices}</select>
+          <p class="debug-rank" role="status">Rank ${rank} of ${skill.max}</p>
+          <p class="debug-skill-description">${skill.text}</p>
+          ${button(maxed ? 'Max Rank' : rank ? 'Level Up Skill' : 'Add Skill', 'debugUpgrade', { style: 'primary wide', off: busy || maxed })}
+        </div>
+        <details class="debug-simulation"><summary>Ad and purchase tests</summary>${simulationControls(simulation, busy)}</details>` : ''}
+      </div>
+      <div class="stack-actions">${button(`${icon('back')} Back to Pause`, 'closeRunDebug', { style: 'secondary wide' })}</div>`, 'gear');
+    }
     case 'abandon':
       return modal('End this run?', `<p>You can still claim the gold you’ve earned.</p><div class="stack-actions">
         ${button('Keep Playing', 'resume', { style: 'primary wide' })}

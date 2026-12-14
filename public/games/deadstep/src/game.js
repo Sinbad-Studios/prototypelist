@@ -373,18 +373,35 @@ export class DungeonRun {
 
   selectUpgrade(id) {
     if (this.status !== 'levelUp' || !this.levelUp.choices.includes(id)) return false;
+    if (Object.hasOwn(UPGRADES, id)) {
+      if (!this.#increaseSkillRank(id)) return false;
+    } else if (Object.hasOwn(BONUS_CHOICES, id)) {
+      this.events = [];
+      if (id === 'bonusHeal') this.heal(5);
+      else this.gainGold(id === 'bonusGold' ? 25 : 35, this.player);
+    } else {
+      return false;
+    }
+    this.levelUp = null;
+    this.finishTurn();
+    return true;
+  }
+
+  debugUpgrade(id) {
+    return this.status === 'playing' && Object.hasOwn(UPGRADES, id) && this.#increaseSkillRank(id);
+  }
+
+  #increaseSkillRank(id) {
+    const rank = this.upgrades[id] ?? 0;
+    if (rank >= UPGRADES[id].max) return false;
     this.events = [];
-    if (UPGRADES[id]) this.upgrades[id] = (this.upgrades[id] ?? 0) + 1;
+    this.upgrades[id] = rank + 1;
     if (id === 'power') this.player.attack++;
     if (id === 'vitality') {
       this.player.maxHp += 2;
       this.heal(2);
     }
     if (id === 'iron') this.player.defense++;
-    if (id === 'bonusHeal') this.heal(5);
-    if (id === 'bonusGold' || id === 'bonusMoreGold') this.gainGold(id === 'bonusGold' ? 25 : 35, this.player);
-    this.levelUp = null;
-    this.finishTurn();
     return true;
   }
 

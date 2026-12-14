@@ -11,7 +11,7 @@ export function defaultProfile() {
     completedChapters: [], bestRoom: 0, completedRuns: 0, claimedRunIds: [], pendingRuns: [],
     ads: { goldDate: '', gemsDate: '', interstitialCounter: 0 },
     purchases: { removeAds: false, starterPack: false, processedIds: [], history: [] },
-    settings: { music: true, sound: true, shake: true },
+    settings: { music: true, sound: true, shake: true, debug: null },
   };
 }
 
@@ -179,10 +179,10 @@ export class ProfileStore {
     });
   }
 
-  toggleSetting(id) {
+  toggleSetting(id, fallback = false) {
     return this.update(profile => {
       if (!Object.hasOwn(profile.settings, id)) return false;
-      profile.settings[id] = !profile.settings[id];
+      profile.settings[id] = !(profile.settings[id] ?? fallback);
       return true;
     });
   }
