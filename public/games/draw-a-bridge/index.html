@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- playtest tracking: no-op unless served by the prototype-list site -->
+<script src="/playtest/shim.js" data-game="draw-a-bridge"></script>
+<script src="/brand/splash.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Draw-a-Bridge</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#2F5BEA;--ink:#1E2235;--muted:#4A4F66;--paper:#FBF8F1;--grid:#E8E2D3;--yellow:#FFC93C;--red:#E5484D;--green:#1F7A3A}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#2b2f45;font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
+  body{display:flex;justify-content:center;align-items:stretch;overscroll-behavior:none}
+  #app{position:relative;width:100%;max-width:430px;height:100%;max-height:932px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column}
+  .grid-bg{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+  h1,h2,.f{font-family:Fredoka,system-ui,sans-serif}
+  button,.btn{font:inherit;cursor:pointer;user-select:none}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:24px 20px;gap:14px;overflow-y:auto}
+  .screen.on{display:flex}
+  .icon-btn{width:44px;height:44px;border-radius:14px;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center}
+  .big{display:flex;align-items:center;justify-content:center;gap:8px;height:58px;border-radius:18px;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-family:Fredoka,sans-serif;font-weight:600;font-size:20px;color:#fff;background:var(--blue);width:100%}
+  .big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .card{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center}
+  .card b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;display:block;margin-bottom:3px}
+  .card span{font-size:13px;line-height:1.35;color:var(--muted)}
+  /* game */
+  #game{padding:0;gap:0}
+  .hud{padding:16px 16px 10px;display:flex;flex-direction:column;gap:10px}
+  .hud-top{display:flex;align-items:center;justify-content:space-between}
+  .stars{display:flex;gap:2px}
+  .inkbar{height:14px;border-radius:8px;border:2px solid var(--ink);background:#fff;overflow:hidden;position:relative}
+  .inkfill{height:100%;background:var(--blue);transition:width .1s}
+  .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+  #stage{flex:1;margin:0 12px;border-radius:22px;border:2px solid var(--ink);overflow:hidden;position:relative;background:#FFFDF7;touch-action:none}
+  #cv{position:absolute;left:0;top:0;touch-action:none}
+  .toast{position:absolute;left:12px;right:12px;top:12px;background:var(--ink);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;pointer-events:none;transition:opacity .3s}
+  .toolbar{padding:12px 16px 20px;display:flex;gap:10px;align-items:center}
+  .tool{width:52px;height:52px;border-radius:16px;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center}
+  .tool.sel{background:var(--blue)}
+  .tool.sel svg{stroke:#fff}
+  #playBtn{flex:1;height:56px;border-radius:18px;border:2px solid var(--ink);background:var(--green);color:#fff;font-family:Fredoka,sans-serif;font-weight:600;font-size:20px;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;gap:8px}
+  #playBtn.stop{background:var(--red)}
+  /* levels */
+  .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .lvl{aspect-ratio:1;border-radius:18px;border:2px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;position:relative}
+  .lvl i{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .lvl.locked i{display:none}
+  .tier{grid-column:1/-1;font-family:Fredoka,sans-serif;font-weight:600;font-size:14px;color:var(--muted);margin-top:6px}
+  .lvl.locked{background:#EEE9DD;color:#8a8ea3}
+  .lvl small{font-size:13px;font-weight:600;color:#B8860B;letter-spacing:1px}
+  /* win */
+  #win{background:var(--blue);align-items:center;color:#fff;justify-content:center}
+  .wincard{width:100%;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:8px}
+  .stats b{font-family:Fredoka,sans-serif;font-size:24px;display:block}
+  .stats span{font-size:12px;font-weight:800;color:var(--muted)}
+  .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+  .ghost{height:50px;border-radius:16px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOW TO PLAY -->
+  <section id="howto" class="screen grid-bg on">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <button class="icon-btn" aria-label="Level select" onclick="show('levels')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <span class="f" style="font-weight:600;font-size:15px;color:var(--muted)">How to Play</span>
+      <div style="width:44px"></div>
+    </div>
+    <div>
+      <h1 style="margin:0;font-weight:700;font-size:34px;line-height:1.05;color:var(--blue)">Draw-a-Bridge</h1>
+      <p style="margin:6px 0 0;font-size:15px;font-weight:700;color:var(--muted)">Draw it. Drop it. Watch it roll.</p>
+    </div>
+    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#EEF2FF"/><path d="M12 48 Q40 30 80 42" fill="none" stroke="#2F5BEA" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="42" r="7" fill="#FFC93C" stroke="#1E2235" stroke-width="2"/></svg><div><b>1 · Drag to draw</b><span>Trace a line with your finger. Each line becomes a solid ramp or bridge.</span></div></div>
+    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#FFF4D6"/><circle cx="46" cy="35" r="20" fill="#1F7A3A"/><path d="M40 25l14 10-14 10z" fill="#fff"/></svg><div><b>2 · Press Play</b><span>Gravity switches on and the toy car starts driving to the right.</span></div></div>
+    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#E9F7EE"/><path d="M30 58V16" stroke="#1E2235" stroke-width="3" stroke-linecap="round"/><path d="M30 16h26l-7 8 7 8H30z" fill="#E5484D"/></svg><div><b>3 · Reach the flag</b><span>Less ink = more stars. Missed? Press Stop, fix your drawing and try again.</span></div></div>
+    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#FDECEC"/><path d="M14 50 Q46 30 78 50" fill="none" stroke="#E5484D" stroke-width="2" stroke-dasharray="4 5"/><ellipse cx="46" cy="36" rx="11" ry="8" fill="#FFC93C" stroke="#1E2235" stroke-width="2"/><rect x="41" y="28" width="4" height="16" fill="#1E2235"/><rect x="48" y="28" width="4" height="16" fill="#1E2235"/></svg><div><b>4 · Dodge the bugs</b><span>From level 7: bees, spiders and ladybugs crash your car, termites chew your lines. Dashed lines show their routes.</span></div></div>
+    <div style="background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+      <span class="f" style="font-weight:600;font-size:16px">Controls</span>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;font-size:13px;font-weight:700">
+        <span>Drag — draw</span><span>Two-finger tap — undo</span><span>Eraser — tap a line</span><span>Ctrl+Z — undo (PC)</span><span>Space — play / stop</span><span>Dashed path — hazard route</span>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <button class="big" onclick="startLevel(progress.unlocked-1)">Let's Draw</button>
+  </section>
+
+  <!-- LEVEL SELECT -->
+  <section id="levels" class="screen grid-bg">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <button class="icon-btn" aria-label="How to play" onclick="show('howto')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2 style="margin:0;font-size:24px;color:var(--blue)">Levels</h2>
+      <div style="width:44px"></div>
+    </div>
+    <div class="levels" id="levelGrid"></div>
+    <p style="font-size:13px;font-weight:700;color:var(--muted);text-align:center">Beat a level to unlock the next one. Red dot = moving hazards.</p>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <div class="hud-top">
+        <button class="icon-btn" aria-label="Levels" onclick="stopSim();show('levels')"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1E2235"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <span class="f" id="lvlTitle" style="font-weight:700;font-size:22px">Level 1</span>
+          <span id="lvlName" style="font-size:12px;font-weight:700;color:var(--muted)">First Gap</span>
+        </div>
+        <div class="stars" id="starPreview"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800"><span>Ink left</span><span id="inkPct" style="color:var(--blue)">100%</span></div>
+      <div class="inkbar"><div class="inkfill" id="inkFill" style="width:100%"></div><div class="mark" id="m3"></div><div class="mark" id="m2"></div></div>
+      <span style="font-size:11px;font-weight:700;color:var(--muted)">Lines on the markers: ink left for 3★ and 2★</span>
+    </div>
+    <div id="stage" class="grid-bg"><canvas id="cv"></canvas><div class="toast" id="toast">Connect the cliffs, then press Play</div></div>
+    <div class="toolbar">
+      <button class="tool sel" id="tPen" aria-label="Pencil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button>
+      <button class="tool" id="tErase" aria-label="Eraser"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12M4 15l9-9 6 6-8 8H8z"/></svg></button>
+      <button class="tool" id="tUndo" aria-label="Undo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+      <button id="playBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg><span>Play</span></button>
+    </div>
+  </section>
+
+  <!-- WIN -->
+  <section id="win" class="screen">
+    <span class="f" id="winLvl" style="font-weight:600;font-size:16px;color:#DCE5FF">Level 1</span>
+    <h1 style="margin:0;font-size:40px;text-align:center">Bridge Built!</h1>
+    <div id="winStars" style="display:flex;align-items:flex-end;gap:6px"></div>
+    <div class="wincard">
+      <div class="stats">
+        <div><b id="sInk" style="color:var(--blue)">0%</b><span>Ink used</span></div>
+        <div><b id="sLines">0</b><span>Lines drawn</span></div>
+        <div><b id="sCoin">0</b><span>Bonus coin</span></div>
+      </div>
+      <div id="sBest" style="background:#FFF4D6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4"></div>
+    </div>
+    <div style="flex:1"></div>
+    <button class="big" id="nextBtn" style="background:var(--yellow);color:var(--ink)">Next Level</button>
+    <div class="row2">
+      <button class="ghost" onclick="startLevel(cur, true)">Redraw</button>
+      <button class="ghost" onclick="show('levels')">Levels</button>
+    </div>
+  </section>
+</div>
+
+<script>
+// ---------- data ----------
+const W = 360, H = 560;
+const rect = (x0,y0,x1,y1=560)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+const pp  = (a,b,T,ph=0)=>({t:'pp', a, b, T, ph});
+const orb = (c,rx,ry,T,ph=0)=>({t:'orb', c, rx, ry, T, ph});
+const f8  = (c,rx,ry,T,ph=0)=>({t:'f8', c, rx, ry, T, ph});
+
+// Hazard kinds: bee, spider, beetle, saw (hurt the car) · termite (eats your lines)
+// plats: moving platforms · wind: push zones · nodraw: zones you can't draw in
+const LEVELS = [
+  { name:'First Gap', ink:260, s3:0.45, s2:0.22, car:[40,286], flag:[320,300], coin:[180,250],
+    polys:[rect(0,300,120), rect(240,300,360)], pits:[[120,240]] },
+  { name:'Step Down', ink:300, s3:0.34, s2:0.16, car:[34,226], flag:[322,340], coin:[190,250],
+    polys:[rect(0,240,110), rect(250,340,360)], pits:[[110,250]] },
+  { name:'Long Jump', ink:330, s3:0.33, s2:0.15, car:[30,246], flag:[326,260], coin:[185,215],
+    polys:[rect(0,260,90), rect(280,260,360)], pits:[[90,280]] },
+  { name:'Up Hill', ink:380, s3:0.40, s2:0.18, car:[34,306], flag:[326,230], coin:[200,250],
+    polys:[rect(0,320,120), rect(230,230,360)], pits:[[120,230]] },
+  { name:'Floating Island', ink:440, s3:0.30, s2:0.12, car:[30,186], flag:[328,260], coin:[185,300],
+    polys:[rect(0,200,90), rect(160,330,210,360), rect(290,260,360)], pits:[[90,290]] },
+  { name:'Canyon Crossing', ink:480, s3:0.24, s2:0.10, car:[30,276], flag:[332,330], coin:[175,200],
+    polys:[rect(0,290,70), rect(150,420,200), rect(300,330,360)], pits:[[70,150],[200,300]] },
+
+  // ---- Bugs & gadgets ----
+  { name:'Buzz Off', ink:420, s3:0.53, s2:0.28, car:[36,286], flag:[322,300], coin:[180,390],
+    tip:'Bees sting! Watch the dashed route and steer your bridge around it.',
+    polys:[rect(0,300,110), rect(250,300,360)], pits:[[110,250]],
+    hz:[{k:'bee', m:pp([150,282],[210,282],2)}] },
+  { name:'Ladybug Patrol', ink:420, s3:0.50, s2:0.25, car:[36,266], flag:[335,330], coin:[200,215],
+    tip:'A ladybug guards the landing. Launch the car over it!',
+    polys:[rect(0,280,120), rect(240,330,360)], pits:[[120,240]],
+    hz:[{k:'beetle', m:pp([256,319],[304,319],2.6)}] },
+  { name:'Going Up', ink:160, s3:0.55, s2:0.25, car:[34,366], flag:[330,240], coin:[160,300],
+    tip:'Moving platforms carry your car. Ride the lift to the top!',
+    polys:[rect(0,380,80), rect(200,240,360)], pits:[[80,200]],
+    plats:[{w:80, h:16, m:pp([160,380],[160,240],4,-0.15)}] },
+  { name:'Bee Line', ink:440, s3:0.53, s2:0.28, car:[34,246], flag:[326,320], coin:[180,420],
+    polys:[rect(0,260,100), rect(260,320,360)], pits:[[100,260]],
+    hz:[{k:'bee', m:pp([118,262],[242,262],2.4)}, {k:'bee', m:pp([242,312],[118,312],1.8)}] },
+  { name:'Itsy Bitsy', ink:440, s3:0.50, s2:0.25, car:[34,286], flag:[326,300], coin:[180,410],
+    tip:'Spiders drop down on silk. Slip past when they climb back up.',
+    polys:[rect(0,300,100), rect(260,300,360)], pits:[[100,260]],
+    hz:[{k:'spider', m:pp([180,70],[180,330],2.6)}] },
+  { name:'Keep Out', ink:420, s3:0.38, s2:0.15, car:[34,286], flag:[326,300], coin:[180,200],
+    tip:'You cannot draw inside the striped zone. Go over it!',
+    polys:[rect(0,300,90), rect(270,300,360)], pits:[[90,270]],
+    nodraw:[{x:140, y:235, w:80, h:325}] },
+  { name:'Headwind', ink:520, s3:0.36, s2:0.11, car:[30,186], flag:[330,300], coin:[180,330],
+    tip:'A gale blows up high! Keep the car low to get under the wind.',
+    polys:[rect(0,200,70), rect(290,300,360)], pits:[[70,290]],
+    wind:[{x:70, y:0, w:220, h:268, fx:-1600, fy:0}] },
+  { name:'Termite Trouble', ink:440, s3:0.55, s2:0.30, car:[36,286], flag:[322,300], coin:[180,385],
+    tip:'Termites are harmless to the car… but they chew through your bridge!',
+    polys:[rect(0,300,110), rect(250,300,360)], pits:[[110,250]],
+    hz:[{k:'termite', m:pp([145,300],[215,300],3)}] },
+  { name:'Ferry', ink:140, s3:0.50, s2:0.20, car:[30,286], flag:[326,300], coin:[180,280],
+    polys:[rect(0,300,80), rect(290,300,360)], pits:[[80,290]],
+    plats:[{w:120, h:14, m:pp([150,306],[225,306],2,-0.35)}] },
+  { name:'Saw Mill', ink:460, s3:0.49, s2:0.24, car:[34,286], flag:[326,300], coin:[180,300],
+    tip:'Spinning saws cut cars, not ink. Avoid the circle!',
+    polys:[rect(0,300,100), rect(260,300,360)], pits:[[100,260]],
+    hz:[{k:'saw', r:16, m:orb([180,300],60,60,2.5,0.3)}, {k:'saw', r:16, m:orb([180,300],60,60,2.5,0.8)}] },
+  { name:'Updraft', ink:520, s3:0.56, s2:0.31, car:[34,306], flag:[326,320], coin:[180,250],
+    tip:'The updraft lifts the car. Draw a roof to keep it down!',
+    polys:[rect(0,320,100), rect(260,320,360)], pits:[[100,260]],
+    wind:[{x:120, y:-600, w:120, h:1160, fx:0, fy:-2000}] },
+  { name:'The Hive', ink:480, s3:0.53, s2:0.28, car:[34,286], flag:[326,300], coin:[180,260],
+    polys:[rect(0,300,100), rect(260,300,360)], pits:[[100,260]],
+    hz:[0,1/3,2/3].map(ph=>({k:'bee', m:orb([180,255],70,40,3,ph)})) },
+  { name:'Web Walk', ink:460, s3:0.52, s2:0.27, car:[34,286], flag:[326,300], coin:[183,250],
+    polys:[rect(0,300,100), rect(260,300,360)], pits:[[100,260]],
+    nodraw:[{x:120, y:395, w:120, h:165}],
+    hz:[{k:'spider', m:pp([150,60],[150,350],2.2)}, {k:'spider', m:pp([215,60],[215,350],2.2,0.5)}] },
+  { name:'Termite Mound', ink:480, s3:0.53, s2:0.28, car:[34,286], flag:[326,300], coin:[180,200],
+    polys:[rect(0,300,100), rect(260,300,360)], pits:[[100,260]],
+    hz:[{k:'termite', m:pp([130,300],[230,300],2.5)}, {k:'termite', m:pp([180,250],[180,440],2)}] },
+  { name:'Busy Lift', ink:200, s3:0.40, s2:0.15, car:[34,366], flag:[330,240], coin:[160,300],
+    polys:[rect(0,380,80), rect(200,240,360)], pits:[[80,200]],
+    plats:[{w:80, h:16, m:pp([160,380],[160,240],3.4,-0.18)}],
+    hz:[{k:'bee', m:pp([230,170],[320,170],2.4)}, {k:'beetle', m:pp([280,229],[340,229],3.5,0.5)}] },
+  { name:'Gauntlet', ink:520, s3:0.37, s2:0.12, car:[30,206], flag:[330,320], coin:[180,300],
+    polys:[rect(0,220,80), rect(270,320,360)], pits:[[80,270]],
+    wind:[{x:80, y:0, w:190, h:560, fx:-500, fy:0}],
+    hz:[{k:'spider', m:pp([160,40],[160,300],2.4,0.28)}, {k:'beetle', m:pp([290,309],[345,309],2.8,0.4)}] },
+  { name:'Swarm', ink:520, s3:0.48, s2:0.23, car:[34,266], flag:[326,280], coin:[180,240],
+    polys:[rect(0,280,90), rect(270,280,360)], pits:[[90,270]],
+    hz:[{k:'bee', m:f8([180,260],70,45,3.2)}, {k:'bee', m:f8([180,260],70,45,3.2,0.5)},
+        {k:'bee', m:pp([110,268],[250,268],2.6,0.5)}, {k:'bee', m:orb([180,180],40,25,2,0.25)}] },
+  { name:'Grand Finale', ink:520, s3:0.40, s2:0.15, car:[30,246], flag:[330,300], coin:[180,240],
+    polys:[rect(0,260,70), rect(290,300,360)], pits:[[70,290]],
+    nodraw:[{x:150, y:340, w:60, h:220}],
+    plats:[{w:60, h:14, m:pp([130,330],[230,330],3)}],
+    hz:[{k:'termite', m:pp([110,240],[110,380],2.4)}, {k:'saw', r:15, m:orb([180,190],50,30,2.8)},
+        {k:'bee', m:pp([250,250],[250,330],1.6)}] },
+];
+LEVELS.forEach(L=>{ L.hz=L.hz||[]; L.plats=L.plats||[]; L.wind=L.wind||[]; L.nodraw=L.nodraw||[];
+  L.hz.forEach(h=>{ if(!h.r) h.r = {bee:10, spider:11, beetle:11, saw:16, termite:9}[h.k]; }); });
+const SPIKE_Y = 520;
+
+let progress = { unlocked:1, stars:[] , bestInk:[] };
+try { const p = JSON.parse(localStorage.getItem('dab-progress')); if (p) progress = Object.assign(progress, p); } catch(e){}
+function saveProgress(){ try{ localStorage.setItem('dab-progress', JSON.stringify(progress)); }catch(e){} }
+
+// ---------- screens ----------
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  if (id==='levels') renderLevels();
+  if (id==='game') resize();
+}
+function starSvg(size, on){ return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="${on?'#FFC93C':'#E8E2D3'}" stroke="#1E2235" stroke-width="1.4"/></svg>`; }
+function renderLevels(){
+  const g = document.getElementById('levelGrid'); g.innerHTML='';
+  LEVELS.forEach((L,i)=>{
+    if (i===0 || i===6 || i===15) { const t=document.createElement('div'); t.className='tier'; t.textContent = i===0?'Basics':i===6?'Bugs & Gadgets':'Expert'; g.appendChild(t); }
+    const b = document.createElement('button');
+    const locked = i >= progress.unlocked;
+    b.className = 'lvl' + (locked?' locked':'');
+    const st = progress.stars[i]||0;
+    const moving = L.hz.length || L.plats.length;
+    b.innerHTML = locked ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a8ea3" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>` : `${moving?'<i></i>':''}${i+1}<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small>`;
+    if (!locked) b.onclick = ()=>startLevel(i, true);
+    b.setAttribute('aria-label', locked ? `Level ${i+1} locked` : `Level ${i+1}, ${st} stars`);
+    g.appendChild(b);
+  });
+}
+
+// ---------- game state ----------
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const stage = document.getElementById('stage');
+let scale = 1, offX = 0, offY = 0, dpr = 1;
+let cur = 0, L = LEVELS[0];
+let lines = [];        // the player's drawing (array of arrays of points)
+let runLines = [];     // working copy during a run (termites chew this one)
+let drawing = null;    // current stroke
+let inkUsed = 0;
+let tool = 'pen';
+let mode = 'draw';     // draw | run | done
+let car, coinTaken, simTime, stuckTime, terrainSegs = [], crash = null;
+let toastTimer;
+
+function resize(){
+  const r = stage.getBoundingClientRect();
+  dpr = window.devicePixelRatio || 1;
+  cv.width = r.width*dpr; cv.height = r.height*dpr;
+  cv.style.width = r.width+'px'; cv.style.height = r.height+'px';
+  scale = Math.min(r.width/W, r.height/H);
+  offX = (r.width - W*scale)/2; offY = (r.height - H*scale)/2;
+  draw();
+}
+window.addEventListener('resize', resize);
+
+function toast(msg, ms=2200){
+  const t = document.getElementById('toast'); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toastTimer); if (ms) toastTimer = setTimeout(()=>t.style.opacity=0, ms);
+}
+
+function loadLevel(i){
+  cur = Math.max(0, Math.min(i, LEVELS.length-1)); L = LEVELS[cur];
+  terrainSegs = [];
+  L.polys.forEach(p=>{ for (let k=0;k<p.length;k++){ const a=p[k], b=p[(k+1)%p.length]; terrainSegs.push([a[0],a[1],b[0],b[1]]); } });
+}
+function startLevel(i, fresh){
+  loadLevel(i);
+  if (fresh !== false) { lines = []; inkUsed = 0; }
+  document.getElementById('lvlTitle').textContent = 'Level ' + (cur+1);
+  document.getElementById('lvlName').textContent = L.name;
+  document.getElementById('m3').style.left = (L.s3*100)+'%';
+  document.getElementById('m2').style.left = (L.s2*100)+'%';
+  resetCar(); mode='draw'; setPlayBtn();
+  show('game'); updateInk();
+  window.Playtest?.progress(cur+1, 'level start');
+  toast(cur===0 ? 'Drag to draw a bridge between the cliffs, then press Play' : (L.tip || ('Level ' + (cur+1) + ': ' + L.name)), L.tip ? 4200 : 3000);
+}
+function resetCar(){
+  car = { x:L.car[0], y:L.car[1], vx:0, vy:0, ang:0, grounded:false, spin:0, onPlat:null };
+  coinTaken = false; simTime = 0; stuckTime = 0; crash = null;
+  runLines = lines;
+}
+function inkLeftFrac(){ return Math.max(0, 1 - inkUsed / L.ink); }
+function starsFor(){ const f = inkLeftFrac(); return f >= L.s3 ? 3 : f >= L.s2 ? 2 : 1; }
+function updateInk(){
+  const f = inkLeftFrac();
+  document.getElementById('inkFill').style.width = (f*100)+'%';
+  document.getElementById('inkPct').textContent = Math.round(f*100)+'%';
+  const s = starsFor();
+  document.getElementById('starPreview').innerHTML = [1,2,3].map(n=>starSvg(18, n<=s)).join('');
+}
+function lineLen(pts){ let s=0; for(let i=1;i<pts.length;i++) s+=Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); return s; }
+function recomputeInk(){ inkUsed = lines.reduce((a,l)=>a+lineLen(l),0); updateInk(); }
+function inNoDraw(x,y){ return L.nodraw.some(z=> x>z.x-LINE_R && x<z.x+z.w+LINE_R && y>z.y-LINE_R && y<z.y+z.h+LINE_R); }
+function segHitsNoDraw(a,b){ const n = Math.ceil(Math.hypot(b[0]-a[0], b[1]-a[1])/3); for (let i=0;i<=n;i++){ const t=n?i/n:0; if (inNoDraw(a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t)) return true; } return false; }
+
+// ---------- input ----------
+function toWorld(e){ const r = cv.getBoundingClientRect(); return [ (e.clientX - r.left - offX)/scale, (e.clientY - r.top - offY)/scale ]; }
+const activePointers = new Map();
+let twoFingerAt = 0;
+function finishStroke(){
+  if (drawing) {
+    if (drawing.length > 1 && lineLen(drawing) > 8) lines.push(drawing);
+    drawing = null; recomputeInk(); draw();
+  }
+}
+cv.addEventListener('pointerdown', e=>{
+  activePointers.set(e.pointerId, e);
+  if (activePointers.size === 2) { twoFingerAt = performance.now(); if (drawing) { drawing = null; } return; }
+  if (mode !== 'draw') { toast('Press Stop to edit your drawing'); return; }
+  cv.setPointerCapture(e.pointerId);
+  const p = toWorld(e);
+  if (tool === 'erase') { eraseAt(p); return; }
+  if (inkLeftFrac() <= 0) { toast('Out of ink! Undo or erase a line'); return; }
+  if (inNoDraw(p[0], p[1])) { toast('No drawing in the striped zone!', 1400); return; }
+  drawing = [p];
+});
+cv.addEventListener('pointermove', e=>{
+  if (!drawing || activePointers.size > 1) return;
+  const p = toWorld(e), last = drawing[drawing.length-1];
+  let d = Math.hypot(p[0]-last[0], p[1]-last[1]);
+  if (d < 5) return;
+  const remaining = L.ink - inkUsed - lineLen(drawing);
+  if (remaining <= 0) { toast('Out of ink!'); return; }
+  if (d > remaining) { const t = remaining/d; p[0] = last[0]+(p[0]-last[0])*t; p[1] = last[1]+(p[1]-last[1])*t; }
+  if (segHitsNoDraw(last, p)) { finishStroke(); toast('No drawing in the striped zone!', 1400); return; }
+  drawing.push(p); draw();
+  const f = Math.max(0, 1 - (inkUsed + lineLen(drawing))/L.ink);
+  document.getElementById('inkFill').style.width = (f*100)+'%';
+  document.getElementById('inkPct').textContent = Math.round(f*100)+'%';
+});
+function endPointer(e){
+  const wasTwo = activePointers.size === 2;
+  activePointers.delete(e.pointerId);
+  if (wasTwo && performance.now() - twoFingerAt < 350 && activePointers.size === 1) { undo(); return; }
+  finishStroke();
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+
+function eraseAt(p){
+  for (let i = lines.length-1; i >= 0; i--) {
+    const l = lines[i];
+    for (let k=1;k<l.length;k++){ if (distToSeg(p[0],p[1],l[k-1][0],l[k-1][1],l[k][0],l[k][1]).d < 16) { lines.splice(i,1); recomputeInk(); draw(); return; } }
+  }
+}
+function undo(){ if (mode!=='draw') return; lines.pop(); recomputeInk(); draw(); toast('Undo', 900); }
+document.addEventListener('keydown', e=>{ if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); undo(); } if (e.key===' ' && document.getElementById('game').classList.contains('on')) { e.preventDefault(); togglePlay(); } });
+
+const tPen = document.getElementById('tPen'), tErase = document.getElementById('tErase');
+tPen.onclick = ()=>{ tool='pen'; tPen.classList.add('sel'); tErase.classList.remove('sel'); };
+tErase.onclick = ()=>{ tool='erase'; tErase.classList.add('sel'); tPen.classList.remove('sel'); toast('Tap a line to erase it', 1500); };
+document.getElementById('tUndo').onclick = undo;
+document.getElementById('playBtn').onclick = togglePlay;
+
+function setPlayBtn(){
+  const b = document.getElementById('playBtn');
+  if (mode === 'run') { b.classList.add('stop'); b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span>Stop</span>'; }
+  else { b.classList.remove('stop'); b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg><span>Play</span>'; }
+}
+function beginRun(){ resetCar(); L.hz.forEach(h=>h._hit=false); runLines = lines.map(resample); }
+function togglePlay(){
+  if (mode === 'run') { stopSim(); return; }
+  if (lines.length === 0) { toast('Draw something first!'); return; }
+  beginRun(); mode = 'run'; setPlayBtn(); lastT = performance.now(); acc = 0; requestAnimationFrame(loop);
+}
+function stopSim(){ if (mode==='run'){ mode='draw'; resetCar(); setPlayBtn(); draw(); } }
+
+// ---------- motion ----------
+function mpos(m, t){
+  const ph = m.ph||0;
+  if (m.t==='pp'){ const u=(1-Math.cos(2*Math.PI*(t/m.T+ph)))/2; return [m.a[0]+(m.b[0]-m.a[0])*u, m.a[1]+(m.b[1]-m.a[1])*u]; }
+  if (m.t==='orb'){ const a=2*Math.PI*(t/m.T+ph); return [m.c[0]+Math.cos(a)*m.rx, m.c[1]+Math.sin(a)*m.ry]; }
+  if (m.t==='f8'){ const a=2*Math.PI*(t/m.T+ph); return [m.c[0]+Math.sin(a)*m.rx, m.c[1]+Math.sin(2*a)*m.ry]; }
+  return m.p;
+}
+function platRect(p, t){ const [cx, top] = mpos(p.m, t); return [cx - p.w/2, top, cx + p.w/2, top + p.h]; }
+function rectSegs(r){ const [x0,y0,x1,y1] = r; return [[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]]; }
+function resample(l){
+  const out=[l[0]];
+  for (let i=1;i<l.length;i++){ const a=l[i-1], b=l[i], d=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.ceil(d/5);
+    for (let k=1;k<=n;k++) out.push([a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n]); }
+  return out;
+}
+
+// ---------- physics ----------
+const R = 13, G = 1100, LINE_R = 4, MAX_SPEED = 185, MOTOR = 780;
+function distToSeg(px,py,ax,ay,bx,by){
+  const dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy;
+  let t = l2 ? ((px-ax)*dx+(py-ay)*dy)/l2 : 0; t = Math.max(0, Math.min(1, t));
+  const cx = ax+dx*t, cy = ay+dy*t;
+  return { d: Math.hypot(px-cx, py-cy), cx, cy };
+}
+function collide(segs, extra, plat){
+  for (const s of segs) {
+    const r = distToSeg(car.x, car.y, s[0], s[1], s[2], s[3]);
+    const minD = R + extra;
+    if (r.d < minD && r.d > 0.0001) {
+      const nx = (car.x - r.cx)/r.d, ny = (car.y - r.cy)/r.d;
+      car.x += nx*(minD - r.d); car.y += ny*(minD - r.d);
+      const vn = car.vx*nx + car.vy*ny;
+      if (vn < 0) { car.vx -= 1.05*vn*nx; car.vy -= 1.05*vn*ny; }
+      if (ny < -0.35) { // standing surface
+        car.grounded = true;
+        let tx = -ny, ty = nx; if (tx < 0) { tx = -tx; ty = -ty; }
+        car.tx = tx; car.ty = ty;
+        if (plat) car.onPlat = plat;
+      }
+    }
+  }
+}
+function carHitPoint(){ return [car.x + Math.sin(car.ang)*8, car.y - Math.cos(car.ang)*8]; }
+const HIT_MSG = { bee:'Stung by a bee! Find a path around it.', spider:'Caught by the spider! Time it or go around.', beetle:'Bonked the ladybug! Try jumping over it.', saw:'Sliced by the saw! Keep clear of its circle.' };
+function step(dt){
+  const t0 = simTime, t1 = simTime + dt;
+  // moving platforms: carry the car by the platform's movement
+  for (const p of L.plats) { const a = platRect(p, t0), b = platRect(p, t1); p._r = b; p._dx = b[0]-a[0]; p._dy = b[1]-a[1]; }
+  if (car.onPlat) { car.x += car.onPlat._dx; car.y += car.onPlat._dy; }
+  car.onPlat = null; car.grounded = false;
+  car.vy += G*dt;
+  for (const w of L.wind) if (car.x > w.x && car.x < w.x+w.w && car.y > w.y && car.y < w.y+w.h) { car.vx += w.fx*dt; car.vy += w.fy*dt; }
+  car.x += car.vx*dt; car.y += car.vy*dt;
+  // termites chew the bridge
+  for (const h of L.hz) if (h.k === 'termite') chew(mpos(h.m, t1), h.r + LINE_R + 2);
+  const lineSegs = [];
+  for (const l of runLines) for (let k=1;k<l.length;k++) lineSegs.push([l[k-1][0],l[k-1][1],l[k][0],l[k][1]]);
+  for (let it=0; it<3; it++){ collide(terrainSegs, 0); collide(lineSegs, LINE_R); for (const p of L.plats) collide(rectSegs(p._r), 0, p); }
+  if (car.grounded) {
+    const vt = car.vx*car.tx + car.vy*car.ty;
+    if (vt < MAX_SPEED) { car.vx += car.tx*MOTOR*dt; car.vy += car.ty*MOTOR*dt; }
+    car.vx *= 0.999;
+    car.ang += (Math.atan2(car.ty, car.tx) - car.ang)*0.2;
+  }
+  car.spin += (car.vx*dt)/R;
+  simTime = t1;
+  if (Math.hypot(car.vx, car.vy) < 8 && !car.onPlat) stuckTime += dt; else stuckTime = 0;
+  if (!coinTaken && L.coin && Math.hypot(car.x-L.coin[0], car.y-L.coin[1]) < R+12) { coinTaken = true; }
+  const hp = carHitPoint();
+  for (const h of L.hz) { if (h.k === 'termite') continue; const q = mpos(h.m, t1); if (Math.hypot(hp[0]-q[0], hp[1]-q[1]) < 15 + h.r*0.8) { crash = HIT_MSG[h.k]; h._hit = true; } }
+}
+function chew(c, rad){
+  let changed = false; const out = [];
+  for (const l of runLines) {
+    let piece = [];
+    for (const pt of l) {
+      if (Math.hypot(pt[0]-c[0], pt[1]-c[1]) < rad) { changed = true; if (piece.length > 1) out.push(piece); piece = []; }
+      else piece.push(pt);
+    }
+    if (piece.length > 1) out.push(piece);
+  }
+  if (changed) runLines = out;
+}
+function outcome(){
+  if (crash) return crash;
+  const [fx, fy] = L.flag;
+  if (Math.abs(car.x - fx) < 26 && car.y < fy + 4 && car.y > fy - 70) return 'win';
+  const inPit = L.pits.some(p=> car.x > p[0] && car.x < p[1]);
+  if (car.y > H + 40 || car.x < -60 || car.x > W + 60 || (inPit && car.y + R > SPIKE_Y)) return 'Crashed into the spikes! Fix your bridge and try again.';
+  if (simTime > 14) return 'Too slow — the car ran out of time.';
+  if (stuckTime > 2.2 && simTime > 1) return 'The car got stuck. Try a smoother ramp.';
+  return null;
+}
+let lastT = 0, acc = 0;
+function loop(t){
+  if (mode !== 'run') return;
+  const dt = Math.min(0.05, (t - lastT)/1000); lastT = t; acc += dt;
+  while (acc >= 1/240) {
+    step(1/240); acc -= 1/240;
+    const o = outcome();
+    if (o) { draw(); if (o === 'win') win(); else fail(o); return; }
+  }
+  draw(); requestAnimationFrame(loop);
+}
+function fail(msg){ window.Playtest?.progress(cur+1, 'game over'); mode='draw'; setPlayBtn(); toast(msg, 2800); setTimeout(()=>{ if(mode==='draw'){ L.hz.forEach(h=>h._hit=false); resetCar(); draw(); } }, 900); }
+function win(){
+  mode = 'done'; setPlayBtn();
+  const stars = starsFor();
+  window.Playtest?.progress(cur+1, 'won');
+  const usedPct = Math.round((1-inkLeftFrac())*100);
+  const prevBest = progress.bestInk[cur];
+  progress.stars[cur] = Math.max(progress.stars[cur]||0, stars);
+  if (prevBest == null || usedPct < prevBest) progress.bestInk[cur] = usedPct;
+  progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, cur+2));
+  saveProgress();
+  setTimeout(()=>{
+    document.getElementById('winLvl').textContent = `Level ${cur+1} · ${L.name}`;
+    document.getElementById('winStars').innerHTML = starSvg(60, stars>=1) + starSvg(84, stars>=2) + starSvg(60, stars>=3);
+    document.getElementById('sInk').textContent = usedPct + '%';
+    document.getElementById('sLines').textContent = lines.length;
+    document.getElementById('sCoin').textContent = coinTaken ? '+1' : '0';
+    document.getElementById('sBest').textContent = prevBest == null ? 'First clear! Try again with less ink for more stars.' : (usedPct < prevBest ? `New personal best: ${prevBest-usedPct}% less ink than before.` : `Your best on this level: ${prevBest}% ink.`);
+    const nb = document.getElementById('nextBtn');
+    if (cur < LEVELS.length-1) { nb.textContent = 'Next Level'; nb.onclick = ()=>startLevel(cur+1, true); }
+    else { nb.textContent = 'All levels done! Back to Levels'; nb.onclick = ()=>show('levels'); }
+    show('win');
+  }, 500);
+}
+
+// ---------- render ----------
+let animT = 0; // cosmetic clock (wings, wind arrows)
+function draw(){
+  const w = cv.width, h = cv.height;
+  const t = mode === 'run' || mode === 'done' ? simTime : 0;
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,w,h);
+  ctx.setTransform(scale*dpr,0,0,scale*dpr,offX*dpr,offY*dpr);
+  ctx.lineCap='butt'; ctx.lineJoin='miter';
+  // wind zones
+  L.wind.forEach(z=>drawWind(z));
+  // no-draw zones
+  L.nodraw.forEach(z=>{
+    ctx.save(); ctx.beginPath(); ctx.rect(z.x, z.y, z.w, z.h); ctx.fillStyle='rgba(229,72,77,0.08)'; ctx.fill(); ctx.clip();
+    ctx.strokeStyle='rgba(229,72,77,0.35)'; ctx.lineWidth=3;
+    for (let k=-z.h; k<z.w; k+=14){ ctx.beginPath(); ctx.moveTo(z.x+k, z.y+z.h); ctx.lineTo(z.x+k+z.h, z.y); ctx.stroke(); }
+    ctx.restore(); ctx.save(); ctx.setLineDash([6,5]); ctx.strokeStyle='#E5484D'; ctx.lineWidth=2; ctx.strokeRect(z.x, z.y, z.w, z.h); ctx.restore();
+  });
+  // spikes
+  ctx.fillStyle = '#E5484D'; ctx.strokeStyle = '#1E2235'; ctx.lineWidth = 2;
+  L.pits.forEach(([p0,p1])=>{ ctx.beginPath(); ctx.moveTo(p0, H);
+    for (let x=p0; x<p1; x+=12){ ctx.lineTo(x, H); ctx.lineTo(Math.min(x+6,p1), SPIKE_Y); ctx.lineTo(Math.min(x+12,p1), H); }
+    ctx.closePath(); ctx.fill(); ctx.stroke(); });
+  // terrain
+  L.polys.forEach(p=>{
+    ctx.beginPath(); ctx.moveTo(p[0][0],p[0][1]); p.slice(1).forEach(q=>ctx.lineTo(q[0],q[1])); ctx.closePath();
+    ctx.fillStyle = '#C98F5A'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.strokeStyle='#5FAE5A'; ctx.lineWidth=8; ctx.stroke(); ctx.strokeStyle='#1E2235'; ctx.lineWidth=2;
+  });
+  // hazard routes (while planning)
+  if (mode === 'draw') {
+    L.hz.forEach(hz=>drawRoute(hz.m, hz.k==='termite' ? '#B07A3A' : '#E5484D'));
+    L.plats.forEach(p=>drawRoute(p.m, '#8B5A2B', 0, p.h/2));
+  }
+  // platforms
+  L.plats.forEach(p=>{
+    const [x0,y0,x1,y1] = platRect(p, t);
+    ctx.fillStyle='#A86B3C'; roundRect(x0,y0,x1-x0,y1-y0,4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle='rgba(30,34,53,0.35)'; ctx.lineWidth=1.5;
+    for (let x=x0+12; x<x1-4; x+=14){ ctx.beginPath(); ctx.moveTo(x,y0+3); ctx.lineTo(x,y1-3); ctx.stroke(); }
+    ctx.strokeStyle='#1E2235'; ctx.lineWidth=2;
+  });
+  // flag
+  const [fx, fy] = L.flag;
+  ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy-70); ctx.lineWidth=4; ctx.lineCap='round'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(fx, fy-70); ctx.lineTo(fx+28, fy-70); ctx.lineTo(fx+21, fy-60); ctx.lineTo(fx+28, fy-50); ctx.lineTo(fx, fy-50); ctx.closePath(); ctx.fillStyle='#E5484D'; ctx.lineWidth=2; ctx.fill(); ctx.stroke();
+  // coin
+  if (L.coin && !coinTaken) { ctx.beginPath(); ctx.arc(L.coin[0], L.coin[1], 11, 0, Math.PI*2); ctx.fillStyle='#FFC93C'; ctx.fill(); ctx.stroke(); ctx.fillStyle='#1E2235'; ctx.font='700 13px Fredoka, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('+', L.coin[0], L.coin[1]+1); }
+  // lines
+  const base = mode === 'draw' ? lines : runLines;
+  const all = drawing ? base.concat([drawing]) : base;
+  all.forEach(l=>{
+    if (l.length < 2) return;
+    ctx.beginPath(); ctx.moveTo(l[0][0], l[0][1]); for (let k=1;k<l.length;k++) ctx.lineTo(l[k][0], l[k][1]);
+    ctx.lineJoin='round'; ctx.lineCap='round'; ctx.strokeStyle='#2F5BEA'; ctx.lineWidth=LINE_R*2+1; ctx.stroke();
+    ctx.strokeStyle='#9DB4FF'; ctx.lineWidth=2.5; ctx.setLineDash([2,9]); ctx.stroke(); ctx.setLineDash([]);
+  });
+  ctx.strokeStyle='#1E2235'; ctx.lineWidth=2; ctx.lineCap='butt'; ctx.lineJoin='miter';
+  // car
+  ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.ang);
+  ctx.fillStyle='#FFC93C'; roundRect(-22,-16,44,18,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#BFE3FF'; roundRect(-11,-27,22,13,5); ctx.fill(); ctx.stroke();
+  [[-12,4],[12,4]].forEach(([wx,wy])=>{ ctx.beginPath(); ctx.arc(wx,wy,8,0,Math.PI*2); ctx.fillStyle='#1E2235'; ctx.fill(); ctx.save(); ctx.translate(wx,wy); ctx.rotate(car.spin); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-4,0); ctx.lineTo(4,0); ctx.stroke(); ctx.restore(); });
+  ctx.restore();
+  // hazards on top
+  L.hz.forEach(hz=>drawHazard(hz, mpos(hz.m, t), t));
+}
+function drawRoute(m, color, dx=0, dy=0){
+  if (m.t === 'pp' && m.a[0]===m.b[0] && m.a[1]===m.b[1]) return;
+  ctx.save(); ctx.setLineDash([4,6]); ctx.strokeStyle=color; ctx.globalAlpha=0.55; ctx.lineWidth=2; ctx.lineCap='round';
+  ctx.beginPath();
+  if (m.t === 'pp') { ctx.moveTo(m.a[0]+dx, m.a[1]+dy); ctx.lineTo(m.b[0]+dx, m.b[1]+dy); }
+  else for (let i=0;i<=64;i++){ const q = mpos(m, m.T*i/64); i ? ctx.lineTo(q[0]+dx,q[1]+dy) : ctx.moveTo(q[0]+dx,q[1]+dy); }
+  ctx.stroke();
+  // direction arrow at start
+  const a = mpos(m, 0), b = mpos(m, m.T*0.06), ang = Math.atan2(b[1]-a[1], b[0]-a[0]);
+  if (Math.hypot(b[0]-a[0], b[1]-a[1]) > 0.5) { ctx.setLineDash([]); ctx.globalAlpha=0.8; ctx.translate(b[0]+dx, b[1]+dy); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(-6,-5); ctx.lineTo(2,0); ctx.lineTo(-6,5); ctx.stroke(); }
+  ctx.restore();
+}
+function drawWind(z){
+  ctx.save(); ctx.beginPath(); ctx.rect(z.x, z.y, z.w, z.h); ctx.clip();
+  ctx.fillStyle='rgba(120,180,255,0.12)'; ctx.fillRect(z.x, z.y, z.w, z.h);
+  const mag = Math.hypot(z.fx, z.fy), ux = z.fx/mag, uy = z.fy/mag;
+  const shift = (animT*90) % 60;
+  ctx.strokeStyle='rgba(47,91,234,0.45)'; ctx.lineWidth=2.5; ctx.lineCap='round';
+  for (let gx = Math.max(z.x,0)+20; gx < Math.min(z.x+z.w, W); gx += 44)
+    for (let gy = Math.max(z.y,0)+20; gy < Math.min(z.y+z.h, H); gy += 60) {
+      const ox = ((gy/60)%2)*22;
+      const cx = gx + (uy ? ox : 0) + ux*shift - ux*30, cy = gy + (ux ? ox : 0) + uy*shift - uy*30;
+      ctx.beginPath(); ctx.moveTo(cx - ux*10, cy - uy*10); ctx.lineTo(cx + ux*10, cy + uy*10);
+      ctx.moveTo(cx + ux*10 - ux*6 - uy*5, cy + uy*10 - uy*6 + ux*5); ctx.lineTo(cx + ux*10, cy + uy*10); ctx.lineTo(cx + ux*10 - ux*6 + uy*5, cy + uy*10 - uy*6 - ux*5);
+      ctx.stroke();
+    }
+  ctx.restore();
+}
+function drawHazard(hz, [x,y], t){
+  ctx.save(); ctx.translate(x,y); ctx.strokeStyle='#1E2235'; ctx.lineWidth=2;
+  const flap = Math.sin(animT*40);
+  if (hz._hit) { ctx.beginPath(); ctx.arc(0,0,hz.r+8,0,Math.PI*2); ctx.fillStyle='rgba(229,72,77,0.25)'; ctx.fill(); }
+  if (hz.k === 'bee') {
+    const q = mpos(hz.m, t+0.02), dir = q[0] >= x ? 1 : -1; ctx.scale(dir,1);
+    ctx.fillStyle='rgba(220,240,255,0.85)';
+    ctx.beginPath(); ctx.ellipse(-2,-9-flap*2,6,8+flap*2,-0.4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(4,-8-flap*2,5,7+flap*2,0.4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0,0,11,8,0,0,Math.PI*2); ctx.fillStyle='#FFC93C'; ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.clip(); ctx.fillStyle='#1E2235'; ctx.fillRect(-5,-9,4,18); ctx.fillRect(2,-9,4,18); ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0,0,11,8,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-11,0); ctx.lineTo(-16,1); ctx.stroke();
+    ctx.fillStyle='#1E2235'; ctx.beginPath(); ctx.arc(7,-2,1.6,0,Math.PI*2); ctx.fill();
+  } else if (hz.k === 'spider') {
+    ctx.restore(); ctx.save(); ctx.strokeStyle='rgba(30,34,53,0.6)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x, Math.min(hz.m.a[1], hz.m.b[1]) - 200); ctx.lineTo(x, y); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(x,y); ctx.strokeStyle='#1E2235'; ctx.lineWidth=2;
+    const wig = Math.sin(animT*12)*2;
+    for (const s of [-1,1]) for (let i=0;i<4;i++){ const a = -0.9 + i*0.6; ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(s*12*Math.cos(a), -6+i*4+wig*(i%2?1:-1), s*17, -2+i*5); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0,0,9,0,Math.PI*2); ctx.fillStyle='#2b2f45'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(-3,2,2.4,0,Math.PI*2); ctx.arc(3,2,2.4,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#E5484D'; ctx.beginPath(); ctx.arc(-3,2.4,1.1,0,Math.PI*2); ctx.arc(3,2.4,1.1,0,Math.PI*2); ctx.fill();
+  } else if (hz.k === 'beetle') {
+    const q = mpos(hz.m, t+0.02), dir = q[0] >= x ? 1 : -1; ctx.scale(dir,1);
+    const step = Math.sin(animT*18)*2;
+    for (const lx of [-6,0,6]) { ctx.beginPath(); ctx.moveTo(lx,4); ctx.lineTo(lx+step,11); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(9,2,5,0,Math.PI*2); ctx.fillStyle='#1E2235'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0,0,11,9,0,Math.PI,0); ctx.lineTo(11,4); ctx.lineTo(-11,4); ctx.closePath(); ctx.fillStyle='#E5484D'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(0,4); ctx.stroke();
+    ctx.fillStyle='#1E2235'; [[-5,-4],[5,-4],[-6,1],[6,1]].forEach(([a,b])=>{ ctx.beginPath(); ctx.arc(a,b,1.8,0,Math.PI*2); ctx.fill(); });
+  } else if (hz.k === 'saw') {
+    ctx.rotate(animT*10 + t*14);
+    const r = hz.r; ctx.beginPath();
+    for (let i=0;i<16;i++){ const a=i/16*Math.PI*2, b=(i+0.5)/16*Math.PI*2; ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); ctx.lineTo(Math.cos(b)*(r-5), Math.sin(b)*(r-5)); }
+    ctx.closePath(); ctx.fillStyle='#C8CCD8'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,r*0.35,0,Math.PI*2); ctx.fillStyle='#4A4F66'; ctx.fill(); ctx.stroke();
+  } else if (hz.k === 'termite') {
+    const q = mpos(hz.m, t+0.02); ctx.rotate(Math.atan2(q[1]-y, q[0]-x) || 0);
+    const step = Math.sin(animT*20)*1.5;
+    for (const lx of [-4,0,4]) { ctx.beginPath(); ctx.moveTo(lx,-7-step); ctx.lineTo(lx,7+step); ctx.stroke(); }
+    ctx.fillStyle='#E8C28A';
+    ctx.beginPath(); ctx.ellipse(-6,0,6,4.5,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(1,0,3.5,3.5,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#B07A3A'; ctx.beginPath(); ctx.ellipse(7,0,4,3.6,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    const chomp = Math.abs(Math.sin(animT*16))*0.5;
+    ctx.beginPath(); ctx.moveTo(10,-2); ctx.lineTo(14,-1-chomp*4); ctx.moveTo(10,2); ctx.lineTo(14,1+chomp*4); ctx.stroke();
+  }
+  ctx.restore();
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+// cosmetic animation (wings, wind) while planning; physics loop draws during runs
+(function idle(ts){ animT = ts/1000; if (mode !== 'run' && document.getElementById('game').classList.contains('on') && (L.hz.length || L.wind.length) && !drawing) draw(); requestAnimationFrame(idle); })(0);
+
+// headless simulation (used for testing level solvability)
+function simulate(i, ls){
+  const saved = { cur, L, lines, runLines, car, simTime, stuckTime, crash, coinTaken };
+  loadLevel(i); lines = ls; beginRun();
+  let o = null; while (!o) { step(1/240); o = outcome(); }
+  const res = { o, t: simTime, coin: coinTaken, ink: ls.reduce((a,l)=>a+lineLen(l),0) };
+  ({ cur, L, lines, runLines, car, simTime, stuckTime, crash, coinTaken } = saved); loadLevel(cur);
+  return res;
+}
+window.__dab = { get state(){ return { mode, cur, lines: lines.length, inkUsed, car: {...car} }; }, setLines(ls){ lines = ls; recomputeInk(); draw(); }, togglePlay, startLevel, simulate, LEVELS, segHitsNoDraw: (a,b,i)=>{ const s=L; L=LEVELS[i]; const r=segHitsNoDraw(a,b); L=s; return r; } };
+</script>
+</body>
+</html>

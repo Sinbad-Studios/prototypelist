@@ -462,6 +462,23 @@ ICONS['magniflick'] = (('#2563eb', '#1a1446'), f'''
 <circle cx="50" cy="44" r="8" fill="#fbbf24" {S}/>
 <path d="M50 30 V22 M40 34 L35 29 M60 34 L65 29" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>''')
 
+ICONS['draw-a-bridge'] = (('#6fa8ff', '#2f5bea'), f'''
+<path d="M8 70 H30 V100 H8Z" fill="#c98f5a" {S}/>
+<path d="M70 70 H92 V100 H70Z" fill="#c98f5a" {S}/>
+<path d="M8 70 H30 M70 70 H92" stroke="#5fae5a" stroke-width="5"/>
+<path d="M26 70 Q50 84 74 70" fill="none" stroke="{OL}" stroke-width="10" stroke-linecap="round"/>
+<path d="M26 70 Q50 84 74 70" fill="none" stroke="#9db4ff" stroke-width="5" stroke-linecap="round"/>
+<rect x="33" y="52" width="30" height="13" rx="5" fill="#ffc93c" {S}/>
+<rect x="41" y="44" width="15" height="10" rx="4" fill="#bfe3ff" {S}/>
+<circle cx="41" cy="67" r="5" fill="{OL}"/><circle cx="56" cy="67" r="5" fill="{OL}"/>
+<path d="M80 14 L90 26 L58 58 L46 62 L50 50Z" fill="#ffd23f" {S}/>
+<path d="M80 14 L90 26 L85 31 L75 19Z" fill="#ff86b4" {S}/>
+<path d="M50 50 L46 62 L58 58Z" fill="#f4e7c8" {S}/>
+<ellipse cx="22" cy="30" rx="8" ry="6" fill="#ffc93c" {S}/>
+<path d="M19 25 V35 M24 25 V35" stroke="{OL}" stroke-width="2.4"/>
+<ellipse cx="19" cy="21" rx="4" ry="5" fill="#e8f4ff" {S}/>
+{sparkle(64, 30, 5, '#fff7c2')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'
