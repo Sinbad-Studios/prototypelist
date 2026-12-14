@@ -39,16 +39,29 @@ button{font:inherit;color:inherit}
 .hub-scroll{flex:1;overflow-y:auto;padding:8px 16px 24px}
 h2.sec{font-family:'Bungee',sans-serif;font-size:15px;color:var(--teal);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
 h2.sec small{font-family:'Archivo';color:var(--cream);opacity:.6;font-size:11px;font-weight:600}
-.vault{display:flex;align-items:center;gap:12px;background:var(--navy2);border:2px solid var(--ink);border-radius:14px;
-  padding:10px 12px;margin-bottom:8px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;width:100%;text-align:left}
-.vault.locked{opacity:.4;cursor:not-allowed}
-.vault .num{font-family:'Bungee';width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--mustard);color:var(--ink);
-  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
-.vault.boss .num{background:var(--tomato);color:var(--cream)}
-.vault .meta{flex:1;min-width:0}
-.vault .nm{font-weight:800}
-.vault .goal{font-size:12px;opacity:.7}
-.vault .stars{color:var(--gold);font-size:14px;letter-spacing:2px}
+.hub-top .ttl{text-align:center;flex:1;min-width:0}
+.hub-top .ttl h1{font-family:'Bungee',sans-serif;font-size:22px;margin:0;line-height:1;color:var(--mustard);text-shadow:2px 2px 0 var(--tomato),4px 4px 0 var(--ink)}
+.hub-top .ttl p{margin:4px 0 0;font-size:10px;letter-spacing:.25em;text-transform:uppercase;opacity:.75}
+.map-scroll{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none}
+.map-scroll::-webkit-scrollbar{display:none}
+#mapSvg{display:block;width:100%;height:auto}
+#mapSvg .node{cursor:pointer}
+#mapSvg .node.locked{cursor:not-allowed}
+#mapSvg .node:not(.locked):active .hx{transform:scale(.93)}
+#mapSvg .hx{transform-box:fill-box;transform-origin:center;transition:transform .1s}
+#mapSvg .ring{fill:none;stroke:var(--gold);stroke-width:4;transform-box:fill-box;transform-origin:center;animation:mring 1.1s ease-out infinite}
+@keyframes mring{from{transform:scale(.9);opacity:1}to{transform:scale(1.45);opacity:0}}
+#mapSvg .nlabel{font-family:'Archivo';font-weight:800;font-size:10.5px;fill:var(--cream);paint-order:stroke;stroke:var(--ink);stroke-width:3px;text-anchor:middle}
+#mapSvg .nstars{font-size:12px;fill:var(--gold);text-anchor:middle;paint-order:stroke;stroke:var(--ink);stroke-width:2.5px;letter-spacing:1px}
+#mapSvg .nnum{font-family:'Bungee';font-size:17px;text-anchor:middle;dominant-baseline:central}
+#mapSvg #marker{transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+#mapSvg .bob{animation:bob 1.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px)}}
+#mapSvg .sign text{font-family:'Bungee';text-anchor:middle}
+#mapSvg .lamp{animation:flick 2.6s ease-in-out infinite alternate}
+.hub-bar{display:flex;gap:10px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#10142a 30%);margin-top:-30px;position:relative;z-index:2}
+.hub-bar .btn{flex:1;font-size:16px;padding:12px 14px}
+.hub-bar #openCrew{flex:none}
 .squad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .ccard{background:var(--navy2);border:2px solid var(--ink);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;position:relative}
 .ccard.on{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
@@ -204,14 +217,24 @@ svg#board{width:100%;height:100%;display:block;touch-action:none;user-select:non
   <section id="hub" class="screen">
     <div class="hub-top">
       <button class="iconbtn helpbtn" title="How to play">?</button>
-      <div class="wallet"><span class="pill">💵 <span id="cash">0</span></span><span class="pill">💎 <span id="gems">0</span></span></div>
+      <div class="ttl"><h1>HEX HEIST</h1><p id="distName">District 1 · Downtown</p></div>
+      <div class="wallet" style="flex-direction:column;gap:4px;align-items:flex-end"><span class="pill">💵 <span id="cash">0</span></span><span class="pill">💎 <span id="gems">0</span></span></div>
     </div>
-    <div class="logo"><h1>HEX HEIST</h1><p>District 1 · Downtown</p></div>
-    <div class="hub-scroll">
-      <h2 class="sec">Vaults <small>tap to crack</small></h2>
-      <div id="vaults"></div>
+    <div class="map-scroll" id="map"><svg id="mapSvg"></svg></div>
+    <div class="hub-bar">
+      <button class="btn ghost" id="openCrew">👥 Crew</button>
+      <button class="btn tomato" id="playNext">Play</button>
+    </div>
+  </section>
 
-      <h2 class="sec">Your crew <small>pick 4 · each owns a tile color</small></h2>
+  <!-- CREW -->
+  <section id="crewScr" class="screen hidden">
+    <div class="hub-top">
+      <button class="iconbtn" id="crewBack" title="Back to map">←</button>
+      <div class="ttl"><h1>THE CREW</h1><p>pick 4 · each owns a tile color</p></div>
+      <div style="width:38px"></div>
+    </div>
+    <div class="hub-scroll">
       <div class="squad" id="squad"></div>
       <div class="crew-desc" id="crewDesc"></div>
 
@@ -644,18 +667,182 @@ const OBJ_META = {
   safes: { ic:'🗄️',  short:'Crack safes', label:n => `crack ${n} safe${n > 1 ? 's' : ''}` },
 };
 const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* ---------------- MAP ----------------
+   Bottom-to-top road through the districts. Art lives in DECOR + drawDistrictBg so it can be
+   swapped for sprites later without touching layout or progression. */
+const DISTRICTS = [
+  { name:'Downtown', from:0,  to:4,  sky:'#1e2550', ground:'#262d5c', accent:'#f3b52f' },
+  { name:'Uptown',   from:5,  to:14, sky:'#2a1f4f', ground:'#33285f', accent:'#c58bf2' },
+  { name:'Harbor',   from:15, to:24, sky:'#13304a', ground:'#173a57', accent:'#21b6a8' },
+];
+const districtOf = li => DISTRICTS.findIndex(d => li >= d.from && li <= d.to);
+const curVault = () => Math.min(store.unlocked, E.LEVELS.length) - 1;
+const MW = 400, NODE_GAP = 96, SIGN_H = 150, BOTTOM_PAD = 90, TOP_PAD = 110;
+
+function mapLayout() {
+  // Built upward from the bottom: each district opens with its sign, then its vaults.
+  const pts = [], bands = [];
+  let y = BOTTOM_PAD;
+  DISTRICTS.forEach((d, di) => {
+    const y0 = di ? y : 0, signY = y + 46;
+    y += SIGN_H;
+    for (let li = d.from; li <= d.to; li++) {
+      pts[li] = { x: MW / 2 + 112 * Math.sin(li * 1.1 + .4), y };
+      y += NODE_GAP;
+    }
+    y -= NODE_GAP / 2;
+    bands.push({ d, di, y0, y1: y, signY });
+  });
+  const H = y + TOP_PAD;
+  pts.forEach(p => p.y = H - p.y);
+  bands.forEach(b => { b.top = H - b.y1; b.bot = H - b.y0; b.signY = H - b.signY; });
+  return { pts, bands, H };
+}
+// Smooth road through points (Catmull-Rom → cubic Bézier)
+function roadPath(P) {
+  if (P.length < 2) return '';
+  let d = `M${P[0].x.toFixed(1)},${P[0].y.toFixed(1)}`;
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    d += ` C${c1.x.toFixed(1)},${c1.y.toFixed(1)} ${c2.x.toFixed(1)},${c2.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+const hashR = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const DECOR = {
+  building(x, y, k, A) {
+    const w = 34 + hashR(k) * 22, h = 44 + hashR(k + 1) * 40; let win = '';
+    for (let r = 0; r < Math.floor(h / 14) - 1; r++) for (let c = 0; c < Math.floor(w / 12); c++)
+      if (hashR(k * 7 + r * 3 + c) > .35) win += `<rect x="${x - w / 2 + 5 + c * 12}" y="${y - h + 8 + r * 14}" width="6" height="7" fill="${hashR(k + r + c * 5) > .5 ? A : '#3a4478'}" opacity=".85"/>`;
+    return `<rect x="${x - w / 2 + 4}" y="${y - h + 4}" width="${w}" height="${h}" fill="#0c0f20" opacity=".5"/>
+      <rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="#343d72" stroke="var(--ink)" stroke-width="2"/>${win}`;
+  },
+  tower(x, y, k, A) {
+    const w = 26 + hashR(k) * 12, h = 90 + hashR(k + 2) * 50; let win = '';
+    for (let r = 0; r < Math.floor(h / 11) - 1; r++) win += `<rect x="${x - w / 2 + 5}" y="${y - h + 10 + r * 11}" width="${w - 10}" height="3" fill="${hashR(k + r) > .55 ? A : '#4a3c80'}" opacity=".8"/>`;
+    return `<rect x="${x - w / 2 + 4}" y="${y - h + 4}" width="${w}" height="${h}" fill="#0c0f20" opacity=".5"/>
+      <rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" fill="#3d2f72" stroke="var(--ink)" stroke-width="2"/>
+      <line x1="${x}" y1="${y - h}" x2="${x}" y2="${y - h - 16}" stroke="var(--ink)" stroke-width="2"/><circle class="lamp" cx="${x}" cy="${y - h - 17}" r="3" fill="#ff3b5c"/>${win}`;
+  },
+  lamp(x, y) {
+    return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - 30}" stroke="var(--ink)" stroke-width="3"/>
+      <circle class="lamp" cx="${x}" cy="${y - 32}" r="5" fill="var(--gold)" style="filter:drop-shadow(0 0 6px #ffe066)"/>`;
+  },
+  crane(x, y, k, A) {
+    const f = hashR(k) > .5 ? 1 : -1;
+    return `<path d="M${x - 10} ${y} L${x} ${y - 80} L${x + 10} ${y} Z" fill="none" stroke="${A}" stroke-width="3"/>
+      <line x1="${x - 24 * f}" y1="${y - 78}" x2="${x + 46 * f}" y2="${y - 78}" stroke="${A}" stroke-width="4"/>
+      <line x1="${x + 38 * f}" y1="${y - 78}" x2="${x + 38 * f}" y2="${y - 46}" stroke="var(--cream)" stroke-width="1.5"/>
+      <rect x="${x + 38 * f - 9}" y="${y - 46}" width="18" height="10" fill="var(--tomato)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  },
+  containers(x, y, k) {
+    const C = ['#e8553a', '#21b6a8', '#f3b52f', '#3f8fe0', '#8a5cc2']; let h = '';
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2 - r; c++)
+      h += `<rect x="${x - 26 + c * 26 + r * 13}" y="${y - 14 - r * 14}" width="26" height="14" fill="${C[Math.floor(hashR(k + r * 2 + c) * 5)]}" stroke="var(--ink)" stroke-width="2"/>`;
+    return h;
+  },
+  boat(x, y, k) {
+    return `<path d="M${x - 26} ${y - 10} h52 l-8 12 h-36 Z" fill="var(--cream)" stroke="var(--ink)" stroke-width="2"/>
+      <rect x="${x - 8}" y="${y - 22}" width="18" height="12" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2"/>`;
+  },
+};
+const DISTRICT_DECOR = [['building', 'building', 'lamp'], ['tower', 'tower', 'lamp'], ['crane', 'containers', 'boat']];
+
+function drawDistrictBg(b) {
+  const { d, di, top, bot } = b;
+  let h = `<rect x="0" y="${top}" width="${MW}" height="${bot - top}" fill="${d.ground}"/>`;
+  // faint street grid / water
+  if (di === 2) {
+    for (let yy = top + 20; yy < bot; yy += 26) h += `<path d="M0 ${yy} q25 -6 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="none" stroke="#1f4c70" stroke-width="2"/>`;
+  } else {
+    for (let yy = top + 30; yy < bot; yy += 60) h += `<line x1="0" y1="${yy}" x2="${MW}" y2="${yy}" stroke="${d.sky}" stroke-width="10" opacity=".6"/>`;
+    for (let xx = 40; xx < MW; xx += 80) h += `<line x1="${xx}" y1="${top}" x2="${xx}" y2="${bot}" stroke="${d.sky}" stroke-width="10" opacity=".6"/>`;
+  }
+  return h;
+}
+function drawSign(b, locked) {
+  const { d, di, signY: y } = b;
+  return `<g class="sign">
+    <rect x="${MW / 2 - 110 + 4}" y="${y - 26 + 4}" width="220" height="56" rx="10" fill="var(--ink)"/>
+    <rect x="${MW / 2 - 110}" y="${y - 26}" width="220" height="56" rx="10" fill="${locked ? '#323c6e' : d.accent}" stroke="var(--ink)" stroke-width="3"/>
+    <text x="${MW / 2}" y="${y - 6}" font-size="10" fill="var(--ink)" style="letter-spacing:.2em">DISTRICT ${di + 1}</text>
+    <text x="${MW / 2}" y="${y + 18}" font-size="22" fill="var(--ink)">${locked ? '🔒 ' : ''}${d.name.toUpperCase()}</text></g>`;
+}
+function nodeSVG(li, p, cur) {
+  const L = E.LEVELS[li], locked = li >= store.unlocked, done = (store.stars[li] || 0) > 0, st = store.stars[li] || 0;
+  const r = L.boss ? 34 : 27;
+  const fill = locked ? '#323c6e' : L.boss ? 'var(--tomato)' : done ? 'var(--mustard)' : 'var(--cream)';
+  const txt = locked ? '#6c7591' : L.boss ? 'var(--cream)' : 'var(--ink)';
+  let h = `<g class="node ${locked ? 'locked' : ''}" data-li="${li}">`;
+  if (li === cur) h += `<polygon class="ring" points="${hexPts(p.x, p.y, r + 4)}"/>`;
+  h += `<g class="hx"><polygon points="${hexPts(p.x + 3, p.y + 5, r)}" fill="var(--ink)"/>
+    <polygon points="${hexPts(p.x, p.y, r)}" fill="${fill}" stroke="var(--ink)" stroke-width="3"/>
+    <polygon points="${hexPts(p.x, p.y - 2, r * .7)}" fill="rgba(255,255,255,.14)"/>
+    <text class="nnum" x="${p.x}" y="${p.y + 1}" fill="${txt}" ${L.boss ? 'style="font-size:26px"' : ''}>${locked ? '🔒' : L.boss ? '☠' : li + 1}</text></g>`;
+  if (!locked && done) h += `<text class="nstars" x="${p.x}" y="${p.y + r + 16}">${'★'.repeat(st)}<tspan opacity=".3">${'★'.repeat(3 - st)}</tspan></text>`;
+  const ly = p.y + r + (done && !locked ? 30 : 16);
+  h += `<text class="nlabel" x="${p.x}" y="${ly}" ${locked ? 'opacity=".45"' : ''}>${L.name}${L.boss ? ' · BOSS' : ''}</text>`;
+  return h + `</g>`;
+}
+function renderMap() {
+  const { pts, bands, H } = mapLayout(), cur = curVault();
+  let h = ``;
+  for (const b of bands) h += drawDistrictBg(b);
+  // decor beside the road, on the side away from each node
+  for (const b of bands) {
+    const kinds = DISTRICT_DECOR[b.di];
+    for (let li = b.d.from; li <= b.d.to; li++) {
+      const p = pts[li], side = p.x < MW / 2 ? 1 : -1;
+      const x = MW / 2 + side * (120 + hashR(li) * 40), y = p.y + 30 + hashR(li + 9) * 20;
+      h += DECOR[kinds[li % kinds.length]](x, y, li * 13, b.d.accent);
+    }
+  }
+  // road
+  const road = roadPath(pts);
+  h += `<path d="${road}" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+    <path d="${road}" fill="none" stroke="#4a5384" stroke-width="22" stroke-linecap="round"/>
+    <path d="${road}" fill="none" stroke="#6c7591" stroke-width="2.5" stroke-dasharray="10 12"/>`;
+  const doneRoad = roadPath(pts.slice(0, cur + 1));
+  if (doneRoad) h += `<path d="${doneRoad}" fill="none" stroke="var(--mustard)" stroke-width="5" stroke-dasharray="12 10" stroke-linecap="round"/>`;
+  // fog over locked districts, then signs
+  for (const b of bands) if (b.d.from > cur) h += `<rect x="0" y="${b.top}" width="${MW}" height="${b.bot - b.top}" fill="#0a0d1e" opacity=".55"/>`;
+  for (const b of bands) h += drawSign(b, b.d.from > cur);
+  pts.forEach((p, li) => h += nodeSVG(li, p, cur));
+  const endY = pts[pts.length - 1].y - 82;
+  h += `<g class="sign" opacity=".7"><rect x="${MW / 2 - 92}" y="${endY - 18}" width="184" height="36" rx="18" fill="none" stroke="var(--cream)" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="${MW / 2}" y="${endY + 5}" font-size="12" fill="var(--cream)">MORE CITY SOON…</text></g>`;
+  // getaway van marker; drives from the last vault it sat on to the current one
+  const from = Math.min(store.mapAt ?? cur, cur), fp = pts[from], cp = pts[cur];
+  h += `<g id="marker" style="transform:translate(${fp.x}px,${fp.y - 52}px)"><g class="bob">
+    <path d="M0 22 l-7 -10 h14 Z" fill="var(--ink)"/>
+    <circle r="19" fill="var(--cream)" stroke="var(--ink)" stroke-width="3"/>
+    <text y="1" font-size="20" text-anchor="middle" dominant-baseline="central">🚐</text></g></g>`;
+  const svgEl = $('#mapSvg');
+  svgEl.setAttribute('viewBox', `0 0 ${MW} ${H}`);
+  svgEl.innerHTML = h;
+
+  const di = districtOf(cur), d = DISTRICTS[di];
+  $('#distName').textContent = `District ${di + 1} · ${d.name}`;
+  const L = E.LEVELS[cur];
+  $('#playNext').textContent = `${L.boss ? '☠ Boss' : 'Vault ' + (cur + 1)} ▶`;
+
+  // scroll so the van is in view, then drive it to the new vault
+  const scrollTo = (p, smooth) => requestAnimationFrame(() => {
+    const m = $('#map'), k = m.clientWidth / MW;
+    m.scrollTo({ top: p.y * k - m.clientHeight * .55, behavior: smooth ? 'smooth' : 'auto' });
+  });
+  scrollTo(fp, false);
+  if (from !== cur) {
+    setTimeout(() => { $('#marker').style.transform = `translate(${cp.x}px,${cp.y - 52}px)`; scrollTo(cp, true); }, 350);
+  }
+  if (store.mapAt !== cur) { store.mapAt = cur; save(); }
+}
 function renderHub() {
   $('#cash').textContent = store.cash; $('#gems').textContent = store.gems;
-  $('#vaults').innerHTML = E.LEVELS.map((L, i) => {
-    const locked = i >= store.unlocked, st = store.stars[i] || 0;
-    const goal = Object.entries(L.obj).map(([k, n]) => OBJ_META[k].label(n)).join(' · ');
-    return `<button class="vault ${locked ? 'locked' : ''} ${L.boss ? 'boss' : ''} ${i === 0 && !store.tut ? 'start' : ''}" data-li="${i}">
-      <div class="num">${L.boss ? '☠' : i + 1}</div>
-      <div class="meta"><div class="nm">${L.name}${L.boss ? ' <small style="color:var(--tomato)">BOSS</small>' : ''}</div>
-      <div class="goal">${goal} · ${L.moves} moves · ${L.colors} colors</div></div>
-      <div class="stars">${locked ? '🔒' : '★'.repeat(st) + '<span style="opacity:.25">' + '★'.repeat(3 - st) + '</span>'}</div>
-    </button>`;
-  }).join('');
+  renderMap();
   $('#squad').innerHTML = E.CREW.map((c, i) => {
     const slot = store.squad.indexOf(i);
     return `<div class="ccard ${slot >= 0 ? 'on' : ''}" data-ci="${i}" style="--c:${c.color}">
@@ -668,12 +855,15 @@ function renderHub() {
   $('#cfgClear').value = store.cfg.clearAt; $('#oClear').textContent = store.cfg.clearAt;
   $('#cfgCharge').value = store.cfg.charge; $('#oCharge').textContent = store.cfg.charge;
 }
-$('#vaults').addEventListener('click', e => {
-  const b = e.target.closest('.vault'); if (!b) return;
-  const li = +b.dataset.li;
+$('#mapSvg').addEventListener('click', e => {
+  const n = e.target.closest('.node'); if (!n) return;
+  const li = +n.dataset.li;
   if (li >= store.unlocked) return toast('Crack the previous vault first');
   startLevel(li);
 });
+$('#playNext').onclick = () => startLevel(curVault());
+$('#openCrew').onclick = () => { $('#hub').classList.add('hidden'); $('#crewScr').classList.remove('hidden'); };
+$('#crewBack').onclick = () => { $('#crewScr').classList.add('hidden'); $('#hub').classList.remove('hidden'); renderHub(); };
 $('#squad').addEventListener('click', e => {
   const c = e.target.closest('.ccard'); if (!c) return;
   const ci = +c.dataset.ci, at = store.squad.indexOf(ci);
