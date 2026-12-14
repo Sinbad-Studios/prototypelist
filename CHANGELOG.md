@@ -2,6 +2,8 @@
 
 ## 2026-12-14 - Match card captions to app names
 
+- Verify all seven names on the live site across card captions, decoded thumbnails, player headers, iframe accessible titles and browser metadata; record evidence in qa/client-app-names-live.json. Production build/typecheck passed.
+
 - Replace Game 1–5 placeholders with Tidy Room, Bus Fever, Sand Blocks, Sandy Bus and Tasty Travels; rename the toy-workshop card to Toy Tide Workshop. Critter Defense already matches.
 - Reuse the same catalog names for card captions, player headers, iframe accessibility titles, page metadata and admin labels. Keep slugs, session/status IDs, runtime artwork and original reference identities.
 - Include a title-only database upsert migration without resetting status or feedback. Live database application is not claimed; the catalog controls the visible UI names.
