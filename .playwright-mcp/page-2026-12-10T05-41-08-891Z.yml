@@ -1,0 +1,63 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - banner [ref=f1e3]:
+      - link "← All games" [ref=f1e4] [cursor=pointer]:
+        - /url: /
+      - strong [ref=f1e5]: Dungeon Swipe
+      - generic [ref=f1e6]: Internal preview · not tracked
+    - iframe [ref=f1e7]:
+      - generic [ref=f2e2]:
+        - generic [ref=f2e3]:
+          - generic "Gems (saved in this browser)" [ref=f2e4]: 💎 40
+          - button "🔊" [ref=f2e5] [cursor=pointer]
+          - button "Menu" [ref=f2e6] [cursor=pointer]: ☰
+        - generic [ref=f2e7]:
+          - generic [ref=f2e8]: —
+          - generic [ref=f2e16]:
+            - generic [ref=f2e17]:
+              - generic [ref=f2e18]: "3"
+              - generic [ref=f2e19]: ⚔ 3
+            - generic [ref=f2e20]: ATTACKS IN
+          - generic:
+            - generic: ×2
+            - text: COMBO
+          - generic "Active relics"
+        - generic [ref=f2e21]:
+          - button "BOLT 0/6" [ref=f2e35] [cursor=pointer]:
+            - generic [ref=f2e36]:
+              - text: BOLT
+              - generic [ref=f2e37]: 0/6
+          - button "↶ 1" [ref=f2e38] [cursor=pointer]:
+            - text: ↶
+            - generic [ref=f2e39]: "1"
+          - generic [ref=f2e40]: NEXT
+        - generic [ref=f2e70]:
+          - button "🔨 Smash" [ref=f2e71] [cursor=pointer]:
+            - generic [ref=f2e72]: 🔨
+            - generic [ref=f2e73]: Smash
+          - button "⚔️⚔️ Blades" [ref=f2e75] [cursor=pointer]:
+            - generic [ref=f2e76]: ⚔️⚔️
+            - generic [ref=f2e77]: Blades
+          - button "🧪🧪 Potions" [ref=f2e79] [cursor=pointer]:
+            - generic [ref=f2e80]: 🧪🧪
+            - generic [ref=f2e81]: Potions
+        - generic [ref=f2e85]:
+          - heading "Dungeon Swipe" [level=1] [ref=f2e86]: DungeonSwipe
+          - generic [ref=f2e87]:
+            - button "◀" [disabled] [ref=f2e88] [cursor=pointer]
+            - generic [ref=f2e89]:
+              - img "Iron Golem" [ref=f2e91]
+              - generic [ref=f2e92]: Dungeon Depths
+            - button "▶" [ref=f2e93] [cursor=pointer]
+          - button "ENTER DUNGEON" [ref=f2e94] [cursor=pointer]
+          - generic [ref=f2e95]: 💎 40
+        - navigation "Main menu" [ref=f2e97]:
+          - button "Tile bag" [ref=f2e98] [cursor=pointer]
+          - button "Gear" [ref=f2e100] [cursor=pointer]
+          - button "Home" [ref=f2e102] [cursor=pointer]
+          - button "Marketplace" [ref=f2e104] [cursor=pointer]
+          - button "Settings" [ref=f2e106] [cursor=pointer]
+  - generic [ref=f1e10]:
+    - generic [ref=f1e11]: Drag to move the badge to another corner. To move it with a keyboard, open Preferences and choose Position.
+    - button "Open Next.js Dev Tools" [ref=f1e14]
+  - alert [ref=f1e18]
