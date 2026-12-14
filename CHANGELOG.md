@@ -2,6 +2,8 @@
 
 ## 2026-12-14 - Use the client's developer-credit format
 
+- Verify all 19 personal bylines live in 38 mobile/desktop card cases, with app titles preserved and another developer's existing byline unchanged. Record qa/developer-credit-live.json; authenticated admin browser testing is not claimed.
+
 - Fetch origin and inspect other developers' existing separate `by <author>` card line; no newer remote commits were available at the start of this change.
 - Credit our 19 entries as Anthony Castor, using the same card component and admin contributor data. Explicitly permit the personal byline while keeping studio artwork hidden; preserve other developers, original references and the public grid format.
 - Describe session-only telemetry explicitly rather than deriving capability from the former Arkforge author value. Build/typecheck pass; the unit suite retains the same six older-game failures (309 pass).
