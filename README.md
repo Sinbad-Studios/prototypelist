@@ -1,15 +1,5 @@
 # Prototype List
 
-## Client delivery target
-
-Our 19 submissions use the existing developer-credit format **by Anthony Castor** on internal cards and the same author in admin data. Personal credits are explicitly permitted while studio artwork remains hidden. Other developers and the public grid's existing no-byline presentation are preserved.
-
-Updated existing game: [Toy Tide Workshop](SUPERMARKET-TEST-UPDATE.md) at `/play/supermarket-tycoon` (existing game ID retained).
-
-Latest existing-game update: [Critter Defense anime browser build](CRITTER-TEST-UPDATE.md), replacing the previous client build at `/play/critter-defense`.
-
-This repository (`D:\Development\AndroidDevelopment\prototypelist`, `Sinbad-Studios/prototypelist`, branch `main`) is the owner's client delivery target. `htmlbuildclient/games` is staging only. The five new neutral browser test builds are now included directly here; see [CLIENT-TEST-BUILDS.md](CLIENT-TEST-BUILDS.md) for exact game paths, testing scope, database migration and delivery instructions.
-
 | # | Game | Author | Category | Description | Notes | Link |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Dungeon Swipe | wnoveno | Merge Puzzle | A 2048-style merge board where every merge is an attack. Swipe to merge swords, shields and potions while an enemy counts down to its next hit. Short roguelite floors, with heroes and gear as the meta. | Infinite replayability: new content can come from new enemy types and tile types. Revenue from in-app purchases of upgrades and skins. | [Play](https://sinbad-studios.github.io/prototypelist/dungeonswipe/) |
@@ -132,7 +122,7 @@ Each host has its own sign-in, and admin sign-in only works on `localhost`. With
    ```sql
    insert into public.games (slug, title) values ('<slug>', '<Title>');
    ```
-7. Run `npm test`. It checks that every game in `lib/games.ts` has a `public.games` row in a migration (needed for sessions and ratings), an icon, a page that loads the shim with its own slug, and level progress calls (Arkforge imports excepted).
+7. Run `npm test`. It checks that every game in `lib/games.ts` has a `public.games` row in a migration (needed for sessions and ratings), an icon, a page that loads the shim with its own slug, and level progress calls.
 
 Games hosted elsewhere get `src` set to their URL and `external: true`. They're tracked for time played and ratings, but not for levels.
 
@@ -140,19 +130,3 @@ Games hosted elsewhere get `src` set to their URL and `external: true`. They're 
 
 - **Day-1 / Day-7 return:** the share of players who played the game again exactly 1 (or 7) calendar days (UTC) after their first day with it. A player only counts once that day has passed.
 - **Score:** 40% average rating + 20% day-1 return + 20% day-7 return + 20% average session length. Each part is relative to the best game, and parts nobody has data for yet are left out. Games with fewer than 5 players are flagged as "low sample".
-
-## Arkforge web games
-
-Fourteen browser builds are copied into `public/games/`, with screenshots and entries in `lib/arkforge-games.json`. The normal `npm run build` includes them; no additional build script or external source folder is required.
-
-Apply `supabase/migrations/20261208000000_add_arkforge_web_games.sql` once on the existing database for their status/session/rating rows. Frontend builds do not run SQL migrations.
-
-The game HTML includes the existing playtest shim. Playtime and ratings use the current tracker; these imported releases do not emit per-level progress yet. Buttonwood is excluded for now.
-
-### Reference and modification metadata
-
-On the internal preview host, open `/references` or use **Reference & modifications** on an imported game card. Each record includes the reference title, Play Store package/link, link evidence, what was retained, what was modified/authored and what is missing or unverified. `/references/data` downloads the same records as JSON. The source is the `reference` field in `lib/arkforge-games.json`; no new database migration is required for these fields.
-
-The records distinguish nine independently authored reconstructions from five adaptations retaining supplied compiled playable content. They do not assign an invented copying percentage or imply full commercial-app parity. Original export SHA-256 fingerprints identify the five supplied scenarios. Slime Tower's embedded store destination could not be verified directly on Google Play, and the Arrow Pro 3D source title differs from its currently linked Cube Topia 3D listing; these limitations are visible in the metadata.
-
-Reference review routes are internal-only, like the existing admin/auth separation; they are not displayed on the public playtest host. Original publisher/title names appear in these provenance records, not as replacements for our game branding. Gameplay assets and runtime bytes are unchanged by this metadata update.
