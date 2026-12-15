@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: bright, chunky, arcade
-   IDEA: a packed queue of pets loops round a beach boardwalk and empties into
+   IDEA: a packed line of pets snakes across a beach boardwalk and empties into
          the boarding slots; their cars are jammed in the lot below
-   PICTURE: queue loop on top, slot row in the middle, open lot beneath, three pads
+   PICTURE: queue line on top, slot row in the middle, open lot beneath, three pads
    COLOUR and TYPE: sand and sky, white slot frames, candy vehicles, blue pads; Baloo 2 headings */
 :root{
   color-scheme:light;
@@ -114,6 +114,48 @@ button:focus-visible{outline:3px solid #2b86d9;outline-offset:2px}
   color:var(--ink);border-radius:14px;padding:9px 15px;font-weight:700;z-index:30;display:none;max-width:90vw;
   text-align:center;box-shadow:0 10px 26px rgba(47,60,78,.25)}
 .toast.on{display:block}
+/* main menu, pause, settings, marketplace */
+.logo{font:800 46px/0.95 'Baloo 2',Outfit,sans-serif;color:#2b86d9;letter-spacing:-.01em;
+  text-shadow:0 3px 0 #fff,0 6px 0 rgba(43,134,217,.25);margin:2px 0 4px}
+.logo span{color:var(--gold);display:inline-block;transform:rotate(-4deg);margin-left:6px}
+.hero{width:100%;max-width:320px;aspect-ratio:320/120;border-radius:18px;display:block;margin:6px auto 4px;background:#f6dfae}
+.lvlchip{display:inline-flex;gap:6px;align-items:center;background:#f1f5fb;border:1px solid var(--line);border-radius:99px;
+  padding:3px 11px;font:800 13px Outfit;color:var(--soft)}.lvlchip b{color:var(--ink)}
+button.big{min-height:58px;font:800 22px 'Baloo 2',Outfit,sans-serif;background:linear-gradient(180deg,#6ad97d,#3fb356);box-shadow:0 5px 0 #2f9144}
+button.big:active{box-shadow:0 2px 0 #2f9144}
+.menu2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menu2 button{display:grid;place-items:center;gap:2px;min-height:64px}.menu2 .ic{font-size:22px;line-height:1}
+button.danger{background:linear-gradient(180deg,#ff7471,#e0403d);box-shadow:0 4px 0 #b52f2c}
+.set{display:grid;gap:8px;margin-top:10px;text-align:left}
+.setrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:#f3f6fb;border:1px solid var(--line);
+  border-radius:14px;padding:9px 12px;font-weight:700}
+.setrow small{display:block;color:var(--soft);font-weight:600;font-size:12px}
+.setrow input[type=range]{width:140px;accent-color:#2b86d9}
+.setrow .val{font:800 12px Outfit;color:var(--soft);min-width:34px;text-align:right}
+.rng{display:flex;align-items:center;gap:6px}
+.tog{width:52px;height:30px;min-height:0;border-radius:99px;padding:0;position:relative;background:#cfd6e2;box-shadow:inset 0 2px 4px rgba(0,0,0,.12)}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .15s}
+.tog[aria-checked=true]{background:linear-gradient(180deg,#6ad97d,#3fb356)}.tog[aria-checked=true]::after{left:25px}
+.tog:active{transform:none}
+.seg{display:flex;gap:4px}.seg button{min-height:30px;padding:3px 10px;font-size:13px}
+.seg button[aria-pressed=false]{background:#fff;color:var(--ink);box-shadow:0 3px 0 #d3d9e4}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mhead .coins{font-size:15px}
+.tabs{display:flex;gap:5px;overflow-x:auto;margin:10px -4px 0;padding:2px 4px 6px}
+.tabs button{flex:none;min-height:34px;padding:5px 11px;font-size:13.5px;border-radius:12px}
+.tabs button[aria-selected=false]{background:#f1f5fb;color:var(--soft);box-shadow:0 3px 0 #dfe5ee}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+.item{border:1px solid var(--line);background:#f8fafd;border-radius:16px;padding:9px;display:grid;gap:6px;justify-items:center;text-align:center}
+.item.on{border:2px solid #54c96a;background:#f0fbf2}
+.item b{font-size:14px;line-height:1.15}.item small{color:var(--soft);font-size:11.5px;line-height:1.25}
+.item canvas{width:100%;max-width:130px;aspect-ratio:13/7;border-radius:12px;display:block}
+.item .sw{width:100%;max-width:130px;aspect-ratio:13/7;border-radius:12px;overflow:hidden;display:grid;grid-template-rows:2fr 1fr 2fr;border:1px solid var(--line)}
+.item button{width:100%;min-height:34px;padding:5px 8px;font-size:13.5px}
+.item button.own{background:linear-gradient(180deg,#6ad97d,#3fb356);box-shadow:0 4px 0 #2f9144}
+.item .row2{display:flex;gap:6px;width:100%}
+.price{display:inline-flex;align-items:center;gap:4px}.price .coin{width:13px;height:13px}
+.item button.hornic{font-size:30px;padding:0}
+.hornic{width:100%;max-width:130px;aspect-ratio:13/7;border-radius:12px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#e6f3ff,#fff4dc)}
 @media(max-width:420px){.phone{border-radius:24px;padding:8px 7px 7px}.rule{grid-template-columns:96px 1fr}.rule canvas{width:96px;height:58px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
@@ -122,9 +164,9 @@ button:focus-visible{outline:3px solid #2b86d9;outline-offset:2px}
 <main class="band" aria-label="Honk Out">
   <div class="phone">
     <div class="top">
-      <button class="icon" type="button" data-act="restart" aria-label="Restart level">&#8630;</button>
+      <button class="icon" type="button" data-act="pause" aria-label="Pause menu">&#9776;</button>
       <div class="title" id="title">Level 1</div>
-      <button class="icon" type="button" data-act="mute" id="muteBtn" aria-label="Sound on or off">&#128266;</button>
+      <button class="icon" type="button" data-act="settings" aria-label="Settings">&#9881;&#65038;</button>
       <button class="icon" type="button" data-act="help" aria-label="How to play">?</button>
     </div>
     <div class="sub">
@@ -180,6 +222,35 @@ const LOOPCAP=14;
 const GAPA=Math.asin(Math.min(0.9,23/(QRX+PETR+4)))+0.06;
 const QGAP=(Math.PI*2-GAPA*2-0.22)/LOOPCAP;  /* the snug spacing for what is left */
 const CAPY=11;                             /* the caption strip across the top */
+/* The waiting line: a rope-lane that snakes across the beach, three pets
+   abreast, and drops into the link road. The front row is at the very end, so
+   it boards the moment a matching car parks; nobody waits for a lap. */
+const LINKY0_=QCY+ROUT-10;
+const LANEW=QROWS*QROWGAP+10,LANER=34,LANEY=[40,108,176],LANEL=60,LANER_X=340,LSTEP=19;
+const LINE=(()=>{
+  const pts=[],add=(x,y)=>pts.push({x,y});
+  const arc=(cx,cy,r,a0,a1)=>{const n=24;for(let i=1;i<=n;i++){const a=a0+(a1-a0)*i/n;add(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}};
+  add(-40,LANEY[0]);add(LANER_X,LANEY[0]);
+  arc(LANER_X,LANEY[0]+LANER,LANER,-Math.PI/2,Math.PI/2);
+  add(LANEL,LANEY[1]);
+  arc(LANEL,LANEY[1]+LANER,LANER,-Math.PI/2,-Math.PI*1.5);
+  add(QCX-LANER,LANEY[2]);
+  arc(QCX-LANER,LANEY[2]+LANER,LANER,-Math.PI/2,0);
+  add(QCX,LINKY0_-12);
+  /* resample by arc length so a place in line is just a distance */
+  const s=[0];for(let i=1;i<pts.length;i++)s.push(s[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));
+  return {pts,s,len:s[s.length-1]};
+})();
+/* point and sideways normal at distance d along the line (d<0 runs off-screen left) */
+function linePt(d){
+  const L=LINE;
+  if(d<=0)return {x:L.pts[0].x+d,y:L.pts[0].y,nx:0,ny:1};
+  if(d>=L.len)d=L.len;
+  let lo=0,hi=L.s.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(L.s[m]<=d)lo=m;else hi=m}
+  const a=L.pts[lo],b=L.pts[hi],seg=(L.s[hi]-L.s[lo])||1,k=(d-L.s[lo])/seg;
+  const dx=(b.x-a.x)/seg,dy=(b.y-a.y)/seg;
+  return {x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,nx:-dy,ny:dx};
+}
 const ROADTOP=18,ROADX=[QCX-50,QCX+50],ROADY=QCY-ROUT-4,ROADGAP=14,ROADDEEP=3;
 /* the link road from the ring's gap down into the row, and the spur to the VIP bay */
 const LINKY0=QCY+ROUT-10,LINKY1=258,LINKW=46,SPURY=238,SPURH=20;
@@ -200,6 +271,19 @@ const PACKS=[
   {id:'c1000',label:'Bag of coins',coins:1000,price:149,tag:'Popular'},
   {id:'noads',label:'Remove ads',noAds:true,price:199,desc:'No banners or interstitials. Rewarded ads stay optional.'},
   {id:'starter',label:'Starter bundle',coins:1000,noAds:true,items:3,price:299,tag:'One time',desc:'Remove ads, 1,000 coins and 3 of every power-up.'}];
+/* Marketplace cosmetics. Themes repaint the board; hats sit on every pet. */
+const THEMES={
+  beach:{name:'Sunny Beach',price:0,bg:'#e7ebf2',sand:'#f6dfae',prop:'#e8cf98',edge:'#ffffff',lane:'#e9eef5',chev:'rgba(47,60,78,.08)',
+    outer:'#e4e7ea',kerb:'#8f948d',slab1:'#a9ada6',slab2:'#a1a59e',lotText:'rgba(40,44,38,.5)',deco:'palm'},
+  park:{name:'Picnic Park',price:300,bg:'#e3efd9',sand:'#9fd67a',prop:'#8cc867',edge:'#fff6dd',lane:'#ead6aa',chev:'rgba(110,80,30,.12)',
+    outer:'#d5e8c6',kerb:'#7f9070',slab1:'#a6af9c',slab2:'#9ea794',lotText:'rgba(40,50,30,.5)',deco:'tree'},
+  pier:{name:'Snowy Pier',price:400,bg:'#e9f0f8',sand:'#eef4fb',prop:'#d9e6f3',edge:'#8a6a48',lane:'#d9b88a',chev:'rgba(90,60,30,.14)',
+    outer:'#dde6f0',kerb:'#8794a6',slab1:'#bcc7d4',slab2:'#b3bfcd',lotText:'rgba(40,50,70,.5)',deco:'snow'},
+  night:{name:'Neon Night',price:600,bg:'#1d2336',sand:'#28304a',prop:'#323b5a',edge:'#ff4fd8',lane:'#3a4466',chev:'rgba(255,255,255,.12)',
+    outer:'#1d2336',kerb:'#11151f',slab1:'#3b4258',slab2:'#363d52',lotText:'rgba(255,255,255,.55)',deco:'neon'}};
+const HATS={none:{name:'No hat',price:0},flower:{name:'Flower',price:120},party:{name:'Party hat',price:150},
+  cap:{name:'Ball cap',price:180},shades:{name:'Sunglasses',price:200},crown:{name:'Crown',price:350}};
+const TH=()=>THEMES[P.equip.theme]||THEMES.beach;
 const ADS=[{brand:'SunnyBite Snacks',line:'Crunch happens.',c1:'#ffb400',c2:'#ff5a5f',l:'S'},{brand:'Zoomly Rides',line:'Get there happier.',c1:'#5c7cfa',c2:'#20c997',l:'Z'},{brand:'Puddle Paint Co.',line:'Colour outside the lines.',c1:'#f06595',c2:'#845ef7',l:'P'}];
 const ICON={
   vip:'<svg viewBox="0 0 32 26" fill="none"><path d="M4 20h24l-2-9-6 4-4-9-4 9-6-4z" fill="#fff" stroke="#2577bf" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="4" r="2.4" fill="#ffd166"/></svg>',
@@ -207,71 +291,153 @@ const ICON={
   jumble:'<svg viewBox="0 0 32 26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h8l4 10h8"/><path d="M24 4l4 4-4 4"/><path d="M6 18h6"/></svg>'};
 
 /* Sound is synthesised, so the game still ships as one file. The context only
-   starts on a tap, which is the gesture browsers insist on. */
-let AC=null,MUTE=false;
+   starts on a tap, which is the gesture browsers insist on. Everything runs
+   through three buses (music, effects, waves) into one master, so each has its
+   own volume in Settings. */
+let AC=null,MUTE=false,BUS=null;
 function ac(){
-  if(AC===null){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=false}}
+  if(AC===null){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=false}
+    if(AC){const m=AC.createGain();m.connect(AC.destination);
+      BUS={master:m,music:AC.createGain(),sfx:AC.createGain(),amb:AC.createGain()};
+      for(const k of ['music','sfx','amb'])BUS[k].connect(m);applyVolumes()}}
   if(AC&&AC.state==='suspended')AC.resume();
   return AC||null;
 }
-function tone(f0,f1,dur,type,vol){
-  const a=ac();if(!a||MUTE)return;
-  const o=a.createOscillator(),g=a.createGain();
-  o.type=type||'square';o.frequency.setValueAtTime(f0,a.currentTime);
-  if(f1)o.frequency.exponentialRampToValueAtTime(Math.max(40,f1),a.currentTime+dur);
-  g.gain.setValueAtTime(vol==null?0.14:vol,a.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.0008,a.currentTime+dur);
-  o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur+0.02);
+function applyVolumes(){
+  if(!BUS||typeof P==='undefined')return;
+  const S=P.set,t=AC.currentTime;
+  BUS.master.gain.setTargetAtTime(S.mute?0:1,t,0.03);
+  BUS.music.gain.setTargetAtTime(S.music*0.55,t,0.05);
+  BUS.sfx.gain.setTargetAtTime(S.sfx,t,0.03);
+  BUS.amb.gain.setTargetAtTime(S.amb,t,0.05);
 }
-function noise(dur,cut,vol){
+function tone(f0,f1,dur,type,vol,when,dest){
   const a=ac();if(!a||MUTE)return;
-  const n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
-  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
-  const src=a.createBufferSource();src.buffer=buf;
-  const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=cut||1200;
-  const g=a.createGain();g.gain.setValueAtTime(vol==null?0.3:vol,a.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.0008,a.currentTime+dur);
-  src.connect(f);f.connect(g);g.connect(a.destination);src.start();
+  const t=when||a.currentTime,o=a.createOscillator(),g=a.createGain();
+  o.type=type||'square';o.frequency.setValueAtTime(f0,t);
+  if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol==null?0.14:vol,t+0.006);
+  g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+  o.connect(g);g.connect(dest||BUS.sfx);o.start(t);o.stop(t+dur+0.03);
 }
-/* a surf bed with a slow swell, and a soft chord every few seconds */
+let NBUF=null;
+function nbuf(a){if(!NBUF){const n=a.sampleRate,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;NBUF=b}return NBUF}
+function noise(dur,cut,vol,when,dest,type){
+  const a=ac();if(!a||MUTE)return;
+  const t=when||a.currentTime,src=a.createBufferSource();src.buffer=nbuf(a);
+  const f=a.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=cut||1200;
+  const g=a.createGain();g.gain.setValueAtTime(vol==null?0.3:vol,t);
+  g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+  src.connect(f);f.connect(g);g.connect(dest||BUS.sfx);src.start(t,Math.random()*0.5);src.stop(t+dur+0.02);
+}
+/* the waves: a surf bed with a slow swell */
 let AMB=null;
-function chord(){
-  [392,494,587].forEach((f,i)=>setTimeout(()=>tone(f,f,1.5,'sine',0.03),i*170));
-}
 function ambience(on){
   const a=ac();if(!a)return;
-  if(on&&!AMB&&!MUTE){
+  if(on&&!AMB){
     const n=Math.floor(a.sampleRate*2),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
     for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*0.6;
     const src=a.createBufferSource();src.buffer=buf;src.loop=true;
     const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=430;
-    const g=a.createGain();g.gain.value=0.05;
+    const g=a.createGain();g.gain.value=0.07;
     const lfo=a.createOscillator(),lg=a.createGain();
-    lfo.type='sine';lfo.frequency.value=0.11;lg.gain.value=0.028;
+    lfo.type='sine';lfo.frequency.value=0.11;lg.gain.value=0.04;
     lfo.connect(lg);lg.connect(g.gain);
-    src.connect(f);f.connect(g);g.connect(a.destination);
+    src.connect(f);f.connect(g);g.connect(BUS.amb);
     src.start();lfo.start();
-    AMB={src,lfo,timer:setInterval(()=>{if(!MUTE)chord()},5400)};
-    chord();
+    AMB={src,lfo};
   }else if(!on&&AMB){
-    clearInterval(AMB.timer);
     try{AMB.src.stop();AMB.lfo.stop()}catch(e){}
     AMB=null;
   }
 }
-function sfx(kind){
-  if(kind==='honk'){tone(420,400,0.12,'square',0.1);setTimeout(()=>tone(340,320,0.16,'square',0.1),110)}
+/* ---------- music ----------
+   A tiny step sequencer: 16 steps a bar, four-bar loops, scheduled a little
+   ahead on the audio clock so it never drifts. Two songs: a lazy one for the
+   menus and a bouncier one for play. */
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+const SONGS={
+  menu:{bpm:84,chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],bass:[48,45,41,43],
+    mel:[76,-1,74,-1,72,-1,-1,67, 69,-1,72,-1,-1,-1,-1,-1, 72,-1,69,-1,67,-1,64,-1, 67,-1,-1,-1,-1,-1,-1,-1,
+         76,-1,74,-1,72,-1,74,76, 79,-1,-1,-1,76,-1,-1,-1, 74,-1,72,-1,69,-1,72,-1, 74,-1,-1,-1,-1,-1,-1,-1],hat:false},
+  game:{bpm:112,chords:[[65,69,72],[62,65,69],[58,62,65],[60,64,67]],bass:[41,38,34,36],
+    mel:[77,-1,77,79,81,-1,79,-1, 77,-1,74,-1,72,-1,-1,-1, 74,-1,74,77,79,-1,77,-1, 74,-1,72,-1,70,-1,-1,-1,
+         72,-1,72,74,77,-1,74,-1, 72,-1,70,-1,69,-1,-1,-1, 70,-1,72,-1,74,-1,77,-1, 79,-1,-1,-1,77,-1,-1,-1],hat:true}};
+let MUS={song:null,step:0,next:0,timer:null};
+function music(name){
+  if(!AC)return;const a=ac();if(!a)return;
+  if(MUS.song!==name){MUS.song=name;MUS.step=0;MUS.next=a.currentTime+0.1}
+  if(!MUS.timer){MUS.next=a.currentTime+0.1;MUS.timer=setInterval(musicTick,30)}
+}
+/* menus get the lazy song, the board gets the bouncy one */
+function updateMusic(){
+  const t=overlay&&overlay.type;
+  music(t==='menu'||t==='settings'||t==='market'||t==='reset'?'menu':'game');
+}
+function musicTick(){
+  const a=AC;if(!a||!MUS.song||a.state!=='running')return;
+  if(MUS.next<a.currentTime-0.2)MUS.next=a.currentTime+0.05;   /* woke from a suspend */
+  const S=SONGS[MUS.song],sp=60/S.bpm/4,dest=BUS.music;
+  while(MUS.next<a.currentTime+0.15){
+    const st=MUS.step,t=MUS.next,bar=Math.floor(st/16)%4,b=st%16;
+    if(!MUTE&&P.set.music>0){
+      /* bass on 1 and the "and" of 2, ukulele-ish strum on the off-beats */
+      if(b===0||b===6||b===8||(S.hat&&b===14))tone(NOTE(S.bass[bar]),0,sp*(b===0?3.5:1.6),'triangle',0.22,t,dest);
+      if(b%4===2){const ch=S.chords[bar];ch.forEach((n,i)=>tone(NOTE(n),0,sp*1.6,'triangle',0.045,t+i*0.012,dest))}
+      if(b===0){const ch=S.chords[bar];ch.forEach(n=>tone(NOTE(n-12),0,sp*14,'sine',0.03,t,dest))}
+      const m=S.mel[st%S.mel.length];
+      if(m>0){tone(NOTE(m),0,sp*1.8,'square',0.035,t,dest);tone(NOTE(m+12),0,sp*1.2,'sine',0.02,t,dest)}
+      if(S.hat){if(b%2===0)noise(0.04,7000,b%4===0?0.05:0.03,t,dest,'highpass');
+        if(b===4||b===12)noise(0.09,1800,0.07,t,dest,'bandpass')}
+      else if(b%4===0)noise(0.06,6000,0.02,t,dest,'highpass');
+    }
+    MUS.step++;MUS.next+=sp;
+  }
+}
+/* the horn the player picked in the marketplace */
+const HORNS={
+  classic:{name:'Classic',price:0,play:t=>{tone(420,400,0.12,'square',0.1,t);tone(340,320,0.16,'square',0.1,t+0.11)}},
+  duck:{name:'Rubber duck',price:120,play:t=>{tone(900,500,0.12,'sawtooth',0.07,t);tone(950,520,0.14,'sawtooth',0.07,t+0.14)}},
+  clown:{name:'Clown honk',price:150,play:t=>{tone(300,620,0.09,'square',0.09,t);tone(620,280,0.18,'square',0.09,t+0.09)}},
+  train:{name:'Train',price:250,play:t=>{[311,370,466].forEach(f=>tone(f,f*0.98,0.5,'sawtooth',0.045,t))}},
+  trumpet:{name:'Fanfare',price:300,play:t=>{[523,659,784,1047].forEach((f,i)=>tone(f,f,i===3?0.3:0.1,'square',0.06,t+i*0.09))}}};
+function horn(id){if(!AC)return;const a=ac();if(!a)return;(HORNS[id||P.equip.horn]||HORNS.classic).play(a.currentTime)}
+function vib(ms){if(P.set.vib&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+/* each animal has its own grumble */
+function animalSound(a,v){
+  if(!AC)return;ac();const t=AC.currentTime,k=AN[a].k,q=v==null?1:v,j=0.92+Math.random()*0.16;
+  if(k==='cat'){tone(520*j,860*j,0.12,'sawtooth',0.05*q,t);tone(860*j,440*j,0.22,'sawtooth',0.05*q,t+0.12)}
+  if(k==='dog'){for(const d of [0,0.16]){tone(330*j,170*j,0.09,'square',0.07*q,t+d);noise(0.06,900,0.06*q,t+d)}}
+  if(k==='duck'){for(const d of [0,0.13])tone(760*j,520*j,0.1,'sawtooth',0.05*q,t+d)}
+  if(k==='frog'){for(const d of [0,0.07,0.14])tone(170*j,260*j,0.05,'square',0.06*q,t+d)}
+  if(k==='bunny'){tone(1500*j,1900*j,0.06,'sine',0.07*q,t);tone(1600*j,2100*j,0.07,'sine',0.07*q,t+0.09)}
+  if(k==='panda'){tone(150*j,95*j,0.24,'sawtooth',0.07*q,t);noise(0.2,400,0.06*q,t)}
+}
+function sfx(kind,arg){
+  if(!AC)return;ac();
+  if(kind==='honk'){horn()}
   if(kind==='crash'){noise(0.26,900,0.34);tone(150,48,0.3,'sawtooth',0.16);
-    setTimeout(()=>noise(0.14,2600,0.14),60)}
-  if(kind==='board'){tone(620,900,0.1,'triangle',0.1)}
-  if(kind==='depart'){tone(520,240,0.22,'triangle',0.1)}
-  if(kind==='win'){[520,660,790].forEach((f,i)=>setTimeout(()=>tone(f,f*1.2,0.16,'triangle',0.11),i*110))}
+    setTimeout(()=>noise(0.14,2600,0.14),60);vib(40)}
+  if(kind==='board'){const p=arg==null?0:arg;tone(620+p*60,900+p*80,0.1,'triangle',0.1)}
+  if(kind==='tap'){tone(700,1000,0.06,'triangle',0.08)}
+  if(kind==='depart'){horn();tone(520,240,0.3,'triangle',0.06);vib(15)}
+  if(kind==='win'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f*1.02,0.22,'triangle',0.12),i*120));vib([30,40,30])}
+  if(kind==='star'){tone(880+(arg||0)*220,1320+(arg||0)*220,0.18,'triangle',0.1)}
+  if(kind==='start'){[392,523,659].forEach((f,i)=>setTimeout(()=>tone(f,f,0.12,'triangle',0.09),i*80))}
+  if(kind==='click'){tone(520,640,0.05,'triangle',0.06)}
+  if(kind==='buy'){tone(988,988,0.08,'square',0.06);setTimeout(()=>tone(1319,1319,0.22,'square',0.06),80);setTimeout(()=>noise(0.15,8000,0.05,0,0,'highpass'),60)}
+  if(kind==='error'){tone(220,180,0.14,'square',0.08);setTimeout(()=>tone(180,150,0.18,'square',0.08),120);vib(30)}
+  if(kind==='jam'){tone(392,330,0.2,'triangle',0.1);setTimeout(()=>tone(330,262,0.3,'triangle',0.1),200)}
 }
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const P=store.get('ho7-p',null)||{level:1,coins:150,inv:{vip:2,arrange:1,jumble:1},slots:FREEBAYS,noAds:false,starter:false,seenHelp:false};
 if(!P.inv||P.inv.vip==null)P.inv={vip:2,arrange:1,jumble:1};
 if(P.slots==null||P.slots<FREEBAYS)P.slots=FREEBAYS;
-MUTE=!!P.mute;
+/* settings and cosmetics, added later, so older saves get defaults */
+P.set=Object.assign({music:0.6,sfx:0.8,amb:0.5,mute:!!P.mute,vib:true,ff:1},P.set||{});
+P.owned=Object.assign({theme:['beach'],hat:['none'],horn:['classic']},P.owned||{});
+P.equip=Object.assign({theme:'beach',hat:'none',horn:'classic'},P.equip||{});
+MUTE=false;                                 /* muting is the master bus now */
 const save=()=>store.set('ho7-p',P);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,k)=>a+(b-a)*k;
@@ -309,8 +475,10 @@ function build(rand,n,target){
   }
   return cars;
 }
-/* One pet per seat, so a level always balances. The queue is dealt in colour
-   runs, the way the reference packs its boardwalk. */
+/* One pet per seat, so a level always balances. Seats are scaled up per level
+   so the pets pack the whole road from front to back. The queue is dealt in
+   colour runs, the way the reference packs its boardwalk. */
+const LINECAP=(Math.floor(LINE.len/LSTEP)+1)*QROWS;
 function genLevel(lv){
   const rand=mulberry(lv*7919+29);
   const n=clamp(6+Math.floor((lv-1)/7),6,8);
@@ -327,18 +495,26 @@ function genLevel(lv){
   }
   const cars=best.cars;
   cars.forEach((c,i)=>{c.a=i%kinds;c.color=AN[c.a].color});
-  const bag=[];let pid=0;
-  for(const c of cars)for(let s=0;s<c.seats;s++)bag.push({a:c.a,id:'p'+(pid++)});
-  /* shuffle, then pull into runs of 2-4 of a print so the band reads in blocks */
-  for(let i=bag.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
-  const queue=[];
-  while(bag.length){
-    const seed=bag.shift();queue.push(seed);
-    let run=1+Math.floor(rand()*3);
-    for(let k=0;k<run;k++){
-      const i=bag.findIndex(p=>p.a===seed.a);
-      if(i<0)break;queue.push(bag.splice(i,1)[0]);
-    }
+  /* bigger cars, so there are enough pets to fill the road */
+  const base=cars.reduce((t,c)=>t+VEH[c.type].seats,0),k=Math.max(1,LINECAP/base);
+  cars.forEach(c=>{c.seats=Math.max(VEH[c.type].seats,Math.round(VEH[c.type].seats*k))});
+  /* Deal the line in an order the lot can actually serve: cars in the order
+     they can drive out, a few at a time, so each car's pets arrive close
+     together instead of scattered down the road. */
+  const order=[];let rem=[...cars];
+  while(rem.length){
+    let f=freeCars(rem,n);if(!f.length)f=rem.slice();
+    for(let i=f.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[f[i],f[j]]=[f[j],f[i]]}
+    order.push(...f);rem=rem.filter(c=>!f.includes(c));
+  }
+  const W=lv<4?2:3,left=new Map(cars.map(c=>[c,c.seats])),active=[],queue=[];let idx=0,pid=0;
+  while(active.length||idx<order.length){
+    while(active.length<W&&idx<order.length)active.push(order[idx++]);
+    const c=active[Math.floor(rand()*active.length)];
+    const run=Math.min(left.get(c),2+Math.floor(rand()*(2+k)));
+    for(let r=0;r<run;r++)queue.push({a:c.a,id:'p'+(pid++)});
+    left.set(c,left.get(c)-run);
+    if(!left.get(c))active.splice(active.indexOf(c),1);
   }
   return {n,cars,queue,total:queue.length,spin:0.26+Math.min(lv,20)*0.009};
 }
@@ -351,38 +527,26 @@ const cellSize=()=>GS/G.n;
 function center(c){const cell=cellSize();return {x:GX+(c.x+(c.ori==='h'?c.len/2:0.5))*cell,y:GY+(c.y+(c.ori==='v'?c.len/2:0.5))*cell}}
 function angle(c){return c.ori==='h'?(c.dir>0?0:Math.PI):(c.dir>0?Math.PI/2:-Math.PI/2)}
 const slotX=i=>SLOT0+i*SLOTW+SLOTW/2;
-/* Queue geometry. A pet's place comes from its index in the queue plus one
-   shared rotation, so the band is packed by construction: when somebody boards,
-   everyone behind inherits a lower index and steps up into the gap. p.pos is
-   the drawn angle, which eases towards p.tgt so that step looks like a shuffle
-   rather than a jump. */
-function qSpread(){return QGAP}
-function qTarget(i,head){return EXIT-Math.floor(i/QROWS)*qSpread()+(head==null?G.head:head)}
-/* Where pet i stands. The first LOOPCAP groups ride the loop; everyone else
-   waits on one of the two roads at the top, alternating left and right, and
-   walks on as places free up. */
+/* Queue geometry. A pet's place is its index in the line: every QROWS pets make
+   one row, and row g stands g*LSTEP back from the front. The line is packed by
+   construction: when somebody boards, everyone behind inherits a lower index and
+   steps up. p.d and p.off are the drawn place, eased towards the target so the
+   step-up looks like a shuffle along the lane rather than a jump. */
 function qPlace(i){
   const g=Math.floor(i/QROWS),row=i%QROWS;
-  if(g<LOOPCAP){
-    const a=qTarget(i),r=QRX-row*QROWGAP;
-    return {x:QCX+Math.cos(a)*r,y:QCY+Math.sin(a)*r,a,road:-1};
-  }
-  const o=g-LOOPCAP,side=o%2,depth=Math.min(ROADDEEP-1,Math.floor(o/2));
-  return {x:ROADX[side]+(row-1)*ROADGAP,y:ROADY-10-depth*ROADGAP,a:EXIT,road:side};
+  return {d:LINE.len-g*LSTEP,off:(row-1)*QROWGAP};
 }
-function qdist(p){const d=(EXIT-p.pos)%(Math.PI*2);return d<0?d+Math.PI*2:d}
 function qxy(p){return {x:p.px,y:p.py}}
-/* Everyone starts above the two roads and walks in, so the queue is seen
-   arriving by road before it reaches the circle. */
+function placePet(p){const q=linePt(p.d);p.px=q.x+q.nx*p.off;p.py=q.y+q.ny*p.off}
+/* Everyone starts a little further back and walks up, so the line is seen
+   filling in from the left. */
 function initQueue(){
   G.head=0;
   G.queue.forEach((p,i)=>{
-    const g=Math.floor(i/QROWS),row=i%QROWS,side=g%2;
-    p.row=row;p.tgt=qTarget(i,0);p.pos=p.tgt;p.lap=-1;
-    const q=qPlace(i);p.tx=q.x;p.ty=q.y;p.road=q.road;
-    p.px=ROADX[side]+(row-1)*ROADGAP;
-    p.py=-26-g*15;
-    p.delay=0.2+g*0.06;
+    const q=qPlace(i);
+    p.row=i%QROWS;p.td=q.d;p.toff=q.off;p.off=q.off;
+    p.d=q.d-160-Math.floor(i/QROWS)*4;
+    placePet(p);
   });
 }
 
@@ -391,7 +555,7 @@ function startLevel(){
   G={n:L.n,cars:L.cars,queue:L.queue,total:L.total,spin:L.spin,
      slots:Array(MAXS).fill(null),vip:null,extra:0,
      boarded:0,departed:0,helped:0,movers:[],hops:[],pops:[],parts:[],free:[],
-     ff:1,mode:null,hand:null,bad:null,crash:null,done:false,t:0,stuckT:0,lowWarned:false,
+     ff:P.set.ff||1,idle:0,waves:[],grumbleT:2,grumbled:false,mode:null,hand:null,bad:null,crash:null,done:false,t:0,stuckT:0,lowWarned:false,
      demo:G&&G.demo||false,demoT:0.4,debug:G&&G.debug||false};
   initQueue();refreshFree();
   coach(P.seenHelp?'Tap a car with a clear run. Its roof arrow shows where it goes.':'Tap the ? button for a quick how-to.');
@@ -459,7 +623,7 @@ function depart(i){
 }
 /* half-extent of a car's artwork along the given axis */
 function halfExtent(c,cell,alongH){
-  const L=c.len*cell-cell*0.76,W=Math.min(cell*0.4,L*0.42);
+  const L=c.len*cell-cell*0.44,W=Math.min(cell*0.58,L*0.62);
   const carIsH=c.ori==='h';
   return (carIsH===alongH)?L/2:W/2;
 }
@@ -479,7 +643,7 @@ function tapCar(c){
     return coach('Every slot is taken. Let the queue fill one first.','warn');
   }
   const blk=firstBlock(c,G.cars,G.n);
-  if(!blk){sendToSlot(c,false);sfx('board');return render()}
+  if(!blk){sendToSlot(c,false);sfx('tap');return render()}
   /* It sets off down its arrow, hits whatever is in the way, and reverses back.
      gap is the real distance to the obstacle, so a car three cells back takes a
      proper run-up and a car nose-to-tail barely moves. */
@@ -488,6 +652,7 @@ function tapCar(c){
      shorter than its cell, so cell maths stopped it short of the other car. */
   const gap=Math.max(cell*0.05,bodyGap(c,blk.what,cell));
   const run=0.12+Math.min(blk.dist,5)*0.075;
+  sfx('honk');
   G.crash={car:c,into:blk.what,ang:angle(c),gap,t:0,t1:run,hold:0.13,back:0.26,
     dur:run+0.39,hit:false,cx:0,cy:0};
   coach('Off it goes, straight into the car in the way. Only glowing cars have a clear run.','bad');
@@ -505,7 +670,7 @@ function slotFor(a){
 /* the walk: out of the ring's gap, down the link road, along the row and in */
 function walkPath(from,bi){
   const lane=SPURY+SPURH/2,tx=slotX(bi);
-  return [from,{x:QCX,y:LINKY0+10},{x:QCX,y:lane},{x:tx,y:lane},{x:tx,y:SLOTY-6}];
+  return [from,{x:QCX,y:LINKY0+6},{x:QCX,y:lane},{x:tx,y:lane},{x:tx,y:SLOTY-6}];
 }
 function walker(pet,bi,pts){
   const m=makeMover(null,pts,{v:380,ang:0});
@@ -515,6 +680,7 @@ function walker(pet,bi,pts){
 function boardPet(pet){
   const bi=slotFor(pet.a);
   if(bi<0)return false;
+  G.idle=0;G.grumbled=false;G.waves=[];
   const b=G.slots[bi];b.pending++;
   const from=qxy(pet);
   G.queue=G.queue.filter(x=>x!==pet);
@@ -529,32 +695,27 @@ function boardVip(){
   G.hops.push(walker(G.vip,bi,[{x:VIPX,y:SLOTY},{x:VIPX,y:lane},{x:tx,y:lane},{x:tx,y:SLOTY-6}]));
   G.vip=null;return true;
 }
-/* The band turns without stopping. A pet boards the moment its place reaches
-   the gate with a matching car parked; otherwise it rides on round, which is
-   why an unservable front can never wedge the level. */
+/* The front row boards as soon as it reaches the gate and a parked car has a
+   seat for its print. Anyone further back just steps up as the line moves. */
 function stepQueue(dt){
-  G.head+=dt*G.spin*G.ff;
-  const sp=qSpread(),arrived=[];
   G.queue.forEach((p,i)=>{
-    const g=Math.floor(i/QROWS);
-    p.row=i%QROWS;
-    p.tgt=qTarget(i);
-    const q=qPlace(i);p.tx=q.x;p.ty=q.y;p.road=q.road;
-    if(g>=LOOPCAP){p.lap=-1;return}          /* still on the road, cannot board */
-    /* how many times this place has swung past the gate */
-    const lap=Math.floor((G.head-g*sp)/(Math.PI*2));
-    if(lap>(p.lap==null?-1:p.lap)){p.lap=lap;arrived.push(p)}
+    const q=qPlace(i);p.row=i%QROWS;p.td=q.d;p.toff=q.off;
+    if(p.d==null){p.d=q.d;p.off=q.off}
   });
-  arrived.sort((a,b)=>a.row-b.row);
-  for(const p of arrived)if(!boardPet(p))G.laps=(G.laps||0)+1;
+  /* one boarder per tick at most, so a row empties in a quick ripple */
+  for(let i=0;i<Math.min(FRONT,G.queue.length);i++){
+    const p=G.queue[i];
+    if(Math.abs(p.td-p.d)>4)continue;          /* still walking up */
+    if(boardPet(p))break;
+  }
   boardVip();
-  /* ease each pet into its place: this is the shuffle that closes a gap, and
-     the walk from the road onto the loop */
-  const k=Math.min(1,dt*9);
+  /* walk each pet along the lane towards its place: quick over a short step,
+     capped so a long walk still reads as walking */
+  const k=Math.min(1,dt*10*G.ff),cap=420*dt*G.ff;
   for(const p of G.queue){
-    if(p.px==null){p.px=p.tx;p.py=p.ty}
-    else if(!(p.delay>0&&G.t<p.delay)){p.px+=(p.tx-p.px)*k;p.py+=(p.ty-p.py)*k}
-    p.pos=p.tgt;
+    const dd=p.td-p.d,ad=Math.abs(dd);p.d+=Math.sign(dd)*Math.min(ad,cap,Math.max(ad*k,90*dt*G.ff));
+    p.off+=(p.toff-p.off)*k;
+    placePet(p);
   }
 }
 function stepHops(dt){
@@ -564,31 +725,60 @@ function stepHops(dt){
   for(const h of landed){
     G.hops=G.hops.filter(x=>x!==h);
     const b=G.slots[h.bi];
-    if(!b){G.queue.unshift({a:h.a,id:h.id,pos:EXIT,tgt:EXIT,row:0,lap:-1,
-      px:slotX(h.bi),py:SLOTY,tx:slotX(h.bi),ty:SLOTY});continue}
+    if(!b){G.queue.unshift({a:h.a,id:h.id,row:0,d:LINE.len,off:0,td:LINE.len,toff:0,
+      px:slotX(h.bi),py:SLOTY});continue}
     b.pending=Math.max(0,b.pending-1);b.riders++;G.boarded++;
-    G.pops.push({x:slotX(h.bi),y:SLOTY-22,text:'+1',t:0,col:'#54c96a'});sfx('board');
+    G.pops.push({x:slotX(h.bi),y:SLOTY-22,text:'+1',t:0,col:'#54c96a'});sfx('board',b.riders);
     for(let k=0;k<8;k++)G.parts.push({x:slotX(h.bi),y:SLOTY,vx:rnd(-50,50),vy:rnd(-90,-20),life:0,max:rnd(.4,.8),col:AN[h.a].color,r:rnd(1.5,3)});
     if(b.riders>=b.seats)depart(h.bi);
     render();
     if(G.boarded>=G.total&&!G.done){G.done='win';win()}
   }
 }
-/* The queue keeps circling, so a mismatched front is never fatal. These two are:
-   every slot full of cars nobody left can fill, or the lot boxed in with a free
-   slot waiting. */
+/* Only the front row can board, so the line stalls when no parked car suits it.
+   That is a jam once every slot is taken, or gridlock when the lot is boxed in. */
 function stuckKind(){
   if(G.done||G.movers.length||G.hops.length)return null;
 
-  const waiting=G.queue.map(p=>p.a).concat(G.vip?[G.vip.a]:[]);
+  const waiting=G.queue.slice(0,FRONT).map(p=>p.a).concat(G.vip?[G.vip.a]:[]);
   if(!waiting.length)return null;
   const parkedUseful=G.slots.some(b=>b&&b.state==='parked'
     &&b.seats-b.riders-b.pending>0&&waiting.includes(b.car.a));
-  if(parkedUseful)return null;                       /* the rotation will get there */
+  if(parkedUseful)return null;                       /* they are on their way */
   if(freeSlot()<0)return 'jam';                      /* slots clogged with dead cars */
   if(G.cars.length&&!G.free.length)return 'gridlock';/* nothing can drive out */
   if(G.cars.some(c=>waiting.includes(c.a)))return null;
   return 'jam';
+}
+
+/* ---------- impatience ----------
+   The longer nobody boards, the crosser the line gets. It starts at the front,
+   where the pets can see the cars, and spreads back down the road: fidgeting,
+   then hopping, then little cross bubbles, with grumbles from whoever's at the
+   front. Anybody boarding calms them all down again. */
+const IMP_START=3.5,IMP_FULL=6,WAVE_ROW=0.035,WAVE_HOP=0.7,WAVE_LIFE=4.5;
+function impatience(row){return clamp((G.idle-IMP_START-row*0.12)/IMP_FULL,0,1)}
+function stepImpatience(dt){
+  const was=G.idle;
+  if(G.movers.length&&!G.hops.length){G.idle+=dt*0.4}else if(!G.hops.length)G.idle+=dt;
+  /* a fidget wave rolls back down the line once when they get restless, and
+     once more when they're properly cross; in between they stand still */
+  const warnAt=IMP_START+IMP_FULL*0.55;
+  if(was<IMP_START&&G.idle>=IMP_START)G.waves.push({t:G.t,amp:2.5,grump:false});
+  if(was<warnAt&&G.idle>=warnAt)G.waves.push({t:G.t,amp:4.5,grump:true});
+  G.waves=G.waves.filter(w=>G.t-w.t<WAVE_LIFE);
+  const imp=impatience(0);
+  if(imp<=0||!G.queue.length)return;
+  G.grumbleT-=dt;
+  if(G.grumbleT<=0){
+    const pick=G.queue[Math.floor(Math.random()*Math.min(G.queue.length,QROWS*(2+Math.floor(imp*6))))];
+    animalSound(pick.a,0.45+imp*0.55);
+    G.grumbleT=lerp(2.4,0.7,imp)+Math.random()*0.6;
+  }
+  if(imp>0.55&&!G.grumbled){
+    G.grumbled=true;const p=G.queue[0];
+    coach(`The pets are getting impatient! Park a ${AN[p.a].name.toLowerCase()} car.`,'warn');
+  }
 }
 
 /* ---------- power-ups ---------- */
@@ -601,8 +791,7 @@ function bestCar(strict){
   const covered=a=>G.slots.some(b=>b&&b.car.a===a&&b.seats-b.riders-b.pending>0);
   return G.free.find(c=>front.slice(0,FRONT).includes(c.a)&&!covered(c.a))
     ||G.free.find(c=>front.includes(c.a)&&!covered(c.a))
-    ||G.free.find(c=>front.includes(c.a))
-    ||(strict?null:G.free[0]);
+    ||(strict?null:G.free.find(c=>front.includes(c.a))||G.free[0]);
 }
 function pressPower(k){
   if(G.done)return;
@@ -644,7 +833,7 @@ function rescueDepart(){
 /* ---------- demo mode ----------
    It drives through the same public paths a player uses: it taps cars, presses
    the power-ups and clicks the buttons on whatever sheet is open. */
-const DEMO_BUTTONS=['winCollect','adClose','adClaim','helpDone','useVip','useJumble','close','restart'];
+const DEMO_BUTTONS=['menuPlay','resume','winCollect','adClose','adClaim','helpDone','useVip','useJumble','close','restart'];
 function demoSheet(){
   for(const k of DEMO_BUTTONS){
     const b=$('sheet').querySelector('[data-act="'+k+'"]');
@@ -659,7 +848,12 @@ function demoStep(dt){
   if(overlay){demoSheet();return}
   if(G.crash||G.movers.length)return;
   if(freeSlot()<0)return;                  /* nothing to do but let them board */
-  const c=bestCar(true);
+  let c=bestCar(true);
+  if(!c){
+    const front=G.queue.slice(0,12).map(p=>p.a);
+    const need=G.cars.filter(n=>front.includes(n.a)&&!G.free.includes(n));
+    c=G.free.find(f=>need.some(n=>{const b=firstBlock(n,G.cars,G.n);return b&&b.what===f}));
+  }
   if(c)tapCar(c);
 }
 function setDemo(on){
@@ -728,22 +922,64 @@ function showAd(kind,onDone,onSkip){
 }
 function buyPack(id){
   const p=PACKS.find(x=>x.id===id);if(!p)return;
-  if(p.slot){buySlot();return openSheet('shop')}
+  const fr=overlay&&overlay.from;
+  if(p.slot){buySlot();return openSheet('market','coins',fr)}
   if(p.id==='starter'&&P.starter)return;
   if(p.noAds&&P.noAds&&!p.coins)return;
   if(p.coins)addCoins(p.coins);
   if(p.noAds)P.noAds=true;
   if(p.items)for(const k in P.inv)P.inv[k]+=p.items;
   if(p.id==='starter')P.starter=true;
-  save();render();toast(`Demo purchase: ${p.label} for \u20B1${p.price}. No payment was taken.`);openSheet('shop');
+  save();render();sfx('buy');toast(`Demo purchase: ${p.label} for \u20B1${p.price}. No payment was taken.`);openSheet('market','coins',fr);
 }
 const RULES=[
-  {t:'In by road, round by circle',d:'Pets walk in down the two roads, step onto the circle three abreast and ride round without stopping. Whoever reaches the gap takes the road to the parking, innermost row first.',pic:'queue'},
+  {t:'Wait in line',d:'Pets stand in one line, three abreast, snaking down to the parking road. The front row hops into any parked car with their print straight away, and everyone behind steps up.',pic:'queue'},
   {t:'No lines in the lot',d:'Cars sit where they stopped. Each one wears a roof arrow for the way it will drive. Glowing cars have a clear run.',pic:'lot'},
   {t:'Park, board, go',d:'Tap a clear car and it parks in one of four free slots. Tap a blocked one and it crunches into whatever is in the way. The front pet with that print hops in, and a full car drives off.',pic:'slot'},
   {t:'VIP, Arrange, Jumble',d:'Stuck? VIP sets the front pet aside, Arrange groups the ones coming up, Jumble reshuffles the lot of them. Press Demo to watch the game play itself.',pic:'pads'}];
-function openSheet(type,arg){
-  overlay={type,arg};$('ov').classList.add('open');let h='';
+const coinTag=n=>`<span class="price"><span class="coin" aria-hidden="true"></span>${n.toLocaleString()}</span>`;
+const MTABS=[['power','Power-ups'],['theme','Themes'],['hat','Hats'],['horn','Horns'],['coins','Coins']];
+function marketHtml(tab){
+  const head=`<div class="mhead"><h3 style="margin:0">Marketplace</h3><span class="coins"><span class="coin" aria-hidden="true"></span>${P.coins.toLocaleString()}</span></div>
+    <div class="tabs" role="tablist">${MTABS.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===tab}" data-act="mtab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(tab==='power')body=`<div class="items">${Object.keys(PW).map(k=>`<div class="item"><div class="hornic" style="background:linear-gradient(180deg,#5bb6f7,#3a95e4)">${ICON[k]}</div>
+    <b>${PW[k].name}</b><small>${PW[k].desc}</small><small>You have <b>${P.inv[k]}</b></small>
+    <div class="row2"><button type="button" data-act="mbuy" data-v="pw:${k}:1" ${P.coins<PW[k].price?'disabled':''}>1 · ${coinTag(PW[k].price)}</button></div>
+    <button type="button" class="alt" data-act="mbuy" data-v="pw:${k}:5" ${P.coins<PW[k].price*4?'disabled':''}>5 · ${coinTag(PW[k].price*4)}</button></div>`).join('')}</div>`;
+  const cosmetic=(cat,TBL,pic)=>`<div class="items">${Object.keys(TBL).map(id=>{
+    const it=TBL[id],own=P.owned[cat].includes(id),on=P.equip[cat]===id;
+    const btn=on?`<button type="button" class="own" disabled>Equipped</button>`:own?`<button type="button" class="alt" data-act="mbuy" data-v="${cat}:${id}">Equip</button>`
+      :`<button type="button" data-act="mbuy" data-v="${cat}:${id}">${coinTag(it.price)}</button>`;
+    return `<div class="item${on?' on':''}">${pic(id,it)}<b>${it.name}</b>${btn}</div>`}).join('')}</div>`;
+  if(tab==='theme')body=cosmetic('theme',THEMES,(id,t)=>`<div class="sw"><i style="background:${t.sand}"></i><i style="background:${t.lane};box-shadow:inset 0 3px 0 ${t.edge},inset 0 -3px 0 ${t.edge}"></i><i style="background:${t.slab1}"></i></div>`);
+  if(tab==='hat')body=cosmetic('hat',HATS,id=>`<canvas width="260" height="140" data-hat="${id}"></canvas>`);
+  if(tab==='horn')body=cosmetic('horn',HORNS,id=>`<button type="button" class="hornic alt" data-act="hornTry" data-v="${id}" aria-label="Play ${HORNS[id].name}" style="min-height:0">&#128227;</button>`);
+  if(tab==='coins')body=`<p>Demo store. Nothing is charged.</p><div class="packs">${PACKS.map(p=>{const owned=(p.id==='starter'&&P.starter)||(p.id==='noads'&&P.noAds)||(p.slot&&P.slots>=MAXS);return `<div class="pack"><div><b>${p.label}${p.tag?`<span class="tag">${p.tag}</span>`:''}</b><small>${p.slot?`${p.desc} ${P.slots}/${MAXS} owned.`:p.desc||`${p.coins.toLocaleString()} coins`}</small></div><button type="button" class="${owned?'ghost':''}" data-act="pack" data-v="${p.id}" ${owned?'disabled':''}>${owned?'Owned':'\u20B1'+p.price}</button></div>`}).join('')}</div>
+    <div class="col"><button type="button" class="alt" data-act="freeCoins">Watch ad · +40 coins</button></div>`;
+  return head+body+`<div class="col"><button type="button" class="ghost" data-act="back">${overlay&&overlay.from?'Back':'Close'}</button></div>`;
+}
+function settingsHtml(){
+  const S=P.set,rng=(k,l,sub)=>`<div class="setrow"><div>${l}${sub?`<small>${sub}</small>`:''}</div><div class="rng"><input type="range" min="0" max="100" step="5" value="${Math.round(S[k]*100)}" data-set="${k}" aria-label="${l} volume"><span class="val" id="val-${k}">${Math.round(S[k]*100)}%</span></div></div>`;
+  const tog=(k,l,sub)=>`<div class="setrow"><div>${l}${sub?`<small>${sub}</small>`:''}</div><button type="button" class="tog" role="switch" aria-checked="${!!S[k]}" aria-label="${l}" data-act="tog" data-v="${k}"></button></div>`;
+  return `<h3>Settings</h3><div class="set">
+    ${rng('music','Music')}${rng('sfx','Sound effects','Horns, crashes, boarding')}${rng('amb','Ocean waves')}
+    ${tog('mute','Mute everything')}${tog('vib','Vibration','On phones that support it')}
+    <div class="setrow"><div>Starting queue speed<small>You can still change it in a level</small></div><div class="seg">${[1,2,3].map(v=>`<button type="button" aria-pressed="${S.ff===v}" data-act="setFF" data-v="${v}">&times;${v}</button>`).join('')}</div></div>
+  </div><div class="col"><button type="button" data-act="back">Done</button><button type="button" class="ghost" data-act="resetAsk">Reset progress</button></div>`;
+}
+function drawHero(el){
+  const c=el.getContext('2d');X=c;c.setTransform(el.width/320,0,0,el.width/320,0,0);
+  const T=TH();c.fillStyle=T.sand;c.fillRect(0,0,320,120);
+  c.strokeStyle=T.edge;c.lineWidth=40;c.beginPath();c.moveTo(-10,78);c.lineTo(330,78);c.stroke();
+  c.strokeStyle=T.lane;c.lineWidth=32;c.stroke();
+  drawVeh({a:1,type:'bus',len:3,dir:1,ori:'h',seats:5},246,78,0,34,{noArrow:true,s:1});
+  for(let i=0;i<6;i++)drawPet(i%AN.length,26+i*30,78+(i%2?3:-2),11);
+  c.fillStyle=T.prop;c.beginPath();c.ellipse(70,26,26,7,0,0,Math.PI*2);c.fill();
+  X=ctx;
+}
+function openSheet(type,arg,from){
+  overlay={type,arg,from};$('ov').classList.add('open');let h='';
   const locked=MAXS-openSlots();
   if(type==='help')h=`<h3>How to play</h3><div class="rules">${RULES.map((r,i)=>`<div class="rule"><canvas width="232" height="140" data-pic="${r.pic}"></canvas><div><b>${i+1}. ${r.t}</b><span>${r.d}</span></div></div>`).join('')}</div><div class="col"><button type="button" data-act="helpDone">Let's go!</button></div>`;
   if(type==='win'){const {stars,reward}=arg;h=`<h3>Everyone's on board!</h3><div class="stars">${[1,2,3].map(i=>i<=stars?'★':'<span class="off">★</span>').join('')}</div><div class="stats"><div><b>${G.boarded}</b><small>pets</small></div><div><b>${G.departed}</b><small>rides</small></div><div><b>+${reward}</b><small>coins</small></div></div><p>${stars<3?'Win with no power-ups for 3 stars.':'Perfect, no help needed!'}</p><div class="col"><button type="button" data-act="winAd">Watch ad · get ${reward*2} coins</button><button type="button" class="alt" data-act="winCollect">Collect ${reward}</button></div>`}
@@ -751,11 +987,39 @@ function openSheet(type,arg){
   if(type==='gridlock')h=`<h3>Boxed in!</h3><p>The car the queue needs cannot get out of the lot. Shuffle the queue, or set the front pet aside.</p><div class="col">${P.inv.jumble?`<button type="button" data-act="useJumble">Use Jumble (${P.inv.jumble} left)</button>`:`<button type="button" data-act="jumbleAd">Watch ad · get a Jumble</button>`}${P.inv.vip?`<button type="button" class="alt" data-act="useVip">Use VIP (${P.inv.vip} left)</button>`:''}<button type="button" class="ghost" data-act="restart">Restart level</button></div>`;
   if(type==='slot')h=locked?`<h3>Slot ${openSlots()+1} is locked</h3><p>You start with ${FREEBAYS} free slots and a VIP bay. Two more unlock with an ad.</p><div class="col"><button type="button" data-act="slotAd">Watch ad · open for this level</button><button type="button" class="alt" data-act="slotBuy">Unlock for good · \u20B1${SLOT_PRICE} (demo)</button><button type="button" class="ghost" data-act="close">Not now</button></div>`:`<h3>All slots open</h3><div class="col"><button type="button" data-act="close">OK</button></div>`;
   if(type==='buy'){const k=arg;h=`<h3>${PW[k].name}</h3><p>${PW[k].desc}</p><div class="col"><button type="button" data-act="buyAd" data-v="${k}">Watch ad · get 1 free</button><button type="button" class="alt" data-act="buyCoins" data-v="${k}" ${P.coins<PW[k].price?'disabled':''}>${PW[k].price} coins</button><button type="button" class="ghost" data-act="close">Not now</button></div>`}
-  if(type==='shop')h=`<h3>Shop</h3><p>Demo store. Nothing is charged.</p><div class="packs">${PACKS.map(p=>{const owned=(p.id==='starter'&&P.starter)||(p.id==='noads'&&P.noAds)||(p.slot&&P.slots>=MAXS);return `<div class="pack"><div><b>${p.label}${p.tag?`<span class="tag">${p.tag}</span>`:''}</b><small>${p.slot?`${p.desc} ${P.slots}/${MAXS} owned.`:p.desc||`${p.coins.toLocaleString()} coins`}</small></div><button type="button" class="${owned?'ghost':''}" data-act="pack" data-v="${p.id}" ${owned?'disabled':''}>${owned?'Owned':'\u20B1'+p.price}</button></div>`}).join('')}</div><div class="col"><button type="button" data-act="freeCoins">Watch ad · +40 coins</button><button type="button" class="ghost" data-act="close">Close</button></div>`;
+  if(type==='shop'){overlay.type='market';h=marketHtml('coins');overlay.arg='coins'}
+  if(type==='menu')h=`<div class="logo">Honk<span>Out!</span></div><canvas class="hero" width="640" height="240" id="hero"></canvas>
+    <span class="lvlchip">Level <b>${P.level}</b> · <span class="coin" aria-hidden="true"></span><b>${P.coins.toLocaleString()}</b></span>
+    <div class="col"><button type="button" class="big" data-act="menuPlay">&#9654; Play</button>
+    <div class="menu2"><button type="button" class="alt" data-act="market"><span class="ic">&#128722;</span>Marketplace</button>
+    <button type="button" class="alt" data-act="settings"><span class="ic">&#9881;&#65038;</span>Settings</button></div>
+    <button type="button" class="ghost" data-act="help">How to play</button></div>`;
+  if(type==='pause')h=`<h3>Paused</h3><p>Level ${P.level} · ${G.boarded}/${G.total} boarded</p>
+    <div class="col"><button type="button" class="big" data-act="resume">&#9654; Resume</button>
+    <div class="menu2"><button type="button" class="alt" data-act="market"><span class="ic">&#128722;</span>Marketplace</button>
+    <button type="button" class="alt" data-act="settings"><span class="ic">&#9881;&#65038;</span>Settings</button></div>
+    <button type="button" class="alt" data-act="restart">&#8630; Restart level</button>
+    <button type="button" class="alt" data-act="help">How to play</button>
+    <button type="button" class="ghost" data-act="toMenu">Main menu</button></div>`;
+  if(type==='settings')h=settingsHtml();
+  if(type==='market')h=marketHtml(arg||'power');
+  if(type==='reset')h=`<h3>Reset progress?</h3><p>This wipes your level, coins, power-ups and everything you bought in the marketplace. It can't be undone.</p>
+    <div class="col"><button type="button" class="danger" data-act="resetDo">Reset everything</button><button type="button" class="ghost" data-act="back">Keep my progress</button></div>`;
   $('sheet').innerHTML=h;
   if(type==='help')document.querySelectorAll('.rule canvas').forEach(drawRulePic);
+  if(type==='menu')drawHero($('hero'));
+  if(type==='market')document.querySelectorAll('canvas[data-hat]').forEach(el=>{
+    const c=el.getContext('2d');X=c;c.setTransform(2,0,0,2,0,0);c.fillStyle=TH().sand;c.fillRect(0,0,130,70);
+    for(let i=0;i<3;i++)drawPet((i*2+1)%AN.length,35+i*30,44,13,el.dataset.hat);X=ctx});
+  if(type==='win'&&arg)for(let i=0;i<arg.stars;i++)setTimeout(()=>sfx('star',i),350+i*220);
+  if(type==='jam'||type==='gridlock')sfx('jam');
+  updateMusic();
 }
-function closeSheet(){overlay=null;$('ov').classList.remove('open');if(G)G.stuckT=0;render()}
+function closeSheet(){overlay=null;$('ov').classList.remove('open');if(G)G.stuckT=0;render();updateMusic()}
+/* go back to the sheet this one was opened from, or to the game */
+function goBack(){const o=overlay;if(o&&o.from){const fr=o.from;openSheet(fr.type,fr.arg,fr.from)}else closeSheet()}
+const here=()=>overlay?{type:overlay.type,arg:overlay.arg,from:overlay.from}:null;
+function applyTheme(){document.querySelector('.board').style.background=TH().sand}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2800)}
 function coach(text,tone=''){
   const c=$('coach');c.className='coach'+(tone?' '+tone:'');
@@ -768,12 +1032,49 @@ function coach(text,tone=''){
       coach(p?`Next up: ${AN[p.a].name}. Park a ${AN[p.a].print} car.`:'Almost there!');
     }},3200);
 }
+function wipe(){
+  try{localStorage.removeItem('ho7-p')}catch(e){}
+  P.level=1;P.coins=150;P.slots=FREEBAYS;P.inv={vip:2,arrange:1,jumble:1};P.noAds=false;P.starter=false;
+  P.owned={theme:['beach'],hat:['none'],horn:['classic']};P.equip={theme:'beach',hat:'none',horn:'classic'};
+  save();applyTheme();startLevel();
+}
+/* buy or equip from the marketplace: "pw:vip:5", "theme:night", "hat:crown", "horn:train" */
+function marketBuy(v){
+  const [cat,id,n]=v.split(':'),fr=overlay.from;
+  if(cat==='pw'){
+    const cost=+n===5?PW[id].price*4:PW[id].price;
+    if(!spend(cost)){sfx('error');return toast('Not enough coins.')}
+    P.inv[id]+=+n;save();render();sfx('buy');toast(`+${n} ${PW[id].name}`);
+    return openSheet('market','power',fr);
+  }
+  const TBL={theme:THEMES,hat:HATS,horn:HORNS}[cat],it=TBL[id];
+  if(!P.owned[cat].includes(id)){
+    if(!spend(it.price)){sfx('error');return toast('Not enough coins.')}
+    P.owned[cat].push(id);sfx('buy');toast(`${it.name} is yours!`);
+  }else sfx('click');
+  P.equip[cat]=id;save();
+  if(cat==='horn')setTimeout(()=>horn(id),120);
+  if(cat==='theme')applyTheme();
+  render();openSheet('market',cat,fr);
+}
 const act={
-  shop:()=>openSheet('shop'),
-  help:()=>openSheet('help'),
-  mute:()=>{MUTE=!MUTE;P.mute=MUTE;save();$('muteBtn').innerHTML=MUTE?'&#128263;':'&#128266;';
-    ambience(!MUTE);if(!MUTE)sfx('board')},
-  helpDone:()=>{P.seenHelp=true;save();closeSheet()},
+  shop:()=>openSheet('market','coins',here()),
+  market:()=>openSheet('market','power',here()),
+  mtab:v=>openSheet('market',v,overlay.from),
+  mbuy:v=>marketBuy(v),
+  hornTry:v=>horn(v),
+  settings:()=>openSheet('settings',null,here()),
+  pause:()=>{if(G.done)return;openSheet('pause')},
+  resume:()=>closeSheet(),
+  toMenu:()=>openSheet('menu'),
+  menuPlay:()=>{closeSheet();sfx('start');if(!P.seenHelp)openSheet('help')},
+  back:()=>goBack(),
+  tog:k=>{P.set[k]=!P.set[k];save();applyVolumes();if(k==='vib')vib(40);openSheet('settings',null,overlay.from)},
+  setFF:v=>{P.set.ff=+v;save();openSheet('settings',null,overlay.from)},
+  resetAsk:()=>openSheet('reset',null,here()),
+  resetDo:()=>{wipe();openSheet('menu');toast('Progress reset.')},
+  help:()=>openSheet('help',null,here()),
+  helpDone:()=>{P.seenHelp=true;save();goBack()},
   close:()=>closeSheet(),
   cancelMode:()=>{G.mode=null;render()},
   power:k=>pressPower(k),
@@ -786,9 +1087,7 @@ const act={
   devGive:()=>{for(const k in P.inv)P.inv[k]=9;save();render();openDev()},
   devCoins:()=>{addCoins(1000);openDev()},
   devSlots:()=>{P.slots=MAXS;save();render();openDev()},
-  devWipe:()=>{try{localStorage.removeItem('ho7-p')}catch(e){}
-    P.level=1;P.coins=150;P.slots=FREEBAYS;P.inv={vip:2,arrange:1,jumble:1};P.noAds=false;P.starter=false;
-    save();closeSheet();startLevel()},
+  devWipe:()=>{wipe();closeSheet()},
   winCollect:()=>{addCoins(overlay.arg.reward);nextLevel()},
   winAd:()=>{const arg=overlay.arg;closeSheet();showAd('rew',()=>{addCoins(arg.reward*2);nextLevel()},()=>openSheet('win',arg))},
   restart:()=>{window.Playtest?.progress(P.level,'game over');closeSheet();startLevel()},
@@ -807,10 +1106,29 @@ const act={
   adSkip:()=>overlay&&overlay.finish&&overlay.finish(false),
   adClose:()=>overlay&&overlay.finish&&overlay.finish(true),
 };
+const QUIET=new Set(['mbuy','hornTry','pack','power']);   /* these make their own sound */
 document.addEventListener('click',ev=>{
-  ac();if(!MUTE)ambience(true);        /* the first gesture is what starts audio */
+  ac();ambience(true);updateMusic();  /* the first gesture is what starts audio */
   const b=ev.target.closest('[data-act]');if(!b||b.disabled)return;
+  if(!QUIET.has(b.dataset.act))sfx('click');
   const f=act[b.dataset.act];if(f)f(b.dataset.v);
+});
+/* the volume sliders apply live */
+document.addEventListener('input',ev=>{
+  const k=ev.target.dataset&&ev.target.dataset.set;if(!k)return;
+  P.set[k]=(+ev.target.value)/100;applyVolumes();
+  const v=$('val-'+k);if(v)v.textContent=ev.target.value+'%';
+});
+document.addEventListener('change',ev=>{
+  const k=ev.target.dataset&&ev.target.dataset.set;if(!k)return;
+  save();if(k==='sfx')sfx('board',2);
+});
+/* Escape pauses, or backs out of whatever is open */
+document.addEventListener('keydown',ev=>{
+  if(ev.key!=='Escape'||!G)return;
+  if(!overlay)act.pause();
+  else if(overlay.type==='pause')closeSheet();
+  else if(['settings','market','reset','help'].includes(overlay.type))goBack();
 });
 function render(){
   $('title').textContent='Level '+P.level;
@@ -819,6 +1137,7 @@ function render(){
   $('coins').textContent=P.coins.toLocaleString();
   $('pw').innerHTML=Object.keys(PW).map(k=>`<button type="button" data-act="power" data-v="${k}" aria-label="${PW[k].name}, ${P.inv[k]} left">${ICON[k]}<span class="nm">${PW[k].name}</span><span class="badge">${P.inv[k]||'+'}</span></button>`).join('');
   $('mode').classList.toggle('on',!!G.mode);
+  $('ffBtn').dataset.sp=G.ff;$('ffBtn').innerHTML=`&#9193; Queue &times;${G.ff}`;
   $('padInfo').innerHTML=`Queue <b>${G.queue.length}</b> waiting \u00b7 slots <b>${G.slots.slice(0,openSlots()).filter(Boolean).length}/${openSlots()}</b>${G.vip?' \u00b7 VIP <b>'+AN[G.vip.a].name+'</b>':''}`;
   const b=$('banner');
   if(P.noAds){b.style.display='none'}else{const ad=G.ad||(G.ad=ADS[Math.floor(Math.random()*ADS.length)]);
@@ -847,7 +1166,30 @@ function drawPrint(a,x,y,s,col,back){
 /* A pet at queue size, built so each animal is recognisable: pointed ears and
    whiskers for the cat, drop ears and a muzzle for the dog, a bill for the
    duck, side eyes for the frog, long ears for the bunny, patches for the panda. */
-function drawPet(a,x,y,r){
+/* Pets are drawn once per look into a small offscreen canvas and stamped from
+   there, so a road of 165 pets costs 165 image copies a frame, not thousands
+   of paths. The cache is keyed by animal, size, hat and screen scale. */
+const SPR=new Map();
+function petSprite(a,r,hat,scale){
+  const key=a+'|'+r+'|'+hat+'|'+scale.toFixed(2);
+  let sp=SPR.get(key);if(sp)return sp;
+  const w=r*2.6,h=r*3.6,ox=r*1.3,oy=r*2.15;
+  const cnv=document.createElement('canvas');cnv.width=Math.ceil(w*scale);cnv.height=Math.ceil(h*scale);
+  const c=cnv.getContext('2d'),keep=X;X=c;c.setTransform(scale,0,0,scale,0,0);
+  drawPetRaw(a,ox,oy,r,hat);X=keep;
+  sp={cnv,w,h,ox,oy};SPR.set(key,sp);
+  if(SPR.size>400)SPR.delete(SPR.keys().next().value);
+  return sp;
+}
+function stampPet(a,x,y,r){
+  const sc=Math.abs(X.getTransform().a)||1,sp=petSprite(a,r,P.equip.hat,sc);
+  X.drawImage(sp.cnv,x-sp.ox,y-sp.oy,sp.w,sp.h);
+}
+function drawPet(a,x,y,r,hat){
+  if(hat==null&&X===ctx)return stampPet(a,x,y,r);
+  drawPetRaw(a,x,y,r,hat);
+}
+function drawPetRaw(a,x,y,r,hat){
   const A=AN[a],k=A.k;X.save();X.translate(x,y);
   X.fillStyle='rgba(47,60,78,.18)';ell(0,r*1.06,r*0.78,r*0.25);
   /* body in the animal's colour */
@@ -903,17 +1245,53 @@ function drawPet(a,x,y,r){
     for(const sd of [-1,1])for(const dy of [-0.12,0.02]){
       X.beginPath();X.moveTo(sd*r*0.3,-r*0.2+dy*r);X.lineTo(sd*r*0.86,-r*0.26+dy*r*1.4);X.stroke()}
   }
+  drawHat(hat==null?P.equip.hat:hat,r,a);
   X.restore();
+}
+/* drawn in the pet's own frame: head centre is (0,-0.36r), crown of head near -1.05r */
+function drawHat(h,r,a){
+  if(!h||h==='none')return;
+  if(h==='party'){
+    X.fillStyle=['#ff4f9a','#44a8f5','#f8b320','#54c96a','#8b5cf6','#ff7a3d'][a%6];
+    X.beginPath();X.moveTo(-r*0.38,-r*0.92);X.lineTo(r*0.05,-r*1.78);X.lineTo(r*0.4,-r*0.9);X.closePath();X.fill();
+    X.fillStyle='rgba(255,255,255,.7)';X.beginPath();X.moveTo(-r*0.2,-r*1.22);X.lineTo(r*0.27,-r*1.22);X.lineTo(r*0.2,-r*1.08);X.lineTo(-r*0.26,-r*1.08);X.closePath();X.fill();
+    X.fillStyle='#fff';circ(r*0.05,-r*1.8,r*0.16);
+  }
+  if(h==='crown'){
+    X.fillStyle='#ffc93c';X.strokeStyle='#c98a00';X.lineWidth=Math.max(0.6,r*0.06);
+    X.beginPath();X.moveTo(-r*0.48,-r*0.86);X.lineTo(-r*0.5,-r*1.32);X.lineTo(-r*0.24,-r*1.06);X.lineTo(0,-r*1.42);
+    X.lineTo(r*0.24,-r*1.06);X.lineTo(r*0.5,-r*1.32);X.lineTo(r*0.48,-r*0.86);X.closePath();X.fill();X.stroke();
+    X.fillStyle='#f2524f';circ(0,-r*1.0,r*0.08);
+  }
+  if(h==='shades'){
+    X.fillStyle='#1d2433';
+    for(const sd of [-1,1]){X.beginPath();X.roundRect(sd*r*0.27-r*0.22,-r*0.54,r*0.44,r*0.26,r*0.1);X.fill()}
+    X.fillRect(-r*0.08,-r*0.5,r*0.16,r*0.06);
+    X.fillStyle='rgba(255,255,255,.45)';for(const sd of [-1,1])X.fillRect(sd*r*0.27-r*0.14,-r*0.5,r*0.1,r*0.06);
+  }
+  if(h==='flower'){
+    X.fillStyle='#ff7aa8';for(let i=0;i<5;i++){const t=i*Math.PI*2/5;circ(r*0.5+Math.cos(t)*r*0.17,-r*0.9+Math.sin(t)*r*0.17,r*0.14)}
+    X.fillStyle='#ffd23f';circ(r*0.5,-r*0.9,r*0.11);
+  }
+  if(h==='cap'){
+    X.fillStyle='#2b86d9';X.beginPath();X.arc(0,-r*0.82,r*0.56,Math.PI,0);X.closePath();X.fill();
+    X.fillStyle='#1f6fb8';X.beginPath();X.ellipse(r*0.42,-r*0.8,r*0.4,r*0.11,0,0,Math.PI*2);X.fill();
+    X.fillStyle='#fff';circ(0,-r*1.36,r*0.08);
+  }
 }
 function wheel(x,y,r){X.fillStyle='rgba(47,60,78,.9)';X.beginPath();X.roundRect(x-r*0.72,y-r*0.5,r*1.44,r,r*0.5);X.fill()}
 /* three silhouettes, and the roof arrow that tells you the way out */
 function drawVeh(c,x,y,ang,cell,o={}){
-  const L=c.len*cell-cell*0.76,W=Math.min(cell*0.4,L*0.42),sc=o.s||1,now=performance.now();
+  const L=c.len*cell-cell*0.44,W=Math.min(cell*0.58,L*0.62),sc=o.s||1,now=performance.now();
   const col=AN[c.a].color,glass='#dff2ff';
   X.save();X.translate(x,y);X.rotate(ang);X.scale(sc,sc);X.globalAlpha=o.a??1;
   X.fillStyle='rgba(47,60,78,.22)';rr(-L/2+2,-W/2+6,L,W,W*0.34);X.fill();
-  if(o.free){X.save();X.shadowColor='#fff';X.shadowBlur=12+5*Math.sin(now/260);
-    X.fillStyle='rgba(255,255,255,.95)';rr(-L/2-2.5,-W/2-2.5,L+5,W+5,W*0.36);X.fill();X.restore()}
+  if(o.free){
+    /* soft glow from two stacked outlines, no blur filter: far cheaper per frame */
+    const pulse=0.5+0.5*Math.sin(now/260);
+    X.fillStyle=`rgba(255,255,255,${0.18+0.14*pulse})`;rr(-L/2-7-pulse*2,-W/2-7-pulse*2,L+14+pulse*4,W+14+pulse*4,W*0.5);X.fill();
+    X.fillStyle=`rgba(255,255,255,${0.35+0.15*pulse})`;rr(-L/2-4.5,-W/2-4.5,L+9,W+9,W*0.42);X.fill();
+    X.fillStyle='rgba(255,255,255,.95)';rr(-L/2-2.5,-W/2-2.5,L+5,W+5,W*0.36);X.fill()}
   const g=X.createLinearGradient(0,-W/2,0,W/2);
   g.addColorStop(0,shade(col,0.42));g.addColorStop(0.5,col);g.addColorStop(1,shade(col,-0.22));
   if(c.type==='car'){
@@ -950,92 +1328,144 @@ function drawVeh(c,x,y,ang,cell,o={}){
     X.restore();
   }
   if(o.riders!=null){
-    const free=c.seats-o.riders;
-    for(let i=0;i<c.seats;i++){
-      X.fillStyle=i<free?'rgba(255,255,255,.95)':'rgba(47,60,78,.3)';
-      circ(-L*0.26+i*(L*0.52/Math.max(1,c.seats-1)),W*0.34,2.2);
-    }
+    /* how full it is: a bar along the side that fills as pets get in */
+    const bw=L*0.8,bh=Math.max(3,W*0.16),by=W*0.5+2;
+    X.fillStyle='rgba(47,60,78,.45)';rr(-bw/2,by,bw,bh,bh/2);X.fill();
+    X.fillStyle='#8ef08a';rr(-bw/2,by,Math.max(bh,bw*o.riders/c.seats),bh,bh/2);X.fill();
+  }
+  /* who rides it: the animal's face in a white badge, always upright */
+  if(!o.noBadge){
+    const br=Math.max(7,W*0.5),bx=o.noArrow?-L*0.02:-L*0.27;
+    X.save();X.translate(bx,0);X.rotate(-ang);
+    X.fillStyle='#fff';X.strokeStyle=shade(col,-0.25);X.lineWidth=Math.max(1.2,br*0.16);
+    X.beginPath();X.arc(0,0,br,0,Math.PI*2);X.fill();X.stroke();
+    X.beginPath();X.arc(0,0,br*0.92,0,Math.PI*2);X.clip();
+    drawPet(c.a,0,br*0.58,br*1.12,'none');
+    X.restore();
   }
   if(o.bad){X.strokeStyle=`rgba(242,82,79,${0.6+0.4*Math.sin(now/60)})`;X.lineWidth=3.5;rr(-L/2-3,-W/2-3,L+6,W+6,W*0.36);X.stroke()}
   X.restore();
   X.globalAlpha=1;
 }
-/* the boardwalk: a thick sand-edged band packed with the queue */
-function drawQueue(now){
-  X.fillStyle='#f6dfae';X.fillRect(0,0,WW,LINKY0+4);
-  /* beach props, as in the reference */
-  X.fillStyle='#e8cf98';ell(30,206,26,10);ell(370,194,22,9);
-  X.fillStyle='#7cc6a8';for(const [px,py,s] of [[22,70,.78],[378,88,.7]]){
-    X.save();X.translate(px,py);X.scale(s,s);
-    X.fillStyle='#8a6a3c';X.fillRect(-3,0,6,40);
-    X.fillStyle='#4fae7c';for(let i=0;i<5;i++){const a=-Math.PI/2+(i-2)*0.55;
-      X.beginPath();X.ellipse(Math.cos(a)*16,Math.sin(a)*12,17,7,a,0,Math.PI*2);X.fill()}
-    X.restore();
-  }
-  X.fillStyle='#ef6d6a';rr(324,186,38,12,6);X.fill();
-  X.fillStyle='#fff';rr(329,189,27,3,2);X.fill();
-  /* The roads and the ring are one surface: both casings are laid down first,
-     then both fills, so there is no white seam where a road meets the ring and
-     nothing overlaps the sand. */
-  const roadw=QROWS*ROADGAP+10,g0=EXIT+GAPA,g1=EXIT-GAPA+Math.PI*2;
-  const roadPath=(i,inflate)=>{
-    const rx=ROADX[i],f=inflate||0;
-    rr(rx-roadw/2-f,ROADTOP-f,roadw+f*2,(QCY-RIN)-ROADTOP+f*2,12+f);
-  };
-  const ringPath=(inflate)=>{
-    const f=inflate||0;
-    X.beginPath();
-    X.arc(QCX,QCY,ROUT+f,g0,g1,false);
-    X.arc(QCX,QCY,Math.max(4,RIN-f),g1,g0,true);
-    X.closePath();
-  };
-  /* casings */
-  X.fillStyle='#ffffff';
-  for(let i=0;i<2;i++){roadPath(i,4);X.fill()}
-  ringPath(4);X.fill();
-  /* surfaces */
-  X.fillStyle='#e9eef5';
-  for(let i=0;i<2;i++){roadPath(i,0);X.fill()}
-  ringPath(0);X.fill();
-  /* a darker inner lip, so the ring still reads as a ring */
-  X.save();ringPath(0);X.clip();
-  X.fillStyle='#dfe6f0';circ(QCX,QCY,RIN+7);
+/* a little speech bubble above a cross pet: a red cross mark, a "!" or a sigh */
+function drawGrump(pet,imp,now,ph){
+  const kind=Math.floor(ph*7)%3,y=-PETR*2.1,r=6.5,pop=1;
+  X.save();X.translate(PETR*0.5,y);X.scale(pop,pop);
+  X.fillStyle='#fff';X.strokeStyle='rgba(47,60,78,.35)';X.lineWidth=1;
+  X.beginPath();X.arc(0,0,r,0,Math.PI*2);X.fill();X.stroke();
+  X.beginPath();X.moveTo(-3,r-1);X.lineTo(-5,r+3.5);X.lineTo(0,r-0.5);X.fill();
+  if(kind===0){X.strokeStyle='#f2524f';X.lineWidth=1.6;X.lineCap='round';
+    for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){X.beginPath();X.moveTo(sx*1.2,sy*3.6);X.quadraticCurveTo(sx*1.4,sy*1.4,sx*3.6,sy*1.2);X.stroke()}}
+  else if(kind===1){X.fillStyle='#f2524f';X.font='900 10px Outfit,sans-serif';X.textAlign='center';X.fillText('!',0,3.6)}
+  else{X.fillStyle='#2f3c4e';for(const dx of [-2.6,0,2.6])circ(dx,0.5,0.95)}
   X.restore();
-  /* the mouth flares out to meet the link road */
-  for(const sd of [-1,1]){
-    const a=EXIT+sd*GAPA;
-    X.fillStyle='#ffffff';
-    X.beginPath();
-    X.moveTo(QCX+Math.cos(a)*RIN,QCY+Math.sin(a)*RIN);
-    X.lineTo(QCX+Math.cos(a)*(ROUT+4),QCY+Math.sin(a)*(ROUT+4));
-    X.lineTo(QCX+sd*(LINKW/2+5),LINKY0+6);
-    X.lineTo(QCX+sd*(LINKW/2-1),LINKY0+6);
-    X.closePath();X.fill();
+}
+/* the moving bits of scenery, drawn every frame over the cached background */
+function drawDecoAnim(T,now){
+  if(T.deco==='snow'){X.fillStyle='rgba(255,255,255,.9)';
+    for(let i=0;i<26;i++){const fx=(i*73+now*0.012*(1+i%3))%WW,fy=(i*41+now*0.02*(1+i%2))%(LINKY0);circ(fx,fy,1.2+i%2)}}
+  if(T.deco==='neon'){X.fillStyle='rgba(255,255,255,.7)';
+    for(let i=0;i<14;i++){X.globalAlpha=0.5+0.5*Math.sin(now/400+i);circ((i*97)%WW,(i*53)%60+30,1)}X.globalAlpha=1}
+}
+/* Anything that never changes in a level (sand, scenery, the lane, the lot) is
+   painted once into an offscreen canvas at screen resolution and copied in. */
+const LAYERS=new Map();
+function layer(key,x,y,w,h,paint){
+  const sc=Math.abs(X.getTransform().a)||1,k=key+'|'+sc.toFixed(2);
+  let L=LAYERS.get(k);
+  if(!L){
+    const cnv=document.createElement('canvas');cnv.width=Math.ceil(w*sc);cnv.height=Math.ceil(h*sc);
+    const c=cnv.getContext('2d'),keep=X;X=c;c.setTransform(sc,0,0,sc,-x*sc,-y*sc);paint();X=keep;
+    L={cnv};LAYERS.set(k,L);if(LAYERS.size>12)LAYERS.delete(LAYERS.keys().next().value);
   }
-  /* road markings and labels */
-  for(let i=0;i<2;i++){
-    const rx=ROADX[i];
-    X.fillStyle='rgba(47,60,78,.3)';X.font='800 9px Outfit,sans-serif';X.textAlign='center';
-    X.fillText(i?'ROAD 2':'ROAD 1',rx,ROADTOP+13);
-    X.fillStyle='rgba(47,60,78,.09)';
-    for(let d=1;d<=ROADDEEP;d++)X.fillRect(rx-roadw/2+5,ROADY-4-d*ROADGAP,roadw-10,1.5);
+  X.drawImage(L.cnv,x,y,w,h);
+}
+/* scenery in the clear sand right of the last lane, per theme */
+function palm(px,py,s,leaf,trunk){X.save();X.translate(px,py);X.scale(s,s);
+  X.fillStyle=trunk;X.fillRect(-3,0,6,40);
+  X.fillStyle=leaf;for(let i=0;i<5;i++){const a=-Math.PI/2+(i-2)*0.55;
+    X.beginPath();X.ellipse(Math.cos(a)*16,Math.sin(a)*12,17,7,a,0,Math.PI*2);X.fill()}
+  X.restore()}
+function drawDeco(T,now){
+  X.fillStyle=T.prop;ell(300,214,30,9);ell(376,150,18,7);ell(250,150,14,5);
+  if(T.deco==='palm'){
+    palm(372,176,.7,'#4fae7c','#8a6a3c');
+    X.fillStyle='#ef6d6a';rr(256,196,38,12,6);X.fill();X.fillStyle='#fff';rr(261,199,27,3,2);X.fill();
+  }else if(T.deco==='tree'){
+    for(const [tx,ty,sc] of [[368,182,1],[318,206,.75]]){X.fillStyle='#7a5532';X.fillRect(tx-3*sc,ty,6*sc,18*sc);
+      X.fillStyle='#4f9e45';circ(tx,ty-4*sc,15*sc);X.fillStyle='#62b552';circ(tx-5*sc,ty-8*sc,9*sc)}
+    X.fillStyle='#f2524f';rr(244,190,40,24,3);X.fill();X.fillStyle='rgba(255,255,255,.75)';
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++)if((i+j)%2)X.fillRect(244+i*10,190+j*8,10,8);
+    X.fillStyle='#b4864b';rr(258,184,12,9,3);X.fill();
+  }else if(T.deco==='snow'){
+    for(const [sx,sy,sc] of [[368,190,1],[300,206,.7]]){X.fillStyle='#fff';circ(sx,sy,11*sc);circ(sx,sy-15*sc,8*sc);
+      X.fillStyle='#2f3c4e';circ(sx-3*sc,sy-17*sc,1.4*sc);circ(sx+3*sc,sy-17*sc,1.4*sc);
+      X.fillStyle='#ff8a1c';X.beginPath();X.moveTo(sx,sy-14*sc);X.lineTo(sx+8*sc,sy-13*sc);X.lineTo(sx,sy-12*sc);X.fill();
+      X.fillStyle='#f2524f';X.fillRect(sx-8*sc,sy-9*sc,16*sc,3*sc)}
+  }else if(T.deco==='neon'){
+    X.save();X.shadowColor='#36f1cd';X.shadowBlur=12;palm(372,176,.7,'#36f1cd','#ff4fd8');X.restore();
+    X.save();X.shadowColor='#ffd23f';X.shadowBlur=10;X.strokeStyle='#ffd23f';X.lineWidth=2;
+    X.font='800 13px Outfit,sans-serif';X.textAlign='center';X.strokeText('HONK',282,206);X.restore();
   }
-  /* the pets, riding round; the front group at the gate is ringed */
+}
+/* the boardwalk: a rope-lane snaking across the sand, packed with the line */
+function drawQueue(now){
+  const T=TH();
+  layer('road-'+P.equip.theme,0,0,WW,LINKY0+4,()=>paintRoad(T));
+  drawDecoAnim(T,now);
+  drawLine(now);
+}
+function paintRoad(T){
+  X.fillStyle=T.sand;X.fillRect(0,0,WW,LINKY0+4);
+  drawDeco(T,0);
+  /* the lane: white casing, then the surface, one stroke so the turns are seamless */
+  const lanePath=()=>{X.beginPath();LINE.pts.forEach((p,i)=>i?X.lineTo(p.x,p.y):X.moveTo(p.x,p.y))};
+  X.lineJoin='round';X.lineCap='butt';
+  if(T.deco==='neon'){X.save();X.shadowColor=T.edge;X.shadowBlur=14}
+  X.strokeStyle=T.edge;X.lineWidth=LANEW+8;lanePath();X.stroke();
+  if(T.deco==='neon')X.restore();
+  X.strokeStyle=T.lane;X.lineWidth=LANEW;lanePath();X.stroke();
+  if(T.deco==='pier'||T.deco==='snow'){X.strokeStyle='rgba(120,85,45,.25)';X.lineWidth=1;for(let d=6;d<LINE.len;d+=9){const q=linePt(d);X.beginPath();X.moveTo(q.x-q.nx*LANEW/2,q.y-q.ny*LANEW/2);X.lineTo(q.x+q.nx*LANEW/2,q.y+q.ny*LANEW/2);X.stroke()}}
+  /* chevrons on the floor point the way the line moves */
+  X.fillStyle=T.chev;
+  for(let d=40;d<LINE.len-30;d+=64){
+    const q=linePt(d),q2=linePt(d+1),ang=Math.atan2(q2.y-q.y,q2.x-q.x);
+    X.save();X.translate(q.x,q.y);X.rotate(ang);
+    X.beginPath();X.moveTo(6,0);X.lineTo(-4,-9);X.lineTo(-4,9);X.closePath();X.fill();X.restore();
+  }
+}
+function drawLine(now){
+  /* the pets, standing in line; the front row at the gate is ringed */
   for(let i=G.queue.length-1;i>=0;i--){
     const pet=G.queue[i],p=qxy(pet);
-    drawPet(pet.a,p.x,p.y,PETR);
-    if(i<QROWS){
+    if(p.x<-PETR*2)continue;
+    /* is a fidget wave passing this row right now? */
+    let hop=0,grump=false;
+    if(G.waves.length){
+      const row=Math.floor(i/QROWS),ph=(parseInt(pet.id.slice(1))||0)*1.913;
+      for(const w of G.waves){
+        const lt=G.t-w.t-row*WAVE_ROW-(ph%1)*0.08;
+        if(lt>=0&&lt<WAVE_HOP)hop=Math.max(hop,Math.abs(Math.sin(lt/WAVE_HOP*Math.PI*2))*w.amp*(1-lt/WAVE_HOP*0.5));
+        if(w.grump&&lt>=0&&lt<1.6&&Math.floor(ph*13)%5===0)grump=true;
+      }
+    }
+    drawPet(pet.a,p.x,p.y-hop,PETR);
+    if(grump){X.save();X.translate(p.x,p.y-hop);drawGrump(pet,1,now,(parseInt(pet.id.slice(1))||0)*1.913);X.restore()}
+    if(i<FRONT){
       X.strokeStyle=`rgba(84,201,106,${0.55+0.45*Math.sin(now/220)})`;X.lineWidth=2.4;
       X.beginPath();X.arc(p.x,p.y,PETR*1.35,0,Math.PI*2);X.stroke();
     }
   }
-  /* the gap needs no cutting out: the ring is drawn with it already missing */
-  X.fillStyle='#8a6207';X.font='800 11px Outfit,sans-serif';X.textAlign='center';
-  X.fillText('BOARDING',QCX,QCY+ROUT+13);
-  /* the caption sits in its own clear strip above the roads */
+  /* how many are still off-screen, waiting to join */
+  const hidden=G.queue.filter(p=>p.px<4).length;
+  if(hidden){X.fillStyle='rgba(255,255,255,.85)';rr(4,LANEY[0]-9,30,18,9);X.fill();
+    X.fillStyle='#2f3c4e';X.font='800 10px Outfit,sans-serif';X.textAlign='center';X.fillText('+'+hidden,19,LANEY[0]+4)}
+  X.fillStyle='#8a6207';X.font='800 10px Outfit,sans-serif';X.textAlign='left';
+  X.fillText('\u25C0 FRONT',QCX+LANEW/2+8,LINKY0-6);
+  /* the caption sits in its own clear strip above the lane */
   X.fillStyle='rgba(255,255,255,.75)';rr(70,CAPY-9,260,18,9);X.fill();
   X.fillStyle='rgba(47,60,78,.6)';X.font='800 9.5px Outfit,sans-serif';X.textAlign='center';
-  X.fillText('FRONT THREE BOARD \u00b7 INNER ROW FIRST',200,CAPY+3);
+  X.fillText('FRONT ROW BOARDS \u00b7 THE LINE STEPS UP',200,CAPY+3);
 }
 /* the slot row: VIP, open slots, locked slots with a plus */
 function drawSlots(now){
@@ -1093,10 +1523,14 @@ function drawSlots(now){
 /* the lot is poured cement: slab tone, aggregate speckle, a few stains, and the
    darker kerb round the edge. Still no painted bays. */
 function drawLot(now){
-  X.fillStyle='#e4e7ea';X.fillRect(0,SLOTY+SLOTH/2,WW,WH-SLOTY-SLOTH/2);
-  X.fillStyle='#8f948d';rr(LOTX-3,LOTY-3,LOTW+6,LOTH+6,20);X.fill();
-  X.fillStyle='#a9ada6';rr(LOTX,LOTY,LOTW,LOTH,18);X.fill();
-  X.fillStyle='#a1a59e';rr(LOTX,LOTY+LOTH*0.52,LOTW,LOTH*0.48,[0,0,18,18]);X.fill();
+  layer('lot-'+P.equip.theme,0,SLOTY+SLOTH/2,WW,WH-SLOTY-SLOTH/2,paintLot);
+}
+function paintLot(){
+  const T=TH();
+  X.fillStyle=T.outer;X.fillRect(0,SLOTY+SLOTH/2,WW,WH-SLOTY-SLOTH/2);
+  X.fillStyle=T.kerb;rr(LOTX-3,LOTY-3,LOTW+6,LOTH+6,20);X.fill();
+  X.fillStyle=T.slab1;rr(LOTX,LOTY,LOTW,LOTH,18);X.fill();
+  X.fillStyle=T.slab2;rr(LOTX,LOTY+LOTH*0.52,LOTW,LOTH*0.48,[0,0,18,18]);X.fill();
   /* slab seams, which are part of a concrete pour rather than parking lines */
   X.strokeStyle='rgba(80,85,78,.55)';X.lineWidth=1.5;
   X.beginPath();X.moveTo(LOTX,LOTY+LOTH*0.52);X.lineTo(LOTX+LOTW,LOTY+LOTH*0.52);X.stroke();
@@ -1122,11 +1556,11 @@ function drawLot(now){
       X.stroke();
     }
   }
-  X.fillStyle='rgba(40,44,38,.5)';X.font='800 10px Outfit,sans-serif';X.textAlign='left';
+  X.fillStyle=T.lotText;X.font='800 10px Outfit,sans-serif';X.textAlign='left';
   X.fillText('THE LOT \u00b7 ARROWS SHOW THE WAY OUT',LOTX+12,LOTY+18);
 }
 function drawStage(now){
-  X.fillStyle='#e7ebf2';X.fillRect(0,0,WW,WH);
+  X.fillStyle=TH().bg;X.fillRect(0,0,WW,WH);
   G.demoBadge=G.demo;
   drawQueue(now);
   drawLot(now);
@@ -1222,11 +1656,11 @@ function drawDebug(){
   X.strokeStyle='rgba(242,82,79,.5)';
   for(let i=0;i<G.queue.length;i++){
     const p=qxy(G.queue[i]);
-    if(i<QROWS){X.beginPath();X.arc(p.x,p.y,PETR+3,0,Math.PI*2);X.stroke()}
+    if(i<FRONT){X.beginPath();X.arc(p.x,p.y,PETR+3,0,Math.PI*2);X.stroke()}
   }
   X.fillStyle='rgba(47,60,78,.85)';rr(4,WH-34,150,28,8);X.fill();
   X.fillStyle='#8ef0c0';X.textAlign='left';X.font='700 10px Outfit,sans-serif';
-  X.fillText(Math.round(1/Math.max(0.001,lastDt))+' fps \u00b7 head '+G.head.toFixed(1)
+  X.fillText(Math.round(1/Math.max(0.001,lastDt))+' fps \u00b7 line '+G.queue.length
     +' \u00b7 free '+G.free.length,10,WH-16);
 }
 function drawRulePic(el){
@@ -1235,9 +1669,12 @@ function drawRulePic(el){
   const pic=el.dataset.pic;
   const fake=(a,type,dir=1,ori='h')=>({a,type,dir,ori,len:VEH[type].len,seats:VEH[type].seats,color:AN[a].color});
   if(pic==='queue'){
-    c.strokeStyle='#fff';c.lineWidth=26;c.beginPath();c.ellipse(58,26,38,24,0,0.6,Math.PI*2+0.3);c.stroke();
-    for(let i=0;i<9;i++){const a=0.8+i*0.55;drawPet(i%4,58+Math.cos(a)*38,26+Math.sin(a)*24,6)}
-    c.fillStyle='#54c96a';c.font='800 7px Outfit,sans-serif';c.textAlign='center';c.fillText('FRONT 3',58,62);
+    c.strokeStyle='#fff';c.lineWidth=18;c.lineJoin='round';c.beginPath();
+    c.moveTo(4,16);c.lineTo(96,16);c.arc(96,30,14,-Math.PI/2,Math.PI/2);c.lineTo(58,44);c.lineTo(58,66);c.stroke();
+    for(let i=0;i<6;i++)drawPet(i%4,12+i*14,16,5);
+    drawPet(1,96-4,40,5);drawPet(2,76,44,5);
+    for(let r=-1;r<=1;r++)drawPet((r+3)%4,58+r*6,58,5);
+    c.fillStyle='#54c96a';c.font='800 7px Outfit,sans-serif';c.textAlign='left';c.fillText('FRONT ROW',68,62);
   }
   if(pic==='lot'){
     c.fillStyle='#dfe4ec';c.beginPath();c.roundRect(5,6,106,58,9);c.fill();
@@ -1315,6 +1752,7 @@ function tick(dt){
   G.pops.forEach(p=>p.t+=dt);G.pops=G.pops.filter(p=>p.t<0.9);
   G.parts.forEach(p=>{p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt});
   G.parts=G.parts.filter(p=>p.life<p.max);
+  if(!G.done)stepImpatience(dt);
   if(!G.done){
     const st=stuckKind();
     G.stuckT=st?G.stuckT+dt:0;
@@ -1322,7 +1760,7 @@ function tick(dt){
   }
 }
 cv.addEventListener('click',ev=>{
-  ac();if(!MUTE)ambience(true);
+  ac();ambience(true);updateMusic();
   if(!G||overlay)return;
   if(G.demo){setDemo(false);return}        /* your tap takes it off demo */
   const r=cv.getBoundingClientRect(),k=r.width/WW,x=(ev.clientX-r.left)/k,y=(ev.clientY-r.top)/k;
@@ -1348,11 +1786,13 @@ window.HonkDebug={state:()=>G,player:()=>P,cycleFF,bestCar,tapCar,pressPower,set
   freeCars:()=>G.free,firstBlock:c=>firstBlock(c,G.cars,G.n),slotFor,
   /* geometry, so a test taps where the board actually is */
   geom:()=>({WW,WH,GX,GY,GS,LOTX,LOTY,SLOTY,QCX,QCY,QRX,QROWGAP,QROWS,LOOPCAP,ROUT,RIN,
-    ringPlaces:LOOPCAP*QROWS,cell:cellSize()}),
+    ringPlaces:LOOPCAP*QROWS,lineLen:LINE.len,lineRows:Math.floor(LINE.len/LSTEP)+1,cell:cellSize()}),
   carAt:c=>center(c)};
 
-$("muteBtn").innerHTML=MUTE?"&#128263;":"&#128266;";
+applyTheme();
 startLevel();
+/* the title screen comes first, unless a test asks to go straight in */
+if(!/[?&]play\b/.test(location.search))openSheet('menu');
 requestAnimationFrame(loop);
 }
 </script>

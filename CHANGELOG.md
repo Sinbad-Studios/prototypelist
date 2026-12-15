@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-15 - Draw-a-Bridge: boost, menus, marketplace and music
+
+- Add a hold-to-boost nitro button during runs (Shift or Right arrow on PC) with a limited tank, flames and engine rev; it also pushes the car mid-air. Normal driving physics are unchanged, so every level stays solvable without boosting.
+- Add a main menu, an in-game pause menu (Esc), a Settings screen (music and sound volume, mute, hazard routes, vibration, reset progress) and a looping synthesised soundtrack on its own volume bus.
+- Add coins (10 per new star, 15 per first bonus coin, 2 per replay win) and a Marketplace with six car skins, six ink colours and three nitro tank upgrades, saved in local storage.
+
 ## 2026-12-15 - Add FuseBox
 
 - Add FuseBox, a live power-grid puzzle with 30 handcrafted missions, layered relay trays, solver-checked endless grids, a three-board Daily Blitz, Circuit Credits and toolkit upgrades.

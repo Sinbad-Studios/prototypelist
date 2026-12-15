@@ -58,52 +58,144 @@
   .stats span{font-size:12px;font-weight:800;color:var(--muted)}
   .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
   .ghost{height:50px;border-radius:16px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
+
+  .coins{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 8px;border-radius:18px;border:2px solid var(--ink);background:#fff;font-family:Fredoka,sans-serif;font-weight:700;font-size:16px}
+  .coins::before,.cn{content:'';display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--yellow);border:2px solid var(--ink);box-sizing:border-box}
+  .menu-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:56px}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:4px}
+  .tab{height:40px;border:0;border-radius:12px;background:transparent;font-family:Fredoka,sans-serif;font-weight:600;font-size:16px;color:var(--muted)}
+  .tab.sel{background:var(--blue);color:#fff}
+  .shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .item{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:6px}
+  .item canvas{width:100%;aspect-ratio:2/1;border-radius:12px;display:block}
+  .item b{font-family:Fredoka,sans-serif;font-weight:600;font-size:15px;text-align:center}
+  .buy{height:38px;border-radius:12px;border:2px solid var(--ink);background:var(--yellow);font-family:Fredoka,sans-serif;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 0 var(--ink)}
+  .buy:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  .buy.poor{background:#EEE9DD;color:var(--muted)}
+  .buy.equip{background:var(--blue);color:#fff}
+  .buy.own,.buy:disabled{background:#E9F7EE;color:var(--green);box-shadow:none}
+  .buy:disabled:not(.own){background:#EEE9DD;color:#8a8ea3}
+  .set-group{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+  .set-title{font-family:Fredoka,sans-serif;font-weight:600;font-size:15px;color:var(--muted)}
+  .set-row{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+  .set-row span{flex:1}
+  .set-row input[type=range]{flex:1.3;accent-color:var(--blue)}
+  .set-row b{width:44px;text-align:right;font-family:Fredoka,sans-serif}
+  .sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:16px;border:2px solid var(--ink);background:#EEE9DD;position:relative;cursor:pointer;flex:none;margin:0}
+  .sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-sizing:border-box;transition:left .15s}
+  .sw:checked{background:var(--green)}
+  .sw:checked::after{left:23px}
+  #boostBtn{position:relative;overflow:hidden;width:170px;height:56px;border-radius:18px;border:2px solid var(--ink);background:#7a3a12;color:#fff;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;box-shadow:0 4px 0 var(--ink);align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+  #boostBtn .fuel{position:absolute;left:0;top:0;bottom:0;background:#FF7A2F;width:100%;transition:width .08s linear}
+  #boostBtn .lbl{position:relative;display:flex;align-items:center;gap:6px}
+  #boostBtn.held{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  #boostBtn.held .fuel{background:#FFB23F}
+  .overlay{position:absolute;inset:0;background:rgba(30,34,53,.55);display:flex;align-items:center;justify-content:center;padding:24px;z-index:5}
+  .overlay[hidden]{display:none}
+  .pausecard{width:100%;background:var(--paper);border:2px solid var(--ink);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .pausecard .ghost{width:100%}
 </style>
 </head>
 <body>
 <div id="app">
 
+  <!-- MAIN MENU -->
+  <section id="menu" class="screen grid-bg on">
+    <div style="display:flex;justify-content:flex-end"><span class="coins" data-coins>0</span></div>
+    <div style="text-align:center;margin-top:8px">
+      <h1 style="margin:0;font-weight:700;font-size:44px;line-height:1;color:var(--blue)">Draw-a-Bridge</h1>
+      <p style="margin:8px 0 0;font-size:15px;font-weight:700;color:var(--muted)">Draw it. Drop it. Watch it roll.</p>
+    </div>
+    <canvas id="menuCv" width="390" height="190" style="width:100%;max-width:390px;align-self:center"></canvas>
+    <button class="big" id="menuPlay" onclick="startLevel(progress.unlocked-1)">Play</button>
+    <div class="row2">
+      <button class="ghost menu-btn" onclick="show('levels')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Levels</button>
+      <button class="ghost menu-btn" onclick="show('market')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 13h6"/></svg>Market</button>
+      <button class="ghost menu-btn" onclick="openSettings()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Settings</button>
+      <button class="ghost menu-btn" onclick="show('howto')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5M12 17.5v.01"/></svg>How to Play</button>
+    </div>
+    <div style="flex:1"></div>
+    <p id="menuStats" style="margin:0;text-align:center;font-size:13px;font-weight:800;color:var(--muted)"></p>
+  </section>
+
   <!-- HOW TO PLAY -->
-  <section id="howto" class="screen grid-bg on">
+  <section id="howto" class="screen grid-bg">
     <div style="display:flex;align-items:center;justify-content:space-between">
-      <button class="icon-btn" aria-label="Level select" onclick="show('levels')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="icon-btn" aria-label="Back to menu" onclick="show('menu')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <span class="f" style="font-weight:600;font-size:15px;color:var(--muted)">How to Play</span>
       <div style="width:44px"></div>
     </div>
-    <div>
-      <h1 style="margin:0;font-weight:700;font-size:34px;line-height:1.05;color:var(--blue)">Draw-a-Bridge</h1>
-      <p style="margin:6px 0 0;font-size:15px;font-weight:700;color:var(--muted)">Draw it. Drop it. Watch it roll.</p>
-    </div>
     <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#EEF2FF"/><path d="M12 48 Q40 30 80 42" fill="none" stroke="#2F5BEA" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="42" r="7" fill="#FFC93C" stroke="#1E2235" stroke-width="2"/></svg><div><b>1 · Drag to draw</b><span>Trace a line with your finger. Each line becomes a solid ramp or bridge.</span></div></div>
     <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#FFF4D6"/><circle cx="46" cy="35" r="20" fill="#1F7A3A"/><path d="M40 25l14 10-14 10z" fill="#fff"/></svg><div><b>2 · Press Play</b><span>Gravity switches on and the toy car starts driving to the right.</span></div></div>
-    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#E9F7EE"/><path d="M30 58V16" stroke="#1E2235" stroke-width="3" stroke-linecap="round"/><path d="M30 16h26l-7 8 7 8H30z" fill="#E5484D"/></svg><div><b>3 · Reach the flag</b><span>Less ink = more stars. Missed? Press Stop, fix your drawing and try again.</span></div></div>
-    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#FDECEC"/><path d="M14 50 Q46 30 78 50" fill="none" stroke="#E5484D" stroke-width="2" stroke-dasharray="4 5"/><ellipse cx="46" cy="36" rx="11" ry="8" fill="#FFC93C" stroke="#1E2235" stroke-width="2"/><rect x="41" y="28" width="4" height="16" fill="#1E2235"/><rect x="48" y="28" width="4" height="16" fill="#1E2235"/></svg><div><b>4 · Dodge the bugs</b><span>From level 7: bees, spiders and ladybugs crash your car, termites chew your lines. Dashed lines show their routes.</span></div></div>
+    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#FFE9DC"/><path d="M20 40h8M14 32h14M20 24h8" stroke="#FF7A2F" stroke-width="4" stroke-linecap="round"/><rect x="34" y="22" width="40" height="18" rx="7" fill="#FFC93C" stroke="#1E2235" stroke-width="2"/><circle cx="44" cy="44" r="6" fill="#1E2235"/><circle cx="64" cy="44" r="6" fill="#1E2235"/></svg><div><b>3 · Hold Boost</b><span>While the car drives, hold Boost (or Shift / →) for a nitro burst. It also pushes the car mid-air, and the tank is small.</span></div></div>
+    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#E9F7EE"/><path d="M30 58V16" stroke="#1E2235" stroke-width="3" stroke-linecap="round"/><path d="M30 16h26l-7 8 7 8H30z" fill="#E5484D"/></svg><div><b>4 · Reach the flag</b><span>Less ink = more stars. New stars and bonus coins earn coins for the Marketplace.</span></div></div>
+    <div class="card"><svg width="80" height="62" viewBox="0 0 92 70"><rect width="92" height="70" rx="10" fill="#FDECEC"/><path d="M14 50 Q46 30 78 50" fill="none" stroke="#E5484D" stroke-width="2" stroke-dasharray="4 5"/><ellipse cx="46" cy="36" rx="11" ry="8" fill="#FFC93C" stroke="#1E2235" stroke-width="2"/><rect x="41" y="28" width="4" height="16" fill="#1E2235"/><rect x="48" y="28" width="4" height="16" fill="#1E2235"/></svg><div><b>5 · Dodge the bugs</b><span>From level 7: bees, spiders and ladybugs crash your car, termites chew your lines. Dashed lines show their routes.</span></div></div>
     <div style="background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
       <span class="f" style="font-weight:600;font-size:16px">Controls</span>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;font-size:13px;font-weight:700">
-        <span>Drag — draw</span><span>Two-finger tap — undo</span><span>Eraser — tap a line</span><span>Ctrl+Z — undo (PC)</span><span>Space — play / stop</span><span>Speaker — sound on/off</span><span>Dashed path — hazard route</span>
+        <span>Drag — draw</span><span>Two-finger tap — undo</span><span>Eraser — tap a line</span><span>Ctrl+Z — undo (PC)</span><span>Space — play / stop</span><span>Shift / → — boost</span><span>Esc — pause</span><span>Dashed path — hazard route</span>
       </div>
     </div>
-    <div style="flex:1"></div>
     <button class="big" onclick="startLevel(progress.unlocked-1)">Let's Draw</button>
   </section>
 
   <!-- LEVEL SELECT -->
   <section id="levels" class="screen grid-bg">
     <div style="display:flex;align-items:center;justify-content:space-between">
-      <button class="icon-btn" aria-label="How to play" onclick="show('howto')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="icon-btn" aria-label="Back to menu" onclick="show('menu')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <h2 style="margin:0;font-size:24px;color:var(--blue)">Levels</h2>
-      <div style="width:44px"></div>
+      <span class="coins" data-coins>0</span>
     </div>
     <div class="levels" id="levelGrid"></div>
     <p style="font-size:13px;font-weight:700;color:var(--muted);text-align:center">Beat a level to unlock the next one. Red dot = moving hazards.</p>
+  </section>
+
+  <!-- MARKETPLACE -->
+  <section id="market" class="screen grid-bg">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <button class="icon-btn" aria-label="Back" onclick="show(marketReturn)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2 style="margin:0;font-size:24px;color:var(--blue)">Marketplace</h2>
+      <span class="coins" data-coins>0</span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab sel" data-tab="cars" role="tab">Cars</button>
+      <button class="tab" data-tab="inks" role="tab">Ink</button>
+      <button class="tab" data-tab="nitro" role="tab">Nitro</button>
+    </div>
+    <div class="shop" id="shopGrid"></div>
+    <p style="margin:0;font-size:12px;font-weight:700;color:var(--muted);text-align:center">Earn coins: 10 per new star, 15 for each bonus coin you grab, 2 for every replay win.</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen grid-bg">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <button class="icon-btn" aria-label="Back" onclick="closeSettings()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <h2 style="margin:0;font-size:24px;color:var(--blue)">Settings</h2>
+      <div style="width:44px"></div>
+    </div>
+    <div class="set-group">
+      <span class="set-title">Audio</span>
+      <label class="set-row"><span>Music</span><input type="range" min="0" max="100" id="setMusic"><b id="setMusicV">60%</b></label>
+      <label class="set-row"><span>Sound effects</span><input type="range" min="0" max="100" id="setSfx"><b id="setSfxV">80%</b></label>
+      <label class="set-row"><span>Mute everything</span><input type="checkbox" class="sw" id="setMute"></label>
+    </div>
+    <div class="set-group">
+      <span class="set-title">Gameplay</span>
+      <label class="set-row"><span>Show hazard routes</span><input type="checkbox" class="sw" id="setRoutes"></label>
+      <label class="set-row"><span>Vibration</span><input type="checkbox" class="sw" id="setVibe"></label>
+    </div>
+    <div class="set-group">
+      <span class="set-title">Progress</span>
+      <button class="ghost" id="resetBtn" style="border-color:var(--red);color:var(--red)">Reset progress</button>
+      <span style="font-size:12px;font-weight:700;color:var(--muted)">Clears stars, unlocked levels, coins and purchases.</span>
+    </div>
   </section>
 
   <!-- GAME -->
   <section id="game" class="screen">
     <div class="hud">
       <div class="hud-top">
-        <button class="icon-btn" aria-label="Levels" onclick="stopSim();show('levels')"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1E2235"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+        <button class="icon-btn" aria-label="Pause" onclick="openPause()"><svg width="18" height="18" viewBox="0 0 24 24" fill="#1E2235"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
         <div style="display:flex;flex-direction:column;align-items:center">
           <span class="f" id="lvlTitle" style="font-weight:700;font-size:22px">Level 1</span>
           <span id="lvlName" style="font-size:12px;font-weight:700;color:var(--muted)">First Gap</span>
@@ -116,10 +208,26 @@
     </div>
     <div id="stage" class="grid-bg"><canvas id="cv"></canvas><div class="toast" id="toast">Connect the cliffs, then press Play</div></div>
     <div class="toolbar">
-      <button class="tool sel" id="tPen" aria-label="Pencil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button>
-      <button class="tool" id="tErase" aria-label="Eraser"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12M4 15l9-9 6 6-8 8H8z"/></svg></button>
-      <button class="tool" id="tUndo" aria-label="Undo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+      <div id="drawTools" style="display:flex;gap:10px">
+        <button class="tool sel" id="tPen" aria-label="Pencil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button>
+        <button class="tool" id="tErase" aria-label="Eraser"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h12M4 15l9-9 6 6-8 8H8z"/></svg></button>
+        <button class="tool" id="tUndo" aria-label="Undo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+      </div>
+      <button id="boostBtn" aria-label="Hold to boost" style="display:none"><span class="fuel" id="fuelFill"></span><span class="lbl"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" stroke="#1E2235" stroke-width="1.6" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Boost</span></button>
       <button id="playBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg><span>Play</span></button>
+    </div>
+    <!-- pause overlay -->
+    <div class="overlay" id="pause" hidden>
+      <div class="pausecard">
+        <h2 style="margin:0;text-align:center;font-size:28px">Paused</h2>
+        <button class="big" onclick="closePause()">Resume</button>
+        <button class="ghost" onclick="closePause();startLevel(cur, true)">Restart level</button>
+        <button class="ghost" onclick="openSettings()">Settings</button>
+        <div class="row2">
+          <button class="ghost" onclick="closePause();stopSim();show('levels')">Levels</button>
+          <button class="ghost" onclick="closePause();stopSim();show('menu')">Main menu</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -132,7 +240,7 @@
       <div class="stats">
         <div><b id="sInk" style="color:var(--blue)">0%</b><span>Ink used</span></div>
         <div><b id="sLines">0</b><span>Lines drawn</span></div>
-        <div><b id="sCoin">0</b><span>Bonus coin</span></div>
+        <div><b id="sCoin">0</b><span>Coins earned</span></div>
       </div>
       <div id="sBest" style="background:#FFF4D6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4"></div>
     </div>
@@ -140,11 +248,11 @@
     <button class="big" id="nextBtn" style="background:var(--yellow);color:var(--ink)">Next Level</button>
     <div class="row2">
       <button class="ghost" onclick="startLevel(cur, true)">Redraw</button>
-      <button class="ghost" onclick="show('levels')">Levels</button>
+      <button class="ghost" onclick="marketReturn='win';show('market')">Market</button>
     </div>
+    <button class="ghost" style="width:100%;background:transparent;color:#fff;border-color:#fff" onclick="show('menu')">Main menu</button>
   </section>
 </div>
-
 <script>
 // ---------- data ----------
 const W = 360, H = 560;
@@ -245,16 +353,166 @@ LEVELS.forEach(L=>{ L.hz=L.hz||[]; L.plats=L.plats||[]; L.wind=L.wind||[]; L.nod
   L.hz.forEach(h=>{ if(!h.r) h.r = {bee:10, spider:11, beetle:11, saw:16, termite:9}[h.k]; }); });
 const SPIKE_Y = 520;
 
-let progress = { unlocked:1, stars:[] , bestInk:[] };
+let progress = { unlocked:1, stars:[], bestInk:[], coins:0, coinsGot:[], owned:{cars:['classic'], inks:['blue']}, equip:{car:'classic', ink:'blue'}, nitroLv:0 };
 try { const p = JSON.parse(localStorage.getItem('dab-progress')); if (p) progress = Object.assign(progress, p); } catch(e){}
 function saveProgress(){ try{ localStorage.setItem('dab-progress', JSON.stringify(progress)); }catch(e){} }
+let settings = { music:0.6, sfx:0.8, routes:true, vibrate:true };
+try { const s = JSON.parse(localStorage.getItem('dab-settings')); if (s) settings = Object.assign(settings, s); } catch(e){}
+function saveSettings(){ try{ localStorage.setItem('dab-settings', JSON.stringify(settings)); }catch(e){} }
+function vibe(p){ if (settings.vibrate && navigator.vibrate) try { navigator.vibrate(p); } catch(e){} }
+
+// ---------- marketplace catalog ----------
+const CARS = [
+  { id:'classic', name:'Classic', price:0,   body:'#FFC93C', roof:'#BFE3FF' },
+  { id:'cherry',  name:'Cherry Racer', price:60,  body:'#E5484D', roof:'#FFE1E1', stripe:'#FFFFFF' },
+  { id:'mint',    name:'Mint Van', price:120, body:'#5ED3B0', roof:'#E9FFF8', van:true },
+  { id:'taxi',    name:'City Taxi', price:150, body:'#FFD23F', roof:'#BFE3FF', checker:true },
+  { id:'police',  name:'Patrol', price:220, body:'#F4F6FB', roof:'#BFE3FF', stripe:'#2F5BEA', siren:true },
+  { id:'night',   name:'Midnight', price:300, body:'#2B2F45', roof:'#7FD4FF', stripe:'#FFC93C', glow:true },
+];
+const INKS = [
+  { id:'blue',    name:'Blueprint', price:0,   main:'#2F5BEA', dash:'#9DB4FF' },
+  { id:'pink',    name:'Bubblegum', price:50,  main:'#E0569B', dash:'#FFC2E0' },
+  { id:'chalk',   name:'Chalk', price:70,  main:'#4A4F66', dash:'#FFFFFF' },
+  { id:'lime',    name:'Neon', price:90,  main:'#1FA645', dash:'#C8FFB0' },
+  { id:'gold',    name:'Gold Leaf', price:140, main:'#C8961E', dash:'#FFE9A8' },
+  { id:'rainbow', name:'Rainbow', price:250, rainbow:true },
+];
+const NITRO = [ { cap:1.0, price:0 }, { cap:1.6, price:80 }, { cap:2.3, price:160 }, { cap:3.0, price:300 } ];
+const carSkin = ()=> CARS.find(c=>c.id===progress.equip.car) || CARS[0];
+const inkSkin = ()=> INKS.find(c=>c.id===progress.equip.ink) || INKS[0];
+
+// draws a car centred on the axle line at (0,0), facing right
+function drawCar(c, s, spin, opts={}){
+  c.save(); c.strokeStyle='#1E2235'; c.lineWidth=2; c.lineJoin='round';
+  if (opts.boost) {
+    const fl = 0.75 + Math.random()*0.5;
+    c.beginPath(); c.moveTo(-22,-12); c.lineTo(-22-26*fl,-6); c.lineTo(-22,0); c.closePath(); c.fillStyle='#FF7A2F'; c.fill();
+    c.beginPath(); c.moveTo(-22,-10); c.lineTo(-22-15*fl,-6); c.lineTo(-22,-2); c.closePath(); c.fillStyle='#FFE15A'; c.fill();
+  }
+  if (s.glow) { c.save(); c.shadowColor='#7FD4FF'; c.shadowBlur=14; }
+  const rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
+  if (s.van) { c.fillStyle=s.body; rr(-22,-28,44,30,7); c.fill(); c.stroke(); c.fillStyle=s.roof; rr(2,-24,16,11,4); c.fill(); c.stroke(); rr(-17,-24,15,11,4); c.fill(); c.stroke(); }
+  else { c.fillStyle=s.body; rr(-22,-16,44,18,7); c.fill(); c.stroke(); c.fillStyle=s.roof; rr(-11,-27,22,13,5); c.fill(); c.stroke(); }
+  if (s.glow) c.restore();
+  if (s.stripe) { c.fillStyle=s.stripe; c.fillRect(-20,-9,40,3.5); }
+  if (s.checker) { c.fillStyle='#1E2235'; for (let i=0;i<8;i++) if (i%2===0) c.fillRect(-16+i*4,-9,4,3); for (let i=0;i<8;i++) if (i%2===1) c.fillRect(-16+i*4,-6,4,3); c.fillStyle='#fff'; rr(-6,-33,12,6,2); c.fill(); c.stroke(); }
+  if (s.siren) { const on = Math.floor((opts.t||0)*6)%2===0; c.fillStyle=on?'#E5484D':'#2F5BEA'; rr(-7,-33,7,6,2); c.fill(); c.stroke(); c.fillStyle=on?'#2F5BEA':'#E5484D'; rr(0,-33,7,6,2); c.fill(); c.stroke(); }
+  c.fillStyle='#fff8d0'; c.beginPath(); c.arc(20,-8,2.4,0,Math.PI*2); c.fill();
+  [[-12,4],[12,4]].forEach(([wx,wy])=>{ c.beginPath(); c.arc(wx,wy,8,0,Math.PI*2); c.fillStyle='#1E2235'; c.fill(); c.save(); c.translate(wx,wy); c.rotate(spin); c.strokeStyle='#fff'; c.lineWidth=2; c.beginPath(); c.moveTo(-4,0); c.lineTo(4,0); c.stroke(); c.restore(); });
+  c.restore();
+}
+// strokes a polyline in the equipped ink
+function strokeInk(c, l, ink, w){
+  if (l.length < 2) return;
+  c.save(); c.lineJoin='round'; c.lineCap='round';
+  c.beginPath(); c.moveTo(l[0][0], l[0][1]); for (let k=1;k<l.length;k++) c.lineTo(l[k][0], l[k][1]);
+  if (ink.rainbow) {
+    c.lineWidth=w;
+    for (let k=1;k<l.length;k++){ c.beginPath(); c.moveTo(l[k-1][0], l[k-1][1]); c.lineTo(l[k][0], l[k][1]); c.strokeStyle=`hsl(${(l[k][0]*1.4 + l[k][1]*0.6)%360},85%,55%)`; c.stroke(); }
+    c.beginPath(); c.moveTo(l[0][0], l[0][1]); for (let k=1;k<l.length;k++) c.lineTo(l[k][0], l[k][1]);
+    c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=2; c.setLineDash([2,9]); c.stroke();
+  } else {
+    c.strokeStyle=ink.main; c.lineWidth=w; c.stroke();
+    c.strokeStyle=ink.dash; c.lineWidth=2.5; c.setLineDash([2,9]); c.stroke();
+  }
+  c.restore();
+}
 
 // ---------- screens ----------
+let screenNow = 'menu', settingsReturn = 'menu', marketReturn = 'menu';
 function show(id){
+  if (screenNow === 'game' && id !== 'game' && id !== 'settings' && typeof stopSim === 'function') stopSim();
+  if (id === 'market' && screenNow !== 'market' && screenNow !== 'win') marketReturn = screenNow === 'settings' ? 'menu' : screenNow;
+  screenNow = id;
+  const st = document.getElementById('shopToast'); if (st && id !== 'market') { clearTimeout(st._h); st.style.opacity = 0; }
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id));
+  document.querySelectorAll('[data-coins]').forEach(e=>e.textContent = progress.coins);
   if (id==='levels') renderLevels();
   if (id==='game') resize();
+  if (id==='market') renderShop();
+  if (id==='menu') renderMenu();
+  if (id==='settings') renderSettings();
 }
+function renderMenu(){
+  document.querySelectorAll('[data-coins]').forEach(e=>e.textContent = progress.coins);
+  const stars = progress.stars.reduce((a,b)=>a+(b||0),0);
+  document.getElementById('menuPlay').textContent = progress.unlocked > 1 ? `Continue · Level ${progress.unlocked}` : 'Play';
+  document.getElementById('menuStats').textContent = `${stars} / ${LEVELS.length*3} stars · ${Math.min(progress.unlocked, LEVELS.length)} / ${LEVELS.length} levels unlocked`;
+}
+function openSettings(){ settingsReturn = screenNow === 'game' ? 'game' : screenNow; show('settings'); }
+function closeSettings(){ show(settingsReturn); }
+
+// ---------- marketplace ----------
+let shopTab = 'cars';
+document.querySelectorAll('.tab').forEach(t=>t.onclick = ()=>{ shopTab = t.dataset.tab; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('sel', x===t)); SFX.click(); renderShop(); });
+function renderShop(){
+  const grid = document.getElementById('shopGrid'); grid.innerHTML = '';
+  document.querySelectorAll('[data-coins]').forEach(e=>e.textContent = progress.coins);
+  const items = shopTab === 'cars' ? CARS : shopTab === 'inks' ? INKS : NITRO.map((n,i)=>({ id:'n'+i, lv:i, name: i===0 ? 'Starter tank' : 'Nitro tank ' + 'I'.repeat(i), price:n.price, cap:n.cap }));
+  items.forEach(it=>{
+    const el = document.createElement('div'); el.className = 'item';
+    const cv2 = document.createElement('canvas'); cv2.width = 240; cv2.height = 120; el.appendChild(cv2);
+    const c = cv2.getContext('2d'); c.scale(2,2);
+    let owned, equipped;
+    if (shopTab === 'cars') { owned = progress.owned.cars.includes(it.id); equipped = progress.equip.car === it.id;
+      c.fillStyle='#E8F0FF'; c.fillRect(0,0,120,60); c.fillStyle='#5FAE5A'; c.fillRect(0,46,120,14); c.translate(60,38); drawCar(c, it, 0.6, {t:0}); }
+    else if (shopTab === 'inks') { owned = progress.owned.inks.includes(it.id); equipped = progress.equip.ink === it.id;
+      c.fillStyle='#FFFDF7'; c.fillRect(0,0,120,60); strokeInk(c, Array.from({length:21},(_,k)=>[14+k*4.6, 40 - Math.sin(k/20*Math.PI)*18]), it, 9); }
+    else { owned = progress.nitroLv >= it.lv; equipped = progress.nitroLv === it.lv;
+      c.fillStyle='#FFF1E6'; c.fillRect(0,0,120,60); c.strokeStyle='#1E2235'; c.lineWidth=2; c.fillStyle='#fff'; c.beginPath(); c.roundRect ? c.roundRect(16,22,88,16,8) : c.rect(16,22,88,16); c.fill(); c.stroke();
+      c.fillStyle='#FF7A2F'; c.fillRect(18,24,84*(it.cap/3),12); c.fillStyle='#1E2235'; c.font='700 11px Fredoka, sans-serif'; c.textAlign='center'; c.fillText(it.cap.toFixed(1)+'s boost', 60, 54); }
+    const nm = document.createElement('b'); nm.textContent = it.name; el.appendChild(nm);
+    const btn = document.createElement('button'); btn.className = 'buy';
+    const isNitro = shopTab === 'nitro', nextNitro = isNitro && it.lv === progress.nitroLv + 1;
+    if (isNitro) {
+      if (owned) { btn.textContent = equipped ? 'Installed' : 'Owned'; btn.disabled = true; btn.classList.add('own'); }
+      else if (!nextNitro) { btn.textContent = 'Locked'; btn.disabled = true; }
+      else { btn.innerHTML = `<i class="cn"></i>${it.price}`; btn.classList.toggle('poor', progress.coins < it.price); btn.onclick = ()=>buy(it); }
+    } else if (equipped) { btn.textContent = 'Equipped'; btn.disabled = true; btn.classList.add('own'); }
+    else if (owned) { btn.textContent = 'Equip'; btn.classList.add('equip'); btn.onclick = ()=>{ progress.equip[shopTab==='cars'?'car':'ink'] = it.id; saveProgress(); SFX.click(); renderShop(); }; }
+    else { btn.innerHTML = `<i class="cn"></i>${it.price}`; btn.classList.toggle('poor', progress.coins < it.price); btn.onclick = ()=>buy(it); }
+    el.appendChild(btn); grid.appendChild(el);
+  });
+}
+function buy(it){
+  if (progress.coins < it.price) { SFX.denied(); toastShop(`You need ${it.price - progress.coins} more coins`); return; }
+  progress.coins -= it.price;
+  if (shopTab === 'cars') { progress.owned.cars.push(it.id); progress.equip.car = it.id; }
+  else if (shopTab === 'inks') { progress.owned.inks.push(it.id); progress.equip.ink = it.id; }
+  else progress.nitroLv = it.lv;
+  saveProgress(); SFX.coin(); vibe(25); renderShop();
+}
+function toastShop(msg){ let t = document.getElementById('shopToast'); if (!t) { t = document.createElement('div'); t.id='shopToast'; t.className='toast'; t.style.position='absolute'; t.style.top='auto'; t.style.bottom='24px'; t.style.left='50%'; t.style.right='auto'; t.style.transform='translateX(-50%)'; t.style.whiteSpace='nowrap'; t.style.zIndex='6'; document.getElementById('app').appendChild(t); }
+  t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity=0, 1800); }
+
+// ---------- settings ----------
+function renderSettings(){
+  const m = document.getElementById('setMusic'), s = document.getElementById('setSfx');
+  m.value = Math.round(settings.music*100); s.value = Math.round(settings.sfx*100);
+  document.getElementById('setMusicV').textContent = m.value + '%'; document.getElementById('setSfxV').textContent = s.value + '%';
+  document.getElementById('setMute').checked = SFX.muted;
+  document.getElementById('setRoutes').checked = settings.routes;
+  document.getElementById('setVibe').checked = settings.vibrate;
+  const rb = document.getElementById('resetBtn'); rb.textContent = 'Reset progress'; rb.dataset.armed = '';
+}
+document.getElementById('setMusic').oninput = e=>{ settings.music = e.target.value/100; document.getElementById('setMusicV').textContent = e.target.value + '%'; SFX.applyVolumes(); saveSettings(); };
+document.getElementById('setSfx').oninput = e=>{ settings.sfx = e.target.value/100; document.getElementById('setSfxV').textContent = e.target.value + '%'; SFX.applyVolumes(); saveSettings(); };
+document.getElementById('setSfx').onchange = ()=>SFX.coin();
+document.getElementById('setMute').onchange = e=>{ if (e.target.checked !== SFX.muted) { SFX.toggleMute(); paintMute(); } };
+document.getElementById('setRoutes').onchange = e=>{ settings.routes = e.target.checked; saveSettings(); };
+document.getElementById('setVibe').onchange = e=>{ settings.vibrate = e.target.checked; saveSettings(); vibe(30); };
+document.getElementById('resetBtn').onclick = e=>{
+  const b = e.currentTarget;
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; SFX.denied(); return; }
+  progress = { unlocked:1, stars:[], bestInk:[], coins:0, coinsGot:[], owned:{cars:['classic'], inks:['blue']}, equip:{car:'classic', ink:'blue'}, nitroLv:0 };
+  saveProgress(); b.dataset.armed = ''; b.textContent = 'Progress reset'; SFX.undo();
+};
+
+// ---------- pause ----------
+let paused = false;
+function openPause(){ if (document.getElementById('pause').hidden === false) return; paused = true; boostHeld = false; SFX.engineStop(); SFX.boost(false); document.getElementById('pause').hidden = false; SFX.click(); }
+function closePause(){ document.getElementById('pause').hidden = true; if (paused) { paused = false; if (mode === 'run') { SFX.engineStart(); lastT = performance.now(); } } }
 function starSvg(size, on){ return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="${on?'#FFC93C':'#E8E2D3'}" stroke="#1E2235" stroke-width="1.4"/></svg>`; }
 function renderLevels(){
   const g = document.getElementById('levelGrid'); g.innerHTML='';
@@ -275,33 +533,63 @@ function renderLevels(){
 
 // ---------- sound (synthesised with Web Audio, no files) ----------
 const SFX = (()=>{
-  let ac = null, master = null, engine = null, noiseBuf = null;
+  let ac = null, master = null, engine = null, noiseBuf = null, sfxBus = null, musicBus = null, boostNode = null;
+  function applyVolumes(){ if (!ac) return; sfxBus.gain.value = settings.sfx; musicBus.gain.value = settings.music * 0.55; }
   let muted = false; try { muted = localStorage.getItem('dab-muted') === '1'; } catch(e){}
   function init(){
     if (ac) { if (ac.state === 'suspended') ac.resume(); return true; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
     ac = new C(); master = ac.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ac.destination);
+    sfxBus = ac.createGain(); sfxBus.connect(master); musicBus = ac.createGain(); musicBus.connect(master); applyVolumes();
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
     return true;
   }
-  const ok = ()=> ac && !muted;
-  function tone(freq, dur, {type='sine', vol=0.3, slide=0, delay=0, attack=0.005}={}){
-    if (!ok()) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  const ok = ()=> ac && !muted && settings.sfx > 0;
+  function tone(freq, dur, {type='sine', vol=0.3, slide=0, delay=0, attack=0.005, bus=null, at=null}={}){
+    if (!(bus ? ac && !muted : ok())) return; const t = at != null ? at : ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq*slide), t+dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+attack); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.02);
+    o.connect(g); g.connect(bus || sfxBus); o.start(t); o.stop(t+dur+0.02);
   }
-  function noise(dur, {freq=1200, q=1, vol=0.2, type='bandpass', delay=0, slide=0}={}){
-    if (!ok()) return; const t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  function noise(dur, {freq=1200, q=1, vol=0.2, type='bandpass', delay=0, slide=0, bus=null, at=null}={}){
+    if (!(bus ? ac && !muted : ok())) return; const t = at != null ? at : ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     s.buffer = noiseBuf; f.type = type; f.frequency.setValueAtTime(freq, t); if (slide) f.frequency.exponentialRampToValueAtTime(freq*slide, t+dur); f.Q.value = q;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()*0.5); s.stop(t+dur+0.02);
+    s.connect(f); f.connect(g); g.connect(bus || sfxBus); s.start(t, Math.random()*0.5); s.stop(t+dur+0.02);
   }
+  // background music: a small 4-chord loop, scheduled ahead on the audio clock
+  const BPM = 104, STEP = 60/BPM/4;
+  const midi = n => 440*Math.pow(2,(n-69)/12);
+  const CHORDS = [[48,52,55],[45,48,52],[41,45,48],[43,47,50]];            // C  Am  F  G
+  const MEL = [72,null,76,null,79,null,76,74, 72,null,null,74,76,null,null,null,
+               72,null,69,null,72,null,76,null, 74,null,72,null,69,null,null,null,
+               69,null,72,null,77,null,76,74, 72,null,null,69,72,null,null,null,
+               71,null,74,null,79,null,77,76, 74,null,null,71,74,null,79,null];
+  let musicOn = false, musicTimer = null, nextT = 0, stepI = 0;
+  function musicStep(i, t){
+    const bar = Math.floor(i/16)%4, s = i%16, ch = CHORDS[bar];
+    if (s === 0) ch.forEach(n=>tone(midi(n+12), STEP*15, {type:'sine', vol:0.035, at:t, attack:0.08, bus:musicBus}));
+    if (s===0 || s===6 || s===8 || s===14) tone(midi(ch[0]-12 + (s===6||s===14 ? 7 : 0)), STEP*1.8, {type:'triangle', vol:0.16, at:t, bus:musicBus});
+    const m = MEL[i%64]; if (m) tone(midi(m), STEP*1.6, {type:'square', vol:0.035, at:t, bus:musicBus});
+    if (s%4 === 0) tone(110, 0.12, {type:'sine', vol:0.18, slide:0.4, at:t, bus:musicBus});
+    if (s%2 === 1) noise(0.03, {freq:8000, q:1, vol:0.035, type:'highpass', at:t, bus:musicBus});
+    if (s === 4 || s === 12) noise(0.09, {freq:1800, q:0.8, vol:0.06, at:t, bus:musicBus});
+  }
+  function musicTick(){ if (!ac) return; while (nextT < ac.currentTime + 0.15) { musicStep(stepI++, nextT); nextT += STEP; } }
   let lastScratch = 0;
   return {
-    init,
+    init, applyVolumes,
+    startMusic(){ if (!init() || musicOn) return; musicOn = true; nextT = ac.currentTime + 0.1; musicTimer = setInterval(musicTick, 30); },
+    stopMusic(){ musicOn = false; clearInterval(musicTimer); },
+    boost(on){
+      if (on && ok() && !boostNode) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.7; g.gain.value = 0.0001; g.gain.setTargetAtTime(0.16, ac.currentTime, 0.03);
+        s.connect(f); f.connect(g); g.connect(sfxBus); s.start(); boostNode = {s, g, f}; tone(220, 0.25, {type:'sawtooth', vol:0.06, slide:2.2}); }
+      if (!on && boostNode) { const b = boostNode; boostNode = null; b.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.05); b.s.stop(ac.currentTime + 0.3); }
+    },
+    empty(){ tone(300, 0.12, {type:'square', vol:0.05, slide:0.5}); },
     get muted(){ return muted; },
-    toggleMute(){ muted = !muted; try { localStorage.setItem('dab-muted', muted?'1':'0'); } catch(e){} init(); if (master) master.gain.value = muted ? 0 : 0.5; if (muted) this.engineStop(); return muted; },
+    toggleMute(){ muted = !muted; try { localStorage.setItem('dab-muted', muted?'1':'0'); } catch(e){} init(); if (master) master.gain.value = muted ? 0 : 0.5; if (muted) { this.engineStop(); this.boost(false); } return muted; },
     scratch(){ const n = performance.now(); if (n - lastScratch < 45) return; lastScratch = n; noise(0.05, {freq:2600+Math.random()*1800, q:2.5, vol:0.07}); },
     penDown(){ tone(880, 0.05, {type:'triangle', vol:0.06}); },
     lineDone(){ tone(660, 0.07, {type:'triangle', vol:0.08}); tone(990, 0.08, {type:'triangle', vol:0.06, delay:0.05}); },
@@ -313,9 +601,9 @@ const SFX = (()=>{
       if (!ok() || engine) return; const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
       o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 55; o2.frequency.value = 27.5; f.type = 'lowpass'; f.frequency.value = 420;
       g.gain.value = 0.0001; g.gain.exponentialRampToValueAtTime(0.05, ac.currentTime + 0.15);
-      o.connect(f); o2.connect(f); f.connect(g); g.connect(master); o.start(); o2.start(); engine = {o, o2, g, f};
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(sfxBus); o.start(); o2.start(); engine = {o, o2, g, f};
     },
-    engineSet(speed, grounded){ if (!engine) return; const t = ac.currentTime, hz = 50 + Math.min(speed, 260)*0.32;
+    engineSet(speed, grounded, boosting){ if (!engine) return; const t = ac.currentTime, hz = (50 + Math.min(speed, 320)*0.32) * (boosting ? 1.35 : 1);
       engine.o.frequency.setTargetAtTime(hz, t, 0.06); engine.o2.frequency.setTargetAtTime(hz/2, t, 0.06);
       engine.f.frequency.setTargetAtTime(grounded ? 520 : 300, t, 0.1); engine.g.gain.setTargetAtTime(grounded ? 0.05 : 0.025, t, 0.1); },
     engineStop(){ if (!engine) return; const e = engine; engine = null; const t = ac.currentTime; e.g.gain.cancelScheduledValues(t); e.g.gain.setTargetAtTime(0.0001, t, 0.05); e.o.stop(t+0.3); e.o2.stop(t+0.3); },
@@ -335,8 +623,8 @@ const SFX = (()=>{
     click(){ tone(700, 0.04, {type:'triangle', vol:0.06}); },
   };
 })();
-document.addEventListener('pointerdown', ()=>SFX.init(), {capture:true});
-document.addEventListener('keydown', ()=>SFX.init(), {capture:true});
+document.addEventListener('pointerdown', ()=>{ SFX.init(); SFX.startMusic(); }, {capture:true});
+document.addEventListener('keydown', ()=>{ SFX.init(); SFX.startMusic(); }, {capture:true});
 
 // ---------- game state ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -351,6 +639,7 @@ let tool = 'pen';
 let mode = 'draw';     // draw | run | done
 let car, coinTaken, simTime, stuckTime, terrainSegs = [], crash = null, crashKind = null;
 let toastTimer;
+let boostHeld = false, fuel = 0, fuelMax = 1, wasBoosting = false;
 
 function resize(){
   const r = stage.getBoundingClientRect();
@@ -455,7 +744,14 @@ function eraseAt(p){
   }
 }
 function undo(){ if (mode!=='draw') return; if (lines.length) SFX.undo(); lines.pop(); recomputeInk(); draw(); toast('Undo', 900); }
-document.addEventListener('keydown', e=>{ if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); undo(); } if (e.key===' ' && document.getElementById('game').classList.contains('on')) { e.preventDefault(); togglePlay(); } });
+document.addEventListener('keydown', e=>{
+  const inGame = document.getElementById('game').classList.contains('on'), pauseOpen = !document.getElementById('pause').hidden;
+  if (e.key === 'Escape' && inGame) { e.preventDefault(); pauseOpen ? closePause() : openPause(); return; }
+  if (pauseOpen) return;
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); undo(); }
+  if (e.key===' ' && inGame) { e.preventDefault(); togglePlay(); }
+  if ((e.key==='Shift' || e.key==='ArrowRight' || e.key==='d' || e.key==='D') && inGame && !e.repeat) setBoost(true);
+});
 
 const tPen = document.getElementById('tPen'), tErase = document.getElementById('tErase');
 tPen.onclick = ()=>{ SFX.click(); tool='pen'; tPen.classList.add('sel'); tErase.classList.remove('sel'); };
@@ -470,19 +766,29 @@ function paintMute(){ muteBtn.innerHTML = SFX.muted
 muteBtn.onclick = ()=>{ SFX.toggleMute(); paintMute(); if (!SFX.muted) SFX.click(); };
 paintMute();
 
+function paintFuel(){ const f = document.getElementById('fuelFill'); if (f) f.style.width = (100*fuel/fuelMax) + '%'; }
+const boostBtn = document.getElementById('boostBtn');
+const setBoost = on=>{ boostHeld = on && mode === 'run' && !paused; boostBtn.classList.toggle('held', boostHeld); };
+boostBtn.addEventListener('pointerdown', e=>{ e.preventDefault(); boostBtn.setPointerCapture(e.pointerId); setBoost(true); });
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>boostBtn.addEventListener(ev, ()=>setBoost(false)));
+boostBtn.addEventListener('contextmenu', e=>e.preventDefault());
+document.addEventListener('keyup', e=>{ if (e.key==='Shift' || e.key==='ArrowRight' || e.key==='d' || e.key==='D') setBoost(false); });
 function setPlayBtn(){
+  const run = mode === 'run';
+  document.getElementById('drawTools').style.display = run ? 'none' : 'flex';
+  boostBtn.style.display = run ? 'flex' : 'none'; if (!run) setBoost(false);
   const b = document.getElementById('playBtn');
   if (mode === 'run') { b.classList.add('stop'); b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span>Stop</span>'; }
   else { b.classList.remove('stop'); b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg><span>Play</span>'; }
 }
-function beginRun(){ resetCar(); L.hz.forEach(h=>h._hit=false); runLines = lines.map(resample); }
+function beginRun(){ resetCar(); L.hz.forEach(h=>h._hit=false); runLines = lines.map(resample); fuelMax = NITRO[progress.nitroLv||0].cap; fuel = fuelMax; paintFuel(); }
 function togglePlay(){
   if (mode === 'run') { stopSim(); return; }
   if (lines.length === 0) { SFX.denied(); toast('Draw something first!'); return; }
   SFX.init(); SFX.go(); SFX.engineStart();
   beginRun(); mode = 'run'; setPlayBtn(); lastT = performance.now(); acc = 0; requestAnimationFrame(loop);
 }
-function stopSim(){ SFX.engineStop(); if (mode==='run'){ mode='draw'; resetCar(); setPlayBtn(); draw(); } }
+function stopSim(){ SFX.engineStop(); SFX.boost(false); boostHeld = false; wasBoosting = false; if (mode==='run'){ mode='draw'; resetCar(); setPlayBtn(); draw(); } }
 
 // ---------- motion ----------
 function mpos(m, t){
@@ -535,8 +841,10 @@ function step(dt){
   // moving platforms: carry the car by the platform's movement
   for (const p of L.plats) { const a = platRect(p, t0), b = platRect(p, t1); p._r = b; p._dx = b[0]-a[0]; p._dy = b[1]-a[1]; }
   if (car.onPlat) { car.x += car.onPlat._dx; car.y += car.onPlat._dy; }
-  car.onPlat = null; car.grounded = false;
+  car.wasGrounded = car.grounded; car.onPlat = null; car.grounded = false;
   car.vy += G*dt;
+  const boosting = car.boosting = mode === 'run' && boostHeld && fuel > 0;
+  if (boosting) { fuel = Math.max(0, fuel - dt); if (!car.wasGrounded) { car.vx += Math.cos(car.ang)*520*dt; car.vy += Math.sin(car.ang)*520*dt; } }
   for (const w of L.wind) if (car.x > w.x && car.x < w.x+w.w && car.y > w.y && car.y < w.y+w.h) { car.vx += w.fx*dt; car.vy += w.fy*dt; }
   car.x += car.vx*dt; car.y += car.vy*dt;
   // termites chew the bridge
@@ -546,7 +854,8 @@ function step(dt){
   for (let it=0; it<3; it++){ collide(terrainSegs, 0); collide(lineSegs, LINE_R); for (const p of L.plats) collide(rectSegs(p._r), 0, p); }
   if (car.grounded) {
     const vt = car.vx*car.tx + car.vy*car.ty;
-    if (vt < MAX_SPEED) { car.vx += car.tx*MOTOR*dt; car.vy += car.ty*MOTOR*dt; }
+    const cap = car.boosting ? 310 : MAX_SPEED, mot = car.boosting ? 1500 : MOTOR;
+    if (vt < cap) { car.vx += car.tx*mot*dt; car.vy += car.ty*mot*dt; }
     car.vx *= 0.999;
     car.ang += (Math.atan2(car.ty, car.tx) - car.ang)*0.2;
   }
@@ -582,22 +891,31 @@ function outcome(){
 let lastT = 0, acc = 0;
 function loop(t){
   if (mode !== 'run') return;
+  if (paused) { lastT = t; requestAnimationFrame(loop); return; }
   const dt = Math.min(0.05, (t - lastT)/1000); lastT = t; acc += dt;
   while (acc >= 1/240) {
     step(1/240); acc -= 1/240;
     const o = outcome();
     if (o) { draw(); if (o === 'win') win(); else fail(o); return; }
   }
-  SFX.engineSet(Math.hypot(car.vx, car.vy), car.grounded);
+  SFX.engineSet(Math.hypot(car.vx, car.vy), car.grounded, car.boosting);
+  if (car.boosting !== wasBoosting) { SFX.boost(car.boosting); wasBoosting = car.boosting; }
+  if (boostHeld && fuel <= 0 && !car.emptyBeeped) { car.emptyBeeped = true; SFX.empty(); }
+  paintFuel();
   draw(); requestAnimationFrame(loop);
 }
-function fail(msg){ window.Playtest?.progress(cur+1, 'game over'); SFX.engineStop(); if (crashKind || /spikes/.test(msg)) SFX.crash(crashKind); SFX.fail(); mode='draw'; setPlayBtn(); toast(msg, 2800); setTimeout(()=>{ if(mode==='draw'){ L.hz.forEach(h=>h._hit=false); resetCar(); draw(); } }, 900); }
+function fail(msg){ window.Playtest?.progress(cur+1, 'game over'); SFX.engineStop(); SFX.boost(false); wasBoosting = false; boostHeld = false; vibe(crashKind ? [60,40,120] : 150); if (crashKind || /spikes/.test(msg)) SFX.crash(crashKind); SFX.fail(); mode='draw'; setPlayBtn(); toast(msg, 2800); setTimeout(()=>{ if(mode==='draw'){ L.hz.forEach(h=>h._hit=false); resetCar(); draw(); } }, 900); }
 function win(){
   mode = 'done'; setPlayBtn(); SFX.engineStop();
   const stars = starsFor(); SFX.win(stars);
   window.Playtest?.progress(cur+1, 'won');
   const usedPct = Math.round((1-inkLeftFrac())*100);
   const prevBest = progress.bestInk[cur];
+  const prevStars = progress.stars[cur]||0;
+  let earned = Math.max(0, stars - prevStars) * 10;
+  if (coinTaken && !progress.coinsGot[cur]) { earned += 15; progress.coinsGot[cur] = true; }
+  if (!earned) earned = 2;
+  progress.coins += earned; vibe([30,40,30]);
   progress.stars[cur] = Math.max(progress.stars[cur]||0, stars);
   if (prevBest == null || usedPct < prevBest) progress.bestInk[cur] = usedPct;
   progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, cur+2));
@@ -607,7 +925,7 @@ function win(){
     document.getElementById('winStars').innerHTML = starSvg(60, stars>=1) + starSvg(84, stars>=2) + starSvg(60, stars>=3);
     document.getElementById('sInk').textContent = usedPct + '%';
     document.getElementById('sLines').textContent = lines.length;
-    document.getElementById('sCoin').textContent = coinTaken ? '+1' : '0';
+    document.getElementById('sCoin').textContent = '+' + earned;
     document.getElementById('sBest').textContent = prevBest == null ? 'First clear! Try again with less ink for more stars.' : (usedPct < prevBest ? `New personal best: ${prevBest-usedPct}% less ink than before.` : `Your best on this level: ${prevBest}% ink.`);
     const nb = document.getElementById('nextBtn');
     if (cur < LEVELS.length-1) { nb.textContent = 'Next Level'; nb.onclick = ()=>startLevel(cur+1, true); }
@@ -645,7 +963,7 @@ function draw(){
     ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.strokeStyle='#5FAE5A'; ctx.lineWidth=8; ctx.stroke(); ctx.strokeStyle='#1E2235'; ctx.lineWidth=2;
   });
   // hazard routes (while planning)
-  if (mode === 'draw') {
+  if (mode === 'draw' && settings.routes) {
     L.hz.forEach(hz=>drawRoute(hz.m, hz.k==='termite' ? '#B07A3A' : '#E5484D'));
     L.plats.forEach(p=>drawRoute(p.m, '#8B5A2B', 0, p.h/2));
   }
@@ -666,18 +984,12 @@ function draw(){
   // lines
   const base = mode === 'draw' ? lines : runLines;
   const all = drawing ? base.concat([drawing]) : base;
-  all.forEach(l=>{
-    if (l.length < 2) return;
-    ctx.beginPath(); ctx.moveTo(l[0][0], l[0][1]); for (let k=1;k<l.length;k++) ctx.lineTo(l[k][0], l[k][1]);
-    ctx.lineJoin='round'; ctx.lineCap='round'; ctx.strokeStyle='#2F5BEA'; ctx.lineWidth=LINE_R*2+1; ctx.stroke();
-    ctx.strokeStyle='#9DB4FF'; ctx.lineWidth=2.5; ctx.setLineDash([2,9]); ctx.stroke(); ctx.setLineDash([]);
-  });
+  const ink = inkSkin();
+  all.forEach(l=>strokeInk(ctx, l, ink, LINE_R*2+1));
   ctx.strokeStyle='#1E2235'; ctx.lineWidth=2; ctx.lineCap='butt'; ctx.lineJoin='miter';
   // car
   ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.ang);
-  ctx.fillStyle='#FFC93C'; roundRect(-22,-16,44,18,7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle='#BFE3FF'; roundRect(-11,-27,22,13,5); ctx.fill(); ctx.stroke();
-  [[-12,4],[12,4]].forEach(([wx,wy])=>{ ctx.beginPath(); ctx.arc(wx,wy,8,0,Math.PI*2); ctx.fillStyle='#1E2235'; ctx.fill(); ctx.save(); ctx.translate(wx,wy); ctx.rotate(car.spin); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-4,0); ctx.lineTo(4,0); ctx.stroke(); ctx.restore(); });
+  drawCar(ctx, carSkin(), car.spin, { boost: mode === 'run' && car.boosting, t: animT });
   ctx.restore();
   // hazards on top
   L.hz.forEach(hz=>drawHazard(hz, mpos(hz.m, t), t));
@@ -762,7 +1074,26 @@ function drawHazard(hz, [x,y], t){
 function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 
 // cosmetic animation (wings, wind) while planning; physics loop draws during runs
-(function idle(ts){ animT = ts/1000; if (mode !== 'run' && document.getElementById('game').classList.contains('on') && (L.hz.length || L.wind.length) && !drawing) draw(); requestAnimationFrame(idle); })(0);
+const menuCv = document.getElementById('menuCv'), mctx = menuCv.getContext('2d');
+function drawMenu(t){
+  const c = mctx, W2 = 390, H2 = 190; c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,W2,H2);
+  c.strokeStyle='#1E2235'; c.lineWidth=2;
+  c.fillStyle='#C98F5A'; c.beginPath(); c.rect(0,120,95,70); c.rect(295,120,95,70); c.fill(); c.stroke();
+  c.strokeStyle='#5FAE5A'; c.lineWidth=8; c.beginPath(); c.moveTo(0,120); c.lineTo(95,120); c.moveTo(295,120); c.lineTo(390,120); c.stroke();
+  const bridge = Array.from({length:41},(_,k)=>{ const x = 85 + k*5.5; return [x, 120 + Math.sin(k/40*Math.PI)*26]; });
+  strokeInk(c, bridge, inkSkin(), 9);
+  const loopT = (t*0.22)%1, x = -30 + loopT*450;
+  let y = 120, ang = 0;
+  if (x > 85 && x < 305) { const u = (x-85)/220; y = 120 + Math.sin(u*Math.PI)*26; ang = Math.atan(Math.cos(u*Math.PI)*Math.PI*26/220); }
+  c.save(); c.translate(x, y - 17); c.rotate(ang); drawCar(c, carSkin(), x/13, { t, boost: x > 280 && x < 360 }); c.restore();
+  c.fillStyle='#E5484D'; c.strokeStyle='#1E2235'; c.lineWidth=3; c.beginPath(); c.moveTo(352,120); c.lineTo(352,62); c.stroke();
+  c.lineWidth=2; c.beginPath(); c.moveTo(352,62); c.lineTo(378,62); c.lineTo(371,71); c.lineTo(378,80); c.lineTo(352,80); c.closePath(); c.fill(); c.stroke();
+}
+(function idle(ts){ animT = ts/1000;
+  if (screenNow === 'menu') drawMenu(animT);
+  else if (mode !== 'run' && screenNow === 'game' && (L.hz.length || L.wind.length || carSkin().siren) && !drawing) draw();
+  requestAnimationFrame(idle); })(0);
+renderMenu();
 
 // headless simulation (used for testing level solvability)
 function simulate(i, ls){

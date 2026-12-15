@@ -318,7 +318,7 @@ export const GAMES: Game[] = [
     "title": "Draw-a-Bridge",
     "author": "kvillafranca",
     "category": "Physics Puzzle",
-    "description": "Drag to draw lines that become solid ramps and bridges, then press Play and watch a toy car drive across to the flag. From level 7, bees, spiders, ladybugs and spinning saws crash the car, termites chew through your lines mid-run, and moving platforms, wind zones and no-draw zones change how you build. Use less ink for more stars across 24 levels.",
+    "description": "Drag to draw lines that become solid ramps and bridges, then press Play and watch a toy car drive across to the flag. From level 7, bees, spiders, ladybugs and spinning saws crash the car, termites chew through your lines mid-run, and moving platforms, wind zones and no-draw zones change how you build. Hold Boost for a nitro burst while the car drives. Use less ink for more stars across 24 levels, and spend earned coins in the Marketplace on car skins, ink colours and bigger nitro tanks.",
     "notes": "Dashed routes show where each hazard moves, and hazards always start from the same spot, so how long your bridge is decides when the car meets them. Every level has been checked as solvable by a headless solver, which also set the star thresholds.",
     "src": "/games/draw-a-bridge/index.html",
     "external": false

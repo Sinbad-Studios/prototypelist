@@ -41,6 +41,24 @@
   #autoBtn.running svg{stroke:#fff}
   #autoBtn[disabled]{background:#3A3F5C;color:#8c92ad}
   #autoBtn[disabled] svg{stroke:#8c92ad}
+  .menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mbtn{height:84px;border:none;border-radius:18px;background:var(--panel);color:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:Rubik,sans-serif;font-weight:600;font-size:15px}
+  .mbtn:active{transform:scale(.98)}
+  .chip{background:var(--panel);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;color:var(--y)}
+  .lab{font-size:12px;font-weight:800;color:var(--muted);margin-top:4px}
+  .setrow{background:var(--card);color:var(--dark);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex:none}
+  .setrow b{font-family:Rubik,sans-serif;font-weight:600;font-size:15px;flex:1}
+  .setrow input[type=range]{flex:1.3;accent-color:#E0762B;min-width:0}
+  .setrow .val{width:30px;text-align:right;font-weight:800;font-size:13px;color:#4B5168}
+  .tog{width:52px;height:30px;border-radius:15px;border:none;background:#C9CCD6;position:relative;flex:none}
+  .tog::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+  .tog.on{background:#22A55B}.tog.on::after{left:25px}
+  .item{background:var(--card);color:var(--dark);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center;flex:none}
+  .item .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .item b{font-family:Rubik,sans-serif;font-weight:600;font-size:15px;display:block}
+  .item span{font-size:12px;font-weight:700;line-height:1.35;color:#4B5168}
+  .ov{position:absolute;inset:0;background:rgba(7,10,22,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:12}
+  .ov.on{display:flex}
   .toast{position:absolute;left:16px;right:16px;top:150px;background:#0B0E1C;border:2px solid var(--y);color:var(--card);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:800;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
   #repair{position:absolute;inset:0;background:rgba(7,10,22,.88);display:none;align-items:flex-start;justify-content:center;padding:12px;z-index:10;overflow-y:auto}
   #repair.on{display:flex}
@@ -87,9 +105,53 @@
 <div id="app">
 
 <!-- HOW TO -->
-<section id="howto" class="screen on">
+<section id="menu" class="screen on">
+  <div class="topbar"><div style="width:44px"></div><span></span><span class="chip" id="menuCoins">0 coins</span></div>
+  <div style="text-align:center;margin-top:4px"><h1 style="margin:0;font-size:46px;color:var(--y)">Live Wire</h1><span style="font-size:13px;font-weight:800;color:var(--muted)">Power the Block</span></div>
+  <svg id="menuArt" width="100%" height="160" viewBox="0 0 354 160" style="flex:none"></svg>
+  <button class="big" id="playBtn" onclick="playFromMenu()">Play</button>
+  <div class="menu-grid">
+    <button class="mbtn" onclick="openShop('menu')"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>Marketplace</button>
+    <button class="mbtn" onclick="openCrew('menu')"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.4 5 2.8 5 5.8"/></svg>Crew</button>
+    <button class="mbtn" onclick="openSettings('menu')"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+    <button class="mbtn" onclick="show('howto')"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 4M12 17h.01"/></svg>How to Play</button>
+  </div>
+  <div style="flex:1"></div>
+  <span id="menuTools" style="text-align:center;font-size:12px;font-weight:800;color:var(--muted)"></span>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="screen">
+  <div class="topbar"><button class="icon-btn" aria-label="Back" onclick="closeSettings()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h2 style="margin:0;font-size:22px">Settings</h2><div style="width:44px"></div></div>
+  <span class="lab">Audio</span>
+  <div class="setrow"><b>Music</b><input type="range" id="setMusic" min="0" max="100" aria-label="Music volume"><span class="val" id="setMusicV"></span></div>
+  <div class="setrow"><b>Sound effects</b><input type="range" id="setSfx" min="0" max="100" aria-label="Sound effects volume"><span class="val" id="setSfxV"></span></div>
+  <span class="lab">Gameplay</span>
+  <div class="setrow"><b>Vibration</b><button class="tog" id="setVib" aria-label="Vibration"></button></div>
+  <div class="setrow"><b>Repair timer warning ticks</b><button class="tog" id="setTick" aria-label="Timer ticks"></button></div>
+  <span class="lab">Other</span>
+  <button class="ghost" onclick="show('howto')">How to Play</button>
+  <button class="ghost" onclick="if(confirm('Reset all progress? Coins, crew, items and themes will be lost.'))resetSave()" style="background:transparent;color:var(--muted);height:40px;font-size:13px">Reset progress</button>
+  <div style="flex:1"></div>
+  <span style="text-align:center;font-size:11px;font-weight:700;color:#6b7088">Live Wire prototype · purchases are demo only</span>
+</section>
+
+<!-- MARKETPLACE -->
+<section id="shop" class="screen">
+  <div class="topbar"><button class="icon-btn" aria-label="Back" onclick="closeShop()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><h2 style="margin:0;font-size:22px">Marketplace</h2><span class="chip" id="shopCoins">0</span></div>
+  <div class="seg" id="shopTabs" role="tablist">
+    <button data-tab="boosts" role="tab">Boosts<small>for blocks</small></button>
+    <button data-tab="themes" role="tab">Themes<small>board looks</small></button>
+    <button data-tab="coins" role="tab">Coins<small>demo</small></button>
+  </div>
+  <div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div style="flex:1"></div>
+  <span id="shopInv" style="text-align:center;font-size:12px;font-weight:800;color:var(--muted)"></span>
+</section>
+
+<section id="howto" class="screen">
   <div class="topbar">
-    <div style="width:44px"></div>
+    <button class="icon-btn" aria-label="Back" onclick="show('menu');renderMenu()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
     <span class="f" style="font-weight:600;font-size:15px;color:var(--muted)">How to Play</span>
     <div style="width:44px"></div>
   </div>
@@ -105,13 +167,13 @@
   <div style="background:#3A1E26;border:2px solid var(--red);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4">Fill a house row while a damaged wire is in it and the breaker trips. 3 fuses per block.</div>
   <div style="background:var(--panel);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.4">4 · Stuck? Tap <b style="color:var(--y)">Hint</b> to see the next move, or <b style="color:var(--y)">Skip</b> to have your crew do it (moves or repairs). Upgrade your <b style="color:var(--y)">Crew</b> for more. Finish a block with no help for double coins.</div>
   <div style="flex:1"></div>
-  <button class="big" onclick="startBlock()">Start Wiring</button>
+  <button class="big" onclick="save.seenHowto=1;persist();startBlock()">Start Wiring</button>
 </section>
 
 <!-- GAME -->
 <section id="game" class="screen" style="gap:10px">
   <div class="topbar">
-    <div style="width:58px"><button class="icon-btn" id="muteBtn" aria-label="Sound on" onclick="toggleMute()"></button></div>
+    <div style="width:58px"><button class="icon-btn" id="pauseBtn" aria-label="Pause" onclick="openPause()"><svg width="20" height="20" viewBox="0 0 24 24" fill="#F4F1EA"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button></div>
     <div style="display:flex;flex-direction:column;align-items:center">
       <span class="f" id="blockTitle" style="font-weight:700;font-size:19px">Block 1</span>
       <span id="blockName" style="font-size:12px;font-weight:700;color:var(--muted)">Mabini St.</span>
@@ -126,8 +188,18 @@
     <button class="act" id="hintBtn" onclick="useHint()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span style="display:flex;flex-direction:column;line-height:1.15;text-align:left"><span class="f lbl">Hint</span><span class="sub" id="hintSub">3 left</span></span></button>
     <button class="act skip" id="skipBtn" onclick="useSkip()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14182B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l9 7-9 7zM18 5v14"/></svg><span style="display:flex;flex-direction:column;line-height:1.15;text-align:left"><span class="f lbl">Skip</span><span class="sub" id="skipSub">1 left</span></span></button>
   </div>
-  <div class="toast" id="toast"></div>
 
+  <div id="pause" class="ov">
+    <div class="rcard" style="text-align:center">
+      <h2 style="margin:0;font-size:26px">Paused</h2>
+      <span id="pauseSub" style="font-size:13px;font-weight:800;color:#4B5168"></span>
+      <button class="big" onclick="closePause()">Resume</button>
+      <button class="ghost" style="background:#E3E6F2;color:#14182B" onclick="openSettings('pause')">Settings</button>
+      <button class="ghost" style="background:#E3E6F2;color:#14182B" onclick="openShop('pause')">Marketplace</button>
+      <button class="ghost" style="background:#14182B;color:var(--y)" onclick="quitToMenu()">Quit to menu</button>
+      <span style="font-size:12px;font-weight:700;color:#4B5168">Quitting restarts this block next time.</span>
+    </div>
+  </div>
   <div id="newTool">
     <div class="rcard" style="align-items:center;text-align:center">
       <span id="ntSub" style="font-size:12px;font-weight:800;color:#4B5168"></span>
@@ -196,7 +268,9 @@
   <div style="flex:1"></div>
   <button class="big" id="endGo">Next Block</button>
   <button class="ghost" onclick="openCrew()">Upgrade Crew</button>
+  <button class="ghost" onclick="show('menu');renderMenu()" style="background:transparent;color:var(--muted);height:40px;font-size:14px">Main menu</button>
 </section>
+<div class="toast" id="toast"></div>
 </div>
 
 <script>
@@ -226,6 +300,11 @@ function persist(){ save.lastSeen = Date.now(); try{ localStorage.setItem('livew
   }
   persist();
 })();
+save.inv = Object.assign({hints:0, skips:0, fuse:0, patience:0}, save.inv||{});
+save.settings = Object.assign({music:50, sfx:80, vib:true, tick:true}, save.settings||{});
+if (!Array.isArray(save.themes)) save.themes = ['night'];
+if (!save.theme) save.theme = 'night';
+if (save.seenHowto == null) save.seenHowto = save.block > 1 ? 1 : 0;
 setInterval(persist, 15000);
 
 const $ = id => document.getElementById(id);
@@ -233,13 +312,14 @@ const rnd = n => Math.floor(Math.random()*n);
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id===id)); if (id==='game') resize(); }
 let toastT;
-function toast(msg, ms=2000){ const t=$('toast'); t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0, ms); }
+function toast(msg, ms=2000){ const t=$('toast'); const inGame=$('game').classList.contains('on'); t.style.top = inGame ? '150px' : 'auto'; t.style.bottom = inGame ? 'auto' : '84px'; t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(()=>t.style.opacity=0, ms); }
 // ================= SOUND (synthesised with Web Audio, no files) =================
-let AC = null, MASTER = null, NOISE = null;
+let AC = null, MASTER = null, NOISE = null, SFXG = null, MUSG = null;
+function applyVolumes(){ if (!AC) return; SFXG.gain.value = save.settings.sfx/100; MUSG.gain.value = save.settings.music/100*0.4; }
 let MUTED = (()=>{ try { return localStorage.getItem('livewire-mute') === '1'; } catch(e) { return false; } })();
 function ac(){
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return null; }
-    MASTER = AC.createGain(); MASTER.gain.value = 0.7; MASTER.connect(AC.destination);
+    MASTER = AC.createGain(); MASTER.gain.value = 0.8; MASTER.connect(AC.destination); SFXG = AC.createGain(); SFXG.connect(MASTER); MUSG = AC.createGain(); MUSG.connect(MASTER); applyVolumes();
     NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1; }
   if (AC.state === 'suspended') AC.resume();
   return AC;
@@ -249,13 +329,13 @@ function tone(f, d, type, vol, when, f2){
   const a = ac(); if (!a) return; const t = a.currentTime + (when||0);
   const o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine';
   o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t+d);
-  env(g, t, vol||0.15, d); o.connect(g); g.connect(MASTER); o.start(t); o.stop(t+d+0.03);
+  env(g, t, vol||0.15, d); o.connect(g); g.connect(SFXG); o.start(t); o.stop(t+d+0.03);
 }
 function noise(d, vol, when, freq, q, ftype){
   const a = ac(); if (!a) return; const t = a.currentTime + (when||0);
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   s.buffer = NOISE; f.type = ftype || 'bandpass'; f.frequency.value = freq || 2000; f.Q.value = q || 1;
-  env(g, t, vol||0.15, d); s.connect(f); f.connect(g); g.connect(MASTER); s.start(t, Math.random()*0.5); s.stop(t+d+0.03);
+  env(g, t, vol||0.15, d); s.connect(f); f.connect(g); g.connect(SFXG); s.start(t, Math.random()*0.5); s.stop(t+d+0.03);
 }
 const SFX = {
   pick(){ tone(520,.06,'triangle',.12,0,760); },
@@ -287,9 +367,45 @@ const SFX = {
   tick(){ tone(1800,.025,'square',.05); },
   tap(){ tone(700,.03,'triangle',.06); },
 };
-function sfx(n){ if (MUTED) return; try { SFX[n] && SFX[n](); } catch(e) {} }
+const VIB = { zap:[60,40,90], trip:160, power:25, fixed:35, bad:15, snap:40 };
+function buzzV(p){ if (save.settings.vib && navigator.vibrate) { try { navigator.vibrate(p); } catch(e) {} } }
+function sfx(n){ if (VIB[n]) buzzV(VIB[n]); if (!(save.settings.sfx > 0)) return; if (n === 'tick' && !save.settings.tick) return; try { SFX[n] && SFX[n](); } catch(e) {} }
 const SPK_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
 const SPK_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8C92AD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+// ---- background music: a small generative loop (Am - F - C - G) ----
+const MUSIC = { on:false, next:0, step:0, timer:null };
+const M_STEP = 60/96/2;
+const PROG = [[45,57,60,64],[41,57,60,65],[48,55,60,64],[43,55,59,62]];
+const ARPS = [[1,2,3,2,1,2,3,2],[3,2,1,2,3,3,2,1],[1,3,2,3,1,3,2,1]];
+const mtof = m => 440*Math.pow(2,(m-69)/12);
+function mNote(m, t, d, type, vol, cut){
+  const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = type; o.frequency.value = mtof(m); f.type = 'lowpass'; f.frequency.value = cut || 2400;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+  o.connect(f); f.connect(g); g.connect(MUSG); o.start(t); o.stop(t+d+0.05);
+}
+function mHat(t, vol, freq){
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = freq || 7000;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t+0.05);
+  s.connect(f); f.connect(g); g.connect(MUSG); s.start(t, Math.random()*0.5); s.stop(t+0.08);
+}
+function musicSchedule(){
+  if (!AC || !MUSIC.on) return;
+  while (MUSIC.next < AC.currentTime + 0.25) {
+    const s = MUSIC.step, t = MUSIC.next, bar = Math.floor(s/8) % 4, beat = s % 8, ch = PROG[bar], arp = ARPS[Math.floor(s/64) % ARPS.length];
+    if (beat === 0) ch.slice(1).forEach(m => mNote(m, t, M_STEP*8, 'triangle', 0.045, 1600));
+    if (beat === 0 || beat === 3 || beat === 6) mNote(ch[0]-12 + (beat === 6 ? 7 : 0), t, M_STEP*1.8, 'sine', 0.22);
+    if (Math.floor(s/32) % 2 === 1 || s >= 128) mNote(ch[arp[beat]]+12, t, M_STEP*0.9, 'square', 0.02, 2200);
+    mHat(t, beat % 2 ? 0.04 : 0.018);
+    if (beat === 4) mHat(t, 0.07, 1500);
+    MUSIC.next += M_STEP; MUSIC.step++;
+  }
+}
+function startMusic(){ if (MUSIC.on || !(save.settings.music > 0)) return; const a = ac(); if (!a) return; MUSIC.on = true; MUSIC.next = a.currentTime + 0.1; MUSIC.timer = setInterval(musicSchedule, 60); }
+function stopMusic(){ MUSIC.on = false; clearInterval(MUSIC.timer); }
+document.addEventListener('pointerdown', ()=>startMusic(), { passive:true });
+document.addEventListener('visibilitychange', ()=>{ if (!AC) return; if (document.hidden) { stopMusic(); AC.suspend(); } else { AC.resume(); startMusic(); } });
 function renderMute(){ const b = $('muteBtn'); if (b) { b.innerHTML = MUTED ? SPK_OFF : SPK_ON; b.setAttribute('aria-label', MUTED ? 'Sound off' : 'Sound on'); } }
 function toggleMute(){ MUTED = !MUTED; try { localStorage.setItem('livewire-mute', MUTED ? '1' : '0'); } catch(e) {} renderMute(); sfx('tap'); }
 
@@ -384,9 +500,13 @@ function genBlock(n){
 }
 function startBlock(){
   G = genBlock(save.block);
+  G.maxFuses = 3; const boosts = [];
+  if (save.inv.fuse > 0) { save.inv.fuse--; G.maxFuses = 4; G.fuses = 4; boosts.push('Spare fuse: 4 fuses this block'); }
+  if (save.inv.patience > 0) { save.inv.patience--; G.tenants.forEach(t=>t.rate *= 0.7); boosts.push('Free snacks: tenants are extra patient'); }
+  G.boostMsg = boosts.join(' · '); persist(); applyTheme();
   show('game'); layout(); initRopes(); renderHUD();
   window.Playtest?.progress(G.n, 'block ' + G.n);
-  if (!showNewTool()) toast(`Block ${G.n}: power ${G.k} tenants on ${G.street}`, 2600);
+  if (!showNewTool()) toast(G.boostMsg || `Block ${G.n}: power ${G.k} tenants on ${G.street}`, 2600);
 }
 
 // ================= LAYOUT =================
@@ -467,7 +587,7 @@ function draw(){
   for (let r=0;r<R;r++){
     const y = L.rowsTop + r*L.rowH;
     const isHouse = r < k, t = isHouse ? G.tenants[r] : null;
-    ctx.fillStyle = isHouse ? (t.powered ? '#2C3A2A' : '#232846') : '#1C2036';
+    ctx.fillStyle = isHouse ? (t.powered ? TH().lit : TH().row) : TH().spare;
     rr(6, y+3, W-12, L.rowH-6, 12); ctx.fill();
     if (G.hint && G.hint.to === r && performance.now() < G.hint.until) { ctx.strokeStyle = `rgba(255,210,63,${0.55+0.45*Math.sin(performance.now()/140)})`; ctx.lineWidth = 4; rr(6, y+3, W-12, L.rowH-6, 12); ctx.stroke(); }
     if (valid.has(r)) { ctx.setLineDash([6,5]); ctx.strokeStyle='#FFD23F'; ctx.lineWidth=2.5; ctx.stroke(); ctx.setLineDash([]); }
@@ -492,7 +612,7 @@ function drawLabels(){
   for (let r=0;r<R;r++){
     const y = L.rowsTop + r*L.rowH;
     const isHouse = r < k, t = isHouse ? G.tenants[r] : null;
-    ctx.fillStyle = isHouse ? (t.powered ? 'rgba(44,58,42,.92)' : 'rgba(35,40,70,.92)') : 'rgba(28,32,54,.92)';
+    ctx.fillStyle = (isHouse ? (t.powered ? TH().lit : TH().row) : TH().spare) + 'EB';
     rr(9, y+8, L.labelW+4, L.rowH-16, 9); ctx.fill();
     const cy = y + L.rowH/2;
     if (isHouse) {
@@ -648,8 +768,8 @@ function renderHUD(){
   if (!G) return;
   $('blockTitle').textContent = 'Block ' + G.n;
   $('blockName').textContent = G.street + ' Apartments';
-  $('fuses').innerHTML = [0,1,2].map(i=>`<svg width="18" height="22" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="${i<G.fuses?'#FFD23F':'#3A3F5C'}"/></svg>`).join('') + (G.shield?`<svg width="18" height="22" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="#22A55B"/></svg>`:'');
-  $('fuses').setAttribute('aria-label', `Fuses: ${G.fuses} of 3`);
+  $('fuses').innerHTML = [...Array(G.maxFuses||3).keys()].map(i=>`<svg width="18" height="22" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="${i<G.fuses?'#FFD23F':'#3A3F5C'}"/></svg>`).join('') + (G.shield?`<svg width="18" height="22" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" fill="#22A55B"/></svg>`:'');
+  $('fuses').setAttribute('aria-label', `Fuses: ${G.fuses} of ${G.maxFuses||3}`);
   $('poweredCount').textContent = G.powered.size + ' / ' + G.k;
   $('coinTop').textContent = save.coins.toLocaleString();
 
@@ -685,8 +805,10 @@ function loop(t){
 requestAnimationFrame(loop);
 
 // ================= HELP: HINT + SKIP =================
-function hintsLeft(){ return save.crew.robo ? Infinity : Math.max(0, HINTS[save.crew.apprentice] - G.hintsUsed); }
-function skipsLeft(){ return Math.max(0, SKIPS[save.crew.lineman] - G.skipsUsed); }
+function hintsLeft(){ return save.crew.robo ? Infinity : Math.max(0, HINTS[save.crew.apprentice] - G.hintsUsed) + save.inv.hints; }
+function spendHint(){ G.helped = true; if (!save.crew.robo && HINTS[save.crew.apprentice] - G.hintsUsed <= 0) { save.inv.hints--; persist(); } else G.hintsUsed++; }
+function spendSkip(){ G.helped = true; if (SKIPS[save.crew.lineman] - G.skipsUsed <= 0) { save.inv.skips--; persist(); } else G.skipsUsed++; }
+function skipsLeft(){ return Math.max(0, SKIPS[save.crew.lineman] - G.skipsUsed) + save.inv.skips; }
 function renderHelp(){
   const h = hintsLeft(), k = skipsLeft();
   $('hintSub').textContent = h === Infinity ? 'unlimited' : h + ' left';
@@ -705,7 +827,7 @@ function nextAction(){
 function rowName(r){ return r < G.k ? G.tenants[r].name + "'s row" : 'a spare row'; }
 function useHint(){
   if (!G || G.over || REP) return;
-  if (hintsLeft() <= 0) { toast('No hints left this block. Upgrade the Spotter in Crew.'); return; }
+  if (hintsLeft() <= 0) { toast('No hints left. Upgrade the Spotter or buy a Hint pack.'); return; }
   G.sel = null;
   const a = nextAction();
   if (!a) { toast('No clear move right now. Try parking a plug in a spare row.'); return; }
@@ -721,7 +843,7 @@ function useHint(){
     text = `Hint: repair the ${COLORS[w.c].name} wire in ${rowName(a.r)} with the ${tool}.`;
     G.hint = { id:w.id, to:-1, until: performance.now()+5000, text };
   }
-  G.hintsUsed++; sfx('hint'); toast(text, 2600); renderHUD();
+  spendHint(); sfx('hint'); toast(text, 2600); renderHUD();
 }
 function skipRepair(r){
   const w = G.rows[r][G.rows[r].length-1];
@@ -729,17 +851,17 @@ function skipRepair(r){
 }
 function useSkip(){
   if (!G || G.over) return;
-  if (skipsLeft() <= 0) { toast('No skips left this block. Upgrade the Lineman in Crew.'); return; }
+  if (skipsLeft() <= 0) { toast('No skips left. Upgrade the Lineman or buy a Skip pack.'); return; }
   if (REP) {
     const r = REP.r; skipRepair(r); clearTimeout(REP.msgT); REP = null;
     $('repair').classList.remove('on'); $('pad').innerHTML = '';
-    G.skipsUsed++; sfx('whoosh'); toast('Your crew fixed it for you.', 1400); checkRow(r); renderHUD(); return;
+    spendSkip(); sfx('whoosh'); toast('Your crew fixed it for you.', 1400); checkRow(r); renderHUD(); return;
   }
   if (G.drag) return;
   G.sel = null;
   const a = nextAction();
   if (!a) { toast('Nothing to skip right now.'); return; }
-  G.skipsUsed++; sfx('whoosh');
+  spendSkip(); sfx('whoosh');
   if (a.type === 'move') { doMove(a.from, a.to, true); toast('Your crew made the next move.', 1300); }
   else { skipRepair(a.r); toast('Your crew repaired the wire.', 1300); checkRow(a.r); }
   renderHUD();
@@ -1125,11 +1247,11 @@ function endBlock(won){
   $('endTitle').textContent = won ? 'Block Powered!' : 'Lights Out…';
   $('endTitle').style.color = won ? '#FFD23F' : '#E5484D';
   $('endLine').textContent = `${G.powered.size} / ${G.k} tenants have electricity`;
-  $('eTime').textContent = fmtTime(G.time); $('eFuse').textContent = `${Math.max(0,G.fuses)} / 3`; $('eRep').textContent = G.repairs;
+  $('eTime').textContent = fmtTime(G.time); $('eFuse').textContent = `${Math.max(0,G.fuses)} / ${G.maxFuses||3}`; $('eRep').textContent = G.repairs;
   const tot = Math.max(1, G.youMoves + G.crewMoves);
   $('eYou').textContent = 'Your moves ' + G.youMoves; $('eCrew').textContent = 'Skipped ' + G.crewMoves;
   $('eYouBar').style.width = (G.youMoves/tot*100)+'%'; $('eCrewBar').style.width = (G.crewMoves/tot*100)+'%';
-  const noHelp = G.hintsUsed === 0 && G.skipsUsed === 0;
+  const noHelp = !G.helped;
   $('eTipLbl').textContent = won && noHelp ? 'Coins earned (no-help bonus ×2)' : 'Coins earned';
   let bonus = 0; if (won) { bonus = G.fuses * 25 + (noHelp ? G.earned + G.fuses * 25 : 0); save.coins += bonus; }
   $('eTip').textContent = '+' + (G.earned + bonus);
@@ -1148,15 +1270,16 @@ function skyline(lit){
 
 // ================= CREW =================
 let crewReturn = 'game';
-function openCrew(){ crewReturn = (G && !G.over && $('game').classList.contains('on')) ? 'game' : 'next'; if (G) { G.sel = null; } renderCrew(); show('crew'); }
+function openCrew(from){ crewReturn = from === 'menu' ? 'menu' : (G && !G.over && $('game').classList.contains('on')) ? 'game' : 'next'; if (G) { G.sel = null; } renderCrew(); show('crew'); }
 function backFromCrew(){
   if (crewReturn === 'game' && G && !G.over) { show('game'); renderHUD(); }
+  else if (crewReturn === 'menu') { show('menu'); renderMenu(); }
   else startBlock();
 }
 function buy(cost, fn){ if (save.coins < cost) { toast('Not enough coins.'); return; } save.coins -= cost; fn(); persist(); renderCrew(); }
 function renderCrew(){
   $('crewCoins').textContent = save.coins.toLocaleString() + ' coins';
-  $('crewGo').textContent = crewReturn === 'game' ? `Back to Block ${G?G.n:save.block}` : `Start Block ${save.block}`;
+  $('crewGo').textContent = crewReturn === 'menu' ? 'Back to menu' : crewReturn === 'game' ? `Back to Block ${G?G.n:save.block}` : `Start Block ${save.block}`;
   const off = $('offline');
   if (save.pendingOffline > 0) { off.style.display='flex'; $('offlineTxt').textContent = `Your crew kept working on other blocks · +${save.pendingOffline} coins`; } else off.style.display='none';
 
@@ -1178,8 +1301,89 @@ function renderCrew(){
 function collectOffline(){ save.coins += save.pendingOffline; toast(`+${save.pendingOffline} coins collected`); save.pendingOffline = 0; persist(); renderCrew(); }
 function resetSave(){ try{ localStorage.removeItem('livewire-save'); }catch(e){} location.reload(); }
 
+// ================= MENU / PAUSE / SETTINGS / MARKETPLACE =================
+const THEMES = {
+  night:{ name:'Night Shift', price:0, desc:'The classic navy board.', board:'#1A1F38', border:'#2E3456', row:'#232846', lit:'#2C3A2A', spare:'#1C2036', bg:'#14182B' },
+  blueprint:{ name:'Blueprint', price:300, desc:'Engineer blue, like a wiring diagram.', board:'#0F2A4A', border:'#1F4A7A', row:'#173B66', lit:'#1F5240', spare:'#12304F', bg:'#0B1F38' },
+  sunset:{ name:'Sunset Rooftop', price:500, desc:'Warm purple dusk over the block.', board:'#2A1630', border:'#4A2A50', row:'#3A1F42', lit:'#3A4A2A', spare:'#2E1A35', bg:'#1E1024' },
+  workshop:{ name:'Workshop', price:800, desc:'Wooden bench and brass fittings.', board:'#231C14', border:'#4A3A28', row:'#33291D', lit:'#2F3F22', spare:'#2A2218', bg:'#1A140E' },
+};
+function TH(){ return THEMES[save.theme] || THEMES.night; }
+function applyTheme(){ const th = TH(); $('board').style.background = th.board; $('board').style.borderColor = th.border; $('app').style.background = th.bg; }
+const BOOSTS = [
+  { id:'hints', name:'Hint Pack', desc:'+3 hints, used after your crew hints run out.', price:120, add:3, col:'#3B82F6', icon:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>' },
+  { id:'skips', name:'Skip Pack', desc:'+2 skips for moves or repairs.', price:200, add:2, col:'#22A55B', icon:'<path d="M5 5l9 7-9 7zM18 5v14"/>' },
+  { id:'fuse', name:'Spare Fuse', desc:'Your next block starts with 4 fuses.', price:150, add:1, col:'#F59E0B', icon:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>' },
+  { id:'patience', name:'Free Snacks', desc:'Tenants lose patience 30% slower next block.', price:180, add:1, col:'#E5484D', icon:'<path d="M4 11h16a8 8 0 01-16 0zM8 7c0-1 1-1 1-2M12 7c0-1 1-1 1-2M16 7c0-1 1-1 1-2"/>' },
+];
+const COIN_PACKS = [ { name:'Coin Pouch', coins:500, price:'₱49' }, { name:'Toolbox of Coins', coins:1500, price:'₱129' }, { name:'Truckload of Coins', coins:4000, price:'₱299' } ];
+function renderMenu(){
+  $('menuCoins').textContent = save.coins.toLocaleString() + ' coins';
+  $('playBtn').textContent = `Play · Block ${save.block}`;
+  $('menuArt').innerHTML = skyline(save.block > 1);
+  const ids = Object.keys(TOOL_UNLOCK).sort((a,b)=>TOOL_UNLOCK[a]-TOOL_UNLOCK[b]);
+  const owned = ids.filter(k=>TOOL_UNLOCK[k] <= save.block).length, nx = ids.find(k=>TOOL_UNLOCK[k] > save.block);
+  $('menuTools').textContent = `Tools ${owned} / ${ids.length}` + (nx ? ` · next: ${TOOLS.find(t=>t.id===nx).name} at Block ${TOOL_UNLOCK[nx]}` : ' · every tool unlocked');
+  $('app').style.background = TH().bg;
+}
+function playFromMenu(){ sfx('tap'); if (!save.seenHowto) { show('howto'); return; } startBlock(); }
+function openPause(){ if (!G || G.over || REP) return; G.paused = true; G.sel = null; $('pauseSub').textContent = `Block ${G.n} · ${G.powered.size} / ${G.k} tenants powered`; $('pause').classList.add('on'); sfx('tap'); }
+function closePause(){ $('pause').classList.remove('on'); if (G && !$('newTool').classList.contains('on')) G.paused = false; sfx('tap'); renderHUD(); }
+function quitToMenu(){ $('pause').classList.remove('on'); if (G) { G.over = true; G.paused = false; } persist(); show('menu'); renderMenu(); }
+let setReturn = 'menu', shopReturn = 'menu', shopTab = 'boosts';
+function openSettings(from){ setReturn = from || 'menu'; renderSettings(); show('settings'); }
+function closeSettings(){ persist(); if (setReturn === 'pause' && G && !G.over) show('game'); else { show('menu'); renderMenu(); } }
+function renderSettings(){
+  const st = save.settings;
+  $('setMusic').value = st.music; $('setMusicV').textContent = st.music;
+  $('setSfx').value = st.sfx; $('setSfxV').textContent = st.sfx;
+  $('setVib').classList.toggle('on', !!st.vib); $('setTick').classList.toggle('on', !!st.tick);
+}
+$('setMusic').oninput = e=>{ save.settings.music = +e.target.value; $('setMusicV').textContent = e.target.value; ac(); applyVolumes(); if (save.settings.music > 0) startMusic(); else stopMusic(); };
+$('setSfx').oninput = e=>{ save.settings.sfx = +e.target.value; $('setSfxV').textContent = e.target.value; ac(); applyVolumes(); };
+$('setSfx').onchange = ()=>{ sfx('ding'); persist(); };
+$('setMusic').onchange = ()=>persist();
+$('setVib').onclick = ()=>{ save.settings.vib = !save.settings.vib; renderSettings(); buzzV(40); sfx('tap'); persist(); };
+$('setTick').onclick = ()=>{ save.settings.tick = !save.settings.tick; renderSettings(); sfx('tick'); persist(); };
+function openShop(from){ shopReturn = from || 'menu'; renderShop(); show('shop'); }
+function closeShop(){ persist(); if (shopReturn === 'pause' && G && !G.over) { show('game'); renderHUD(); } else { show('menu'); renderMenu(); } }
+function shopItem(icHtml, col, name, desc, btnText, disabled, onClick){
+  const d = document.createElement('div'); d.className = 'item';
+  d.innerHTML = `<div class="ic" style="background:${col}">${icHtml}</div><div style="flex:1"><b>${name}</b><span>${desc}</span></div>`;
+  const b = document.createElement('button'); b.className = 'buy'; b.textContent = btnText; b.disabled = !!disabled; b.onclick = onClick; d.appendChild(b);
+  $('shopList').appendChild(d);
+}
+function renderShop(){
+  $('shopCoins').textContent = save.coins.toLocaleString() + ' coins';
+  document.querySelectorAll('#shopTabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.tab === shopTab); b.setAttribute('aria-selected', b.dataset.tab === shopTab); b.onclick = ()=>{ shopTab = b.dataset.tab; sfx('tap'); renderShop(); }; });
+  $('shopList').innerHTML = '';
+  const svgI = d => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  if (shopTab === 'boosts') BOOSTS.forEach(it=>{
+    shopItem(svgI(it.icon), it.col, `${it.name} <small style="font-size:12px;color:#8A5A00">· own ${save.inv[it.id]}</small>`, it.desc, it.price.toLocaleString(), save.coins < it.price, ()=>{
+      if (save.coins < it.price) { sfx('bad'); toast('Not enough coins.'); return; }
+      save.coins -= it.price; save.inv[it.id] += it.add; persist(); sfx('power'); toast(`Bought ${it.name}!`, 1400); renderShop(); if (G && !G.over) renderHUD();
+    });
+  });
+  if (shopTab === 'themes') Object.entries(THEMES).forEach(([id, th])=>{
+    const owned = save.themes.includes(id), using = save.theme === id;
+    const swatch = `<svg width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="${th.board}"/><rect x="6" y="10" width="36" height="9" rx="3" fill="${th.row}"/><rect x="6" y="22" width="36" height="9" rx="3" fill="${th.lit}"/><rect x="6" y="34" width="36" height="7" rx="3" fill="${th.spare}"/></svg>`;
+    shopItem(swatch, 'transparent', th.name, th.desc, using ? 'In use' : owned ? 'Use' : th.price.toLocaleString(), using || (!owned && save.coins < th.price), ()=>{
+      if (!owned) { if (save.coins < th.price) { sfx('bad'); toast('Not enough coins.'); return; } save.coins -= th.price; save.themes.push(id); sfx('unlock'); toast(`${th.name} unlocked!`, 1400); }
+      else sfx('tap');
+      save.theme = id; persist(); applyTheme(); renderShop();
+    });
+  });
+  if (shopTab === 'coins') COIN_PACKS.forEach(pk=>{
+    shopItem(`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#14182B" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10a2.5 1.8 0 015 0c0 2-5 1.5-5 4a2.5 1.8 0 005 0"/></svg>`, '#FFD23F', `${pk.name}`, `+${pk.coins.toLocaleString()} coins · demo, no real payment`, pk.price, false, ()=>{
+      save.coins += pk.coins; persist(); sfx('win'); toast(`Demo purchase: +${pk.coins.toLocaleString()} coins`, 1600); renderShop();
+    });
+  });
+  const inv = save.inv;
+  $('shopInv').textContent = `Your items: ${inv.hints} hints · ${inv.skips} skips · ${inv.fuse} spare fuse${inv.fuse===1?'':'s'} · ${inv.patience} snacks`;
+}
+renderMenu();
 renderMute();
-window.__lw = { sfx, toggleMute, get G(){ return G; }, get REP(){ return REP; }, pickTool, stepDone, save, startBlock, closeNewTool, makeRecipe, recipePool, useHint, useSkip, nextAction, bestMove, openRepair, closeRepair, doMove, canDrop, tapRow, plugPos, findWire, get L(){ return L; } };
+window.__lw = { openShop, openSettings, openPause, renderMenu, startMusic, stopMusic, MUSIC, sfx, toggleMute, get G(){ return G; }, get REP(){ return REP; }, pickTool, stepDone, save, startBlock, closeNewTool, makeRecipe, recipePool, useHint, useSkip, nextAction, bestMove, openRepair, closeRepair, doMove, canDrop, tapRow, plugPos, findWire, get L(){ return L; } };
 </script>
 </body>
 </html>
