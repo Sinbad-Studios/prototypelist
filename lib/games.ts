@@ -365,6 +365,15 @@ export const GAMES: Game[] = [
     reference: game.hideStudioBranding ? { ...game.reference, modified: game.reference.modified.map(text => text.replaceAll('Arkforge', 'studio')) } : game.reference,
   })),
   ...NEW01_TEST_GAMES.map(game => ({ ...game, progressTracking: 'session-only' as const })),
+  {
+    "slug": "fusebox",
+    "title": "FuseBox",
+    "author": "Joshua Paylaga (Deployer), Dave Dueñas",
+    "category": "Puzzle",
+    "description": "Keep the city lit by balancing power across its districts. Snip cables, flip switches and drag jumpers between pins before the grid overheats. Clear 30 missions and take on endless grids or race the clock in the Daily Blitz.",
+    "src": "/games/fusebox/index.html",
+    "external": false
+  },
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);

@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-15 - Add FuseBox
+
+- Add FuseBox, a live power-grid puzzle with 30 handcrafted missions, layered relay trays, solver-checked endless grids, a three-board Daily Blitz, Circuit Credits and toolkit upgrades.
+- Load the playtest shim and Sinbad splash and report campaign starts, wins and blackouts. Add the icon and public.games migration.
+
 ## 2026-12-15 - Update GlassBalance and MagniFlick
 
 - GlassBalance: new build with an interactive step-by-step tutorial on first play (with practice and skip), a Controls & Physics guide, and sound and menu buttons in the HUD.
