@@ -71,6 +71,52 @@ button:active {
   width: 100%;
   height: 100%;
 }
+/* Shop layout only: all panels/buttons/icons are existing generated PNG art. */
+.shop-tabs { display: grid; gap: 6px; grid-template-columns: repeat(2,minmax(0,1fr)); flex-shrink: 0; min-width: 0; }
+.shop-tabs > .art-button:last-child:nth-child(3) { grid-column: 1 / -1; }
+.shop-tier-tabs { display: grid; gap: 6px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.shop-tabs .art-button, .shop-tier-tabs .art-button { min-width: 0; width: 100%; max-width: 300px; justify-self: center; min-height: 44px; font-size: 13px; }
+.overlay > .frame.shop-dialog { padding-top: 62px; }
+.shop-wallet { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.shop-wallet img { width: 36px; height: 36px; object-fit: contain; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 14px; }
+.frame.shop-product { min-width: 0; padding: 60px 18px 24px; }
+.shop-card-content, .shop-contents { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.shop-card-content > h2, .shop-set > h3 { margin: 0; text-align: center; }
+.shop-set > h3 { font-size: 14px; }
+.shop-card-content > p { margin: 0; text-align: center; }
+.shop-card-content .art-button { width: 100%; max-width: 300px; align-self: center; min-width: 0; }
+.shop-tiers { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.shop-tier, .shop-resource, .shop-comparison figure { margin: 0; min-width: 0; text-align: center; }
+.shop-tier img { width: 100%; height: 100px; object-fit: contain; display: block; }
+.shop-tier figcaption { font-size: 12px; }
+.shop-resource img { width: 96px; height: 96px; object-fit: contain; }
+.shop-resource figcaption, .shop-balance-after { font-weight: 700; text-align: center; }
+.shop-comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.shop-comparison img { display: block; width: 100%; height: min(32dvh,240px); object-fit: contain; }
+.shop-comparison figcaption { font-size: 14px; }
+.shop-attack-preview { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.shop-attack-preview img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
+.shop-attack-preview figcaption { font-size: 12px; }
+.shop-look-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.shop-look-option { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
+.shop-look-option > img { width: 100%; height: 110px; object-fit: contain; }
+.shop-look-option > .shop-selected-star { width: 20px; height: 20px; }
+@media (max-width: 360px) {
+  .shop-tabs { grid-template-columns: minmax(0,1fr); }
+  .shop-tabs > .art-button:last-child:nth-child(3) { grid-column: auto; }
+}
+@media (max-width: 480px) {
+  .commander-choice > .portrait { grid-column: 1; grid-row: 1 / span 2; }
+  .commander-choice > .entry { grid-column: 2; grid-row: 1; }
+  .commander-choice > .commander-outfit { grid-column: 2; grid-row: 2; margin: 0; }
+  .commander-choice > .art-button { grid-column: 1 / -1; }
+}
+@media (max-width: 400px) {
+  .choice.commander-choice { display: flex; flex-direction: column; text-align: center; }
+  .choice.commander-choice > .portrait { width: 100%; height: 120px; }
+  .choice.commander-choice > .entry { width: 100%; }
+}
 .scene-backdrop {
   position: absolute;
   inset: 0;
@@ -306,13 +352,24 @@ button:active {
 }
 .panel-content {
   overflow: auto;
+  flex: 1 1 auto;
+  width: 100%;
   min-height: 0;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 0 7px 5px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
+.panel-content > * { flex-shrink: 0; }
+.panel-content img { -webkit-user-drag: none; user-select: none; }
+.combat-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.combat-legend-item { display: flex; align-items: center; gap: 4px; }
+.combat-legend-item img { width: 28px; height: 28px; object-fit: contain; }
 .panel-heading {
   text-align: center;
 }
@@ -937,4 +994,10 @@ p {
   .footer { width: 180px; padding-inline: 6px; }
   .footer-actions { grid-template-columns: 1fr; }
   .toast { left: 104px; right: 184px; bottom: 8px; }
+}
+/* SE landscape browser chrome can leave only260px of visible height. Keep
+   image-backed controls small enough to be fully revealed in the scroll pane. */
+@media (max-height: 360px) and (min-width: 500px) {
+  .overlay > .frame, .overlay > .frame.shop-dialog { padding-top: 62px; padding-bottom: 16px; }
+  .overlay > .frame .art-button { max-width: 240px; }
 }

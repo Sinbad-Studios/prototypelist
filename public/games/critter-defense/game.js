@@ -369,15 +369,15 @@ var require_eventemitter3 = __commonJS({
       this._eventsCount = 0;
     }
     EventEmitter2.prototype.eventNames = function eventNames() {
-      var names2 = [], events, name;
-      if (this._eventsCount === 0) return names2;
+      var names3 = [], events, name;
+      if (this._eventsCount === 0) return names3;
       for (name in events = this._events) {
-        if (has.call(events, name)) names2.push(prefix ? name.slice(1) : name);
+        if (has.call(events, name)) names3.push(prefix ? name.slice(1) : name);
       }
       if (Object.getOwnPropertySymbols) {
-        return names2.concat(Object.getOwnPropertySymbols(events));
+        return names3.concat(Object.getOwnPropertySymbols(events));
       }
-      return names2;
+      return names3;
     };
     EventEmitter2.prototype.listeners = function listeners(event) {
       var evt = prefix ? prefix + event : event, handlers = this._events[evt];
@@ -2053,9 +2053,9 @@ var init_TextureView = __esm({
 
 // projects/critter-defense/node_modules/pixi.js/lib/rendering/renderers/gl/shader/GenerateShaderSyncCode.mjs
 function invert(layout) {
-  const names2 = {};
-  for (const name in layout) names2[layout[name]] = name;
-  return names2;
+  const names3 = {};
+  for (const name in layout) names3[layout[name]] = name;
+  return names3;
 }
 function generateShaderSyncCode(shader, shaderSystem) {
   const funcFragments = [];
@@ -48473,19 +48473,18 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
     const spawn = [];
     const opening = 72 + region * 6 + encounter * 2 + wave * 3;
     for (let i2 = 0; i2 < opening; i2++) spawn.push({
-      at: 0,
+      at: 0.05 + i2 * 0.055,
       kind: i2 % 3 === 0 ? "scout" : "swarm",
       crowd: true,
-      hpMultiplier: scale * (4 / (1 + region * 0.9)),
-      speedMultiplier: 1.35,
-      startFraction: 0.04 + i2 / opening * 0.61
+      hpMultiplier: scale * (8 / (1 + region * 0.9)),
+      speedMultiplier: 1.35
     });
     const traffic = 240 + region * 20 + encounter * 8 + wave * 12;
     for (let i2 = 0; i2 < traffic; i2++) spawn.push({
       at: 0.15 + i2 * Math.max(0.06, 0.1 - region * 0.01 - encounter * 2e-3),
       kind: i2 % 4 === 0 ? "scout" : "swarm",
       crowd: true,
-      hpMultiplier: scale * (4 / (1 + region * 0.9)) * (1 + wave * 0.06),
+      hpMultiplier: scale * (8 / (1 + region * 0.9)) * (1 + wave * 0.06),
       speedMultiplier: 1.35 + region * 0.06
     });
     const n2 = profile.enemies + wave * 2;
@@ -48510,8 +48509,7 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
     if (encounter >= 1) for (let flank = 0; flank < 2; flank++) spawn.push({
       at: 8 + wave * 2 + flank * 0.2,
       kind: region === 2 ? "sapper" : "petal-dasher",
-      hpMultiplier: scale * 0.55,
-      flankFraction: 0.42
+      hpMultiplier: scale * 0.55
     });
     if (battle === 3 && wave === count2 - 1)
       spawn.push({
@@ -48526,7 +48524,7 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
     region: layout.region,
     name: profile.name,
     stage: region * 7 + encounter + 1,
-    briefing: profile.briefing + (encounter >= 1 ? " Watch the marked mid-road flank entrance; keep some coverage beyond the main group." : "") + (encounter === 2 || encounter === 5 ? " Mini-boss incoming in the last wave: interrupt its wind-up with an ability and react to marked zones." : ""),
+    briefing: profile.briefing + (encounter >= 1 ? " Heavy reinforcements enter from the main entrance; cover the bends as they advance." : "") + (encounter === 2 || encounter === 5 ? " Mini-boss incoming in the last wave: interrupt its wind-up with an ability and react to marked zones." : ""),
     boss: battle === 3,
     route: layout.route.map((p2) => ({ ...p2 })),
     grid: layout.grid.map((r2) => [...r2]),
@@ -48545,18 +48543,17 @@ function makeLegacyRoom(region, battle, variant, endless = 0) {
       hpMultiplier: scale * (1 + wave * 0.08)
     }));
     for (let i2 = 0; i2 < 72; i2++) spawn.push({
-      at: 0,
+      at: 0.05 + i2 * 0.055,
       kind: i2 % 3 ? "swarm" : "scout",
       crowd: true,
-      hpMultiplier: scale * 4,
-      speedMultiplier: 1.35,
-      startFraction: 0.04 + i2 / 72 * 0.61
+      hpMultiplier: scale * 8,
+      speedMultiplier: 1.35
     });
     for (let i2 = 0; i2 < 240; i2++) spawn.push({
       at: 0.15 + i2 * 0.1,
       kind: i2 % 4 ? "swarm" : "scout",
       crowd: true,
-      hpMultiplier: scale * 4,
+      hpMultiplier: scale * 8,
       speedMultiplier: 1.35
     });
     if (battle === 3 && wave === 3) spawn.push({ at: 5, kind: BOSSES[region], hpMultiplier: 1 + endless * 0.12 });
@@ -48582,6 +48579,7 @@ function newProfile(id = "local-player", name = "Player") {
     dailyScores: {},
     unlockedSkins: [],
     equippedSkins: {},
+    skinSelectionVersion: 1,
     tutorialComplete: false,
     runHistory: []
   };
@@ -48617,7 +48615,7 @@ function newRun(commander, mode, seed, tutorial2, id = "run-" + Date.now()) {
     node: 0,
     encounterLeg: 0,
     campaignRevision: 2,
-    swarmRevision: 3,
+    swarmRevision: 5,
     roomId: room.id,
     wave: 0,
     waveTime: 0,
@@ -49171,7 +49169,6 @@ var Battle = class _Battle {
     if (!state.crystal && state.recruitRemaining > 0 && state.phase === "preparation")
       this.placeCrystal();
     this.upgradeSavedCrowd();
-    this.seedCrowd();
   }
   resolveRoom() {
     const s2 = this.state, variant = Number(s2.roomId.split("-battle-")[0].split("-").at(-1));
@@ -49197,14 +49194,16 @@ var Battle = class _Battle {
     return result.ok && preview.state.phase === "preparation" ? structuredClone(preview.room) : null;
   }
   emit(type, point, value, message, family) {
-    this.events.push({
+    const event = {
       type,
       id: "event-" + ++this.state.serial,
       point,
       value,
       message,
       family
-    });
+    };
+    this.events.push(event);
+    return event;
   }
   effect(effect) {
     return RELICS.filter((r2) => r2.effect === effect).reduce(
@@ -49216,9 +49215,10 @@ var Battle = class _Battle {
     return unit.cell ? cellPoint(unit.cell) : { x: 0, y: -500 };
   }
   enemyPoint(enemy) {
-    const point = routePoint(this.room.route, enemy.distance);
+    const entry = this.room.route[0], entryHeading = routeHeading(this.room.route, 0);
+    const point = enemy.distance < 0 ? { x: entry.x + Math.cos(entryHeading) * enemy.distance, y: entry.y + Math.sin(entryHeading) * enemy.distance } : routePoint(this.room.route, enemy.distance);
     if (!enemy.crowd) return point;
-    const lane = (Number(enemy.id.slice(1)) % 5 - 2) * 17;
+    const lane = enemy.laneOffset ?? (Number(enemy.id.slice(1)) % 5 - 2) * 17;
     const heading2 = routeHeading(this.room.route, enemy.distance);
     return { x: point.x - Math.sin(heading2) * lane, y: point.y + Math.cos(heading2) * lane };
   }
@@ -49255,10 +49255,7 @@ var Battle = class _Battle {
       delete s2.autoWaveIn;
       s2.waveStarted = true;
       s2.waveTime = 0;
-      if (!s2.enemies.length) {
-        s2.spawnIndex = 0;
-        this.seedCrowd();
-      }
+      if (!s2.enemies.length) s2.spawnIndex = 0;
       s2.tutorialStep = Math.max(s2.tutorialStep, 1);
       this.emit("wave", void 0, s2.wave + 1);
       return { ok: true };
@@ -49611,43 +49608,42 @@ var Battle = class _Battle {
       }
     }
     this.placeCrystal();
-    this.seedCrowd();
   }
-  /** Normal game rule, not a QA grant: materialize the wave's at-zero road crowd
-   * before Start, and persist spawnIndex so reloads never duplicate the formation. */
-  seedCrowd() {
-    const s2 = this.state;
-    if (s2.phase !== "preparation" || s2.spawnIndex !== 0 || s2.enemies.length) return;
-    const wave = this.room.waves[s2.wave];
-    while (wave[s2.spawnIndex]?.at === 0) {
-      const spawn = wave[s2.spawnIndex];
-      if (!this.spawn(spawn.kind, spawn.hpMultiplier, routeLength(this.room.route) * (spawn.startFraction ?? 0), void 0, void 0, spawn.speedMultiplier, spawn.crowd)) break;
-      s2.spawnIndex++;
-    }
-  }
-  /** A refreshed old run gets the new crowd immediately, not only a new run.
-   * Retain units, money, health, wave/time and existing actors; never repeat the
-   * upgrade after serialization. Past elite arrivals are not replayed. */
+  /** Undo pre-filled preparation on old saves. Ongoing combat keeps legitimate
+   * live actors and elapsed arrivals; this migration never injects enemies. */
   upgradeSavedCrowd() {
     const s2 = this.state;
-    if (s2.swarmRevision === 3) return;
+    if (s2.swarmRevision === 5) return;
     if (s2.phase !== "preparation" && s2.phase !== "battle") return;
-    if (s2.phase === "preparation" || s2.phase === "battle") {
-      const wave = this.room.waves[s2.wave];
-      const opening = wave.filter((p2) => p2.at === 0 && p2.crowd);
-      const present = s2.enemies.filter((e3) => e3.crowd).length;
-      for (let i2 = present; i2 < opening.length; i2++) {
-        const p2 = opening[i2];
-        if (!this.spawn(p2.kind, p2.hpMultiplier, routeLength(this.room.route) * (p2.startFraction ?? 0), void 0, void 0, p2.speedMultiplier, true)) break;
+    if (s2.phase === "preparation") {
+      s2.enemies = [];
+      s2.spawnIndex = 0;
+    } else {
+      const occupied = [];
+      for (const enemy of s2.enemies) if (enemy.crowd && enemy.distance > enemy.speed * 1.15 * Math.max(0, s2.time - enemy.bornAt) + 3) {
+        const index = occupied.length;
+        enemy.distance = -Math.floor(index / 5) * 38;
+        enemy.laneOffset = (index % 5 - 2) * 17;
+        enemy.bornAt = s2.time;
+        occupied.push(enemy.distance);
       }
-      const next = wave.findIndex((p2) => p2.at > (s2.phase === "battle" ? s2.waveTime : 0));
-      s2.spawnIndex = next < 0 ? wave.length : next;
+      if ((s2.swarmRevision ?? 0) < 4) {
+        const wave = this.room.waves[s2.wave];
+        const next = wave.findIndex((p2) => p2.at > s2.waveTime);
+        s2.spawnIndex = next < 0 ? wave.length : next;
+      }
     }
-    s2.swarmRevision = 3;
+    s2.swarmRevision = 5;
   }
   spawn(kind, scale, along = 0, hp, maxHp, speedMultiplier = 1, crowd = false) {
     const s2 = this.state;
     if (s2.enemies.length >= 144) return false;
+    let laneOffset;
+    if (crowd && along === 0) {
+      const blocked = s2.enemies.filter((e3) => e3.crowd && e3.distance < 38).map((e3) => e3.laneOffset ?? (Number(e3.id.slice(1)) % 5 - 2) * 17);
+      laneOffset = [-34, -17, 0, 17, 34].find((offset) => !blocked.includes(offset));
+      if (laneOffset === void 0) return false;
+    }
     const d2 = enemyDefinition(kind), boss = BOSSES.includes(kind);
     const bossScale = boss ? [1.45, 2.65, 4.6][s2.region] : 1;
     s2.enemies.push({
@@ -49668,7 +49664,8 @@ var Battle = class _Battle {
       bornAt: s2.time,
       marked: false,
       summons: 0,
-      crowd
+      crowd,
+      ...laneOffset === void 0 ? {} : { laneOffset }
     });
     if (MINIBOSSES.includes(kind)) this.emit("warning", void 0, void 0, `Mini-boss: ${d2.name} incoming!`);
     return true;
@@ -49752,7 +49749,8 @@ var Battle = class _Battle {
         spawn.maxHp
       );
     });
-    for (const enemy of [...s2.enemies]) {
+    const crowdLeaders = /* @__PURE__ */ new Map();
+    for (const enemy of [...s2.enemies].sort((a2, b2) => b2.distance - a2.distance)) {
       if (!this.running()) break;
       if (enemy.hp <= 0) continue;
       if (enemy.burnUntil > s2.time) enemy.hp -= enemy.burn * dt;
@@ -49761,6 +49759,12 @@ var Battle = class _Battle {
         (e3) => e3.kind === "captain" && e3 !== enemy && distance(this.enemyPoint(e3), p2) < 180
       ), speed = (1 - (enemy.slowUntil > s2.time ? enemy.slow : 0)) * (captain ? 1.15 : 1) * ((enemy.chargingUntil ?? 0) > s2.time ? 0.3 : (enemy.rushUntil ?? 0) > s2.time ? 2.6 : 1) * (enemy.kind === "ember-shogun" && enemy.hp < enemy.maxHp * 0.5 ? 1.6 : 1);
       enemy.distance += enemy.speed * speed * dt;
+      if (enemy.crowd) {
+        const lane = enemy.laneOffset ?? (Number(enemy.id.slice(1)) % 5 - 2) * 17;
+        const leader = crowdLeaders.get(lane);
+        if (leader !== void 0) enemy.distance = Math.min(enemy.distance, leader - 32);
+        crowdLeaders.set(lane, enemy.distance);
+      }
       if (enemy.distance >= routeLength(this.room.route)) {
         this.hitCore(enemy);
         if (this.running() && BOSSES.includes(enemy.kind) && enemy.hp > 0) {
@@ -49807,7 +49811,6 @@ var Battle = class _Battle {
         s2.autoWaveIn = 2.5;
         s2.waveTime = 0;
         s2.spawnIndex = 0;
-        this.seedCrowd();
         for (const u2 of s2.roster) u2.hitTimes = {};
         this.emit(
           "wave",
@@ -50000,14 +50003,17 @@ var Battle = class _Battle {
         } else if (s2.crystal) {
           s2.crystal.hp -= amount * (1 + this.effect("recruitDamage"));
         }
-        this.emit("attack", p2, amount, void 0, unit.family);
-        this.emit(
+        this.emit("attack", p2, amount, void 0, unit.family).unitId = unit.id;
+        const hit = this.emit(
           "hit",
           target.point,
           Math.round(amount),
           void 0,
           unit.family
         );
+        hit.unitId = unit.id;
+        hit.targetId = target.id;
+        hit.critical = critical;
         if (critical || s2.texts.length < 18)
           s2.texts.push({
             id: "text" + ++s2.serial,
@@ -50106,10 +50112,32 @@ function journeyStops(run) {
   }));
 }
 
+// projects/critter-defense/src/game/content/Skins.ts
+var SKIN_COLLECTIONS = [
+  { id: "cosmetic", name: "Sanctuary Collection", shortName: "Sanctuary", essenceCost: 300 },
+  { id: "starlight", name: "Starlight Academy", shortName: "Starlight", essenceCost: 450 },
+  { id: "clockwork", name: "Clockwork Festival", shortName: "Clockwork", essenceCost: 600 }
+];
+function validSkin(id) {
+  return SKIN_COLLECTIONS.some((s2) => s2.id === id);
+}
+function skinEntitlement(family, id = "cosmetic") {
+  return `skin-${family}${id === "cosmetic" ? "" : "-" + id}`;
+}
+function ownsSkin(profile, entitlements, family, id = "cosmetic") {
+  const key = skinEntitlement(family, id);
+  return entitlements.includes(key) || profile.unlockedSkins.includes(key);
+}
+function skinSheet(family, tier, id = "cosmetic") {
+  return `${family}-${tier}-skin${id === "cosmetic" ? "" : "-" + id}`;
+}
+function skinPreview(family, tier, id = "cosmetic") {
+  return `shop-${family}-${tier}-${id === "cosmetic" ? "skin" : id}.png`;
+}
+
 // projects/critter-defense/src/game/model/Progression.ts
-var OUTFIT_ESSENCE_COST = 300;
-function unlockOutfit(profile, family) {
-  const id = "skin-" + family;
+function unlockOutfit(profile, family, skinId = "cosmetic") {
+  const id = skinEntitlement(family, skinId), cost = SKIN_COLLECTIONS.find((s2) => s2.id === skinId).essenceCost;
   if (profile.unlockedSkins.includes(id)) return { ok: true, profile };
   if (profile.completedRuns < 1)
     return {
@@ -50117,13 +50145,13 @@ function unlockOutfit(profile, family) {
       profile,
       reason: "Finish an adventure before unlocking earned outfits."
     };
-  if (profile.essence < OUTFIT_ESSENCE_COST)
+  if (profile.essence < cost)
     return { ok: false, profile, reason: "Not enough earned Essence." };
   return {
     ok: true,
     profile: {
       ...profile,
-      essence: profile.essence - OUTFIT_ESSENCE_COST,
+      essence: profile.essence - cost,
       unlockedSkins: [...profile.unlockedSkins, id]
     }
   };
@@ -50445,36 +50473,75 @@ var PRODUCTS = [
     name: "Remove automatic ads",
     testPrice: "US$4.99 \xB7 TEST",
     description: "Removes automatic advertisements. Optional rewarded videos remain available. This is a simulated purchase; no money is charged.",
-    entitlements: ["no-auto-ads"]
+    entitlements: ["no-auto-ads"],
+    benefit: { type: "remove-ads" }
   },
   {
     id: "grove_skin",
     name: "Moonlit Grove outfit",
     testPrice: "US$1.99 \xB7 TEST",
     description: "A cosmetic outfit for all four Grove tiers. No combat advantage. Simulated purchase.",
-    entitlements: ["skin-grove"]
+    entitlements: ["skin-grove"],
+    benefit: { type: "skins", families: ["grove"] }
   },
   {
     id: "ember_skin",
     name: "Sakura Ember outfit",
     testPrice: "US$1.99 \xB7 TEST",
     description: "A cosmetic outfit for all four Ember tiers. No combat advantage. Simulated purchase.",
-    entitlements: ["skin-ember"]
+    entitlements: ["skin-ember"],
+    benefit: { type: "skins", families: ["ember"] }
   },
   {
     id: "frost_skin",
     name: "Aurora Frost outfit",
     testPrice: "US$1.99 \xB7 TEST",
     description: "A cosmetic outfit for all four Frost tiers. No combat advantage. Simulated purchase.",
-    entitlements: ["skin-frost"]
+    entitlements: ["skin-frost"],
+    benefit: { type: "skins", families: ["frost"] }
   },
   {
     id: "skin_bundle",
     name: "Three-outfit collection",
     testPrice: "US$4.99 \xB7 TEST",
     description: "All three cosmetic outfit sets. No combat advantage. Simulated purchase.",
-    entitlements: ["skin-grove", "skin-ember", "skin-frost"]
-  }
+    entitlements: ["skin-grove", "skin-ember", "skin-frost"],
+    benefit: { type: "skins", families: ["grove", "ember", "frost"] }
+  },
+  {
+    id: "essence_pouch",
+    name: "Essence pouch",
+    testPrice: "US$0.99 \xB7 TEST",
+    description: "400 Essence for this local profile. Spend it on permanent unlocks and earned outfits; normal unlock requirements still apply. Repeatable simulated purchase.",
+    entitlements: [],
+    benefit: { type: "essence", amount: 400 }
+  },
+  {
+    id: "essence_chest",
+    name: "Essence chest",
+    testPrice: "US$2.49 \xB7 TEST",
+    description: "1,200 Essence for this local profile. Spend it on permanent unlocks and earned outfits; normal unlock requirements still apply. Repeatable simulated purchase.",
+    entitlements: [],
+    benefit: { type: "essence", amount: 1200 }
+  },
+  ...SKIN_COLLECTIONS.filter((collection) => collection.id !== "cosmetic").flatMap((collection) => [
+    ...["grove", "ember", "frost"].map((family) => ({
+      id: `${family}_${collection.id}_skin`,
+      name: `${collection.shortName} ${family[0].toUpperCase() + family.slice(1)} outfit`,
+      testPrice: "US$1.99 \xB7 TEST",
+      description: `${collection.name} outfit for all four ${family} tiers. New generated clothing and accessories. Cosmetic only; no combat advantage. Simulated purchase.`,
+      entitlements: [skinEntitlement(family, collection.id)],
+      benefit: { type: "skins", families: [family], skinId: collection.id }
+    })),
+    {
+      id: `${collection.id}_bundle`,
+      name: collection.name + " collection",
+      testPrice: "US$4.99 \xB7 TEST",
+      description: `All three ${collection.name} hero outfits, including all four tiers for each hero. Cosmetic only. Simulated purchase.`,
+      entitlements: ["grove", "ember", "frost"].map((family) => skinEntitlement(family, collection.id)),
+      benefit: { type: "skins", families: ["grove", "ember", "frost"], skinId: collection.id }
+    }
+  ])
 ];
 
 // projects/critter-defense/src/game/services/Simulators.ts
@@ -50490,10 +50557,26 @@ function rebuildEntitlements(d2) {
     )
   ];
   for (const profile of Object.values(d2.profiles))
-    for (const family of ["grove", "ember", "frost"])
-      if (!d2.store.entitlements.includes("skin-" + family) && !profile.unlockedSkins.includes("skin-" + family))
+    for (const family of ["grove", "ember", "frost"]) {
+      const selected = profile.equippedSkins[family];
+      if (selected && (!validSkin(selected) || !ownsSkin(profile, d2.store.entitlements, family, selected)))
         delete profile.equippedSkins[family];
+    }
   return d2.store.entitlements;
+}
+function initializeSkinSelections(d2) {
+  rebuildEntitlements(d2);
+  for (const profile of Object.values(d2.profiles)) {
+    if (profile.skinSelectionVersion === 1) continue;
+    for (const purchase of d2.store.purchases) {
+      if (purchase.state !== "approved" || purchase.accountId !== d2.store.accountId) continue;
+      const product = PRODUCTS.find((p2) => p2.id === purchase.productId);
+      if (product?.benefit.type !== "skins") continue;
+      const skin = product.benefit.skinId ?? "cosmetic";
+      for (const family of product.benefit.families) if (ownsSkin(profile, d2.store.entitlements, family, skin)) profile.equippedSkins[family] = skin;
+    }
+    profile.skinSelectionVersion = 1;
+  }
 }
 var LocalPurchases = class {
   constructor(repository) {
@@ -50512,7 +50595,8 @@ var LocalPurchases = class {
         accountId: d2.store.accountId,
         productId,
         state: "pending",
-        at: Date.now()
+        at: Date.now(),
+        profileId: d2.activeProfileId
       };
       d2.store.purchases.push(record);
       return structuredClone(record);
@@ -50524,18 +50608,42 @@ var LocalPurchases = class {
         (p2) => p2.id === id && p2.accountId === d2.store.accountId
       );
       if (!record) throw Error("Unknown simulated transaction");
-      if (record.state === "pending") record.state = outcome;
+      if (record.state === "pending") {
+        const product = PRODUCTS.find((p2) => p2.id === record.productId);
+        if (outcome === "approved" && product.benefit.type === "essence" && !record.resourceGrant) {
+          const profileId = record.profileId ?? d2.activeProfileId;
+          const profile = d2.profiles[profileId];
+          if (!profile) throw Error("The purchasing local profile is unavailable.");
+          profile.essence += product.benefit.amount;
+          record.resourceGrant = { profileId, essence: product.benefit.amount };
+        }
+        if (outcome === "approved" && product.benefit.type === "skins") {
+          const profile = d2.profiles[record.profileId ?? d2.activeProfileId];
+          if (!profile) throw Error("The purchasing local profile is unavailable.");
+          for (const family of product.benefit.families) profile.equippedSkins[family] = product.benefit.skinId ?? "cosmetic";
+          profile.skinSelectionVersion = 1;
+        }
+        record.state = outcome;
+      }
       rebuildEntitlements(d2);
       return structuredClone(record);
     });
   }
   async restore() {
-    return this.repository.transact((d2) => [...rebuildEntitlements(d2)]);
+    return this.repository.transact((d2) => {
+      initializeSkinSelections(d2);
+      return [...d2.store.entitlements];
+    });
   }
   async refund(id) {
     await this.repository.transact((d2) => {
       const purchase = d2.store.purchases.find((p2) => p2.id === id);
       if (!purchase) throw Error("Unknown purchase");
+      if (purchase.state === "refunded") return;
+      if (purchase.state === "approved" && purchase.resourceGrant) {
+        const profile = d2.profiles[purchase.resourceGrant.profileId];
+        if (profile) profile.essence = Math.max(0, profile.essence - purchase.resourceGrant.essence);
+      }
       purchase.state = "refunded";
       rebuildEntitlements(d2);
     });
@@ -50724,6 +50832,297 @@ var LocalCloud = class {
     });
   }
 };
+
+// projects/critter-defense/src/game/render/Assets.ts
+var assetUrl = (file) => new URL("assets/" + file, document.baseURI).href;
+
+// projects/critter-defense/src/game/ui/ButtonLayout.ts
+var canvas = document.createElement("canvas");
+var measure = canvas.getContext("2d");
+var changes = /* @__PURE__ */ new WeakMap();
+var pending = /* @__PURE__ */ new WeakSet();
+function wordsFit(text, width, height, size, font) {
+  measure.font = font;
+  let lines = 1, line = "";
+  for (const word of text.trim().split(/\s+/)) {
+    if (measure.measureText(word).width > width) return false;
+    const next = line ? line + " " + word : word;
+    if (measure.measureText(next).width > width) {
+      lines++;
+      line = word;
+    } else line = next;
+  }
+  return lines * size * 1.2 <= height;
+}
+function fit(button2) {
+  if (!button2.isConnected) {
+    resize.unobserve(button2);
+    changes.get(button2)?.disconnect();
+    return;
+  }
+  const image2 = button2.querySelector("img"), label = button2.querySelector("span");
+  if (!image2 || !label || !image2.naturalWidth || !button2.clientWidth) return;
+  const style = getComputedStyle(button2), ratio = image2.naturalWidth / image2.naturalHeight, slots = Math.max(1, Number(button2.dataset.fitColumns ?? 1)), parentStyle = getComputedStyle(button2.parentElement), gap = parseFloat(parentStyle.columnGap) || 0, innerWidth = button2.parentElement.clientWidth - (parseFloat(parentStyle.paddingLeft) || 0) - (parseFloat(parentStyle.paddingRight) || 0), available = Math.max(1, Math.min(300, (innerWidth - gap * (slots - 1)) / slots)), text = label.textContent ?? "";
+  const font = (size2) => style.fontWeight + " " + size2 + "px " + style.fontFamily;
+  let minimum = 96;
+  for (; minimum < available; minimum += 2) {
+    if (wordsFit(
+      text,
+      minimum * 0.66 - 4,
+      minimum / ratio * 0.5 - 4,
+      12,
+      font(12)
+    ))
+      break;
+  }
+  const minWidth = Math.min(minimum, available) + "px";
+  if (button2.style.minWidth !== minWidth) button2.style.minWidth = minWidth;
+  button2.style.aspectRatio = String(ratio);
+  const scale = Math.min(
+    button2.clientWidth / image2.naturalWidth,
+    button2.clientHeight / image2.naturalHeight
+  ), width = image2.naturalWidth * scale, height = image2.naturalHeight * scale;
+  label.style.left = (button2.clientWidth - width) / 2 + width * 0.17 + "px";
+  label.style.top = (button2.clientHeight - height) / 2 + height * 0.25 + "px";
+  label.style.width = width * 0.66 + "px";
+  label.style.height = height * 0.5 + "px";
+  let size = Math.max(12, parseFloat(style.fontSize));
+  while (size > 12 && !wordsFit(text, width * 0.66 - 4, height * 0.5 - 4, size, font(size)))
+    size -= 0.25;
+  label.style.fontSize = size + "px";
+  button2.dataset.labelFit = wordsFit(
+    text,
+    width * 0.66 - 2,
+    height * 0.5 - 2,
+    size,
+    font(size)
+  ) ? "ready" : "needs-space";
+}
+function schedule(button2) {
+  if (pending.has(button2)) return;
+  pending.add(button2);
+  requestAnimationFrame(() => {
+    pending.delete(button2);
+    fit(button2);
+  });
+}
+var resize = new ResizeObserver(
+  (entries) => entries.forEach((entry) => schedule(entry.target))
+);
+new MutationObserver((records) => {
+  for (const record of records)
+    for (const node of record.removedNodes) {
+      if (!(node instanceof HTMLElement)) continue;
+      const buttons = [...node.querySelectorAll(".art-button")];
+      if (node.matches(".art-button")) buttons.push(node);
+      for (const button2 of buttons)
+        if (!button2.isConnected) {
+          resize.unobserve(button2);
+          changes.get(button2)?.disconnect();
+          changes.delete(button2);
+        }
+    }
+}).observe(document.documentElement, { childList: true, subtree: true });
+function observeButtonLayout(button2) {
+  const label = button2.querySelector("span"), image2 = button2.querySelector("img");
+  resize.observe(button2);
+  const mutation = new MutationObserver(() => schedule(button2));
+  mutation.observe(label, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+  changes.set(button2, mutation);
+  image2.addEventListener("load", () => schedule(button2));
+  void document.fonts.ready.then(() => schedule(button2));
+}
+
+// projects/critter-defense/src/game/ui/Elements.ts
+function el(tag, className = "", text = "") {
+  const element = document.createElement(tag);
+  element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+function image(file, alt = "", className = "") {
+  const img = el("img", className);
+  img.src = assetUrl(file);
+  img.alt = alt;
+  img.draggable = false;
+  return img;
+}
+function frame(content, className = "") {
+  const box = el("section", "frame " + className), art = el("div", "frame-art");
+  art.setAttribute("aria-hidden", "true");
+  for (let row = 0; row < 3; row++)
+    for (let col = 0; col < 5; col++)
+      art.append(image("ui-frame-" + row + "-" + col + ".png"));
+  box.append(art, content);
+  return box;
+}
+function button(label, action, options = {}) {
+  const b2 = el("button", "art-button " + (options.kind ?? "secondary"));
+  b2.type = "button";
+  b2.disabled = options.disabled ?? false;
+  if (options.id) b2.dataset.action = options.id;
+  if (options.fitColumns) b2.dataset.fitColumns = String(options.fitColumns);
+  b2.append(
+    image(
+      "ui-" + (options.disabled ? "disabled" : options.kind ?? "secondary") + ".png"
+    ),
+    el("span", "", label)
+  );
+  b2.onclick = async () => {
+    if (b2.disabled) return;
+    b2.disabled = true;
+    try {
+      await action();
+    } catch (error) {
+      window.dispatchEvent(
+        new CustomEvent("game-error", {
+          detail: error instanceof Error ? error.message : String(error)
+        })
+      );
+    } finally {
+      b2.disabled = options.disabled ?? false;
+    }
+  };
+  observeButtonLayout(b2);
+  return b2;
+}
+function heading(title, body) {
+  const head = el("header", "panel-heading");
+  head.append(el("h1", "", title));
+  if (body) head.append(el("p", "", body));
+  return head;
+}
+function article(title, body) {
+  const a2 = el("article", "entry");
+  a2.append(el("h2", "", title), el("p", "", body));
+  return a2;
+}
+function select(label, values, value, onchange) {
+  const box = el("label", "setting");
+  box.append(el("span", "", label));
+  const input = el("select");
+  input.setAttribute("aria-label", label);
+  for (const item of values) {
+    const option = el("option", "", item);
+    option.value = item;
+    input.append(option);
+  }
+  input.value = value;
+  input.onchange = async () => {
+    input.disabled = true;
+    input.setAttribute("aria-busy", "true");
+    try {
+      await onchange(input.value);
+    } catch (error) {
+      window.dispatchEvent(
+        new CustomEvent("game-error", { detail: String(error) })
+      );
+    } finally {
+      input.disabled = false;
+      input.removeAttribute("aria-busy");
+    }
+  };
+  box.append(input);
+  return box;
+}
+
+// projects/critter-defense/src/game/content/AttackVisuals.ts
+var names2 = {
+  sanctuary: { grove: "Moon-leaf strike", ember: "Petal-flame strike", frost: "Crystal-frost strike" },
+  starlight: { grove: "Starleaf strike", ember: "Comet strike", frost: "Starflake strike" },
+  clockwork: { grove: "Gearleaf strike", ember: "Cinder-gear strike", frost: "Clockfrost strike" }
+};
+function attackVisual(family, skin) {
+  const theme = skin === "starlight" || skin === "clockwork" ? skin : "sanctuary";
+  return { id: `${theme}-${family}`, file: `attack-fx-${theme}-${family}.png`, name: names2[theme][family] };
+}
+
+// projects/critter-defense/src/game/ui/Shop.ts
+function shopAttackPreview(family, skinId = "cosmetic") {
+  const visual = attackVisual(family, skinId), preview = el("figure", "shop-attack-preview");
+  preview.append(image(visual.file, visual.name), el("figcaption", "", visual.name + " \xB7 cosmetic attack effect"));
+  return preview;
+}
+function shopWallet(essence) {
+  const wallet = el("div", "shop-wallet");
+  wallet.dataset.walletEssence = String(essence);
+  wallet.append(image("ui-essence.png", "Essence"), el("strong", "", `${essence.toLocaleString("en-US")} Essence`));
+  return wallet;
+}
+function shopContents(product) {
+  const contents = el("div", "shop-contents");
+  contents.dataset.productContents = product.id;
+  if (product.benefit.type === "skins") {
+    for (const family of product.benefit.families) {
+      const set = el("section", "shop-set");
+      set.append(el("h3", "", `${family[0].toUpperCase() + family.slice(1)} \xB7 all 4 tiers`));
+      const tiers = el("div", "shop-tiers");
+      for (let tier = 0; tier < 4; tier++) {
+        const tile = el("figure", "shop-tier");
+        tile.append(image(skinPreview(family, tier, product.benefit.skinId), `${product.name}: ${unitDefinition(family, tier).name}`), el("figcaption", "", `Tier ${tier + 1}`));
+        tiers.append(tile);
+      }
+      set.append(tiers, shopAttackPreview(family, product.benefit.skinId));
+      contents.append(set);
+    }
+  } else if (product.benefit.type === "essence") {
+    const amount = el("figure", "shop-resource");
+    amount.append(image("ui-essence.png", "Essence resource"), el("figcaption", "", `+${product.benefit.amount.toLocaleString("en-US")} Essence`));
+    contents.append(amount);
+  } else {
+    const benefit = el("figure", "shop-resource");
+    benefit.append(image("ui-shield.png", "Automatic ad removal"), el("figcaption", "", "Automatic test ads OFF"));
+    contents.append(benefit);
+  }
+  return contents;
+}
+function shopComparison(family, tier, skinId = "cosmetic") {
+  const comparison = el("div", "shop-comparison");
+  comparison.dataset.skinComparison = `${family}-${tier}`;
+  for (const skin of [false, true]) {
+    const figure = el("figure");
+    figure.append(
+      image(skin ? skinPreview(family, tier, skinId) : `shop-${family}-${tier}-base.png`, `${skin ? "New outfit" : "Base outfit"}: ${unitDefinition(family, tier).name}`),
+      el("figcaption", "", skin ? "New outfit" : "Base outfit")
+    );
+    comparison.append(figure);
+  }
+  return comparison;
+}
+
+// projects/critter-defense/src/game/ui/DialogScroll.ts
+function attachDialogScroll(frame2, content) {
+  content.tabIndex = 0;
+  let borderTouchY = null;
+  const isControl = (target) => target instanceof Element && Boolean(target.closest("button,input,select,textarea,a"));
+  frame2.addEventListener("wheel", (event) => {
+    if (content.contains(event.target) || isControl(event.target)) return;
+    if (content.scrollHeight <= content.clientHeight) return;
+    event.preventDefault();
+    content.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+  }, { passive: false });
+  frame2.addEventListener("touchstart", (event) => {
+    borderTouchY = event.touches.length === 1 && !content.contains(event.target) && !isControl(event.target) ? event.touches[0].clientY : null;
+  }, { passive: true });
+  frame2.addEventListener("touchmove", (event) => {
+    if (borderTouchY === null || event.touches.length !== 1) return;
+    const y2 = event.touches[0].clientY, delta = borderTouchY - y2;
+    borderTouchY = y2;
+    if (content.scrollHeight > content.clientHeight) {
+      if (event.cancelable) event.preventDefault();
+      content.scrollTop += delta;
+    }
+  }, { passive: false });
+  const end = () => {
+    borderTouchY = null;
+  };
+  frame2.addEventListener("touchend", end);
+  frame2.addEventListener("touchcancel", end);
+}
 
 // projects/critter-defense/node_modules/pixi.js/lib/environment-browser/browserExt.mjs
 init_Extensions();
@@ -55235,9 +55634,6 @@ init_Sprite();
 init_eventemitter3();
 extensions.add(browserExt, webworkerExt);
 
-// projects/critter-defense/src/game/render/Assets.ts
-var assetUrl = (file) => new URL("assets/" + file, document.baseURI).href;
-
 // projects/critter-defense/src/game/render/WeaponGeometry.ts
 function weaponMaskRadius(pose, weaponScale) {
   let radius = 0;
@@ -55324,6 +55720,37 @@ var BattleView = class {
   selected = null;
   drag = null;
   skins = {};
+  impacts = [];
+  hitFlash = /* @__PURE__ */ new Map();
+  sourcePulses = /* @__PURE__ */ new Map();
+  feedback = { hits: 0, critical: 0, sources: 0, burn: 0, slow: 0 };
+  get combatFeedback() {
+    return { ...this.feedback };
+  }
+  /** Consume actual rule events. This presentation queue never assigns damage. */
+  combatEvents(events) {
+    const battle = this.battle;
+    if (!battle) return;
+    for (const event of events) {
+      if (event.type !== "hit" || !event.family || !event.point || !event.unitId) continue;
+      const visual = attackVisual(event.family, this.skins[event.family]), time = battle.state.time;
+      const existing = this.impacts.find((hit) => hit.targetId === event.targetId && hit.family === event.family && hit.file === visual.file && time - hit.at < 0.08);
+      if (existing) existing.critical ||= Boolean(event.critical);
+      else this.impacts.push({
+        id: event.id,
+        at: time,
+        point: { ...event.point },
+        family: event.family,
+        file: visual.file,
+        targetId: event.targetId,
+        critical: Boolean(event.critical),
+        tier: battle.state.roster.find((unit) => unit.id === event.unitId)?.tier ?? 0
+      });
+      if (event.targetId) this.hitFlash.set(event.targetId, time + 0.12);
+      this.sourcePulses.set(event.unitId, { until: time + 0.24, file: visual.file });
+    }
+    this.impacts = this.impacts.slice(-40);
+  }
   /** Read-only render observation for private browser QA; never changes combat. */
   get activeAbilityEffects() {
     return this.hintSprites.filter((sprite) => sprite.visible && sprite.label.startsWith("commander-")).length;
@@ -55404,9 +55831,20 @@ var BattleView = class {
     this.skins = skins;
   }
   showBattle(value) {
+    if (!value) {
+      this.impacts = [];
+      this.sourcePulses.clear();
+      this.hitFlash.clear();
+      this.feedback = { hits: 0, critical: 0, sources: 0, burn: 0, slow: 0 };
+    }
     this.world.visible = value;
   }
   setBattle(battle) {
+    if (battle?.state.id !== this.battle?.state.id) {
+      this.impacts = [];
+      this.sourcePulses.clear();
+      this.hitFlash.clear();
+    }
     this.battle = battle;
     if (!battle) {
       this.clear();
@@ -55510,7 +55948,7 @@ var BattleView = class {
     return { container, sprite, label, frames, key };
   }
   unitFigure(unit) {
-    const weaponKey = unit.family + "-" + unit.tier, key = weaponKey + (this.skins[unit.family] && this.catalogue.sheets[weaponKey + "-skin"] ? "-skin" : "");
+    const weaponKey = unit.family + "-" + unit.tier, selected = this.skins[unit.family], candidate = validSkin(selected) ? skinSheet(unit.family, unit.tier, selected) : weaponKey, key = this.catalogue.sheets[candidate] ? candidate : weaponKey;
     let f2 = this.units.get(unit.id);
     if (f2?.key === key) return f2;
     if (f2) this.destroyUnit(f2);
@@ -55578,9 +56016,20 @@ var BattleView = class {
     if (width < 1 || height < 1) return;
     if (this.app.screen.width !== width || this.app.screen.height !== height)
       this.app.renderer.resize(width, height);
-    this.scale = Math.min(width / 1120, height / 1330);
+    const route = this.battle?.room.route ?? [{ x: 440, y: 790 }];
+    const bossFrames = BOSSES.map((kind) => {
+      const key = enemyDefinition(kind).asset;
+      return { texture: this.frames.get(key)[1], foot: this.catalogue.sheets[key].foot };
+    });
+    const crownHeight = Math.max(...bossFrames.map(({ texture, foot }) => texture.height * foot * 0.62));
+    const halfBodyWidth = Math.max(...bossFrames.map(({ texture }) => texture.width * 0.62 / 2));
+    const halfWidth = Math.max(560, ...route.map((p2) => Math.abs(p2.x) + halfBodyWidth + 12));
+    const top = Math.max(860, ...route.map((p2) => p2.y + crownHeight + 8));
+    const bottom = Math.min(-470, ...route.map((p2) => p2.y - 45));
+    const labelSpace = 40;
+    this.scale = Math.min((width - 16) / (halfWidth * 2), Math.max(1, height - labelSpace) / (top - bottom));
     this.ox = width / 2;
-    this.oy = height / 2 + 195 * this.scale;
+    this.oy = labelSpace + (height - labelSpace) / 2 + (top + bottom) / 2 * this.scale;
     this.world.position.set(this.ox, this.oy);
     this.world.scale.set(this.scale, -this.scale);
     const battle = this.battle;
@@ -55648,7 +56097,7 @@ var BattleView = class {
       f2.sprite.texture = f2.frames[walk ? walk[Math.floor(state.time * 5) % 2] : boss ? Math.floor(state.time * 3) % 2 ? 1 : 2 : 4 + Math.floor(state.time * 5) % 2];
       const scale = boss ? 0.62 : mini ? 0.56 : enemy.kind === "swarm" ? 0.22 : 0.34;
       f2.sprite.scale.set(scale, -scale);
-      f2.sprite.tint = enemy.burnUntil > state.time ? 16766127 : enemy.slowUntil > state.time ? 12643071 : 16777215;
+      f2.sprite.tint = (this.hitFlash.get(enemy.id) ?? 0) > state.time ? 16772546 : enemy.burnUntil > state.time ? 16766127 : enemy.slowUntil > state.time ? 12643071 : 16777215;
       if (enemy.crowd) {
         f2.label.visible = false;
         continue;
@@ -55688,11 +56137,59 @@ var BattleView = class {
     }
     for (const sprite of this.hintSprites) sprite.visible = false;
     this.hintsUsed = 0;
+    this.feedback = { hits: 0, critical: 0, sources: 0, burn: 0, slow: 0 };
+    this.impacts = this.impacts.filter((hit) => state.time - hit.at < 0.42);
+    for (const [id, until] of this.hitFlash) if (until <= state.time) this.hitFlash.delete(id);
+    const impacts = this.impacts.slice(reducedEffects ? -8 : -24);
+    for (const hit of impacts) {
+      if (!this.textures.has(hit.file)) continue;
+      const age = state.time - hit.at, progress = age / 0.42;
+      const point = { x: hit.point.x, y: hit.point.y + 35 };
+      const pixels = 20 + hit.tier * 2 + (hit.critical ? 6 : 0);
+      const diameter = pixels / this.scale * (reducedEffects ? 1 : 0.75 + progress * 0.55);
+      const sprite = this.hint(hit.file, point, diameter, diameter);
+      sprite.label = "hit-" + hit.id;
+      sprite.alpha = Math.max(0, 1 - progress);
+      this.feedback.hits++;
+      if (hit.critical && this.feedback.critical < 4) {
+        const star = this.hint(this.catalogue.ui.star, { x: point.x + 10 / this.scale, y: point.y + 13 / this.scale }, 12 / this.scale, 12 / this.scale);
+        star.label = "critical-" + hit.id;
+        star.alpha = sprite.alpha;
+        this.feedback.critical++;
+      }
+    }
+    for (const [id, pulse] of this.sourcePulses) {
+      const unit = state.roster.find((unit2) => unit2.id === id && unit2.cell);
+      if (!unit || pulse.until <= state.time) {
+        this.sourcePulses.delete(id);
+        continue;
+      }
+      if (!this.textures.has(pulse.file)) continue;
+      const p2 = battle.unitPoint(unit), sprite = this.hint(pulse.file, { x: p2.x - 35, y: p2.y + HERO_FOOT_HEIGHT }, 14 / this.scale, 14 / this.scale);
+      sprite.label = "attack-source-" + id;
+      sprite.alpha = 0.7;
+      this.feedback.sources++;
+    }
+    const threats = state.enemies.filter((enemy) => enemy.hp > 0 && (enemy.burn > 0 && enemy.burnUntil > state.time || enemy.slow > 0 && enemy.slowUntil > state.time)).sort((a2, b2) => b2.distance - a2.distance).slice(0, reducedEffects ? 6 : 12);
+    for (const enemy of threats) {
+      const p2 = battle.enemyPoint(enemy);
+      let index = 0;
+      for (const [status, active, family] of [["burn", enemy.burn > 0 && enemy.burnUntil > state.time, "ember"], ["slow", enemy.slow > 0 && enemy.slowUntil > state.time, "frost"]]) {
+        if (!active) continue;
+        const file = attackVisual(family).file;
+        if (!this.textures.has(file)) continue;
+        const mark = this.hint(file, { x: p2.x + (10 + index * 12) / this.scale, y: p2.y + 45 }, 12 / this.scale, 12 / this.scale);
+        mark.label = "status-" + status + "-" + enemy.id;
+        mark.alpha = 0.9;
+        this.feedback[status]++;
+        index++;
+      }
+    }
     if (state.abilityUntil > state.time) {
       const family = state.commander;
       const file = this.catalogue.ui["ability-" + family];
       if (file) {
-        const targets = family === "grove" ? state.roster.filter((u2) => u2.cell).map((u2) => this.unitCenter(u2)) : state.enemies.filter((e3) => e3.hp > 0 && (family === "ember" ? e3.burnUntil > state.time : e3.slowUntil > state.time)).map((e3) => ({ ...battle.enemyPoint(e3), y: battle.enemyPoint(e3).y + 35 }));
+        const targets = family === "grove" ? state.roster.filter((u2) => u2.cell).map((u2) => this.unitCenter(u2)) : state.enemies.filter((e3) => e3.hp > 0 && (family === "ember" ? e3.burnUntil > state.time : e3.slowUntil > state.time)).sort((a2, b2) => b2.distance - a2.distance).slice(0, reducedEffects ? 6 : 12).map((e3) => ({ ...battle.enemyPoint(e3), y: battle.enemyPoint(e3).y + 35 }));
         for (const [index, point] of targets.entries()) {
           const age = (family === "grove" ? 6 : 5) - (state.abilityUntil - state.time);
           const castSurge = reducedEffects ? 0 : Math.max(0, 1 - age / 0.8) * 140;
@@ -55995,199 +56492,6 @@ var PointerInput = class {
   }
 };
 
-// projects/critter-defense/src/game/ui/ButtonLayout.ts
-var canvas = document.createElement("canvas");
-var measure = canvas.getContext("2d");
-var changes = /* @__PURE__ */ new WeakMap();
-var pending = /* @__PURE__ */ new WeakSet();
-function wordsFit(text, width, height, size, font) {
-  measure.font = font;
-  let lines = 1, line = "";
-  for (const word of text.trim().split(/\s+/)) {
-    if (measure.measureText(word).width > width) return false;
-    const next = line ? line + " " + word : word;
-    if (measure.measureText(next).width > width) {
-      lines++;
-      line = word;
-    } else line = next;
-  }
-  return lines * size * 1.2 <= height;
-}
-function fit(button2) {
-  if (!button2.isConnected) {
-    resize.unobserve(button2);
-    changes.get(button2)?.disconnect();
-    return;
-  }
-  const image2 = button2.querySelector("img"), label = button2.querySelector("span");
-  if (!image2 || !label || !image2.naturalWidth || !button2.clientWidth) return;
-  const style = getComputedStyle(button2), ratio = image2.naturalWidth / image2.naturalHeight, available = Math.max(1, Math.min(300, button2.parentElement.clientWidth)), text = label.textContent ?? "";
-  const font = (size2) => style.fontWeight + " " + size2 + "px " + style.fontFamily;
-  let minimum = 96;
-  for (; minimum < available; minimum += 2) {
-    if (wordsFit(
-      text,
-      minimum * 0.66 - 4,
-      minimum / ratio * 0.5 - 4,
-      12,
-      font(12)
-    ))
-      break;
-  }
-  const minWidth = Math.min(minimum, available) + "px";
-  if (button2.style.minWidth !== minWidth) button2.style.minWidth = minWidth;
-  button2.style.aspectRatio = String(ratio);
-  const scale = Math.min(
-    button2.clientWidth / image2.naturalWidth,
-    button2.clientHeight / image2.naturalHeight
-  ), width = image2.naturalWidth * scale, height = image2.naturalHeight * scale;
-  label.style.left = (button2.clientWidth - width) / 2 + width * 0.17 + "px";
-  label.style.top = (button2.clientHeight - height) / 2 + height * 0.25 + "px";
-  label.style.width = width * 0.66 + "px";
-  label.style.height = height * 0.5 + "px";
-  let size = Math.max(12, parseFloat(style.fontSize));
-  while (size > 12 && !wordsFit(text, width * 0.66 - 4, height * 0.5 - 4, size, font(size)))
-    size -= 0.25;
-  label.style.fontSize = size + "px";
-  button2.dataset.labelFit = wordsFit(
-    text,
-    width * 0.66 - 2,
-    height * 0.5 - 2,
-    size,
-    font(size)
-  ) ? "ready" : "needs-space";
-}
-function schedule(button2) {
-  if (pending.has(button2)) return;
-  pending.add(button2);
-  requestAnimationFrame(() => {
-    pending.delete(button2);
-    fit(button2);
-  });
-}
-var resize = new ResizeObserver(
-  (entries) => entries.forEach((entry) => schedule(entry.target))
-);
-new MutationObserver((records) => {
-  for (const record of records)
-    for (const node of record.removedNodes) {
-      if (!(node instanceof HTMLElement)) continue;
-      const buttons = [...node.querySelectorAll(".art-button")];
-      if (node.matches(".art-button")) buttons.push(node);
-      for (const button2 of buttons)
-        if (!button2.isConnected) {
-          resize.unobserve(button2);
-          changes.get(button2)?.disconnect();
-          changes.delete(button2);
-        }
-    }
-}).observe(document.documentElement, { childList: true, subtree: true });
-function observeButtonLayout(button2) {
-  const label = button2.querySelector("span"), image2 = button2.querySelector("img");
-  resize.observe(button2);
-  const mutation = new MutationObserver(() => schedule(button2));
-  mutation.observe(label, {
-    childList: true,
-    characterData: true,
-    subtree: true
-  });
-  changes.set(button2, mutation);
-  image2.addEventListener("load", () => schedule(button2));
-  void document.fonts.ready.then(() => schedule(button2));
-}
-
-// projects/critter-defense/src/game/ui/Elements.ts
-function el(tag, className = "", text = "") {
-  const element = document.createElement(tag);
-  element.className = className;
-  if (text) element.textContent = text;
-  return element;
-}
-function image(file, alt = "", className = "") {
-  const img = el("img", className);
-  img.src = assetUrl(file);
-  img.alt = alt;
-  img.draggable = false;
-  return img;
-}
-function frame(content, className = "") {
-  const box = el("section", "frame " + className), art = el("div", "frame-art");
-  art.setAttribute("aria-hidden", "true");
-  for (let row = 0; row < 3; row++)
-    for (let col = 0; col < 5; col++)
-      art.append(image("ui-frame-" + row + "-" + col + ".png"));
-  box.append(art, content);
-  return box;
-}
-function button(label, action, options = {}) {
-  const b2 = el("button", "art-button " + (options.kind ?? "secondary"));
-  b2.type = "button";
-  b2.disabled = options.disabled ?? false;
-  if (options.id) b2.dataset.action = options.id;
-  b2.append(
-    image(
-      "ui-" + (options.disabled ? "disabled" : options.kind ?? "secondary") + ".png"
-    ),
-    el("span", "", label)
-  );
-  b2.onclick = async () => {
-    if (b2.disabled) return;
-    b2.disabled = true;
-    try {
-      await action();
-    } catch (error) {
-      window.dispatchEvent(
-        new CustomEvent("game-error", {
-          detail: error instanceof Error ? error.message : String(error)
-        })
-      );
-    } finally {
-      b2.disabled = options.disabled ?? false;
-    }
-  };
-  observeButtonLayout(b2);
-  return b2;
-}
-function heading(title, body) {
-  const head = el("header", "panel-heading");
-  head.append(el("h1", "", title));
-  if (body) head.append(el("p", "", body));
-  return head;
-}
-function article(title, body) {
-  const a2 = el("article", "entry");
-  a2.append(el("h2", "", title), el("p", "", body));
-  return a2;
-}
-function select(label, values, value, onchange) {
-  const box = el("label", "setting");
-  box.append(el("span", "", label));
-  const input = el("select");
-  input.setAttribute("aria-label", label);
-  for (const item of values) {
-    const option = el("option", "", item);
-    option.value = item;
-    input.append(option);
-  }
-  input.value = value;
-  input.onchange = async () => {
-    input.disabled = true;
-    input.setAttribute("aria-busy", "true");
-    try {
-      await onchange(input.value);
-    } catch (error) {
-      window.dispatchEvent(
-        new CustomEvent("game-error", { detail: String(error) })
-      );
-    } finally {
-      input.disabled = false;
-      input.removeAttribute("aria-busy");
-    }
-  };
-  box.append(input);
-  return box;
-}
-
 // projects/critter-defense/src/game/Game.ts
 var tutorial = [
   "Select your hero, then tap a clear stone tile beside the road. Dragging also works with tap-only mode off. Stay near the pink recruit crystal so the rotating weapon breaks it.",
@@ -56240,6 +56544,10 @@ var Game = class {
   modalOverride = false;
   busy = false;
   teamOpen = false;
+  shopCategory = "skins";
+  shopFamily = "grove";
+  shopSkinId = "cosmetic";
+  shopNotice = "";
   reveal = null;
   lastCommand = null;
   hidden = false;
@@ -56268,6 +56576,8 @@ var Game = class {
     ), progress = el("p", "small", "Reading local save\u2026");
     loading.append(progress);
     await this.repository.load();
+    if (Object.values(this.data.profiles).some((profile) => profile.skinSelectionVersion !== 1))
+      await this.repository.transact(initializeSkinSelections);
     this.settingsCache = this.data.settings;
     this.audio.apply(this.settingsCache);
     await Promise.all([
@@ -56366,6 +56676,10 @@ var Game = class {
     const d2 = this.data;
     return d2.profiles[d2.activeProfileId];
   }
+  unitPortrait(family, tier) {
+    const skin = this.profile.equippedSkins[family];
+    return validSkin(skin) && ownsSkin(this.profile, this.data.store.entitlements, family, skin) ? skinPreview(family, tier, skin) : `shop-${family}-${tier}-base.png`;
+  }
   get hasRewardModal() {
     return Boolean(
       this.battle && ["recruit", "relic", "camp", "room-clear", "victory", "defeat"].includes(
@@ -56396,6 +56710,7 @@ var Game = class {
         this.accumulator -= 1 / 60;
       }
       const events = battle.drainEvents();
+      this.view.combatEvents(events);
       this.audio.events(events);
       const danger = events.findLast((e3) => e3.message && /^(Mini-boss:|Danger:|Danger stopped:)/.test(e3.message));
       if (danger?.message) this.notify(danger.message, 2600);
@@ -56436,6 +56751,7 @@ var Game = class {
       busy: this.busy,
       abilityEffects: this.view.activeAbilityEffects,
       visibleEnemies: this.view.visibleEnemyCount,
+      combatFeedback: this.view.combatFeedback,
       lastCommand: this.lastCommand,
       run: battle ? structuredClone(battle.state) : null,
       room: battle ? structuredClone(battle.room) : null,
@@ -56513,6 +56829,11 @@ var Game = class {
     this.render();
   }
   navigate(screen) {
+    if (screen === "store" && this.screen !== "store") {
+      this.shopNotice = "";
+      const equipped = this.profile.equippedSkins[this.shopFamily];
+      if (validSkin(equipped)) this.shopSkinId = equipped;
+    }
     this.screen = screen;
     if (screen !== "battle") this.input?.cancel();
     if (this.battle)
@@ -56524,6 +56845,7 @@ var Game = class {
     const content = el("div", "panel-content");
     content.append(heading(title, description));
     const box = frame(content);
+    attachDialogScroll(box, content);
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", title);
     this.overlay.replaceChildren(box);
@@ -56545,9 +56867,7 @@ var Game = class {
         Object.entries(
           data.profiles[data.activeProfileId].equippedSkins
         ).filter(
-          ([family]) => data.store.entitlements.includes("skin-" + family) || data.profiles[data.activeProfileId].unlockedSkins.includes(
-            "skin-" + family
-          )
+          ([family, skinId]) => validSkin(skinId) && ownsSkin(data.profiles[data.activeProfileId], data.store.entitlements, family, skinId)
         )
       )
     );
@@ -56607,7 +56927,7 @@ var Game = class {
     const portraits = el("div", "hero-strip");
     for (const family of ["grove", "ember", "frost"])
       portraits.append(
-        image(family + "-0-portrait.png", family + " commander")
+        image(this.unitPortrait(family, 0), family + " commander")
       );
     content.append(portraits);
     content.append(
@@ -56730,9 +57050,10 @@ var Game = class {
       this.mode === "daily" ? "Today\u2019s UTC seed is shared by every local attempt. Scores stay on this device." : this.mode === "endless" ? "After the third boss, difficulty rises and the journey continues." : "All commanders can complete the journey. Abilities offer different play styles."
     ), cards = el("div", "choices");
     for (const commander of COMMANDERS) {
-      const card = el("section", "choice"), owned = this.profile.unlockedCommanders.includes(commander.id);
+      const card = el("section", "choice commander-choice"), owned = this.profile.unlockedCommanders.includes(commander.id);
       card.append(
-        image(commander.id + "-0-portrait.png", commander.name, "portrait"),
+        image(this.unitPortrait(commander.id, 0), commander.name, "portrait"),
+        el("p", "small commander-outfit", `Outfit: ${SKIN_COLLECTIONS.find((s2) => s2.id === this.profile.equippedSkins[commander.id])?.name ?? "Base outfit"}`),
         article(
           commander.name + " \xB7 " + commander.title,
           commander.description + " Ability: " + commander.ability + "."
@@ -56847,7 +57168,7 @@ var Game = class {
     this.hud.classList.add("hidden");
     this.footer.classList.add("hidden");
     const unit = unitDefinition(this.reveal.family, this.reveal.tier), content = this.panel("Guardian discovered", unit.name), portrait = image(
-      unit.family + "-" + unit.tier + "-portrait.png",
+      this.unitPortrait(unit.family, unit.tier),
       unit.name,
       "reveal-art"
     );
@@ -56887,7 +57208,7 @@ var Game = class {
     this.statCoins.textContent = String(state.coins);
     this.statWave.textContent = state.wave + 1 + "/" + this.battle.room.waves.length;
     const enemyCount = this.footer.querySelector(".enemy-count");
-    if (enemyCount) enemyCount.textContent = `${state.enemies.length} foes \xB7 `;
+    if (enemyCount) enemyCount.textContent = `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `;
     const startLabel = this.footer.querySelector('[data-action="start-wave"] span');
     if (startLabel) {
       const next = state.autoWaveIn === void 0 ? "Start" : !state.roster.some((u2) => u2.cell) ? "Deploy" : `Next ${Math.ceil(state.autoWaveIn)}s`;
@@ -56939,7 +57260,7 @@ var Game = class {
     actions.append(button("Team", () => this.team(), { id: "team" }));
     const selected = state.roster.find((u2) => u2.id === this.input.selected), text = selected ? unitDefinition(selected.family, selected.tier).name + (selected.cell ? " \xB7 On field. Tap a diamond." : " \xB7 In reserve. Tap an empty diamond.") : !this.profile.tutorialComplete && state.tutorialStep < 8 ? `Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${tutorialSummary[Math.min(7, state.tutorialStep)]}` : `Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${state.roster.filter((u2) => u2.cell).length}/8 on field`;
     const status = el("p", "status-line");
-    status.append(el("span", "enemy-count", `${state.enemies.length} foes \xB7 `), document.createTextNode(text));
+    status.append(el("span", "enemy-count", `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `), document.createTextNode(text));
     this.footer.replaceChildren(
       this.footerPaper,
       status,
@@ -57011,7 +57332,7 @@ var Game = class {
       const card = el("section", "choice"), relic2 = choice.relic ? relicDefinition(choice.relic) : null, title = choice.family ? unitDefinition(choice.family, choice.tier ?? 0).name : relic2?.name ?? choice.coins + " coins";
       card.append(
         image(
-          choice.family ? choice.family + "-" + (choice.tier ?? 0) + "-portrait.png" : choice.relic ? "relic-" + choice.relic + ".png" : "ui-coin.png",
+          choice.family ? this.unitPortrait(choice.family, choice.tier ?? 0) : choice.relic ? "relic-" + choice.relic + ".png" : "ui-coin.png",
           title,
           "portrait"
         ),
@@ -57268,6 +57589,15 @@ var Game = class {
         "Mouse/touch: select a hero, then tap a tile or matching partner. Dragging also works with tap-only mode off in Settings. Open Team and press Reserve beside a hero to take it out of combat. To return it, select that hero in Team, then tap an empty diamond. Team holds reserves, relics and Guide and pauses combat while open. Escape pauses or returns."
       )
     );
+    const indicators = article("Combat indicators", "A small flash beside a hero shows its weapon made contact. The impact on the target matches the equipped outfit. Gold stars mark critical hits; flame marks burning targets, and ice marks slowed targets. Commander ability auras show the active timed effect. These cosmetic changes do not increase damage or reach.");
+    const icons = el("div", "combat-legend");
+    for (const [file, label] of [["attack-fx-sanctuary-ember.png", "Burn"], ["attack-fx-sanctuary-frost.png", "Slow"], ["ui-star.png", "Critical hit"]]) {
+      const item = el("div", "combat-legend-item");
+      item.append(image(file, label), el("span", "", label));
+      icons.append(item);
+    }
+    indicators.append(icons);
+    content.append(indicators);
     this.back(content);
   }
   codex() {
@@ -57282,7 +57612,7 @@ var Game = class {
       );
       row.prepend(
         image(
-          unit.family + "-" + unit.tier + "-portrait.png",
+          this.unitPortrait(unit.family, unit.tier),
           unit.name,
           "content-art"
         )
@@ -57437,90 +57767,180 @@ var Game = class {
   }
   store() {
     const content = this.panel(
-      "Local test shop",
-      "TEST PURCHASES ONLY. No money is charged. No real App Store or Google Play billing connection is active."
+      "Shop",
+      "Local purchase simulation. No real money is charged."
     );
+    content.parentElement.classList.add("shop-dialog");
+    content.append(shopWallet(this.profile.essence));
+    if (this.shopNotice) content.append(article("Purchase update", this.shopNotice));
+    const tabs = el("nav", "shop-tabs");
+    tabs.setAttribute("aria-label", "Shop categories");
+    for (const category of ["skins", "collections", "resources", "ads"]) {
+      const tab = button(category === "skins" ? "Skins" : category === "collections" ? "Collections" : category === "resources" ? "Resources" : "Ad removal", () => {
+        this.shopCategory = category;
+        this.shopNotice = "";
+        if (category === "skins") {
+          const equipped = this.profile.equippedSkins[this.shopFamily];
+          if (validSkin(equipped)) this.shopSkinId = equipped;
+        }
+        this.store();
+      }, { id: "shop-" + category, kind: this.shopCategory === category ? "primary" : "secondary", fitColumns: 2 });
+      tab.setAttribute("aria-pressed", String(this.shopCategory === category));
+      tabs.append(tab);
+    }
+    content.append(tabs);
+    if (this.shopCategory === "skins") {
+      const heroes = el("nav", "shop-tabs");
+      heroes.setAttribute("aria-label", "Choose hero wardrobe");
+      for (const family of ["grove", "ember", "frost"]) heroes.append(button(family[0].toUpperCase() + family.slice(1), () => {
+        this.shopFamily = family;
+        this.shopNotice = "";
+        const equipped = this.profile.equippedSkins[family];
+        if (validSkin(equipped)) this.shopSkinId = equipped;
+        this.store();
+      }, { id: "wardrobe-" + family, kind: this.shopFamily === family ? "primary" : "secondary", fitColumns: 2 }));
+      const choices = el("div", "shop-look-options");
+      for (const collection of SKIN_COLLECTIONS) {
+        const choice = el("button", "shop-look-option");
+        choice.type = "button";
+        choice.dataset.action = "choose-skin-" + collection.id;
+        choice.setAttribute("aria-label", collection.name + " outfit");
+        choice.setAttribute("aria-pressed", String(collection.id === this.shopSkinId));
+        choice.append(image(skinPreview(this.shopFamily, 0, collection.id), collection.name), el("span", "", collection.shortName));
+        if (collection.id === this.shopSkinId) choice.append(image("ui-star.png", "Selected", "shop-selected-star"));
+        choice.onclick = () => {
+          this.shopSkinId = collection.id;
+          this.shopNotice = "";
+          this.store();
+        };
+        choices.append(choice);
+      }
+      content.append(heroes, el("p", "small", "Choose an outfit \xB7 3 distinct skins for each hero"), choices);
+    }
+    const grid = el("div", "shop-grid");
     for (const product of this.purchases.products()) {
-      const owned = product.entitlements.every(
-        (e3) => this.data.store.entitlements.includes(e3) || this.profile.unlockedSkins.includes(e3)
-      );
+      const category = product.benefit.type === "skins" ? product.benefit.families.length > 1 ? "collections" : "skins" : product.benefit.type === "essence" ? "resources" : "ads";
+      if (category !== this.shopCategory) continue;
+      if (category === "skins" && product.benefit.type === "skins" && (product.benefit.families[0] !== this.shopFamily || (product.benefit.skinId ?? "cosmetic") !== this.shopSkinId)) continue;
+      const card = el("div", "shop-card-content");
+      card.dataset.shopProduct = product.id;
+      card.append(el("h2", "", product.name), shopContents(product));
+      if (product.benefit.type === "skins") card.append(el("p", "small", "Cosmetic set \xB7 all four tiers \xB7 no combat advantage"));
+      else if (product.benefit.type === "essence") card.append(el("p", "small", `Balance after approval: ${(this.profile.essence + product.benefit.amount).toLocaleString("en-US")} Essence`));
+      else card.append(el("p", "small", "Optional rewarded test videos remain available."));
+      card.append(button(product.benefit.type === "skins" ? "Preview" : "View contents", () => this.previewProduct(product.id), { id: "preview-" + product.id }));
+      const owned = this.ownsProduct(product);
+      card.append(button(owned ? "Owned" : product.testPrice, () => this.checkout(product.id), { id: "buy-" + product.id, kind: "primary", disabled: owned }));
+      if (product.benefit.type === "skins" && product.benefit.families.length === 1) {
+        const family = product.benefit.families[0];
+        const skinId = product.benefit.skinId ?? "cosmetic", cost = SKIN_COLLECTIONS.find((c2) => c2.id === skinId).essenceCost;
+        if (owned) card.append(el("p", "small skin-selection-state", this.profile.equippedSkins[family] === skinId ? "Equipped for gameplay" : "Owned \xB7 equip this outfit to use it"), this.outfitEquipButton(family, skinId));
+        else {
+          card.append(el("p", "small", `Or unlock with ${cost} Essence after completing an adventure.`));
+          card.append(button(`Use ${cost} Essence`, () => this.shopTransaction(async () => {
+            const result = unlockOutfit(this.profile, family, skinId);
+            if (!result.ok) {
+              this.notify(result.reason);
+              return;
+            }
+            await this.repository.transact((d2) => {
+              d2.profiles[d2.activeProfileId] = result.profile;
+            });
+            this.store();
+          }), { id: "earn-outfit-" + family }));
+        }
+      }
+      grid.append(frame(card, "shop-product"));
+    }
+    content.append(grid, button("Restore purchases", () => this.shopTransaction(async () => {
+      const restored = await this.purchases.restore();
+      this.shopNotice = `${restored.length} local entitlements restored. Resource packs are not re-granted. No store was contacted.`;
+      this.store();
+    }), { id: "restore" }), el("p", "small", "All items and balances stay on this device. Test prices are placeholders. Restore does not replenish consumed Essence."));
+    this.back(content, "home");
+  }
+  ownsProduct(product) {
+    return product.benefit.type !== "essence" && product.entitlements.every((e3) => this.data.store.entitlements.includes(e3) || this.profile.unlockedSkins.includes(e3));
+  }
+  /** Prevent a slower IndexedDB action from replacing a newer shop dialog.
+   * Unlock the original controls on failure; successful actions rebuild them. */
+  async shopTransaction(action) {
+    const wasBusy = this.busy;
+    this.busy = true;
+    const controls = [...this.overlay.querySelectorAll("button")].map((button2) => ({ button: button2, disabled: button2.disabled }));
+    for (const { button: button2 } of controls) button2.disabled = true;
+    try {
+      await action();
+    } finally {
+      this.busy = wasBusy;
+      for (const { button: button2, disabled } of controls) if (button2.isConnected) button2.disabled = disabled;
+    }
+  }
+  outfitEquipButton(family, skinId = "cosmetic", after) {
+    const equipped = this.profile.equippedSkins[family] === skinId;
+    const title = SKIN_COLLECTIONS.find((c2) => c2.id === skinId).shortName;
+    const control = button(equipped ? "Use base" : `Equip ${title}`, () => this.shopTransaction(async () => {
+      await this.repository.transact((d2) => {
+        const profile = d2.profiles[d2.activeProfileId];
+        profile.skinSelectionVersion = 1;
+        if (equipped) delete profile.equippedSkins[family];
+        else profile.equippedSkins[family] = skinId;
+      });
+      this.shopNotice = equipped ? `Base ${family} outfit selected.` : `${title} outfit equipped for ${family}.`;
+      if (after) after();
+      else this.store();
+    }), { id: "equip-" + family });
+    if (equipped) control.setAttribute("aria-label", `Use base ${family} outfit`);
+    return control;
+  }
+  previewProduct(productId, family, tier = 0) {
+    const product = this.purchases.products().find((p2) => p2.id === productId);
+    const content = this.panel(product.name, "Preview the exact contents before a local test purchase.");
+    content.parentElement.classList.add("shop-dialog");
+    if (product.benefit.type === "skins") {
+      const selected = family ?? product.benefit.families[0];
+      const families = el("div", "shop-tabs");
+      for (const f2 of product.benefit.families) families.append(button(f2[0].toUpperCase() + f2.slice(1), () => this.previewProduct(productId, f2, tier), {
+        id: "preview-family-" + f2,
+        kind: f2 === selected ? "primary" : "secondary",
+        fitColumns: 2
+      }));
+      const tiers = el("div", "shop-tier-tabs");
+      for (let i2 = 0; i2 < 4; i2++) tiers.append(button(`Tier ${i2 + 1}`, () => this.previewProduct(productId, selected, i2), { id: "preview-tier-" + i2, kind: i2 === tier ? "primary" : "secondary", fitColumns: 2 }));
+      const skinId = product.benefit.skinId ?? "cosmetic";
+      const isEquipped = this.profile.equippedSkins[selected] === skinId;
       content.append(
-        article(product.name, product.description),
-        button(
-          owned ? "Owned in local simulator" : product.testPrice,
-          () => this.checkout(product.id),
-          { id: "buy-" + product.id, kind: "primary", disabled: owned }
-        )
+        families,
+        tiers,
+        el("h2", "", unitDefinition(selected, tier).name),
+        shopComparison(selected, tier, skinId),
+        shopAttackPreview(selected, skinId),
+        el("p", "small skin-selection-state", isEquipped ? "Equipped for gameplay" : ownsSkin(this.profile, this.data.store.entitlements, selected, skinId) ? "Owned \xB7 choose Equip below to use this outfit" : "Preview only \xB7 not yet purchased"),
+        el("p", "small", "Outfit and attack visuals only. Weapon appearance, attack speed, damage and reach stay the same. Includes all four tiers.")
+      );
+      if (ownsSkin(this.profile, this.data.store.entitlements, selected, skinId))
+        content.append(this.outfitEquipButton(selected, skinId, () => this.previewProduct(productId, selected, tier)));
+    } else {
+      content.append(shopContents(product), el("p", "", product.description));
+      if (product.benefit.type === "essence") content.append(
+        shopWallet(this.profile.essence),
+        el("p", "shop-balance-after", `After approval: ${(this.profile.essence + product.benefit.amount).toLocaleString("en-US")} Essence`),
+        el("p", "small", "Essence persists across runs. It is not battle Coins, extra lives or a combat stat boost.")
       );
     }
-    content.append(
-      button(
-        "Restore local test purchases",
-        async () => {
-          const entitlements = await this.purchases.restore();
-          this.notify(
-            entitlements.length + " local entitlements restored. No store was contacted."
-          );
-          this.render();
-        },
-        { id: "restore" }
-      ),
-      el(
-        "p",
-        "small",
-        "Remove Ads removes AUTOMATIC ads only. Optional rewarded test videos remain available. Local Restore uses this device\u2019s preserved ledger and cannot recover deleted app data."
-      )
-    );
-    for (const family of ["grove", "ember", "frost"])
-      if (this.data.store.entitlements.includes("skin-" + family) || this.profile.unlockedSkins.includes("skin-" + family)) {
-        const equipped = Boolean(this.profile.equippedSkins[family]);
-        content.append(
-          image(
-            family + "-0-skin-portrait.png",
-            family + " cosmetic preview",
-            "content-art"
-          ),
-          button(
-            equipped ? "Use base " + family + " outfit" : "Equip " + family + " outfit",
-            async () => {
-              await this.repository.transact((d2) => {
-                const profile = d2.profiles[d2.activeProfileId];
-                if (equipped) delete profile.equippedSkins[family];
-                else profile.equippedSkins[family] = "cosmetic";
-              });
-              this.render();
-            },
-            { id: "equip-" + family }
-          )
-        );
-      }
-    for (const family of ["grove", "ember", "frost"])
-      if (!this.data.store.entitlements.includes("skin-" + family) && !this.profile.unlockedSkins.includes("skin-" + family))
-        content.append(
-          button(
-            "Earn " + family + " outfit \xB7 " + OUTFIT_ESSENCE_COST + " Essence",
-            async () => {
-              const result = unlockOutfit(this.profile, family);
-              if (!result.ok) {
-                this.notify(result.reason);
-                return;
-              }
-              await this.repository.transact((d2) => {
-                d2.profiles[d2.activeProfileId] = result.profile;
-              });
-              this.render();
-            },
-            { id: "earn-outfit-" + family }
-          )
-        );
-    this.back(content, "home");
+    content.append(button(this.ownsProduct(product) ? "Owned" : product.testPrice, () => this.checkout(product.id), { id: "preview-buy", kind: "primary", disabled: this.ownsProduct(product) }));
+    const back = button("Back to shop", () => this.store(), { id: "preview-back" });
+    back.classList.add("panel-back");
+    content.parentElement.append(back);
   }
   checkout(productId) {
     const product = this.purchases.products().find((p2) => p2.id === productId), content = this.panel(
       "Confirm TEST purchase",
       product.name + " \xB7 " + product.testPrice
     );
+    content.parentElement.classList.add("shop-dialog");
     content.append(
+      shopContents(product),
       el("p", "", product.description),
       el(
         "p",
@@ -57528,21 +57948,24 @@ var Game = class {
         "No money will be charged. This changes only the local simulator ledger."
       )
     );
+    if (product.benefit.type === "essence") content.append(shopWallet(this.profile.essence), el("p", "shop-balance-after", `After approval: ${(this.profile.essence + product.benefit.amount).toLocaleString("en-US")} Essence`));
     content.append(
       button(
-        "Confirm test purchase",
-        async () => {
+        "Confirm test",
+        () => this.shopTransaction(async () => {
           const record = await this.purchases.begin(productId), result = await this.purchases.resolve(
             record.id,
             this.data.lab.purchaseOutcome
           );
-          this.notify("Test transaction: " + result.state + ". No charge.");
-          this.render();
-        },
+          this.shopNotice = result.state === "approved" ? product.benefit.type === "essence" ? `+${product.benefit.amount.toLocaleString("en-US")} Essence added. Balance: ${this.profile.essence.toLocaleString("en-US")}. No charge.` : `${product.name} is now owned${product.benefit.type === "skins" ? " and equipped" : ""}. No charge.` : `Test transaction: ${result.state}. Nothing was delivered. No charge.`;
+          this.store();
+        }),
         { id: "confirm-purchase", kind: "primary" }
-      ),
-      button("Cancel", () => this.store())
+      )
     );
+    const cancel = button("Cancel", () => this.store(), { id: "cancel-purchase" });
+    cancel.classList.add("panel-back");
+    content.parentElement.append(cancel);
   }
   lab() {
     const content = this.panel(

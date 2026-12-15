@@ -20,7 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-Media: supplied playable reference, converted to editable GLB/PNG/MP3. Original media rights are retained by their respective rightsholders. No independent asset license was supplied.
+Media: original generated models, illustrations, music and sound effects. Editable authoring/provenance records remain in the development workspace. Historical supplied reference media and notices are archived privately and are not part of this runtime.
 
 Baloo 2 font: Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2). Licensed under SIL Open Font License 1.1:
 ﻿Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)

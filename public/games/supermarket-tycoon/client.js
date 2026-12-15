@@ -2614,6 +2614,17 @@
   function interactionPoint(state, station, areaId = state.activeArea) {
     return { ...approachPoints(areaId)[station] };
   }
+  function availableInteractionPoint(state, station) {
+    if (station !== "intake" && !stationAvailable(state, station)) return;
+    const center = station === "intake" ? INTAKE : areaDefinition(state.activeArea).stations[station];
+    const preferred = station === "intake" ? INTAKE : interactionPoint(state, station);
+    return [
+      preferred,
+      { x: center.x, z: center.z - 1.5 },
+      { x: center.x - 1.5, z: center.z },
+      { x: center.x + 1.5, z: center.z }
+    ].find((point2) => walkable(state, point2));
+  }
   function planPath(state, target, start = state.player.position, areaId = state.activeArea) {
     const step = 0.5, width = 41, height = 33;
     const point2 = (index) => ({
@@ -3629,12 +3640,59 @@
     };
   }
 
+  // projects/supermarket-tycoon/src/game/model/FloorActions.ts
+  var IMPROVE_PAD = { x: 0, z: 7 };
+  var TRAVEL_PAD = { x: -3, z: 7 };
+  function improvementOffer(state, step) {
+    const engine = new GameEngine(state), area2 = engine.area;
+    let command;
+    if (step?.action === "manage" && !step.helperRole) {
+      const upgrade = step.upgrade ?? (step.station === "press2" && !area2.machines.press2.level ? "press2" : step.station === "dispatch" && !area2.truck ? "truck" : void 0);
+      if (upgrade) command = { type: "buy", upgrade };
+      else if (step.station === "dispatch" && area2.belt && area2.route !== "dispatch") command = { type: "route", destination: "dispatch" };
+      else {
+        const choice = ["carry", "craft", "warehouse", "speed", "press"].find((id) => engine.purchaseAvailability(id).ok);
+        if (choice) command = { type: "buy", upgrade: choice };
+      }
+    }
+    const cost = command?.type === "buy" ? engine.upgradeCost(command.upgrade) : 0;
+    const available = command?.type === "buy" ? engine.purchaseAvailability(command.upgrade).ok : !!command;
+    return {
+      command: available ? command : void 0,
+      cost,
+      label: command?.type === "buy" ? `${UPGRADE_LABELS[command.upgrade]} \xB7 ${cost} coins` : "Route conveyor to dispatch"
+    };
+  }
+  function dispatchCommands(state) {
+    const area2 = state.areas[state.activeArea], engine = new GameEngine(state);
+    const to = engine.objective.area === "festival" && state.activeArea !== "festival" ? "festival" : AREAS.find((other) => other.id !== state.activeArea && state.areas[other.id].unlocked)?.id;
+    if (!to) return [];
+    return Object.entries(area2.dispatch).filter(([, amount]) => amount > 0).map(([product3, amount]) => ({ type: "ship", to, product: product3, amount }));
+  }
+  function recoverMachineSpace(state, step) {
+    if (step.station === "intake" || step.station === "storage" || step.station === "shop" || step.station === "dispatch") return [];
+    const machine2 = state.areas[state.activeArea].machines[step.station], inputs = recipe(machine2.recipe).inputs;
+    if (countItems(state.player.inventory) >= 4 + state.player.carryLevel * 2) return [];
+    const surplus = Object.entries(machine2.input).find(([id, amount]) => amount > (inputs[id] ?? 0));
+    return surplus ? [{ type: "take-input", station: step.station, product: surplus[0], amount: 1 }] : [];
+  }
+  function recoverStorageSpace(state) {
+    const area2 = state.areas[state.activeArea], inputs = recipe(area2.machines.craft.recipe).inputs;
+    const carried = Object.entries(state.player.inventory).filter(([, n]) => n > 0);
+    const spare = carried.find(([id]) => !inputs[id]) ?? carried.find(([id, n]) => n > (inputs[id] ?? 0));
+    if (spare) return [{ type: "recycle", product: spare[0], amount: 1 }];
+    const stored = Object.entries(area2.warehouse).find(([id, n]) => n > 0 && !inputs[id]);
+    return !countItems(state.player.inventory) && stored ? [{ type: "take", source: "warehouse", product: stored[0], amount: 1 }] : [];
+  }
+
   // projects/supermarket-tycoon/src/game/model/ProximityWork.ts
   var WORK_RADIUS = 2.05;
   var HIRE_SECONDS = 1.8;
   var distance2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   function nearbyWorkArea(state) {
     const engine = new GameEngine(state);
+    if (distance2(state.player.position, IMPROVE_PAD) <= 1.1) return "improve";
+    if (distance2(state.player.position, TRAVEL_PAD) <= 1.1) return "travel";
     if (engine.upgradeUnlocked("worker") && distance2(state.player.position, HIRE_PAD) <= 1.15) return "hire";
     const points = [...Object.entries(areaDefinition(state.activeArea).stations).filter(([id]) => stationAvailable(state, id)), ["intake", INTAKE]];
     const nearest = points.map(([id, point2]) => ({ id, d: distance2(state.player.position, point2) })).sort((a, b) => a.d - b.d)[0];
@@ -3668,6 +3726,8 @@
     paid = false;
     hirePending = false;
     offer;
+    decisionKey = "";
+    lastHireRole;
     constructor(initialState) {
       if (initialState && nearbyWorkArea(initialState) === "hire") {
         this.area = "hire";
@@ -3693,6 +3753,9 @@
     suppressCurrentVisit() {
       this.suppressed = true;
     }
+    resumeStorageVisit(state) {
+      if (nearbyWorkArea(state) === "storage") this.area = null;
+    }
     update(state, dt, moving, step) {
       const area2 = nearbyWorkArea(state);
       if (area2 !== this.area || this.workshop !== state.activeArea) {
@@ -3708,11 +3771,36 @@
         this.storageWaiting = area2 === "storage" && !countItems(state.player.inventory) && !this.storageIngredient;
         this.offer = area2 === "hire" ? hireOffer(state, step?.helperRole) : void 0;
       }
-      if (!area2 || this.suppressed || state.phase !== "playing") return [];
+      if (!area2 || this.suppressed) return [];
+      if (area2 === "improve" || area2 === "travel") {
+        if (moving) {
+          this.hireElapsed = 0;
+          return [];
+        }
+        const offer = improvementOffer(state, step);
+        const command = state.phase !== "playing" && area2 === "improve" ? { type: "next-mission" } : state.phase !== "playing" ? void 0 : area2 === "travel" && step?.action === "travel" && step.travelTo ? { type: "travel", area: step.travelTo } : area2 === "improve" ? offer.command : void 0;
+        const key = JSON.stringify(command);
+        if (key !== this.decisionKey) {
+          this.decisionKey = key;
+          this.hireElapsed = 0;
+          this.paid = false;
+        }
+        if (!command || this.paid) return [];
+        this.hireElapsed += dt;
+        if (this.hireElapsed < HIRE_SECONDS) return [];
+        this.hirePending = true;
+        return [command];
+      }
+      if (state.phase !== "playing") return [];
       if (area2 === "hire") {
         if (moving) {
           this.hireElapsed = 0;
           return [];
+        }
+        if (this.paid && this.lastHireRole && step?.helperRole && step.helperRole !== this.lastHireRole) {
+          this.paid = false;
+          this.offer = void 0;
+          this.hireElapsed = 0;
         }
         if (this.paid || this.hirePending) return [];
         if (!this.offer?.command) {
@@ -3722,12 +3810,19 @@
         }
         this.hireElapsed += dt;
         if (this.hireElapsed < HIRE_SECONDS || !this.offer?.command) return [];
+        this.lastHireRole = step?.helperRole;
         this.hirePending = true;
         return [this.offer.command];
       }
       this.timer += dt;
       if (this.timer < 0.45) return [];
       this.timer = 0;
+      if (area2 === "storage" && step?.station === "storage" && step.action === "inspect") return recoverStorageSpace(state);
+      if (area2 === "storage" && !countItems(state.player.inventory) && step?.station === "storage" && step.supply && (state.areas[state.activeArea].warehouse[step.supply] ?? 0) > 0) {
+        this.storageIngredient = step.supply;
+        this.storageTaken = false;
+        this.storageWaiting = false;
+      }
       if (area2 === "storage" && this.storageWaiting) {
         if (step?.station !== "storage" || !step.supply) return [];
         this.storageIngredient = step.supply;
@@ -3744,6 +3839,11 @@
       }
       if (area2 === "craft" && step?.action === "recipe" && step.recipe)
         return [{ type: "recipe", station: "craft", recipe: step.recipe }];
+      if (step?.action === "ship" && area2 === "dispatch") return dispatchCommands(state);
+      if (step?.action === "inspect" && step.station === area2) {
+        const recovered = recoverMachineSpace(state, step);
+        if (recovered.length) return recovered;
+      }
       return interaction(state, area2).commands;
     }
   };
@@ -3769,11 +3869,15 @@
       "Stand at the canal intake to pick up supplies.",
       id
     );
-    const clearTray = () => countItems(area2.warehouse) >= warehouseCapacity(area2) ? {
+    const clearTray = () => countItems(area2.warehouse) >= warehouseCapacity(area2) ? new GameEngine(state).purchaseAvailability("warehouse").ok ? {
+      ...step("storage", "Expand full storage", "Stand on the improvement pad to expand storage for carried goods."),
+      action: "manage",
+      upgrade: "warehouse"
+    } : {
       ...step(
         "storage",
         "Make room in storage",
-        "Storage is full. Open it to recycle surplus, or improve its shelves through management."
+        "Stand at storage to recycle spare carried goods and make room."
       ),
       action: "inspect"
     } : step(
@@ -3805,7 +3909,7 @@
         ...step(
           "dispatch",
           area2.truck ? "Route conveyor to dispatch" : "Build the delivery truck",
-          area2.truck ? "In management, choose Conveyor to dispatch so finished toys reach the truck instead of being stocked for local customers." : "Buy a truck in management before routing the conveyor to outgoing deliveries."
+          area2.truck ? "Stand on the improvement pad to route finished toys to dispatch." : "Stand on the improvement pad to buy the shown truck before routing outgoing deliveries."
         ),
         action: "manage"
       };
@@ -3842,7 +3946,7 @@
             ...step(
               "dispatch",
               "Build the delivery truck",
-              "Buy the truck in management to ship toys to the festival."
+              "Stand on the improvement pad to buy the shown delivery truck."
             ),
             action: "manage"
           };
@@ -3851,7 +3955,7 @@
             ...step(
               "dispatch",
               "Send toys to the festival",
-              "Visit dispatch, then tap this card and choose the festival shipment."
+              "Stand at dispatch to send the loaded toys to the festival automatically."
             ),
             action: "ship"
           };
@@ -3872,7 +3976,7 @@
           ...step(
             "dispatch",
             "Build the delivery truck",
-            "Use management to buy the unlocked truck for this delivery order."
+            "Stand on the improvement pad to buy the unlocked truck for this order."
           ),
           action: "manage"
         };
@@ -3881,7 +3985,7 @@
           ...step(
             "dispatch",
             "Send the loaded delivery",
-            "Visit dispatch, then tap this card to select the destination and send the real cargo."
+            "Stand at dispatch to send the loaded cargo automatically."
           ),
           action: "ship"
         };
@@ -3929,11 +4033,11 @@
         ...step(
           "press2",
           "Build the wheel press",
-          "Buy the unlocked wheel press in management. It turns gears into real wheel sets for trains and wagons."
+          "Stand on the improvement pad to build the wheel press for trains and wagons."
         ),
         action: "manage"
       };
-    if (unmet("purchased"))
+    if (unmet("purchased") && ["carry", "craft", "warehouse", "speed", "press"].some((id) => new GameEngine(state).purchaseAvailability(id).ok))
       return {
         ...step(
           "shop",
@@ -3947,9 +4051,10 @@
         ...step(
           "craft",
           "Install the conveyor",
-          "Buy the unlocked conveyor in management. It moves finished toys from this bench to the shop; management also lets you choose dispatch."
+          "Stand on the improvement pad to install the conveyor. Required delivery routes are also selected by standing on that pad."
         ),
-        action: "manage"
+        action: "manage",
+        upgrade: "belt"
       };
     if (unmet("assigned")) {
       const crewGoal = objective.goals.find((goal2, index) => goal2.kind === "assigned" && goalProgress(state, objective, index) < goal2.target);
@@ -3970,7 +4075,12 @@
     const requiredDesign = objective.area === state.activeArea ? objective.goals.find(
       (goal2) => goal2.product && definition.products.includes(goal2.product) && (goal2.kind === "crafted" || goal2.kind === "stocked") && (state.productMetrics[goal2.product]?.[goal2.kind] ?? 0) < goal2.target
     )?.product ?? remainingSales : importTarget && definition.products.includes(importTarget) ? importTarget : void 0;
-    if (unmet("configured") || requiredDesign && area2.machines.craft.recipe !== requiredDesign)
+    if (unmet("configured") || requiredDesign && area2.machines.craft.recipe !== requiredDesign) {
+      if (countItems(area2.machines.craft.input) + countItems(area2.warehouse) > warehouseCapacity(area2) && new GameEngine(state).purchaseAvailability("warehouse").ok) return {
+        ...step("storage", "Make room for the recipe change", "Stand on the improvement pad to expand storage for the returned ingredients."),
+        action: "manage",
+        upgrade: "warehouse"
+      };
       return {
         ...step(
           "craft",
@@ -3983,6 +4093,7 @@
         action: "recipe",
         recipe: requiredDesign ?? definition.products[1]
       };
+    }
     for (const station of ["press", "press2", "craft"]) {
       const machine2 = area2.machines[station];
       if (!stationAvailable(state, station) || !machine2.level) continue;
@@ -3994,7 +4105,7 @@
           ...step(
             station,
             "Take back surplus ingredients",
-            "This bench has no room for the missing ingredient. Open it and take some loaded supplies back."
+            "Stand at this bench to take back surplus input automatically, then follow the next floor marker."
           ),
           action: "inspect"
         };
@@ -4049,7 +4160,7 @@
             ...step(
               "storage",
               "Make room in storage",
-              "A delivery is waiting for shelf space. Take stored goods or improve storage through management; its reserved cargo will not be lost."
+              "A reserved delivery is waiting for shelf space. Stand at storage to free space; the reserved cargo is retained."
             ),
             action: "inspect"
           };
@@ -4109,9 +4220,143 @@
     ).join(" + ");
   }
 
-  // projects/supermarket-tycoon/src/game/model/Guidance.ts
-  function guidance(state) {
-    return workStep(state)?.point ?? null;
+  // projects/supermarket-tycoon/src/game/model/TutorialTarget.ts
+  function tutorialTarget(state, step = workStep(state)) {
+    if (state.phase !== "playing") return { kind: "world", point: IMPROVE_PAD, station: "improve", label: "Stand on progress pad \xB7 next order" };
+    if (!step) return null;
+    if (step.action === "manage" && !step.helperRole) return {
+      kind: "world",
+      point: IMPROVE_PAD,
+      station: "improve",
+      label: improvementOffer(state, step).label + " \xB7 stand on pad"
+    };
+    if (step.action === "travel") return { kind: "world", point: TRAVEL_PAD, station: "travel", label: step.title + " \xB7 stand on travel pad" };
+    const engine = new GameEngine(state);
+    if (step.helperRole && (!engine.upgradeUnlocked("worker") || !engine.roleUnlocked(step.helperRole))) return null;
+    if (!step.helperRole && step.station !== "intake" && !stationAvailable(state, step.station))
+      return { kind: "world", point: IMPROVE_PAD, station: "improve", label: "Build station \xB7 stand on improvement pad" };
+    const center = step.helperRole ? HIRE_PAD : step.station === "intake" ? INTAKE : areaDefinition(state.activeArea).stations[step.station];
+    const point2 = step.helperRole ? walkable(state, HIRE_PAD) ? HIRE_PAD : void 0 : availableInteractionPoint(state, step.station);
+    if (!point2) return null;
+    const radius = step.helperRole ? 1.15 : 2.05;
+    const arrived = Math.hypot(state.player.position.x - center.x, state.player.position.z - center.z) <= radius;
+    if (arrived) {
+      return null;
+    }
+    return { kind: "world", point: point2, label: step.helperRole ? "Helper floor pad" : step.title, station: step.helperRole ? "hire" : step.station };
+  }
+  function tutorialTargetKey(target) {
+    return target?.kind === "world" ? `${target.station}:${target.point.x}:${target.point.z}` : target?.kind ?? "";
+  }
+
+  // projects/supermarket-tycoon/src/game/render/GuideLayout.ts
+  var screenTargetOffscreen = (target, viewport) => target.x < 10 || target.x > viewport.width - 10 || target.y < 10 || target.y > viewport.height - 10;
+  function instructionPosition(viewport, size, fixed, worldTarget, previous) {
+    const leftY = (fixed[0]?.bottom ?? 48) + 6, rightY = (fixed[1]?.bottom ?? 48) + 6;
+    const candidates = [
+      previous,
+      { x: 8, y: leftY },
+      { x: viewport.width - size.width - 8, y: rightY },
+      { x: 8, y: viewport.height - size.height - 90 },
+      { x: viewport.width - size.width - 8, y: viewport.height - size.height - 90 }
+    ].filter((point2) => !!point2);
+    const avoid = [...fixed, ...worldTarget && !screenTargetOffscreen(worldTarget, viewport) ? [{ left: worldTarget.x - 34, right: worldTarget.x + 34, top: worldTarget.y - 68, bottom: worldTarget.y + 8 }] : []];
+    return candidates.find((point2) => {
+      const rect = { left: point2.x, right: point2.x + size.width, top: point2.y, bottom: point2.y + size.height };
+      return rect.left >= 4 && rect.right <= viewport.width - 4 && rect.top >= 4 && rect.bottom <= viewport.height - 4 && !avoid.some((other) => rect.left < other.right + 4 && rect.right > other.left - 4 && rect.top < other.bottom + 4 && rect.bottom > other.top - 4);
+    }) ?? { x: 8, y: leftY };
+  }
+  function guideLayout(target, viewport, art, occupied, menu = false) {
+    const margin = 62;
+    const offscreen = !menu && screenTargetOffscreen(target, viewport);
+    let tip = offscreen ? {
+      x: Math.max(margin, Math.min(viewport.width - margin, target.x)),
+      y: Math.max(margin, Math.min(viewport.height - margin, target.y))
+    } : target;
+    let base = menu ? Math.PI : offscreen ? Math.atan2(target.y - tip.y, target.x - tip.x) - Math.PI / 2 : 0;
+    const bounds = (angle2) => {
+      const corners = [[0, 0], [art.width, 0], [0, art.height], [art.width, art.height]].map(([x, y]) => ({
+        x: tip.x + (x - art.tipX) * Math.cos(angle2) - (y - art.tipY) * Math.sin(angle2),
+        y: tip.y + (x - art.tipX) * Math.sin(angle2) + (y - art.tipY) * Math.cos(angle2)
+      }));
+      return {
+        left: Math.min(...corners.map((p) => p.x)),
+        right: Math.max(...corners.map((p) => p.x)),
+        top: Math.min(...corners.map((p) => p.y)),
+        bottom: Math.max(...corners.map((p) => p.y))
+      };
+    };
+    const intersects2 = (a, b) => a.left < b.right + 4 && a.right > b.left - 4 && a.top < b.bottom + 4 && a.bottom > b.top - 4;
+    const safe = (box3) => box3.left >= 4 && box3.top >= 4 && box3.right <= viewport.width - 4 && box3.bottom <= viewport.height - 4 && (menu || !occupied.some((rect) => intersects2(box3, rect)));
+    if (offscreen) {
+      const candidates2 = [tip];
+      const vertical = target.x < 10 ? margin : target.x > viewport.width - 10 ? viewport.width - margin : void 0;
+      const horizontal = target.y < 10 ? margin : target.y > viewport.height - 10 ? viewport.height - margin : void 0;
+      if (vertical !== void 0) for (let y = margin; y <= viewport.height - margin; y += 24)
+        candidates2.push({ x: vertical, y });
+      if (horizontal !== void 0) for (let x = margin; x <= viewport.width - margin; x += 24)
+        candidates2.push({ x, y: horizontal });
+      candidates2.sort((a, b) => Math.hypot(a.x - target.x, a.y - target.y) - Math.hypot(b.x - target.x, b.y - target.y));
+      for (const candidate of candidates2) {
+        tip = candidate;
+        base = Math.atan2(target.y - tip.y, target.x - tip.x) - Math.PI / 2;
+        if (safe(bounds(base))) break;
+      }
+    }
+    const angles = menu || offscreen ? [base] : [0, Math.PI / 2, -Math.PI / 2, Math.PI];
+    const angle = angles.find((angle2) => {
+      const b = bounds(angle2);
+      return safe(b);
+    });
+    const valid2 = angle !== void 0;
+    const actualAngle = angle ?? base;
+    const box2 = bounds(actualAngle), width = Math.min(180, viewport.width - 16), height = 48;
+    const candidates = [
+      { x: (box2.left + box2.right - width) / 2, y: box2.top - height - 8 },
+      { x: box2.left - width - 8, y: (box2.top + box2.bottom - height) / 2 },
+      { x: box2.right + 8, y: (box2.top + box2.bottom - height) / 2 },
+      { x: (box2.left + box2.right - width) / 2, y: box2.bottom + 8 }
+    ].map((point2) => ({ x: Math.max(8, Math.min(viewport.width - width - 8, point2.x)), y: Math.max(8, Math.min(viewport.height - height - 8, point2.y)) }));
+    const label = candidates.find((point2) => ![...occupied, box2].some((rect) => intersects2({ left: point2.x, top: point2.y, right: point2.x + width, bottom: point2.y + height }, rect)));
+    return { tip, angle: actualAngle, valid: valid2, offscreen, box: box2, left: tip.x - art.tipX, top: tip.y - art.tipY, label, labelWidth: width };
+  }
+
+  // projects/supermarket-tycoon/src/game/ui/ReliableTap.ts
+  function reliableHeaderTap(button) {
+    let start = null;
+    let moved = false, suppressCompatibilityUntil = 0;
+    button.addEventListener("touchstart", (event) => {
+      if (event.touches.length !== 1 || button.disabled) {
+        start = null;
+        return;
+      }
+      event.preventDefault();
+      start = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      moved = false;
+    }, { passive: false });
+    button.addEventListener("touchmove", (event) => {
+      if (!start) return;
+      event.preventDefault();
+      const point2 = event.touches[0];
+      if (!point2 || Math.hypot(point2.clientX - start.x, point2.clientY - start.y) > 12) moved = true;
+    }, { passive: false });
+    button.addEventListener("touchend", (event) => {
+      if (!start) return;
+      event.preventDefault();
+      const activate = !moved && button.isConnected && !button.disabled;
+      start = null;
+      suppressCompatibilityUntil = performance.now() + 700;
+      if (activate) button.click();
+    }, { passive: false });
+    button.addEventListener("touchcancel", () => {
+      start = null;
+    });
+    button.addEventListener("click", (event) => {
+      if (!button.isConnected || event.detail > 0 && performance.now() < suppressCompatibilityUntil) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
   }
 
   // projects/supermarket-tycoon/src/game/storage/DeviceDatabase.ts
@@ -4814,6 +5059,7 @@
 body.monetization-modal .campaign-overlay,body.monetization-modal .campaign-hud,body.monetization-modal .campaign-job,body.monetization-modal .campaign-routes,body.monetization-modal #ui,body.monetization-modal #money,body.monetization-modal .token-panel{visibility:hidden!important;pointer-events:none!important}
 @media(max-height:450px){.mono-panel{width:min(700px,100%);padding:26px}.mono-content{max-height:calc(100dvh - 78px);gap:5px}.mono-panel h2{font-size:18px}.mono-art{width:48px;height:48px}.mono-action{min-height:44px;font-size:12px}}
 .mono-overlay{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}.mono-content{max-height:calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}@media(max-height:450px){.mono-content{max-height:calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+.mono-panel{padding:22px;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden}.mono-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;margin-bottom:10px;text-align:left}.mono-header h2{font-size:19px;line-height:1.15;min-width:0}.mono-header .mono-action{width:auto;min-width:76px;flex:none}.mono-content{min-height:0;max-height:none;flex:1 1 auto;overflow:auto;touch-action:auto;scrollbar-gutter:stable}.mono-content>*{flex-shrink:0}@media(max-width:480px){.mono-grid{grid-template-columns:1fr}}@media(max-height:450px){.mono-panel{padding:14px 20px}.mono-header h2{font-size:17px}}
 `;
   var MonetizationLab = class {
     constructor(store, sprites, initialElapsed = 0) {
@@ -4904,6 +5150,7 @@ body.monetization-modal .campaign-overlay,body.monetization-modal .campaign-hud,
       return button;
     }
     overlay(title) {
+      const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const previous = [
         ...document.querySelectorAll(".mono-overlay")
       ].at(-1);
@@ -4921,8 +5168,15 @@ body.monetization-modal .campaign-overlay,body.monetization-modal .campaign-hud,
       content.tabIndex = -1;
       const heading = document.createElement("h2");
       heading.textContent = title;
-      content.append(heading);
-      panel.append(panelFrame(this.sprites.panel), content);
+      const header = document.createElement("div");
+      header.className = "mono-header";
+      header.append(heading);
+      const back = this.button("Back", () => {
+        this.handleBack();
+      }, header);
+      back.setAttribute("aria-label", "Close current panel");
+      reliableHeaderTap(back);
+      panel.append(panelFrame(this.sprites.panel), header, content);
       root.append(panel);
       document.body.append(root);
       this.overlays++;
@@ -4960,7 +5214,8 @@ body.monetization-modal .campaign-overlay,body.monetization-modal .campaign-hud,
         if (index >= 0) this.backActions.splice(index, 1);
         if (previous?.isConnected) previous.style.visibility = "";
         if (!this.overlays) document.body.classList.remove("monetization-modal");
-        this.main?.querySelector("button")?.focus();
+        if (previousFocus?.isConnected && previous?.contains(previousFocus)) previousFocus.focus({ preventScroll: true });
+        else this.main?.querySelector("button")?.focus();
       };
       entry.action = close;
       return {
@@ -5020,6 +5275,13 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
       const view = this.overlay(
         this.lab ? "Ad & purchase test laboratory" : "Workshop store"
       );
+      const closeMain = () => {
+        if (this.working) return;
+        view.close();
+        this.main = void 0;
+        this.status = void 0;
+      };
+      view.onBack(closeMain);
       this.main = view.root;
       this.text(
         view.content,
@@ -5153,12 +5415,7 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
       );
       this.button(
         "Back to workshop",
-        () => {
-          if (this.working) return;
-          view.close();
-          this.main = void 0;
-          this.status = void 0;
-        },
+        closeMain,
         controls
       );
       void this.refresh().catch(
@@ -37640,6 +37897,31 @@ void main() {
     }
   };
 
+  // projects/supermarket-tycoon/src/game/render/CameraMotion.ts
+  var CameraMotion = class {
+    frame = null;
+    active = false;
+    update(target, seconds) {
+      if (!this.frame) {
+        this.frame = { ...target };
+        return { ...target };
+      }
+      const dt = Math.max(0, Math.min(0.05, seconds));
+      const ease = 1 - Math.exp(-dt / 0.9);
+      const zoomDelta = Math.log(target.span / this.frame.span);
+      this.frame.span *= Math.exp(Math.max(-0.3 * dt, Math.min(0.3 * dt, zoomDelta * ease)));
+      const dx = target.x - this.frame.x, dz = target.z - this.frame.z;
+      const distance4 = Math.hypot(dx, dz);
+      const amount = Math.min(distance4 * ease, 3 * dt);
+      if (distance4 > 0) {
+        this.frame.x += dx / distance4 * amount;
+        this.frame.z += dz / distance4 * amount;
+      }
+      this.active = Math.abs(Math.log(target.span / this.frame.span)) > 1e-5 || Math.hypot(target.x - this.frame.x, target.z - this.frame.z) > 1e-4;
+      return { ...this.frame };
+    }
+  };
+
   // projects/supermarket-tycoon/src/game/render/OriginalFishMotion.ts
   var deformation = `
 vec3 transformed = vec3(position);
@@ -41203,6 +41485,9 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     markerAlpha;
     markerTarget = null;
     closeView = false;
+    cameraMotion = new CameraMotion();
+    cameraTime = performance.now();
+    cameraInitialized = false;
     // Measured from the pre-expansion camera; preserve its heading/pitch.
     originalCameraRotation = new Quaternion(
       -0.3626066585,
@@ -41224,11 +41509,15 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       this.dirty = true;
       const rect = this.canvas.getBoundingClientRect();
       this.closeView = this.mode !== "overview";
-      const ratio = rect.width / rect.height, span = this.closeView ? Math.max(8.4, 4.8 / ratio) : Math.max(11, 7 / ratio);
+      const ratio = rect.width / rect.height, span = this.closeView ? Math.max(8.4, 4.8 / ratio) : Math.max(11, 15 / ratio);
       this.camera.left = -span * ratio;
       this.camera.right = span * ratio;
-      this.camera.top = span;
-      this.camera.bottom = -span;
+      if (!this.cameraInitialized) {
+        this.camera.top = span;
+        this.camera.bottom = -span;
+      }
+      this.camera.left = -this.camera.top * ratio;
+      this.camera.right = this.camera.top * ratio;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(rect.width, rect.height, false);
     }
@@ -41240,6 +41529,8 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       return {
         style: "glossy-preserved-workshop",
         cameraQuaternion: this.camera.quaternion.toArray(),
+        cameraPosition: this.camera.position.toArray(),
+        cameraTransitioning: this.cameraMotion.active,
         halfHeight: this.camera.top,
         hero: actor?.model.name,
         clip: actor?.current?.getClip().name,
@@ -41363,6 +41654,24 @@ transformed.y += .012 * fishEnvelope * fishCosine;
           this.world.add(pad);
         }
       }
+      if (this.padArt) for (const [point2, icon] of [[IMPROVE_PAD, this.padArt.improve], [TRAVEL_PAD, this.padArt.travel]]) {
+        for (const [src, size, lift] of [[this.padArt.ring, 2.1, 0.025], [icon, 0.95, 0.035]]) {
+          if (!src) continue;
+          const pad = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ transparent: true, depthWrite: false, side: DoubleSide }));
+          const texture2 = new TextureLoader().load(src, (loaded2) => {
+            const image = loaded2.image;
+            pad.scale.set(size, size * image.height / image.width, 1);
+            this.dirty = true;
+          });
+          texture2.colorSpace = SRGBColorSpace;
+          texture2.userData.disposeWithMaterial = true;
+          pad.material.map = texture2;
+          pad.rotation.x = -Math.PI / 2;
+          pad.position.set(point2.x, lift, point2.z);
+          pad.scale.set(size, size, 1);
+          this.world.add(pad);
+        }
+      }
       for (let index = 0; index < 6; index++) {
         const kit = createFloatingKit(index * 1.7);
         kit.name = "floating-kit-" + index;
@@ -41408,16 +41717,38 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       return actor;
     }
     render(state, seconds, guide = null, activity = {}) {
-      if (seconds === 0 && !this.dirty && this.drawnState === state && this.drawnRevision === state.revision && this.drawnGuide?.x === guide?.x && this.drawnGuide?.z === guide?.z)
+      if (seconds === 0 && !this.cameraMotion.active && !this.dirty && this.drawnState === state && this.drawnRevision === state.revision && this.drawnGuide?.x === guide?.x && this.drawnGuide?.z === guide?.z)
         return;
-      const focus = this.closeView ? {
+      const destination = activity.navigationTarget;
+      const focus = this.closeView && destination ? { x: (state.player.position.x + destination.x) / 2, z: (state.player.position.z + destination.z) / 2 } : this.closeView ? {
         x: Math.max(-6, Math.min(6, state.player.position.x)),
         z: Math.max(-5.5, Math.min(5.5, state.player.position.z))
       } : { x: 0, z: 0 };
+      const rect = this.canvas.getBoundingClientRect(), ratio = rect.width / rect.height;
+      let span = this.closeView ? Math.max(8.4, 4.8 / ratio) : Math.max(11, 15 / ratio);
+      if (this.closeView && destination) {
+        const delta = new Vector3(
+          destination.x - state.player.position.x,
+          0,
+          destination.z - state.player.position.z
+        ).applyQuaternion(this.originalCameraRotation.clone().invert());
+        span = Math.max(span, (Math.abs(delta.x) / 2 + 2) / (ratio * 0.65), (Math.abs(delta.y) / 2 + 2) / 0.55);
+      }
+      const cameraNow = performance.now();
+      const framing = this.cameraMotion.update({ x: focus.x, z: focus.z, span }, (cameraNow - this.cameraTime) / 1e3);
+      this.cameraTime = cameraNow;
+      this.cameraInitialized = true;
+      if (Math.abs(this.camera.top - framing.span) > 1e-6) {
+        this.camera.left = -framing.span * ratio;
+        this.camera.right = framing.span * ratio;
+        this.camera.top = framing.span;
+        this.camera.bottom = -framing.span;
+        this.camera.updateProjectionMatrix();
+      }
       this.camera.position.set(
-        this.cameraOffset.x + focus.x,
+        this.cameraOffset.x + framing.x,
         this.cameraOffset.y,
-        this.cameraOffset.z + focus.z
+        this.cameraOffset.z + framing.z
       );
       this.camera.quaternion.copy(this.originalCameraRotation);
       this.camera.updateMatrixWorld();
@@ -42146,13 +42477,13 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       title: "You run the toy workshop",
       image: "move",
       text: "Tap the floor to walk, or use WASD / arrow keys. Walk into a work circle: collecting, making, stocking and payment happen automatically.",
-      tip: "Walk out of the circle to stop. Next and the yellow arrow are optional walking shortcuts; no Interact button is needed."
+      tip: "Walk out of the circle to stop. The yellow arrow is a marker, not a button. All routine work starts by walking into its floor area."
     },
     {
       title: "1. Pick up supplies",
       image: "collect",
       text: "Go to Supply intake beside the water. Stay to pick up ingredients. Carrying shows what is in your tray.",
-      tip: "Follow the order's counters. Complete every goal, then tap Continue."
+      tip: "Follow the order's counters. Complete every goal, then stand on the progress pad for the next order."
     },
     {
       title: "2. Make the parts",
@@ -42169,7 +42500,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     {
       title: "4. Sell, earn and grow",
       image: "sell",
-      text: "Take toys to the Sales counter. Stay to serve customers and collect coins. Finish the order, then Continue.",
+      text: "Take toys to the Sales counter. Stay to serve customers and collect coins. When the order finishes, walk to the progress pad.",
       tip: "From Stage 5, stand on the helper floor pad to hire. Its cost and short countdown are shown; step off to cancel. Tools and other choices are in Menu."
     }
   ];
@@ -42238,6 +42569,8 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
 .tutorial-lesson{display:flex;align-items:center;gap:18px}.tutorial-lesson img{width:150px;height:150px;object-fit:contain;flex-shrink:0}.tutorial-copy{display:flex;flex-direction:column;gap:10px}.tutorial-count{font-size:13px}.tutorial-navigation{display:flex;gap:8px}.tutorial-navigation .game-action{flex:1}
 .destination-cue{position:fixed;width:150px;z-index:4;display:flex;align-items:center;flex-direction:column;gap:4px;padding:0;pointer-events:auto;transform:translateX(-50%)}.destination-cue[hidden]{display:none}.destination-cue>.guide-label{position:relative;isolation:isolate;padding:10px 16px;box-sizing:border-box;width:150px;font-size:12px;line-height:1.15}.guide-label>.campaign-pill{position:absolute;inset:0;z-index:-1}.destination-arrow{width:34px;height:38px;object-fit:contain;pointer-events:none}.game-modal-open .destination-cue,body.monetization-modal .destination-cue{visibility:hidden}
 @media(max-width:600px){.tutorial-lesson{flex-direction:column;gap:8px}.tutorial-lesson img{width:110px;height:110px}.game-content p{font-size:14px}.game-content h2{font-size:21px}}@media(max-height:450px){.tutorial-lesson{flex-direction:row;gap:12px}.tutorial-lesson img{width:90px;height:90px}.tutorial-copy p{font-size:12px}.tutorial-navigation .game-action{min-height:42px}.tutorial-count{font-size:11px}.destination-cue{display:none}}
+.game-panel{padding:22px}.dialog-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;margin-bottom:12px}.dialog-heading{min-width:0}.dialog-header h2{font-size:19px;line-height:1.15;margin:0;overflow-wrap:break-word}.dialog-pause-note{font-size:11px;line-height:1.25;margin:4px 0 0}.dialog-header .dialog-back{flex:none;width:auto;min-width:76px;max-width:108px;min-height:44px;padding:10px 16px}.game-content{overflow-x:hidden;scrollbar-gutter:stable}.stage-grid,.crew-grid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}.stage-card,.crew-card{overflow-wrap:break-word}.choice-item{display:flex;flex-direction:column;gap:4px;min-width:0}.game-content .availability-reason{font-size:12px;line-height:1.3;margin:0;padding:0 4px}.choice-item .game-action{width:100%;overflow-wrap:break-word}
+@media(max-height:450px){.game-panel{padding:14px 20px}.dialog-header{margin-bottom:8px}.dialog-header h2{font-size:17px}.game-content p{font-size:13px;line-height:1.3}.crew-portrait{width:44px;height:50px}.crew-role-icon{width:22px;height:22px}.stage-card,.crew-card{padding:14px;gap:6px}}
 `;
     const audio = new GameAudio(database);
     await audio.load();
@@ -42254,7 +42587,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     );
     const viewMode = savedView?.version === 1 && ["auto", "close", "overview"].includes(savedView.mode) ? savedView.mode : "auto";
     await loadPreservedArt();
-    const scene = new WorkshopScene(canvas, sprites.arrow, viewMode, { ring: sprites.ring, helper: sprites.helper }), hud = document.createElement("div");
+    const scene = new WorkshopScene(canvas, sprites.arrow, viewMode, { ring: sprites.ring, helper: sprites.helper, improve: sprites.press, travel: sprites.move }), hud = document.createElement("div");
     hud.className = "game-hud";
     document.body.append(hud);
     const feedback = new GameFeedback(sprites, (point2) => scene.screenPoint(point2, 1.4));
@@ -42293,11 +42626,12 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     document.body.append(footer);
     let overlay = null, target = null, paused = false, working = false, saveError = false, last = performance.now(), saveTimer = 0, uiTimer = 0;
     let waypoints = [];
+    let hideTutorialGuide = () => {
+    };
     let workAt = null;
     const proximity = new ProximityWork(engine.state);
     let messageUntil = performance.now() + 5e3;
     let displayedStep = workStep(engine.state);
-    let pressedStep;
     const keys = /* @__PURE__ */ new Set();
     let pendingSave = Promise.resolve();
     const tell = (text) => {
@@ -42349,16 +42683,28 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       nextDetail.textContent = next?.detail ?? "";
       uiTimer = 1;
     };
+    let availabilityReasonId = 0;
     const availableButton = (label, action, parent, available) => {
-      const node = button(
-        label + (available.ok ? "" : " \u2014 " + available.reason),
-        action,
-        parent
-      );
+      const holder = !available.ok ? document.createElement("div") : parent;
+      if (holder !== parent) {
+        holder.className = "choice-item";
+        parent.append(holder);
+      }
+      const node = button(label, action, holder);
       node.disabled = !available.ok;
+      if (!available.ok && available.reason) {
+        const reason = document.createElement("p");
+        reason.className = "availability-reason";
+        reason.id = "action-reason-" + ++availabilityReasonId;
+        reason.textContent = available.reason;
+        holder.append(reason);
+        node.setAttribute("aria-describedby", reason.id);
+      }
       return node;
     };
     const menu = (title) => {
+      const previousScroll = overlay?.getAttribute("aria-label") === title ? overlay.querySelector(".game-content")?.scrollTop ?? 0 : 0;
+      hideTutorialGuide();
       proximity.pause();
       workAt = null;
       close();
@@ -42375,23 +42721,39 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       image.classList.add("game-frame");
       const content = document.createElement("div");
       content.className = "game-content";
+      if (previousScroll) requestAnimationFrame(() => {
+        if (overlay === root) content.scrollTop = Math.min(previousScroll, content.scrollHeight - content.clientHeight);
+      });
       const titleNode = document.createElement("h2");
       titleNode.textContent = title;
-      content.append(titleNode);
-      panel.append(image, content);
+      const header = document.createElement("div");
+      header.className = "dialog-header";
+      const headingGroup = document.createElement("div");
+      headingGroup.className = "dialog-heading";
+      headingGroup.append(titleNode);
+      header.append(headingGroup);
+      panel.append(image, header, content);
       root.append(panel);
       document.body.append(root);
       overlay = root;
       document.body.classList.add("game-modal-open");
-      if (engine.state.phase === "playing")
-        button("Back to workshop", close, content).classList.add("dialog-back");
+      if (engine.state.phase === "playing") {
+        const back = button("Back", close, header);
+        back.classList.add("dialog-back");
+        back.setAttribute("aria-label", "Back to workshop");
+        reliableHeaderTap(back);
+        const paused2 = document.createElement("p");
+        paused2.className = "dialog-pause-note";
+        paused2.textContent = "Paused \xB7 close to continue";
+        headingGroup.append(paused2);
+      }
       titleNode.tabIndex = -1;
       titleNode.style.outline = "none";
       titleNode.focus();
       const pauseNote = document.createElement("p");
       pauseNote.className = "game-muted";
       pauseNote.textContent = engine.state.phase === "playing" ? "Workshop paused while this panel is open." : engine.state.mission >= 50 ? "Choose a contract below or repeat this workshop. Your business stays owned." : "Choose Continue to start the next order. Your business stays owned.";
-      content.append(pauseNote);
+      if (engine.state.phase !== "playing") content.append(pauseNote);
       root.onkeydown = (event) => {
         if (event.key === "Escape" && engine.state.phase === "playing") {
           close();
@@ -42433,6 +42795,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       return result;
     };
     const command = (value) => {
+      hideTutorialGuide();
       if (saveError) {
         tell(
           "Saving is unavailable. Reload or reopen the game to recover the last committed progress."
@@ -42474,7 +42837,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     };
     let announcedCompletion = null;
     const completionKey = () => engine.state.pendingCompletion ? engine.state.campaignId + ":" + engine.state.pendingCompletion : null;
-    const completion = () => {
+    const completion = (showDetails = false) => {
       const firstAnnouncement = announcedCompletion !== completionKey();
       announcedCompletion = completionKey();
       if (saveError) {
@@ -42488,6 +42851,10 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       if (firstAnnouncement) {
         feedback.show({ kind: "mission", text: "Order complete \u2014 reward saved!", icon: "token" });
         audio.play("mission");
+      }
+      if (!showDetails) {
+        tell("Order complete \xB7 reward saved. Walk onto the progress pad to start the next order.");
+        return;
       }
       const content = menu(
         engine.state.phase === "campaign-complete" ? "Festival complete" : engine.objective.title + " complete"
@@ -42583,7 +42950,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       if (suggested)
         paragraph("Next: " + suggested.title + ". " + suggested.detail, content);
       paragraph(
-        "Tap Next task to walk and work at the suggested station. Stay for the batch. Tap the floor to stop and move elsewhere.",
+        "Walk into the indicated work area to start automatically. Stay for the batch; walk away to stop. The arrow is only a direction marker, never a button.",
         content
       );
       engine.objective.goals.forEach(
@@ -42603,7 +42970,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     }
     function stages(areaId = engine.objective.area) {
       const content = menu("Stages and challenges");
-      paragraph("50 stages \xB7 10 per workshop. Complete the highlighted stage, then Continue. Earlier workshops, helpers and improvements stay owned.", content);
+      paragraph("50 stages \xB7 10 per workshop. Choose a workshop to view its challenges.", content);
       button("Open current challenge", instructions, content);
       const tabs = document.createElement("div");
       tabs.className = "stage-tabs";
@@ -42623,6 +42990,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         const title = document.createElement("h3");
         title.textContent = `Stage ${id} \xB7 ${guide.challenge}`;
         card.append(title);
+        if (current) button("Resume this stage", close, card);
         paragraph(receipt ? `Completed \xB7 ${receipt.medal}/3 stars` : current ? "CURRENT CHALLENGE" : "Locked \xB7 finish earlier stages", card);
         for (const goal2 of guide.definition.goals) paragraph((current ? `${Math.min(engine.progress(guide.definition.goals.indexOf(goal2)), goal2.target)}/${goal2.target} \xB7 ` : "") + goal2.label, card);
         paragraph(`Reward: ${guide.definition.reward} coins \xB7 optional 3-star time: ${Math.floor(guide.definition.parSeconds / 60)}m ${guide.definition.parSeconds % 60}s`, card);
@@ -42747,7 +43115,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         content
       );
       paragraph(
-        "Walk into a station circle to work automatically. Transfers repeat while you stay nearby. Walk away to stop. Next and station names are optional walking shortcuts.",
+        "Walk into a station circle to work automatically. Transfers repeat while you stay nearby. Walk away to stop. The arrow and station names are passive labels, not buttons.",
         content
       );
       paragraph(
@@ -43074,6 +43442,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     button("Order / help", instructions, controls);
     const mainMenu = () => {
       const content = menu("Workshop menu");
+      if (engine.state.phase !== "playing") button("Saved order details / optional bonus simulator", () => completion(true), content);
       button("Station details / recipes", () => {
         const nearest = nearestStation();
         if (nearest && nearest.distance <= 2.1) stationMenu(nearest.id);
@@ -43147,8 +43516,12 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         content
       );
     };
-    button("Menu", mainMenu, controls);
+    const menuButton = button("Menu", mainMenu, controls);
+    function nearestStation() {
+      return [...Object.entries(areaDefinition(engine.state.activeArea).stations).filter(([id]) => stationAvailable(engine.state, id)), ["intake", INTAKE]].map(([id, point2]) => ({ id, distance: distance3(point2, engine.state.player.position) })).sort((a, b) => a.distance - b.distance)[0];
+    }
     const walkTo = (destination) => {
+      hideTutorialGuide();
       workAt = null;
       const path = planPath(engine.state, destination);
       close();
@@ -43156,74 +43529,101 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       target = waypoints.shift() ?? null;
     };
     const visit = (id) => {
-      walkTo(
-        id === "intake" ? INTAKE : areaDefinition(engine.state.activeArea).stations[id]
-      );
+      const point2 = availableInteractionPoint(engine.state, id);
+      if (!point2) {
+        tell("This work area is not reachable yet.");
+        return;
+      }
+      if (id === "storage") proximity.resumeStorageVisit(engine.state);
+      walkTo(point2);
     };
     const nextFrame = panelFrame(sprites.panel, 14);
     nextFrame.classList.add("game-frame");
-    const nextStep = button(
-      "Next task",
-      () => {
-        if (engine.state.phase !== "playing") return;
-        const next = pressedStep === void 0 ? displayedStep : pressedStep;
-        pressedStep = void 0;
-        if (next?.action === "travel" && next.travelTo) {
-          workAt = null;
-          target = null;
-          waypoints = [];
-          command({ type: "travel", area: next.travelTo });
-        } else if (next?.action === "manage") {
-          if (next.helperRole) walkTo(HIRE_PAD);
-          else upgrades();
-        } else if (next?.action === "inspect" && distance3(engine.state.player.position, next.point) <= 2.1)
-          stationMenu(next.station);
-        else if (next?.action === "inspect") walkTo(next.point);
-        else if (next?.action === "recipe") walkTo(next.point);
-        else if (next?.action === "ship" && distance3(engine.state.player.position, next.point) <= 2.1)
-          stationMenu("dispatch");
-        else if (next?.action === "ship") walkTo(next.point);
-        else if (next) visit(next.station);
-      },
-      document.body,
-      nextFrame
-    );
-    nextStep.classList.add("work-next");
-    nextStep.addEventListener("pointerdown", () => {
-      pressedStep = displayedStep;
-    });
-    nextStep.addEventListener("pointercancel", () => {
-      pressedStep = void 0;
-    });
+    const nextStep = document.createElement("div");
+    nextStep.className = "work-next";
+    nextStep.style.isolation = "isolate";
+    nextStep.append(nextFrame);
+    document.body.append(nextStep);
     const nextTitle = document.createElement("strong"), nextDetail = document.createElement("small");
-    nextStep.lastChild?.remove();
     nextStep.append(nextTitle, nextDetail);
     nextStep.style.padding = "14px 20px";
-    const destinationCue = document.createElement("button");
-    destinationCue.type = "button";
+    const destinationCue = document.createElement("div");
     destinationCue.className = "destination-cue";
     destinationCue.hidden = true;
     const cueLabel = document.createElement("span");
-    cueLabel.className = "guide-label";
-    cueLabel.append(buttonFrame(sprites.pill, 42));
-    const cueText = document.createElement("strong");
-    cueLabel.append(cueText);
+    cueLabel.className = "guide-caption";
+    cueLabel.hidden = true;
     const cueArrow = document.createElement("img");
     cueArrow.className = "destination-arrow";
     cueArrow.src = sprites.arrow;
     cueArrow.alt = "";
-    destinationCue.append(cueLabel, cueArrow);
-    destinationCue.onclick = () => nextStep.click();
-    const hireMarker = document.createElement("button");
-    hireMarker.type = "button";
+    destinationCue.append(cueArrow);
+    let pointerTarget = null;
+    let pointerSuppressedReason = null;
+    let pointerCandidate = "", pointerStableSeconds = 0;
+    let instructionKey = "", instructionAnchor;
+    let cameraDestination = null;
+    let pointerGeometry = null;
+    let pointerProjection = null;
+    hideTutorialGuide = () => {
+      pointerTarget = null;
+      pointerGeometry = null;
+      pointerProjection = null;
+      destinationCue.hidden = true;
+      cueLabel.hidden = true;
+      nextStep.hidden = true;
+      pointerCandidate = "";
+      pointerStableSeconds = 0;
+    };
+    window.addEventListener("resize", hideTutorialGuide);
+    await cueArrow.decode();
+    const artSample = document.createElement("canvas");
+    artSample.width = cueArrow.naturalWidth;
+    artSample.height = cueArrow.naturalHeight;
+    const artContext = artSample.getContext("2d");
+    artContext.drawImage(cueArrow, 0, 0);
+    const artPixels = artContext.getImageData(0, 0, artSample.width, artSample.height).data;
+    const pointerArt = { width: 44, height: 44 * artSample.height / artSample.width, tipX: 22, tipY: 0 };
+    const rows = [];
+    let foundTip = false;
+    for (let y = artSample.height - 1; y >= 0; y--) {
+      let left = artSample.width, right = -1, sum = 0, total = 0;
+      for (let x = 0; x < artSample.width; x++) {
+        const alpha = artPixels[(y * artSample.width + x) * 4 + 3];
+        if (alpha >= 32) {
+          left = Math.min(left, x);
+          right = x;
+        }
+        if (alpha >= 160) {
+          sum += x;
+          total++;
+        }
+      }
+      if (!foundTip && total) {
+        pointerArt.tipX = (sum / total + 0.5) / artSample.width * pointerArt.width;
+        pointerArt.tipY = (y + 0.5) / artSample.height * pointerArt.height;
+        foundTip = true;
+      }
+      if (right >= 0) rows.push({ y, left, right });
+    }
+    const silhouette = [
+      ...rows.map((row) => `${row.left / artSample.width * 100}% ${row.y / artSample.height * 100}%`),
+      ...[...rows].reverse().map((row) => `${(row.right + 1) / artSample.width * 100}% ${row.y / artSample.height * 100}%`)
+    ];
+    destinationCue.style.clipPath = `polygon(${silhouette.join(",")})`;
+    destinationCue.style.width = pointerArt.width + "px";
+    destinationCue.style.height = pointerArt.height + "px";
+    destinationCue.style.transformOrigin = `${pointerArt.tipX}px ${pointerArt.tipY}px`;
+    style.textContent += `.destination-cue{display:block;transform:none;z-index:6}.destination-arrow{display:block;width:100%;height:100%;object-fit:contain}.guide-caption{position:fixed;isolation:isolate;z-index:5;box-sizing:border-box;height:48px;padding:8px 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.2;pointer-events:none}.guide-caption[hidden]{display:none}.game-modal-open .guide-caption,body.monetization-modal .guide-caption{visibility:hidden}`;
+    style.textContent += `.destination-cue,.work-next,.world-station,.hire-marker{pointer-events:none!important;cursor:default}.world-station{isolation:isolate}`;
+    const hireMarker = document.createElement("div");
     hireMarker.className = "hire-marker";
     hireMarker.setAttribute("aria-label", "Recruit helpers");
     const hireLabel = document.createElement("span"), hireText = document.createElement("strong");
     hireLabel.append(panelFrame(sprites.panel, 12), hireText);
     hireMarker.append(art("helper", "crew-portrait"), hireLabel);
-    hireMarker.onclick = () => walkTo(HIRE_PAD);
     document.body.append(hireMarker);
-    document.body.append(destinationCue);
+    document.body.append(destinationCue, cueLabel);
     const worldStations = document.createElement("div");
     worldStations.className = "world-stations";
     document.body.append(worldStations);
@@ -43239,69 +43639,32 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     ]) {
       const labelFrame = panelFrame(sprites.panel, 12);
       labelFrame.classList.add("game-frame");
-      const node = button("", () => visit(id), worldStations, labelFrame);
+      const node = document.createElement("div");
+      node.append(labelFrame);
+      worldStations.append(node);
+      node.dataset.station = id;
       node.classList.add("world-station");
-      node.lastChild?.remove();
       const title = document.createElement("strong"), detail = document.createElement("small");
       node.append(title, detail);
       stationLabels.set(id, { node, title, detail });
     }
     const stationsMenu = () => {
       const content = menu("Walk to a station");
-      button("Walk to supply intake", () => walkTo(INTAKE), content);
+      button("Walk to supply intake", () => visit("intake"), content);
       for (const [id, point2] of Object.entries(
         areaDefinition(engine.state.activeArea).stations
       )) {
         if (!stationAvailable(engine.state, id)) continue;
         button(
           "Walk to " + stationLabel(engine.state.activeArea, id),
-          () => walkTo(point2),
+          () => visit(id),
           content
         );
       }
     };
-    const useNearest = () => {
-      const nearest = nearestStation();
-      if (!nearest || nearest.distance > 2.1) {
-        const next = guidance(engine.state);
-        if (next) walkTo(next);
-        return;
-      }
-      const choice = interaction(engine.state, nearest.id);
-      if (!choice.commands.length) {
-        if (nearest.id === "storage" || nearest.id === "dispatch") {
-          stationMenu(nearest.id);
-          return;
-        }
-        const running = nearest.id === "press" || nearest.id === "press2" || nearest.id === "craft" ? engine.area.machines[nearest.id].job : null;
-        const hint = running ? `Making ${product(running.recipe).name}. Wait for the batch to finish.` : choice.hint;
-        tell(hint);
-        const waiting = Boolean(running) || /wait|working|batch|in progress/i.test(hint);
-        feedback.show({ kind: waiting ? "hint" : "blocked", text: hint, icon: waiting ? "press" : "blocked" });
-        audio.play(waiting ? "confirm" : "blocked");
-        return;
-      }
-      for (const value of choice.commands) if (!command(value)) break;
-    };
-    function nearestStation() {
-      const stations = [
-        ...Object.entries(areaDefinition(engine.state.activeArea).stations).filter(([id]) => stationAvailable(engine.state, id)).map(([id, point2]) => ({
-          id,
-          distance: distance3(point2, engine.state.player.position)
-        })),
-        {
-          id: "intake",
-          distance: distance3(INTAKE, engine.state.player.position)
-        }
-      ];
-      return stations.sort((a, b) => a.distance - b.distance)[0];
-    }
     canvas.addEventListener("pointerdown", (event) => {
       if (overlay || lab.blocked || saveError) return;
-      if (scene.isGuideHit(event.clientX, event.clientY)) {
-        nextStep.click();
-        return;
-      }
+      hideTutorialGuide();
       workAt = null;
       const destination = scene.worldPoint(event.clientX, event.clientY);
       waypoints = destination ? planPath(engine.state, destination) : [];
@@ -43321,14 +43684,10 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target instanceof HTMLElement && event.target.closest("input,textarea,select,[contenteditable=true]"))
         return;
-      if ((event.key.toLowerCase() === "e" || event.key === " ") && !overlay && !lab.blocked && !(event.key === " " && event.target instanceof HTMLButtonElement)) {
-        event.preventDefault();
-        useNearest();
-        return;
-      }
       if (!movementKeys.includes(event.key.toLowerCase()) || overlay || lab.blocked)
         return;
       event.preventDefault();
+      hideTutorialGuide();
       keys.add(event.key.toLowerCase());
       workAt = null;
       target = null;
@@ -43340,6 +43699,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     );
     window.addEventListener("blur", () => keys.clear());
     const suspend = () => {
+      hideTutorialGuide();
       paused = true;
       keys.clear();
       target = null;
@@ -43389,6 +43749,15 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       busy: working,
       core: "authored-typescript",
       task: displayedStep,
+      tutorialGuide: {
+        target: pointerTarget,
+        geometry: pointerGeometry,
+        projection: pointerProjection,
+        art: pointerArt,
+        visible: !destinationCue.hidden,
+        captionVisible: !cueLabel.hidden,
+        suppressedReason: pointerSuppressedReason
+      },
       navigation: {
         target,
         waypoints: waypoints.length,
@@ -43429,7 +43798,9 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       floorPoints: Object.fromEntries([
         ...Object.keys(areaDefinition(engine.state.activeArea).stations).map((id) => [id, scene.screenPoint(interactionPoint(engine.state, id))]),
         ["intake", scene.screenPoint(INTAKE)],
-        ["hire", scene.screenPoint(HIRE_PAD)]
+        ["hire", scene.screenPoint(HIRE_PAD)],
+        ["improve", scene.screenPoint(IMPROVE_PAD)],
+        ["travel", scene.screenPoint(TRAVEL_PAD)]
       ])
     });
     Object.defineProperty(window, "authoredGameDiagnostics", {
@@ -43470,12 +43841,12 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
           Boolean(target || waypoints.length || keys.size),
           workStep(engine.state)
         );
-        workAt = proximity.area === "hire" ? null : proximity.area;
+        workAt = proximity.area === "hire" || proximity.area === "improve" || proximity.area === "travel" ? null : proximity.area;
         let changed = false;
         for (const value of automatic) {
-          if (engine.state.phase !== "playing") break;
+          if (engine.state.phase !== "playing" && value.type !== "next-mission") break;
           const result = perform(value);
-          if (proximity.area === "hire") proximity.settleHire(result.ok);
+          if (proximity.area === "hire" || proximity.area === "improve" || proximity.area === "travel") proximity.settleHire(result.ok);
           changed = result.ok || changed;
         }
         if (changed) void save();
@@ -43497,11 +43868,17 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       const events = engine.events.splice(0);
       feedback.events(events, engine.state);
       audio.effects(events.filter((event) => event.type !== "mission"));
+      const frameStep = workStep(engine.state);
+      const frameDestination = tutorialTarget(engine.state, frameStep);
+      if (frameDestination?.kind === "world") cameraDestination = frameDestination.point;
+      displayedStep = frameStep;
+      nextTitle.textContent = frameStep ? "Next: " + frameStep.title : "Order complete";
+      nextDetail.textContent = frameStep?.detail ?? "";
       scene.render(
         engine.state,
         paused || overlay || lab.blocked || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : dt,
-        guidance(engine.state),
-        { events, workAt }
+        null,
+        { events, workAt, navigationTarget: cameraDestination }
       );
       uiTimer += dt;
       if (uiTimer > 0.15) {
@@ -43513,7 +43890,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
           (g, i) => Math.min(engine.progress(i), g.target) + "/" + g.target + " " + g.label
         ).join(" \xB7 ");
         carrying.textContent = "Carrying " + countItems(engine.state.player.inventory) + "/" + carryCapacity(engine.state) + ": " + (Object.entries(engine.state.player.inventory).map(([id, n]) => n + " " + product(id).name).join(", ") || "empty");
-        const next = workStep(engine.state);
+        const next = frameStep;
         const shopScreen = scene.screenPoint(areaDefinition(engine.state.activeArea).stations.shop, 1.8);
         const shopVisible = shopScreen.x > 80 && shopScreen.x < innerWidth - 80 && shopScreen.y > 150 && shopScreen.y < innerHeight - 180;
         hireMarker.hidden = engine.state.phase !== "playing" || Boolean(target || waypoints.length || keys.size) || !engine.upgradeUnlocked("worker") && !shopVisible;
@@ -43551,33 +43928,8 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         nextStep.hidden = !next || engine.state.phase !== "playing" || Boolean(target || waypoints.length || keys.size) || Boolean(next && workAt === next.station && !next.action);
         nextStep.style.top = status.getBoundingClientRect().bottom + 6 + "px";
         const occupied = [status, controls, nextStep, hireMarker, ...footer.children].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => node.getBoundingClientRect());
-        const arrowBounds = scene.guideScreenBounds();
-        const worldArrowExposed = arrowBounds && arrowBounds.left >= 8 && arrowBounds.right <= innerWidth - 8 && arrowBounds.top >= 8 && arrowBounds.bottom <= innerHeight - 8 && !occupied.some((rect) => arrowBounds.left < rect.right && arrowBounds.right > rect.left && arrowBounds.top < rect.bottom && arrowBounds.bottom > rect.top);
-        destinationCue.hidden = !next || engine.state.phase !== "playing" || Boolean(target || waypoints.length) || Boolean(worldArrowExposed) || distance3(engine.state.player.position, next.point) <= 2.1;
-        if (next && !destinationCue.hidden) {
-          const projected = scene.screenPoint(next.point, 0.3);
-          const x = Math.max(82, Math.min(innerWidth - 82, projected.x));
-          const minimum = Math.min(
-            innerHeight - 180,
-            (nextStep.hidden ? status : nextStep).getBoundingClientRect().bottom + 12
-          );
-          const maximum = Math.max(
-            minimum,
-            innerHeight - footer.getBoundingClientRect().height - 115
-          );
-          const y = Math.max(minimum, Math.min(maximum, projected.y - 100));
-          destinationCue.style.left = x + "px";
-          destinationCue.style.top = y + "px";
-          cueArrow.style.transform = `rotate(${Math.atan2(projected.y - (y + 65), projected.x - x) - Math.PI / 2}rad)`;
-          cueText.textContent = next.action ? next.title : next.station === "intake" ? "Supplies \xB7 tap here" : stationLabel(engine.state.activeArea, next.station) + " \xB7 tap here";
-          destinationCue.setAttribute(
-            "aria-label",
-            "Follow direction: " + next.title
-          );
-          destinationCue.dataset.station = next.station;
-        }
-        if (worldArrowExposed && arrowBounds) occupied.push(arrowBounds);
         if (!destinationCue.hidden) occupied.push(destinationCue.getBoundingClientRect());
+        if (!cueLabel.hidden) occupied.push(cueLabel.getBoundingClientRect());
         const head = scene.screenPoint(engine.state.player.position, 2), feet = scene.screenPoint(engine.state.player.position);
         const playerBounds = new DOMRect(
           feet.x - 22,
@@ -43612,14 +43964,87 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
           }
         }
       }
+      const proposedPointer = !paused && !overlay && !lab.blocked && !working && !saveError && !target && !waypoints.length && !keys.size ? tutorialTarget(engine.state, frameStep) : null;
+      nextStep.hidden = !proposedPointer;
+      if (proposedPointer) {
+        const projection = proposedPointer.kind === "world" ? scene.screenPoint(proposedPointer.point, 0.03) : void 0;
+        nextTitle.textContent = proposedPointer.kind === "menu" ? proposedPointer.label : (screenTargetOffscreen(projection, { width: innerWidth, height: innerHeight }) ? "Offscreen: " : "Next: ") + proposedPointer.label;
+        if (proposedPointer.kind === "world" && (proposedPointer.station === "improve" || proposedPointer.station === "travel") && proximity.area === proposedPointer.station) nextTitle.textContent += ` \xB7 ${Math.max(0, HIRE_SECONDS - proximity.hireElapsed).toFixed(1)}s`;
+        nextStep.style.left = "8px";
+        const size = nextStep.getBoundingClientRect();
+        const key = `${tutorialTargetKey(proposedPointer)}:${innerWidth}:${innerHeight}`;
+        instructionAnchor = instructionPosition(
+          { width: innerWidth, height: innerHeight },
+          size,
+          [status.getBoundingClientRect(), controls.getBoundingClientRect(), footer.getBoundingClientRect(), scene.avatarScreenBounds()],
+          projection,
+          instructionKey === key ? instructionAnchor : void 0
+        );
+        instructionKey = key;
+        nextStep.style.left = instructionAnchor.x + "px";
+        nextStep.style.top = instructionAnchor.y + "px";
+      }
+      const candidateKey = tutorialTargetKey(proposedPointer);
+      if (candidateKey === pointerCandidate) pointerStableSeconds += dt;
+      else {
+        pointerCandidate = candidateKey;
+        pointerStableSeconds = 0;
+      }
+      pointerTarget = pointerStableSeconds >= 0.2 ? proposedPointer : null;
+      destinationCue.hidden = !pointerTarget;
+      cueLabel.hidden = true;
+      pointerGeometry = null;
+      pointerProjection = null;
+      pointerSuppressedReason = null;
+      if (pointerTarget) {
+        const menuBounds = menuButton.getBoundingClientRect();
+        pointerProjection = pointerTarget.kind === "menu" ? { x: (menuBounds.left + menuBounds.right) / 2, y: menuBounds.bottom + 2 } : scene.screenPoint(pointerTarget.point, 0.03);
+        if (pointerTarget.kind === "world" && screenTargetOffscreen(pointerProjection, { width: innerWidth, height: innerHeight }))
+          nextTitle.textContent = "Offscreen: " + pointerTarget.label;
+        const occupied = [status, controls, nextStep, ...footer.children].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => node.getBoundingClientRect());
+        occupied.push(scene.avatarScreenBounds());
+        pointerGeometry = guideLayout(
+          pointerProjection,
+          { width: innerWidth, height: innerHeight },
+          pointerArt,
+          occupied,
+          pointerTarget.kind === "menu"
+        );
+        if (pointerGeometry.valid) {
+          const arrow = pointerGeometry.box;
+          for (const card of [hireMarker, ...[...stationLabels.values()].map((label) => label.node)]) {
+            if (card.hidden) continue;
+            const rect = card.getBoundingClientRect();
+            if (arrow.left < rect.right + 4 && arrow.right > rect.left - 4 && arrow.top < rect.bottom + 4 && arrow.bottom > rect.top - 4) card.hidden = true;
+          }
+        }
+        const underlay = document.elementsFromPoint(pointerGeometry.tip.x, pointerGeometry.tip.y).find((node) => !destinationCue.contains(node) && !cueLabel.contains(node));
+        const correctHit = pointerTarget.kind === "menu" ? (() => {
+          const hit = document.elementFromPoint((menuBounds.left + menuBounds.right) / 2, (menuBounds.top + menuBounds.bottom) / 2);
+          return !!hit && menuButton.contains(hit);
+        })() : underlay === canvas || underlay?.closest(".world-station")?.dataset.station === pointerTarget.station;
+        const valid2 = pointerGeometry.valid && correctHit && !pointerGeometry.offscreen;
+        if (!valid2) {
+          pointerSuppressedReason = !pointerGeometry.valid ? "Target is covered or has no safe pointer placement" : "Another control covers the intended target";
+          destinationCue.hidden = true;
+          cueLabel.hidden = true;
+          pointerTarget = null;
+        } else {
+          destinationCue.style.left = pointerGeometry.left + "px";
+          destinationCue.style.top = pointerGeometry.top + "px";
+          destinationCue.style.transform = `rotate(${pointerGeometry.angle}rad)`;
+          destinationCue.dataset.kind = pointerTarget.kind;
+          destinationCue.dataset.station = pointerTarget.kind === "world" ? pointerTarget.station : "menu";
+          destinationCue.setAttribute("aria-label", "Guide: " + pointerTarget.label);
+        }
+      }
       requestAnimationFrame(loop);
     }
     tell(
       loaded2.recovered ? "Recovered the previous valid save." : loaded2.offlineSeconds && engine.area.workers.length ? "Offline workshop work applied once." : audio.active ? "Walk into a work circle to start automatically. Leave to stop." : "Sound is muted. Turn it on in Menu; visual feedback stays on."
     );
     if (engine.state.phase !== "playing") completion();
-    else if (!learned?.seen) tutorial();
-    else instructions();
+    else tell("Walk into the arrow's floor area to work automatically. Use floor taps or WASD. Stand on pads for decisions; walk off to cancel.");
     requestAnimationFrame(loop);
   }
 

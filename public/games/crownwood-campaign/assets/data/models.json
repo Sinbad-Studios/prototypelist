@@ -1,235 +1,5 @@
 [
   {
-    "name": "mounted-hero",
-    "materialBindings": {
-      "mounted-hero-surface-0": "anime/hero.png",
-      "mounted-hero-surface-2": "anime/horse.png"
-    },
-    "clips": [
-      "GuoWang@skin:ani@idle",
-      "GuoWang@skin:ani@run",
-      "GuoWang@skin:ani@idle-shoot",
-      "Ma_@skin:idle",
-      "Ma_@skin:move"
-    ]
-  },
-  {
-    "name": "allied-soldier",
-    "materialBindings": {
-      "allied-soldier-surface-0": "allied-soldier-texture-0.png",
-      "allied-soldier-surface-1": "anime/scout.png",
-      "allied-soldier-surface-2": "allied-soldier-texture-2.png",
-      "allied-soldier-surface-3": "anime/guard.png",
-      "allied-soldier-surface-4": "anime/elite.png"
-    },
-    "clips": [
-      "1JiBing@skin:attack",
-      "1JiBing@skin:idle",
-      "1JiBing@skin:move",
-      "2JiBing@skin:attack",
-      "2JiBing@skin:idle",
-      "2JiBing@skin:move",
-      "3JiBing@Skin:idle",
-      "3JiBing@Skin:attack",
-      "3JiBing@Skin:move"
-    ]
-  },
-  {
-    "name": "enemy-soldier",
-    "materialBindings": {
-      "enemy-soldier-surface-0": "anime/enemy.png"
-    },
-    "clips": [
-      "MaoBing@Skin:ani_atk",
-      "MaoBing@Skin:ani_die",
-      "MaoBing@Skin:ani_idle",
-      "MaoBing@Skin:ani_move1"
-    ]
-  },
-  {
-    "name": "boss",
-    "materialBindings": {
-      "boss-surface-0": "anime/boss.png"
-    },
-    "clips": [
-      "body:ani_move",
-      "body:ani_idle",
-      "body:ani_idle_atk_1",
-      "body:ani_die"
-    ]
-  },
-  {
-    "name": "tower-archer",
-    "materialBindings": {
-      "tower-archer-surface-0": "tower-archer-texture-0.png",
-      "tower-archer-surface-1": "anime/scout.png",
-      "tower-archer-surface-2": "tower-archer-texture-2.png",
-      "tower-archer-surface-3": "anime/guard.png",
-      "tower-archer-surface-4": "anime/elite.png"
-    },
-    "clips": [
-      "1JiBing@skin:attack",
-      "1JiBing@skin:idle",
-      "1JiBing@skin:move",
-      "2JiBing@skin:attack",
-      "2JiBing@skin:idle",
-      "2JiBing@skin:move",
-      "3JiBing@Skin:idle",
-      "3JiBing@Skin:attack",
-      "3JiBing@Skin:move"
-    ]
-  },
-  {
-    "name": "coin",
-    "materialBindings": {
-      "coin-surface-0": "coin-texture-0.png"
-    },
-    "clips": []
-  },
-  {
-    "name": "bow",
-    "materialBindings": {
-      "bow-surface-0": "bow-texture-0.png"
-    },
-    "clips": []
-  },
-  {
-    "name": "world",
-    "materialBindings": {
-      "world-surface-0": "world-texture-0.png",
-      "world-surface-1": "world-texture-1.png",
-      "world-surface-2": "world-texture-1.png",
-      "world-surface-3": "world-texture-2.png",
-      "world-surface-4": "world-texture-3.png",
-      "world-surface-5": "world-texture-4.png",
-      "world-surface-6": "world-texture-3.png",
-      "world-surface-8": "anime/timber.png",
-      "world-surface-9": "world-texture-6.png",
-      "world-surface-10": "world-texture-7.png",
-      "world-surface-11": "world-texture-8.png",
-      "world-surface-12": "world-texture-9.png",
-      "world-surface-13": "world-texture-10.png",
-      "world-surface-14": "anime/barracks.png",
-      "world-surface-15": "world-texture-12.png",
-      "world-surface-16": "world-texture-13.png",
-      "world-surface-17": "anime/scout.png",
-      "world-surface-18": "anime/timber.png",
-      "world-surface-19": "world-texture-15.png",
-      "world-surface-20": "world-texture-16.png",
-      "world-surface-21": "world-texture-17.png",
-      "world-surface-22": "world-texture-18.png",
-      "world-surface-23": "world-texture-19.png",
-      "world-surface-24": "world-texture-17.png",
-      "world-surface-25": "world-texture-18.png",
-      "world-surface-26": "world-texture-19.png",
-      "world-surface-27": "world-texture-18.png",
-      "world-surface-28": "world-texture-18.png",
-      "world-surface-29": "world-texture-18.png",
-      "world-surface-30": "world-texture-20.png"
-    },
-    "clips": [
-      "ChengMenLV1:doorOpen",
-      "ChengMenLV1:doorClose",
-      "ChengMenLV1:doorBreak",
-      "ChengMenLV1:doorHurt",
-      "ChengMenLV2:doorBreak",
-      "ChengMenLV2:doorClose",
-      "ChengMenLV2:doorHurt",
-      "ChengMenLV2:doorOpen",
-      "ChengMenLV3:doorBreak",
-      "ChengMenLV3:doorClose",
-      "ChengMenLV3:doorHurt",
-      "ChengMenLV3:doorOpen",
-      "ChengMenLV4:doorBreak",
-      "ChengMenLV4:doorClose",
-      "ChengMenLV4:doorHurt",
-      "ChengMenLV4:doorOpen",
-      "ChengMenLV5:doorBreak",
-      "ChengMenLV5:doorClose",
-      "ChengMenLV5:doorHurt",
-      "ChengMenLV5:doorOpen",
-      "ChengMenLV6:doorBreak",
-      "ChengMenLV6:doorClose",
-      "ChengMenLV6:doorHurt",
-      "ChengMenLV6:doorOpen",
-      "TieJiang@Skin:build",
-      "TieJiang@Skin:idle",
-      "1JiBing@skin:attack",
-      "1JiBing@skin:idle",
-      "1JiBing@skin:move",
-      "1JiBing@skin:attack",
-      "1JiBing@skin:idle",
-      "1JiBing@skin:move",
-      "1JiBing@skin-001:attack",
-      "1JiBing@skin-001:idle",
-      "1JiBing@skin-001:move",
-      "1JiBing@skin:attack",
-      "1JiBing@skin:idle",
-      "1JiBing@skin:move",
-      "1JiBing@skin:attack",
-      "1JiBing@skin:idle",
-      "1JiBing@skin:move",
-      "1JiBing@skin:attack",
-      "1JiBing@skin:idle",
-      "1JiBing@skin:move"
-    ]
-  },
-  {
-    "name": "recruit-pad",
-    "materialBindings": {
-      "recruit-pad-surface-0": "recruit-pad-texture-0.png",
-      "recruit-pad-surface-1": "recruit-pad-texture-1.png",
-      "recruit-pad-surface-2": "recruit-pad-texture-2.png",
-      "recruit-pad-surface-3": "recruit-pad-texture-3.png",
-      "recruit-pad-surface-4": "recruit-pad-texture-4.png"
-    },
-    "clips": []
-  },
-  {
-    "name": "build-pad",
-    "materialBindings": {
-      "build-pad-surface-0": "build-pad-texture-0.png",
-      "build-pad-surface-1": "build-pad-texture-1.png",
-      "build-pad-surface-2": "build-pad-texture-2.png",
-      "build-pad-surface-3": "build-pad-texture-3.png",
-      "build-pad-surface-4": "build-pad-texture-4.png"
-    },
-    "clips": []
-  },
-  {
-    "name": "staff-pad",
-    "materialBindings": {
-      "staff-pad-surface-0": "staff-pad-texture-0.png",
-      "staff-pad-surface-1": "staff-pad-texture-1.png",
-      "staff-pad-surface-2": "staff-pad-texture-2.png"
-    },
-    "clips": []
-  },
-  {
-    "name": "upgrade-pad",
-    "materialBindings": {
-      "upgrade-pad-surface-0": "upgrade-pad-texture-0.png",
-      "upgrade-pad-surface-1": "upgrade-pad-texture-1.png",
-      "upgrade-pad-surface-2": "upgrade-pad-texture-2.png"
-    },
-    "clips": []
-  },
-  {
-    "name": "guide-arrow",
-    "materialBindings": {},
-    "clips": [
-      "jiantou0:arrowRotate",
-      "jiantou0:arrowIdle"
-    ]
-  },
-  {
-    "name": "arrow",
-    "materialBindings": {
-      "arrow-surface-0": "anime/hero.png"
-    },
-    "clips": []
-  },
-  {
     "name": "generated-runner",
     "materialBindings": {},
     "clips": [
@@ -315,6 +85,135 @@
   },
   {
     "name": "generated-depot",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-guardian",
+    "materialBindings": {},
+    "clips": [
+      "mount-idle",
+      "mount-move",
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-scout",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-guard",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-elite",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-fox",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-world-sunny-glade",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-world-bubblebrook",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-world-starfall-grove",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-coin",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-bow",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-arrow",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-guide-arrow",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-recruit-pad",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-build-pad",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-staff-pad",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-upgrade-pad",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-barracks-pad",
     "materialBindings": {},
     "clips": [],
     "generated": true
