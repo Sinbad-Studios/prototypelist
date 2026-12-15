@@ -15,6 +15,7 @@ export class Tracker {
   private banked = 0;
   private hasRated = false;
   private ratingOpen = false;
+  private eligibilityReported = false;
   private hiddenAt: number | null = null;
   private lastInput = Date.now();
   private sinceFlush = 0;
@@ -28,6 +29,7 @@ export class Tracker {
     /** Count only time with recent input. Off for cross-origin games we can't observe. */
     idle: boolean;
     onRatingDue: () => void;
+    onRatingEligible?: () => void;
   }) {}
 
   private get snoozeKey() { return `playtest:snooze:${this.o.slug}`; }
@@ -47,6 +49,8 @@ export class Tracker {
     this.hasRated = !!rated.data;
 
     await this.newSession();
+    if (this.stopped) return;
+    this.reportEligibility();
     this.timer = setInterval(() => this.tick(), 1000);
     this.listen(document, 'visibilitychange', () => this.onVisibility());
     this.listen(window, 'pagehide', () => this.flushOnExit());
@@ -78,6 +82,21 @@ export class Tracker {
   /** Furthest level and latest progress label in the current session, for bug reports. */
   snapshot(): { level: number | null; progress: string | null } {
     return { level: this.s?.maxLevel ?? null, progress: this.s?.lastProgress ?? null };
+  }
+
+  /** Ordinary players may reopen or update feedback after the same play threshold. */
+  requestRating(): boolean {
+    if (this.stopped || !this.s || this.totalSeconds() < RATING_AFTER_SECONDS) return false;
+    this.ratingOpen = true;
+    this.o.onRatingDue();
+    return true;
+  }
+
+  private reportEligibility() {
+    if (!this.eligibilityReported && this.totalSeconds() >= RATING_AFTER_SECONDS) {
+      this.eligibilityReported = true;
+      this.o.onRatingEligible?.();
+    }
   }
 
   async rate(stars: number, suggestion: string): Promise<boolean> {
@@ -148,6 +167,7 @@ export class Tracker {
     if (!s || document.visibilityState !== 'visible') return;
     if (this.o.idle && Date.now() - this.lastInput > IDLE_AFTER_SECONDS * 1000) return;
     s.active += 1;
+    this.reportEligibility();
     s.dirty = true;
     if (++this.sinceFlush >= FLUSH_EVERY_SECONDS) { this.sinceFlush = 0; void this.flush(); }
 

@@ -17,6 +17,7 @@ export function PlaySession({ game }: { game: GameInfo }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const tracker = useRef<Tracker | null>(null);
   const [askRating, setAskRating] = useState(false);
+  const [canRate, setCanRate] = useState(false);
   const [reporting, setReporting] = useState(false);
 
   const ready = state.status === 'ready' || state.status === 'disabled';
@@ -26,14 +27,23 @@ export function PlaySession({ game }: { game: GameInfo }) {
 
   // Start tracking once we know who is playing.
   useEffect(() => {
+    setCanRate(false);
+    setAskRating(false);
     if (!userId) return;
     const t = new Tracker({
       sb: getSupabaseBrowser(), userId, slug: game.slug, idle: !game.external,
       onRatingDue: () => setAskRating(true),
+      onRatingEligible: () => setCanRate(true),
     });
     tracker.current = t;
-    t.start().catch((e) => console.warn('[playtest] tracker failed', e));
-    return () => { t.stop(); tracker.current = null; };
+    let active = true;
+    t.start().then(() => {
+      // A cached game frame can load before the async tracker is ready.
+      // Attach again here so input inside it still counts toward rating time.
+      if (!active || game.external) return;
+      try { if (frame.current?.contentWindow) t.watchInput(frame.current.contentWindow); } catch {}
+    }).catch((e) => console.warn('[playtest] tracker failed', e));
+    return () => { active = false; t.stop(); tracker.current = null; };
   }, [userId, game.slug, game.external]);
 
   // Progress messages from the game (public/playtest/shim.js).
@@ -73,6 +83,13 @@ export function PlaySession({ game }: { game: GameInfo }) {
       <header>
         <Link href="/">← All games</Link>
         <strong>{game.title}</strong>
+        {userId && (
+          <button type="button" className="play-bug" disabled={!canRate}
+            title={canRate ? 'Rate this game or update your rating' : 'Unlocks after 3 minutes of active play'}
+            onClick={() => tracker.current?.requestRating()}>
+            {canRate ? 'Rate game' : 'Rate game · play 3 min'}
+          </button>
+        )}
         {userId && (
           <button type="button" className="play-fav" aria-pressed={favorite} onClick={() => void toggle(game.slug)}
             title={favorite ? 'Remove from favorites' : 'Add to favorites'}>
