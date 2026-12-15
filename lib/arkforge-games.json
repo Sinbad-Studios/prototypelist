@@ -393,8 +393,8 @@
     "title": "Critter Defense",
     "author": "Anthony Castor",
     "category": "Strategy",
-    "description": "Build and merge an anime defender team through a three-region roguelite adventure. Choose commanders, routes and relics, defend against waves and use visible commander abilities.",
-    "notes": "Authored TypeScript/Pixi browser build with local saved progression, three regions and 21 stages plus camps, commander skills, relics and replay modes. Ads, purchases, accounts and cloud screens are local simulations only; no real charge or remote game service. Normal 1x gameplay build; native/store readiness is not claimed. Client session time and ratings remain integrated; per-stage telemetry is not instrumented.",
+    "description": "Build and merge an anime defender team against dense enemy swarms. Choose commanders, routes and relics through a three-region roguelite with mini-bosses, bosses and visible commander magic.",
+    "notes": "Current authored TypeScript/Pixi normal-1x browser build: dense opening swarms and continuous reinforcements, additional enemy families/mini-bosses, three regions and 21 stages plus camps, commander skills, relics and local saved progression. Ads, purchases, accounts and cloud screens remain local simulations with no real charge or remote game service. Native/store readiness is not claimed. Client ratings/session integration remains; per-stage telemetry is not instrumented.",
     "src": "/games/critter-defense/index.html",
     "external": false,
     "reference": {
@@ -437,7 +437,7 @@
     "author": "Anthony Castor",
     "category": "Simulation",
     "description": "Run five toy workshops: gather materials, craft and sell toys, hire helpers, route conveyors and complete fifty missions plus repeatable contracts.",
-    "notes": "Authored TypeScript/Three browser game with five permanent workshops, fifty missions, finale/contracts and local IndexedDB progression. Glossy illustrated controls, directions, action feedback and gesture-enabled sound. Ads, purchases and restore are labelled local simulations only. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client session time and ratings remain integrated; per-mission telemetry is not instrumented.",
+    "notes": "Current authored TypeScript/Three browser game: walk into station areas to collect, process, craft, stock and sell automatically; walking away stops work. Illustrated helper hiring pad, fifty missions/five workshops, finale/contracts and local IndexedDB saves. Includes independent-player proximity fixes, glossy directions and action/audio feedback. Ads/purchases/restore remain labelled local simulations. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client ratings/session integration remains; per-mission telemetry is not instrumented.",
     "src": "/games/supermarket-tycoon/index.html",
     "external": false,
     "reference": {

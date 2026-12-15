@@ -228,5 +228,95 @@
       "arrow-surface-0": "anime/hero.png"
     },
     "clips": []
+  },
+  {
+    "name": "generated-runner",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-shield",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-support",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-boar",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-tortoise",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-stag",
+    "materialBindings": {},
+    "clips": [
+      "idle",
+      "move",
+      "attack",
+      "die"
+    ],
+    "generated": true
+  },
+  {
+    "name": "generated-crate",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-beacon",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-lookout",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-depot",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
   }
 ]

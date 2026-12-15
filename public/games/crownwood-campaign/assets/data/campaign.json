@@ -723,6 +723,84 @@
       "cooldown": 1,
       "coins": 40,
       "scale": 2.25
+    },
+    {
+      "id": "brook-runner",
+      "model": "enemy-soldier",
+      "behavior": "runner",
+      "hp": 85,
+      "speed": 7.5,
+      "attack": 3,
+      "range": 1,
+      "cooldown": 1,
+      "coins": 2,
+      "scale": 1,
+      "asset": "generated-runner"
+    },
+    {
+      "id": "brook-shield",
+      "model": "enemy-soldier",
+      "behavior": "shield",
+      "hp": 220,
+      "speed": 2.2,
+      "attack": 5,
+      "range": 1,
+      "cooldown": 1.2,
+      "coins": 3,
+      "scale": 1.15,
+      "asset": "generated-shield"
+    },
+    {
+      "id": "grove-support",
+      "model": "enemy-soldier",
+      "behavior": "support",
+      "hp": 140,
+      "speed": 2.3,
+      "attack": 2,
+      "range": 1,
+      "cooldown": 1.4,
+      "coins": 3,
+      "scale": 1,
+      "asset": "generated-support"
+    },
+    {
+      "id": "bramble-boar",
+      "model": "boss",
+      "behavior": "boar",
+      "hp": 1000,
+      "speed": 2.7,
+      "attack": 5,
+      "range": 1.3,
+      "cooldown": 1.2,
+      "coins": 40,
+      "scale": 2,
+      "asset": "generated-boar"
+    },
+    {
+      "id": "bubble-tortoise",
+      "model": "boss",
+      "behavior": "tortoise",
+      "hp": 2100,
+      "speed": 1.8,
+      "attack": 6,
+      "range": 1.2,
+      "cooldown": 1.3,
+      "coins": 50,
+      "scale": 2.1,
+      "asset": "generated-tortoise"
+    },
+    {
+      "id": "lantern-stag",
+      "model": "boss",
+      "behavior": "stag",
+      "hp": 3600,
+      "speed": 2.4,
+      "attack": 5,
+      "range": 1.2,
+      "cooldown": 1.1,
+      "coins": 60,
+      "scale": 2.2,
+      "asset": "generated-stag"
     }
   ],
   "routes": [
@@ -2250,7 +2328,16 @@
         }
       ],
       "enemyHealth": 0.8,
-      "enemyDamage": 25
+      "enemyDamage": 25,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "spend-limit",
+          "max": 6
+        }
+      }
     },
     {
       "id": 2,
@@ -2326,7 +2413,16 @@
         }
       ],
       "enemyHealth": 1.2,
-      "enemyDamage": 35
+      "enemyDamage": 35,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "spend-limit",
+          "max": 24
+        }
+      }
     },
     {
       "id": 3,
@@ -2427,7 +2523,16 @@
         }
       ],
       "enemyHealth": 1.8,
-      "enemyDamage": 40
+      "enemyDamage": 40,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "time-limit",
+          "seconds": 80
+        }
+      }
     },
     {
       "id": 4,
@@ -2518,7 +2623,16 @@
         }
       ],
       "enemyHealth": 2.2,
-      "enemyDamage": 50
+      "enemyDamage": 50,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "coins-collected",
+          "min": 10
+        }
+      }
     },
     {
       "id": 5,
@@ -2628,7 +2742,16 @@
         }
       ],
       "enemyHealth": 3,
-      "enemyDamage": 55
+      "enemyDamage": 55,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 5
+        }
+      }
     },
     {
       "id": 6,
@@ -2739,7 +2862,16 @@
         }
       ],
       "enemyHealth": 4,
-      "enemyDamage": 65
+      "enemyDamage": 65,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "time-limit",
+          "seconds": 100
+        }
+      }
     },
     {
       "id": 7,
@@ -2866,7 +2998,16 @@
         }
       ],
       "enemyHealth": 5,
-      "enemyDamage": 75
+      "enemyDamage": 75,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "spend-limit",
+          "max": 50
+        }
+      }
     },
     {
       "id": 8,
@@ -2999,7 +3140,16 @@
         }
       ],
       "enemyHealth": 6,
-      "enemyDamage": 85
+      "enemyDamage": 85,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 8
+        }
+      }
     },
     {
       "id": 9,
@@ -3152,7 +3302,16 @@
         }
       ],
       "enemyHealth": 8,
-      "enemyDamage": 95
+      "enemyDamage": 95,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "coins-collected",
+          "min": 40
+        }
+      }
     },
     {
       "id": 10,
@@ -3210,7 +3369,7 @@
               "count": 1,
               "interval": 1,
               "delay": 1,
-              "enemy": "enemy-3",
+              "enemy": "bramble-boar",
               "once": true,
               "entry": 0.4
             }
@@ -3280,7 +3439,7 @@
               "count": 1,
               "interval": 1,
               "delay": 1,
-              "enemy": "enemy-3",
+              "enemy": "bramble-boar",
               "once": true,
               "entry": 0.4
             }
@@ -3339,7 +3498,7 @@
               "count": 1,
               "interval": 1,
               "delay": 1,
-              "enemy": "enemy-3",
+              "enemy": "bramble-boar",
               "once": true,
               "entry": 0.4
             }
@@ -3348,7 +3507,4780 @@
         }
       ],
       "enemyHealth": 10,
-      "enemyDamage": 110
+      "enemyDamage": 110,
+      "region": "sunny-glade",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 10
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "River parcels",
+      "brief": "Tilly follows the light along Bubblebrook. Carry one crate at a time back to the camp marker. Complete the objectives and clear the finite assault.",
+      "coins": 0,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {},
+      "objectives": [
+        {
+          "kind": "supplies",
+          "count": 2,
+          "label": "Deliver 2 supply crates to camp"
+        },
+        {
+          "kind": "waves",
+          "count": 4,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1100,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1101,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1105,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1106,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1107,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1110,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1111,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1115,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1116,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1117,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 2.5,
+      "enemyDamage": 22,
+      "region": "bubblebrook",
+      "depot": {
+        "x": 1.8,
+        "z": -2.7
+      },
+      "supplies": [
+        {
+          "id": "parcel-1",
+          "position": {
+            "x": -7,
+            "z": -1
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-2",
+          "position": {
+            "x": 8,
+            "z": 7
+          },
+          "coins": 8
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "time-limit",
+          "seconds": 100
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Quick little feet",
+      "brief": "Tilly follows the light along Bubblebrook. Choose where to ride while your friends hold the other lanes. Complete the objectives and clear the finite assault.",
+      "coins": 100,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {
+        "recruit-guards": 2,
+        "build-west-front": 1,
+        "build-west-rear": 1,
+        "staff-west-front": 4,
+        "staff-west-rear": 4
+      },
+      "objectives": [
+        {
+          "kind": "towers",
+          "towers": [
+            "east-rear",
+            "east-front",
+            "west-front",
+            "west-rear"
+          ],
+          "label": "Staff 4 towers"
+        },
+        {
+          "kind": "waves",
+          "count": 4,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1200,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1201,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1205,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1206,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1207,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1210,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1211,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1215,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1216,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1217,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3,
+      "enemyDamage": 25,
+      "region": "bubblebrook",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "spend-limit",
+          "max": 120
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Around the shield",
+      "brief": "Tilly follows the light along Bubblebrook. Choose where to ride while your friends hold the other lanes. Complete the objectives and clear the finite assault.",
+      "coins": 40,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {
+        "forge-bows": 1,
+        "upgrade-east-rear": 4,
+        "upgrade-east-front": 4
+      },
+      "objectives": [
+        {
+          "kind": "pad",
+          "pad": "forge-bows",
+          "count": 1,
+          "label": "Forge the first bows"
+        },
+        {
+          "kind": "upgrades",
+          "count": 8,
+          "label": "Upgrade eight tower guards"
+        },
+        {
+          "kind": "waves",
+          "count": 4,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1300,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1301,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1305,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1306,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1307,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1310,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1311,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1315,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1316,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1317,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3,
+      "enemyDamage": 28,
+      "region": "bubblebrook",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 8
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "The winding delivery",
+      "brief": "Tilly follows the light along Bubblebrook. Carry one crate at a time back to the camp marker. Complete the objectives and clear the finite assault.",
+      "coins": 0,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {},
+      "objectives": [
+        {
+          "kind": "supplies",
+          "count": 3,
+          "label": "Deliver 3 supply crates to camp"
+        },
+        {
+          "kind": "waves",
+          "count": 5,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1400,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1401,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1405,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1406,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1407,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1410,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1411,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1415,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1416,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1417,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1420,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1421,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3.3,
+      "enemyDamage": 24,
+      "region": "bubblebrook",
+      "depot": {
+        "x": 1.8,
+        "z": -2.7
+      },
+      "supplies": [
+        {
+          "id": "parcel-1",
+          "position": {
+            "x": -7,
+            "z": -1
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-2",
+          "position": {
+            "x": 8,
+            "z": 7
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-3",
+          "position": {
+            "x": -7,
+            "z": 9
+          },
+          "coins": 8
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 65,
+        "skill": {
+          "kind": "time-limit",
+          "seconds": 150
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "Light beside the brook",
+      "brief": "Tilly follows the light along Bubblebrook. Stand inside the beacon ring; nearby creatures pause its charge. Complete the objectives and clear the finite assault.",
+      "coins": 40,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {
+        "forge-bows": 1,
+        "upgrade-east-rear": 4,
+        "upgrade-east-front": 4
+      },
+      "objectives": [
+        {
+          "kind": "pad",
+          "pad": "forge-bows",
+          "count": 1,
+          "label": "Forge the first bows"
+        },
+        {
+          "kind": "upgrades",
+          "count": 8,
+          "label": "Upgrade eight tower guards"
+        },
+        {
+          "kind": "hold",
+          "beacon": "light",
+          "seconds": 35,
+          "label": "Stand by the beacon for 35 clear seconds"
+        },
+        {
+          "kind": "waves",
+          "count": 5,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1500,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1501,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1505,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1506,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1507,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1510,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1511,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1515,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1516,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1517,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1520,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1521,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ],
+          "requires": {
+            "kind": "hold",
+            "beacon": "light",
+            "seconds": 12,
+            "label": "Charge the beacon"
+          }
+        }
+      ],
+      "enemyHealth": 3.4,
+      "enemyDamage": 30,
+      "region": "bubblebrook",
+      "beacons": [
+        {
+          "id": "light",
+          "label": "Woodland Beacon",
+          "position": {
+            "x": 1,
+            "z": 8
+          },
+          "radius": 2.4,
+          "seconds": 35
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "contested-limit",
+          "seconds": 10
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Spend with care",
+      "brief": "Tilly follows the light along Bubblebrook. Choose where to ride while your friends hold the other lanes. Complete the objectives and clear the finite assault.",
+      "coins": 25,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {
+        "recruit-guards": 1,
+        "build-east-front": 1,
+        "staff-east-front": 4
+      },
+      "objectives": [
+        {
+          "kind": "towers",
+          "towers": [
+            "east-rear",
+            "east-front"
+          ],
+          "label": "Staff 2 towers"
+        },
+        {
+          "kind": "waves",
+          "count": 5,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1600,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1601,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1605,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1606,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1607,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1610,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1611,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1615,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1616,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1617,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1620,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1621,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3,
+      "enemyDamage": 25,
+      "region": "bubblebrook",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "spend-limit",
+          "max": 35
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "Two new lookouts",
+      "brief": "Tilly follows the light along Bubblebrook. Fund the new lookouts to add real automatic defenders. Complete the objectives and clear the finite assault.",
+      "coins": 20,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {},
+      "objectives": [
+        {
+          "kind": "rebuild",
+          "count": 2,
+          "label": "Rebuild 2 shooting lookouts"
+        },
+        {
+          "kind": "waves",
+          "count": 5,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1700,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1701,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1705,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1706,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1707,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1710,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1711,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1715,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1716,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1717,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1720,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1721,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3.5,
+      "enemyDamage": 30,
+      "region": "bubblebrook",
+      "outposts": [
+        {
+          "id": "lookout-1",
+          "label": "Lookout 1",
+          "position": {
+            "x": -7,
+            "z": 4
+          },
+          "cost": 12
+        },
+        {
+          "id": "lookout-2",
+          "label": "Lookout 2",
+          "position": {
+            "x": 8,
+            "z": 7
+          },
+          "cost": 12
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "time-limit",
+          "seconds": 120
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "A boar at the bridge",
+      "brief": "Tilly follows the light along Bubblebrook. Read the guardian’s warning and prepare your approach. Complete the objectives and clear the finite assault.",
+      "coins": 100,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear"
+      ],
+      "upgradedTowers": [
+        "east-rear",
+        "east-front"
+      ],
+      "padLimits": {
+        "recruit-guards": 2,
+        "build-east-outer": 1,
+        "build-west-outer": 1,
+        "staff-east-outer": 4,
+        "staff-west-outer": 4
+      },
+      "objectives": [
+        {
+          "kind": "towers",
+          "towers": [
+            "east-rear",
+            "east-front",
+            "west-front",
+            "west-rear",
+            "east-outer",
+            "west-outer"
+          ],
+          "label": "Staff 6 towers"
+        },
+        {
+          "kind": "bosses",
+          "count": 1,
+          "label": "Defeat the chapter guardians"
+        },
+        {
+          "kind": "waves",
+          "count": 5,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1800,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1801,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1805,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1806,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1807,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1810,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1811,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1815,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1816,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1817,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1820,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1821,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1824,
+              "path": 12,
+              "count": 1,
+              "interval": 0,
+              "delay": 1,
+              "enemy": "bramble-boar",
+              "once": true,
+              "entry": 0.18
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3.5,
+      "enemyDamage": 30,
+      "region": "bubblebrook",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 8
+        }
+      }
+    },
+    {
+      "id": 19,
+      "title": "Lanterns before dusk",
+      "brief": "Tilly follows the light along Bubblebrook. Choose where to ride while your friends hold the other lanes. Complete the objectives and clear the finite assault.",
+      "coins": 40,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {
+        "forge-bows": 1,
+        "upgrade-east-rear": 4,
+        "upgrade-east-front": 4
+      },
+      "objectives": [
+        {
+          "kind": "pad",
+          "pad": "forge-bows",
+          "count": 1,
+          "label": "Forge the first bows"
+        },
+        {
+          "kind": "upgrades",
+          "count": 8,
+          "label": "Upgrade eight tower guards"
+        },
+        {
+          "kind": "supplies",
+          "count": 2,
+          "label": "Deliver 2 supply crates to camp"
+        },
+        {
+          "kind": "hold",
+          "beacon": "light",
+          "seconds": 30,
+          "label": "Stand by the beacon for 30 clear seconds"
+        },
+        {
+          "kind": "waves",
+          "count": 6,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1900,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1901,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1905,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1906,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1907,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1910,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1911,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1915,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1916,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1917,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 1920,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1921,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 1925,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1926,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 1927,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            }
+          ],
+          "requires": {
+            "kind": "hold",
+            "beacon": "light",
+            "seconds": 12,
+            "label": "Charge the beacon"
+          }
+        }
+      ],
+      "enemyHealth": 3.8,
+      "enemyDamage": 30,
+      "region": "bubblebrook",
+      "depot": {
+        "x": 1.8,
+        "z": -2.7
+      },
+      "supplies": [
+        {
+          "id": "parcel-1",
+          "position": {
+            "x": -7,
+            "z": -1
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-2",
+          "position": {
+            "x": 8,
+            "z": 7
+          },
+          "coins": 8
+        }
+      ],
+      "beacons": [
+        {
+          "id": "light",
+          "label": "Woodland Beacon",
+          "position": {
+            "x": 1,
+            "z": 8
+          },
+          "radius": 2.4,
+          "seconds": 30
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "contested-limit",
+          "seconds": 10
+        }
+      }
+    },
+    {
+      "id": 20,
+      "title": "The Bubble Tortoise",
+      "brief": "Tilly follows the light along Bubblebrook. Read the guardian’s warning and prepare your approach. Complete the objectives and clear the finite assault.",
+      "coins": 0,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear",
+        "east-outer",
+        "west-outer"
+      ],
+      "upgradedTowers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear",
+        "east-outer",
+        "west-outer"
+      ],
+      "padLimits": {
+        "reinforcements": 1
+      },
+      "objectives": [
+        {
+          "kind": "reinforcements",
+          "label": "Call elite reinforcements"
+        },
+        {
+          "kind": "hold",
+          "beacon": "light",
+          "seconds": 25,
+          "label": "Stand by the beacon for 25 clear seconds"
+        },
+        {
+          "kind": "bosses",
+          "count": 1,
+          "label": "Defeat the chapter guardians"
+        },
+        {
+          "kind": "waves",
+          "count": 6,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2000,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2001,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2005,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2006,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2007,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2010,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2011,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2015,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2016,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2017,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2020,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2021,
+              "path": 3,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2025,
+              "path": 3,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2026,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2027,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.38
+            },
+            {
+              "id": 2029,
+              "path": 3,
+              "count": 1,
+              "interval": 0,
+              "delay": 1,
+              "enemy": "bubble-tortoise",
+              "once": true,
+              "entry": 0.18
+            }
+          ],
+          "requires": {
+            "kind": "hold",
+            "beacon": "light",
+            "seconds": 12,
+            "label": "Charge the beacon"
+          }
+        }
+      ],
+      "enemyHealth": 3,
+      "enemyDamage": 32,
+      "region": "bubblebrook",
+      "beacons": [
+        {
+          "id": "light",
+          "label": "Woodland Beacon",
+          "position": {
+            "x": 1,
+            "z": 8
+          },
+          "radius": 2.4,
+          "seconds": 25
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 75,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 12
+        }
+      }
+    },
+    {
+      "id": 21,
+      "title": "The mushroom helpers",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Choose where to ride while your friends hold the other lanes. Complete the objectives and clear the finite assault.",
+      "coins": 100,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear"
+      ],
+      "upgradedTowers": [
+        "east-rear",
+        "east-front"
+      ],
+      "padLimits": {
+        "recruit-guards": 2,
+        "build-east-outer": 1,
+        "build-west-outer": 1,
+        "staff-east-outer": 4,
+        "staff-west-outer": 4
+      },
+      "objectives": [
+        {
+          "kind": "towers",
+          "towers": [
+            "east-rear",
+            "east-front",
+            "west-front",
+            "west-rear",
+            "east-outer",
+            "west-outer"
+          ],
+          "label": "Staff 6 towers"
+        },
+        {
+          "kind": "waves",
+          "count": 5,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2100,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2101,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2105,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2106,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2107,
+              "path": 0,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2110,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2111,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2115,
+              "path": 0,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2116,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2117,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2120,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2121,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3.5,
+      "enemyDamage": 30,
+      "region": "starfall-grove",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 10
+        }
+      }
+    },
+    {
+      "id": 22,
+      "title": "Three quiet approaches",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Stand inside the beacon ring; nearby creatures pause its charge. Complete the objectives and clear the finite assault.",
+      "coins": 40,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {
+        "forge-bows": 1,
+        "upgrade-east-rear": 4,
+        "upgrade-east-front": 4
+      },
+      "objectives": [
+        {
+          "kind": "pad",
+          "pad": "forge-bows",
+          "count": 1,
+          "label": "Forge the first bows"
+        },
+        {
+          "kind": "upgrades",
+          "count": 8,
+          "label": "Upgrade eight tower guards"
+        },
+        {
+          "kind": "hold",
+          "beacon": "light",
+          "seconds": 45,
+          "label": "Stand by the beacon for 45 clear seconds"
+        },
+        {
+          "kind": "waves",
+          "count": 6,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2200,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2201,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2205,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2206,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2207,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2210,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2211,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2215,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2216,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2217,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2220,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2221,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2225,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2226,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2227,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ],
+          "requires": {
+            "kind": "hold",
+            "beacon": "light",
+            "seconds": 12,
+            "label": "Charge the beacon"
+          }
+        }
+      ],
+      "enemyHealth": 4,
+      "enemyDamage": 32,
+      "region": "starfall-grove",
+      "beacons": [
+        {
+          "id": "light",
+          "label": "Woodland Beacon",
+          "position": {
+            "x": 1,
+            "z": 8
+          },
+          "radius": 2.4,
+          "seconds": 45
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "contested-limit",
+          "seconds": 10
+        }
+      }
+    },
+    {
+      "id": 23,
+      "title": "Faraway supplies",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Carry one crate at a time back to the camp marker. Complete the objectives and clear the finite assault.",
+      "coins": 0,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {},
+      "objectives": [
+        {
+          "kind": "supplies",
+          "count": 4,
+          "label": "Deliver 4 supply crates to camp"
+        },
+        {
+          "kind": "waves",
+          "count": 6,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2300,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2301,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2305,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2306,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2307,
+              "path": 0,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2310,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2311,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2315,
+              "path": 0,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2316,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2317,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2320,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2321,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2325,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2326,
+              "path": 0,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2327,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3.4,
+      "enemyDamage": 25,
+      "region": "starfall-grove",
+      "depot": {
+        "x": 1.8,
+        "z": -2.7
+      },
+      "supplies": [
+        {
+          "id": "parcel-1",
+          "position": {
+            "x": -7,
+            "z": -1
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-2",
+          "position": {
+            "x": 8,
+            "z": 7
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-3",
+          "position": {
+            "x": -7,
+            "z": 9
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-4",
+          "position": {
+            "x": 10,
+            "z": -6
+          },
+          "coins": 8
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "time-limit",
+          "seconds": 130
+        }
+      }
+    },
+    {
+      "id": 24,
+      "title": "Every bow matters",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Choose where to ride while your friends hold the other lanes. Complete the objectives and clear the finite assault.",
+      "coins": 65,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear",
+        "east-outer",
+        "west-outer"
+      ],
+      "upgradedTowers": [
+        "east-rear",
+        "east-front"
+      ],
+      "padLimits": {
+        "forge-bows": 2,
+        "upgrade-west-front": 4,
+        "upgrade-west-rear": 4,
+        "upgrade-east-outer": 4,
+        "upgrade-west-outer": 4
+      },
+      "objectives": [
+        {
+          "kind": "upgrades",
+          "count": 24,
+          "label": "Upgrade all 24 tower guards"
+        },
+        {
+          "kind": "waves",
+          "count": 6,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2400,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2401,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2405,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2406,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2407,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2410,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2411,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2415,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2416,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2417,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2420,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2421,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2425,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2426,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2427,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 4.5,
+      "enemyDamage": 38,
+      "region": "starfall-grove",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "spend-limit",
+          "max": 100
+        }
+      }
+    },
+    {
+      "id": 25,
+      "title": "Lantern outposts",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Fund the new lookouts to add real automatic defenders. Complete the objectives and clear the finite assault.",
+      "coins": 90,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear"
+      ],
+      "upgradedTowers": [],
+      "padLimits": {
+        "forge-bows": 1,
+        "upgrade-east-rear": 4,
+        "upgrade-east-front": 4
+      },
+      "objectives": [
+        {
+          "kind": "pad",
+          "pad": "forge-bows",
+          "count": 1,
+          "label": "Forge the first bows"
+        },
+        {
+          "kind": "upgrades",
+          "count": 8,
+          "label": "Upgrade eight tower guards"
+        },
+        {
+          "kind": "rebuild",
+          "count": 3,
+          "label": "Rebuild 3 shooting lookouts"
+        },
+        {
+          "kind": "waves",
+          "count": 6,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2500,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2501,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2505,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2506,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2507,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2510,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2511,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2515,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2516,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2517,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2520,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2521,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2525,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2526,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2527,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 4,
+      "enemyDamage": 34,
+      "region": "starfall-grove",
+      "outposts": [
+        {
+          "id": "lookout-1",
+          "label": "Lookout 1",
+          "position": {
+            "x": -7,
+            "z": 4
+          },
+          "cost": 12
+        },
+        {
+          "id": "lookout-2",
+          "label": "Lookout 2",
+          "position": {
+            "x": 8,
+            "z": 7
+          },
+          "cost": 12
+        },
+        {
+          "id": "lookout-3",
+          "label": "Lookout 3",
+          "position": {
+            "x": -1,
+            "z": 10
+          },
+          "cost": 12
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "time-limit",
+          "seconds": 160
+        }
+      }
+    },
+    {
+      "id": 26,
+      "title": "Chase the helpers first",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Choose where to ride while your friends hold the other lanes. Complete the objectives and clear the finite assault.",
+      "coins": 100,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear"
+      ],
+      "upgradedTowers": [
+        "east-rear",
+        "east-front"
+      ],
+      "padLimits": {
+        "recruit-guards": 2,
+        "build-east-outer": 1,
+        "build-west-outer": 1,
+        "staff-east-outer": 4,
+        "staff-west-outer": 4
+      },
+      "objectives": [
+        {
+          "kind": "towers",
+          "towers": [
+            "east-rear",
+            "east-front",
+            "west-front",
+            "west-rear",
+            "east-outer",
+            "west-outer"
+          ],
+          "label": "Staff 6 towers"
+        },
+        {
+          "kind": "waves",
+          "count": 6,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2600,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2601,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2605,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2606,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2607,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2610,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2611,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2615,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2616,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2617,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2620,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2621,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2625,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2626,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2627,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 4.5,
+      "enemyDamage": 35,
+      "region": "starfall-grove",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 12
+        }
+      }
+    },
+    {
+      "id": 27,
+      "title": "A village from scratch",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Fund the new lookouts to add real automatic defenders. Complete the objectives and clear the finite assault.",
+      "coins": 60,
+      "followers": 6,
+      "castleTier": 1,
+      "towers": [],
+      "upgradedTowers": [],
+      "padLimits": {
+        "upgrade-barracks": 1,
+        "recruit-guards": 1,
+        "build-east-rear": 1,
+        "staff-east-rear": 4
+      },
+      "objectives": [
+        {
+          "kind": "pad",
+          "pad": "upgrade-barracks",
+          "count": 1,
+          "label": "Improve the barracks"
+        },
+        {
+          "kind": "pad",
+          "pad": "recruit-guards",
+          "count": 1,
+          "label": "Recruit four guards"
+        },
+        {
+          "kind": "towers",
+          "towers": [
+            "east-rear"
+          ],
+          "label": "Staff 1 towers"
+        },
+        {
+          "kind": "rebuild",
+          "count": 2,
+          "label": "Rebuild 2 shooting lookouts"
+        },
+        {
+          "kind": "waves",
+          "count": 5,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2700,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2701,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2705,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2706,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2707,
+              "path": 0,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2710,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2711,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2715,
+              "path": 0,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2716,
+              "path": 12,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2717,
+              "path": 6,
+              "count": 2,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2720,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "enemy-4",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2721,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 2.2,
+      "enemyDamage": 20,
+      "region": "starfall-grove",
+      "outposts": [
+        {
+          "id": "lookout-1",
+          "label": "Lookout 1",
+          "position": {
+            "x": -7,
+            "z": 4
+          },
+          "cost": 12
+        },
+        {
+          "id": "lookout-2",
+          "label": "Lookout 2",
+          "position": {
+            "x": 8,
+            "z": 7
+          },
+          "cost": 12
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "spend-limit",
+          "max": 69
+        }
+      }
+    },
+    {
+      "id": 28,
+      "title": "Old friends, new tricks",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Read the guardian’s warning and prepare your approach. Complete the objectives and clear the finite assault.",
+      "coins": 0,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear",
+        "east-outer",
+        "west-outer"
+      ],
+      "upgradedTowers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear",
+        "east-outer",
+        "west-outer"
+      ],
+      "padLimits": {
+        "reinforcements": 1
+      },
+      "objectives": [
+        {
+          "kind": "reinforcements",
+          "label": "Call elite reinforcements"
+        },
+        {
+          "kind": "bosses",
+          "count": 2,
+          "label": "Defeat the chapter guardians"
+        },
+        {
+          "kind": "waves",
+          "count": 7,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2800,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2801,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2805,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2806,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2807,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2810,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2811,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2815,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2816,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2817,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2819,
+              "path": 0,
+              "count": 1,
+              "interval": 0,
+              "delay": 1,
+              "enemy": "bramble-boar",
+              "once": true,
+              "entry": 0.18
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2820,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2821,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2825,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2826,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2827,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2830,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2831,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2834,
+              "path": 0,
+              "count": 1,
+              "interval": 0,
+              "delay": 1,
+              "enemy": "bubble-tortoise",
+              "once": true,
+              "entry": 0.18
+            }
+          ]
+        }
+      ],
+      "enemyHealth": 3.5,
+      "enemyDamage": 34,
+      "region": "starfall-grove",
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "guardian-hits",
+          "min": 12
+        }
+      }
+    },
+    {
+      "id": 29,
+      "title": "The beacon gauntlet",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Choose where to ride while your friends hold the other lanes. Complete the objectives and clear the finite assault.",
+      "coins": 120,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear",
+        "east-outer",
+        "west-outer"
+      ],
+      "upgradedTowers": [
+        "east-rear",
+        "east-front"
+      ],
+      "padLimits": {
+        "forge-bows": 2,
+        "upgrade-west-front": 4,
+        "upgrade-west-rear": 4,
+        "upgrade-east-outer": 4,
+        "upgrade-west-outer": 4
+      },
+      "objectives": [
+        {
+          "kind": "upgrades",
+          "count": 24,
+          "label": "Upgrade all 24 tower guards"
+        },
+        {
+          "kind": "supplies",
+          "count": 3,
+          "label": "Deliver 3 supply crates to camp"
+        },
+        {
+          "kind": "rebuild",
+          "count": 2,
+          "label": "Rebuild 2 shooting lookouts"
+        },
+        {
+          "kind": "hold",
+          "beacon": "light",
+          "seconds": 50,
+          "label": "Stand by the beacon for 50 clear seconds"
+        },
+        {
+          "kind": "waves",
+          "count": 7,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2900,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2901,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2905,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2906,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2907,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2910,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2911,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2915,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2916,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2917,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2920,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2921,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 2925,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2926,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2927,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 2930,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 2931,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ],
+          "requires": {
+            "kind": "hold",
+            "beacon": "light",
+            "seconds": 12,
+            "label": "Charge the beacon"
+          }
+        }
+      ],
+      "enemyHealth": 4.5,
+      "enemyDamage": 35,
+      "region": "starfall-grove",
+      "depot": {
+        "x": 1.8,
+        "z": -2.7
+      },
+      "supplies": [
+        {
+          "id": "parcel-1",
+          "position": {
+            "x": -7,
+            "z": -1
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-2",
+          "position": {
+            "x": 8.2,
+            "z": 7.25
+          },
+          "coins": 8
+        },
+        {
+          "id": "parcel-3",
+          "position": {
+            "x": -7,
+            "z": 9
+          },
+          "coins": 8
+        }
+      ],
+      "outposts": [
+        {
+          "id": "lookout-1",
+          "label": "Lookout 1",
+          "position": {
+            "x": -7,
+            "z": 4
+          },
+          "cost": 12
+        },
+        {
+          "id": "lookout-2",
+          "label": "Lookout 2",
+          "position": {
+            "x": 8.2,
+            "z": 7.25
+          },
+          "cost": 12
+        }
+      ],
+      "beacons": [
+        {
+          "id": "light",
+          "label": "Woodland Beacon",
+          "position": {
+            "x": 1,
+            "z": 8
+          },
+          "radius": 2.4,
+          "seconds": 50
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "contested-limit",
+          "seconds": 10
+        }
+      }
+    },
+    {
+      "id": 30,
+      "title": "The Lantern Stag",
+      "brief": "Bram’s lanterns guide you into Starfall Grove. Read the guardian’s warning and prepare your approach. Complete the objectives and clear the finite assault.",
+      "coins": 0,
+      "followers": 2,
+      "castleTier": 2,
+      "towers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear",
+        "east-outer",
+        "west-outer"
+      ],
+      "upgradedTowers": [
+        "east-rear",
+        "east-front",
+        "west-front",
+        "west-rear",
+        "east-outer",
+        "west-outer"
+      ],
+      "padLimits": {
+        "reinforcements": 1
+      },
+      "objectives": [
+        {
+          "kind": "reinforcements",
+          "label": "Call elite reinforcements"
+        },
+        {
+          "kind": "hold",
+          "beacon": "light",
+          "seconds": 45,
+          "label": "Stand by the beacon for 45 clear seconds"
+        },
+        {
+          "kind": "bosses",
+          "count": 3,
+          "label": "Defeat the chapter guardians"
+        },
+        {
+          "kind": "waves",
+          "count": 8,
+          "label": "Clear every finite wave"
+        }
+      ],
+      "waves": [
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 3000,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3001,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 3005,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3006,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3007,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 3010,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3011,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3014,
+              "path": 6,
+              "count": 1,
+              "interval": 0,
+              "delay": 1,
+              "enemy": "bramble-boar",
+              "once": true,
+              "entry": 0.18
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 3015,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3016,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3017,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 3020,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3021,
+              "path": 6,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3024,
+              "path": 12,
+              "count": 1,
+              "interval": 0,
+              "delay": 1,
+              "enemy": "bubble-tortoise",
+              "once": true,
+              "entry": 0.18
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 3025,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3026,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3027,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 7,
+          "lanes": [
+            {
+              "id": 3030,
+              "path": 0,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3031,
+              "path": 12,
+              "count": 4,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            }
+          ]
+        },
+        {
+          "breakSeconds": 9,
+          "lanes": [
+            {
+              "id": 3035,
+              "path": 12,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0,
+              "enemy": "brook-shield",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3036,
+              "path": 6,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 0.8,
+              "enemy": "brook-runner",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3037,
+              "path": 0,
+              "count": 3,
+              "interval": 1.35,
+              "delay": 1.6,
+              "enemy": "grove-support",
+              "once": true,
+              "entry": 0.3
+            },
+            {
+              "id": 3039,
+              "path": 12,
+              "count": 1,
+              "interval": 0,
+              "delay": 1,
+              "enemy": "lantern-stag",
+              "once": true,
+              "entry": 0.18
+            }
+          ],
+          "requires": {
+            "kind": "hold",
+            "beacon": "light",
+            "seconds": 12,
+            "label": "Charge the beacon"
+          }
+        }
+      ],
+      "enemyHealth": 3.5,
+      "enemyDamage": 35,
+      "region": "starfall-grove",
+      "beacons": [
+        {
+          "id": "light",
+          "label": "Heart Beacon",
+          "position": {
+            "x": 1,
+            "z": 8
+          },
+          "radius": 2.4,
+          "seconds": 45
+        }
+      ],
+      "mastery": {
+        "version": 1,
+        "healthPercent": 80,
+        "skill": {
+          "kind": "contested-limit",
+          "seconds": 8
+        }
+      }
     }
   ]
 }

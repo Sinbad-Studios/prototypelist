@@ -2216,6 +2216,7 @@
     storage: { x: -7, z: -1 }
   });
   var INTAKE = { x: -7, z: -6 };
+  var HIRE_PAD = { x: 2.8, z: 5.8 };
   var AREAS = [
     {
       id: "canal",
@@ -2312,7 +2313,7 @@
             "A festival supply chain"
           ][chapter],
           lesson: [
-            "Catch wood and paint at the intake. Bring wood to the cutter, then collect the wooden components. Tap a station to walk beside it; use the quick action to transfer goods.",
+            "Walk into the intake area to collect wood and paint automatically. Bring wood into the cutter circle; it loads, processes and releases components automatically. Walk away to stop.",
             "Catch wood, gears and paint. The cutter turns wood into components. Combine components and gears at the crafting bench to make clockwork fish.",
             "Catch fabric and filling. Cut fabric into cloth components, then carry cloth and filling to the sewing table to make plush bears.",
             "Collect wood, gears and paint. The cutter makes wooden components; the new wheel press turns gears into wheel sets. Both feed the train assembly bench.",
@@ -2372,7 +2373,7 @@
         },
         {
           title: "A helping hand",
-          lesson: "Tap the helper portrait and hire or assign an active collector. Collectors carry real supplies to storage while you keep the crafting bench supplied.",
+          lesson: "Stand still on the helper floor pad to hire or assign an active collector for the shown coin cost. Walk off to cancel. Collectors carry real supplies to storage while you keep the crafting bench supplied.",
           goals: [
             { ...goal("assigned", 1, "Employ an active collector"), role: "collector" },
             goal("crafted", 8, "Complete eight toys", first)
@@ -2627,9 +2628,9 @@
       let found = -1, best = Infinity;
       for (let index = 0; index < nodes.length; index++)
         if (nodes[index]) {
-          const p = point2(index), distance3 = Math.hypot(p.x - to2.x, p.z - to2.z);
-          if (distance3 < best) {
-            best = distance3;
+          const p = point2(index), distance4 = Math.hypot(p.x - to2.x, p.z - to2.z);
+          if (distance4 < best) {
+            best = distance4;
             found = index;
           }
         }
@@ -3254,6 +3255,7 @@
             if (countItems(to) >= 40) break;
             add(from, id, -1);
             add(to, id, 1);
+            this.emit({ type: "conveyor", text: "Conveyor transfer", product: id, amount: 1, area: definition.id });
             if (area2.route === "shop")
               this.metric("stocked", 1, id, definition.id);
           }
@@ -3627,6 +3629,125 @@
     };
   }
 
+  // projects/supermarket-tycoon/src/game/model/ProximityWork.ts
+  var WORK_RADIUS = 2.05;
+  var HIRE_SECONDS = 1.8;
+  var distance2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  function nearbyWorkArea(state) {
+    const engine = new GameEngine(state);
+    if (engine.upgradeUnlocked("worker") && distance2(state.player.position, HIRE_PAD) <= 1.15) return "hire";
+    const points = [...Object.entries(areaDefinition(state.activeArea).stations).filter(([id]) => stationAvailable(state, id)), ["intake", INTAKE]];
+    const nearest = points.map(([id, point2]) => ({ id, d: distance2(state.player.position, point2) })).sort((a, b) => a.d - b.d)[0];
+    return nearest && nearest.d <= WORK_RADIUS ? nearest.id : null;
+  }
+  function hireOffer(state, requested) {
+    const engine = new GameEngine(state), workers = engine.area.workers;
+    const roles = ["collector", "operator", "runner", "cashier"];
+    const role = requested ?? roles.find((role2) => engine.roleUnlocked(role2) && !workers.some((worker) => worker.role === role2)) ?? "collector";
+    const same = requested && workers.find((worker) => worker.role === requested && !worker.enabled);
+    if (same) return { command: { type: "worker-active", worker: same.id, enabled: true }, label: `Resume ${role}`, cost: 0 };
+    const required = engine.objective.goals.flatMap((goal2) => goal2.role ? [goal2.role] : []);
+    const reusable = requested && workers.find((worker) => worker.enabled && !required.includes(worker.role) && !countItems(worker.carry));
+    if (reusable) return { command: { type: "assign", worker: reusable.id, role }, label: `Assign ${role}`, cost: 0 };
+    const cost = engine.upgradeCost("worker"), available = engine.purchaseAvailability("worker", role);
+    return {
+      command: available.ok ? { type: "buy", upgrade: "worker", role } : void 0,
+      label: available.ok ? `Hire ${role}` : `${role}: ${available.reason}`,
+      cost
+    };
+  }
+  var ProximityWork = class {
+    area = null;
+    hireElapsed = 0;
+    workshop = null;
+    timer = 0;
+    storageIngredient;
+    storageTaken = false;
+    storageWaiting = false;
+    suppressed = false;
+    paid = false;
+    hirePending = false;
+    offer;
+    constructor(initialState) {
+      if (initialState && nearbyWorkArea(initialState) === "hire") {
+        this.area = "hire";
+        this.workshop = initialState.activeArea;
+        this.paid = true;
+      }
+    }
+    get hiredThisVisit() {
+      return this.paid;
+    }
+    settleHire(ok) {
+      if (!this.hirePending) return;
+      this.hirePending = false;
+      this.paid = ok;
+      if (!ok) {
+        this.hireElapsed = 0;
+        this.offer = void 0;
+      }
+    }
+    pause() {
+      this.hireElapsed = 0;
+    }
+    suppressCurrentVisit() {
+      this.suppressed = true;
+    }
+    update(state, dt, moving, step) {
+      const area2 = nearbyWorkArea(state);
+      if (area2 !== this.area || this.workshop !== state.activeArea) {
+        this.area = area2;
+        this.workshop = state.activeArea;
+        this.timer = 0;
+        this.hireElapsed = 0;
+        this.paid = false;
+        this.hirePending = false;
+        this.suppressed = false;
+        this.storageTaken = false;
+        this.storageIngredient = area2 === "storage" && step?.station === "storage" ? step.supply : void 0;
+        this.storageWaiting = area2 === "storage" && !countItems(state.player.inventory) && !this.storageIngredient;
+        this.offer = area2 === "hire" ? hireOffer(state, step?.helperRole) : void 0;
+      }
+      if (!area2 || this.suppressed || state.phase !== "playing") return [];
+      if (area2 === "hire") {
+        if (moving) {
+          this.hireElapsed = 0;
+          return [];
+        }
+        if (this.paid || this.hirePending) return [];
+        if (!this.offer?.command) {
+          this.offer = hireOffer(state, step?.helperRole);
+          this.hireElapsed = 0;
+          if (!this.offer.command) return [];
+        }
+        this.hireElapsed += dt;
+        if (this.hireElapsed < HIRE_SECONDS || !this.offer?.command) return [];
+        this.hirePending = true;
+        return [this.offer.command];
+      }
+      this.timer += dt;
+      if (this.timer < 0.45) return [];
+      this.timer = 0;
+      if (area2 === "storage" && this.storageWaiting) {
+        if (step?.station !== "storage" || !step.supply) return [];
+        this.storageIngredient = step.supply;
+        this.storageWaiting = false;
+      }
+      if (area2 === "storage" && this.storageIngredient) {
+        if (this.storageTaken) return [];
+        if (!(state.areas[state.activeArea].warehouse[this.storageIngredient] ?? 0) || countItems(state.player.inventory) >= carryCapacity(state)) return [];
+        this.storageTaken = true;
+        return [{ type: "take", source: "warehouse", product: this.storageIngredient, amount: 4 }];
+      }
+      if (area2 === "intake") {
+        return step?.station === "intake" && step.supply ? [{ type: "catch", product: step.supply }] : interaction(state, area2).commands;
+      }
+      if (area2 === "craft" && step?.action === "recipe" && step.recipe)
+        return [{ type: "recipe", station: "craft", recipe: step.recipe }];
+      return interaction(state, area2).commands;
+    }
+  };
+
   // projects/supermarket-tycoon/src/game/model/WorkStep.ts
   function workStep(state) {
     if (state.phase !== "playing") return null;
@@ -3784,7 +3905,7 @@
       ) <= 2.1)
         return machineStep(station);
     }
-    if ((area2.cash > 0 || countItems(area2.shop) > 0 && area2.customers.length > 0) && Math.hypot(
+    if ((area2.cash > 0 || area2.customers.some((customer) => count(area2.shop, customer.product) > 0)) && Math.hypot(
       state.player.position.x - definition.stations.shop.x,
       state.player.position.z - definition.stations.shop.z
     ) <= 2.1)
@@ -3838,15 +3959,17 @@
         ...step(
           "shop",
           crewGoal?.role ? "Hire or assign a " + crewGoal.role : "Hire or assign a helper",
-          "Tap the helper portrait. Choose the highlighted role, pay its shown cost or reassign an owned helper, and keep them active."
+          "Walk onto the helper floor pad. Stand still to hire or assign the shown role; walk away to cancel."
         ),
         action: "manage",
-        helperRole: crewGoal?.role
+        helperRole: crewGoal?.role,
+        point: HIRE_PAD
       };
     }
+    const remainingSales = objective.area === state.activeArea && objective.goals.some((goal2, index) => goal2.kind === "served" && goalProgress(state, objective, index) < goal2.target) ? objective.orders.find((order) => (state.productMetrics[order.product]?.served ?? 0) < order.amount)?.product : void 0;
     const requiredDesign = objective.area === state.activeArea ? objective.goals.find(
       (goal2) => goal2.product && definition.products.includes(goal2.product) && (goal2.kind === "crafted" || goal2.kind === "stocked") && (state.productMetrics[goal2.product]?.[goal2.kind] ?? 0) < goal2.target
-    )?.product : importTarget && definition.products.includes(importTarget) ? importTarget : void 0;
+    )?.product ?? remainingSales : importTarget && definition.products.includes(importTarget) ? importTarget : void 0;
     if (unmet("configured") || requiredDesign && area2.machines.craft.recipe !== requiredDesign)
       return {
         ...step(
@@ -3855,9 +3978,10 @@
             state.player.position.x - definition.stations.craft.x,
             state.player.position.z - definition.stations.craft.z
           ) > 2.1 ? "Walk to choose " : "Choose ") + product(requiredDesign ?? definition.products[1]).name,
-          "Visit the crafting bench, then tap this card to choose the required recipe."
+          "Walk into the crafting area. The required recipe is selected automatically when the bench is ready."
         ),
-        action: "recipe"
+        action: "recipe",
+        recipe: requiredDesign ?? definition.products[1]
       };
     for (const station of ["press", "press2", "craft"]) {
       const machine2 = area2.machines[station];
@@ -3899,7 +4023,7 @@
       ))
         return machineStep(station);
     }
-    if (countItems(area2.shop) && area2.customers.length)
+    if (area2.customers.some((customer) => count(area2.shop, customer.product) > 0))
       return step(
         "shop",
         "Sell toys and collect coins",
@@ -13003,9 +13127,9 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {number} distance - The distance in world units.
      * @return {Object3D} A reference to this instance.
      */
-    translateOnAxis(axis, distance3) {
+    translateOnAxis(axis, distance4) {
       _v1$4.copy(axis).applyQuaternion(this.quaternion);
-      this.position.add(_v1$4.multiplyScalar(distance3));
+      this.position.add(_v1$4.multiplyScalar(distance4));
       return this;
     }
     /**
@@ -13014,8 +13138,8 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {number} distance - The distance in world units.
      * @return {Object3D} A reference to this instance.
      */
-    translateX(distance3) {
-      return this.translateOnAxis(_xAxis, distance3);
+    translateX(distance4) {
+      return this.translateOnAxis(_xAxis, distance4);
     }
     /**
      * Translate the 3D object by a distance along its Y-axis in local space.
@@ -13023,8 +13147,8 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {number} distance - The distance in world units.
      * @return {Object3D} A reference to this instance.
      */
-    translateY(distance3) {
-      return this.translateOnAxis(_yAxis, distance3);
+    translateY(distance4) {
+      return this.translateOnAxis(_yAxis, distance4);
     }
     /**
      * Translate the 3D object by a distance along its Z-axis in local space.
@@ -13032,8 +13156,8 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {number} distance - The distance in world units.
      * @return {Object3D} A reference to this instance.
      */
-    translateZ(distance3) {
-      return this.translateOnAxis(_zAxis, distance3);
+    translateZ(distance4) {
+      return this.translateOnAxis(_zAxis, distance4);
     }
     /**
      * Converts the given vector from this 3D object's local space to world space.
@@ -16664,10 +16788,10 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
     if (intersect2 === null) return null;
     _intersectionPointWorld.copy(point2);
     _intersectionPointWorld.applyMatrix4(object.matrixWorld);
-    const distance3 = raycaster.ray.origin.distanceTo(_intersectionPointWorld);
-    if (distance3 < raycaster.near || distance3 > raycaster.far) return null;
+    const distance4 = raycaster.ray.origin.distanceTo(_intersectionPointWorld);
+    if (distance4 < raycaster.near || distance4 > raycaster.far) return null;
     return {
-      distance: distance3,
+      distance: distance4,
       point: _intersectionPointWorld.clone(),
       object
     };
@@ -17134,11 +17258,11 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {Vector2} minTarget - The lower-left corner of the view rectangle is written into this vector.
      * @param {Vector2} maxTarget - The upper-right corner of the view rectangle is written into this vector.
      */
-    getViewBounds(distance3, minTarget, maxTarget) {
+    getViewBounds(distance4, minTarget, maxTarget) {
       _v3$1.set(-1, -1, 0.5).applyMatrix4(this.projectionMatrixInverse);
-      minTarget.set(_v3$1.x, _v3$1.y).multiplyScalar(-distance3 / _v3$1.z);
+      minTarget.set(_v3$1.x, _v3$1.y).multiplyScalar(-distance4 / _v3$1.z);
       _v3$1.set(1, 1, 0.5).applyMatrix4(this.projectionMatrixInverse);
-      maxTarget.set(_v3$1.x, _v3$1.y).multiplyScalar(-distance3 / _v3$1.z);
+      maxTarget.set(_v3$1.x, _v3$1.y).multiplyScalar(-distance4 / _v3$1.z);
     }
     /**
      * Computes the width and height of the camera's viewable rectangle at a given distance along the viewing direction.
@@ -17147,8 +17271,8 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {Vector2} target - The target vector that is used to store result where x is width and y is height.
      * @returns {Vector2} The view size.
      */
-    getViewSize(distance3, target) {
-      this.getViewBounds(distance3, _minTarget, _maxTarget);
+    getViewSize(distance4, target) {
+      this.getViewBounds(distance4, _minTarget, _maxTarget);
       return target.subVectors(_maxTarget, _minTarget);
     }
     /**
@@ -17680,17 +17804,17 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
           }
           const indexTip = hand.joints["index-finger-tip"];
           const thumbTip = hand.joints["thumb-tip"];
-          const distance3 = indexTip.position.distanceTo(thumbTip.position);
+          const distance4 = indexTip.position.distanceTo(thumbTip.position);
           const distanceToPinch = 0.02;
           const threshold = 5e-3;
-          if (hand.inputState.pinching && distance3 > distanceToPinch + threshold) {
+          if (hand.inputState.pinching && distance4 > distanceToPinch + threshold) {
             hand.inputState.pinching = false;
             this.dispatchEvent({
               type: "pinchend",
               handedness: inputSource.handedness,
               target: this
             });
-          } else if (!hand.inputState.pinching && distance3 <= distanceToPinch - threshold) {
+          } else if (!hand.inputState.pinching && distance4 <= distanceToPinch - threshold) {
             hand.inputState.pinching = true;
             this.dispatchEvent({
               type: "pinchstart",
@@ -18450,10 +18574,10 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
           return;
         }
       }
-      const distance3 = raycaster.ray.origin.distanceTo(_intersectPoint);
-      if (distance3 < raycaster.near || distance3 > raycaster.far) return;
+      const distance4 = raycaster.ray.origin.distanceTo(_intersectPoint);
+      if (distance4 < raycaster.near || distance4 > raycaster.far) return;
       intersects2.push({
-        distance: distance3,
+        distance: distance4,
         point: _intersectPoint.clone(),
         uv: Triangle.getInterpolation(_intersectPoint, _vA, _vB, _vC, _uvA, _uvB, _uvC, new Vector2()),
         face: null,
@@ -19473,8 +19597,8 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
       const center = sphere.center;
       const negRadius = -sphere.radius;
       for (let i = 0; i < 6; i++) {
-        const distance3 = planes[i].distanceToPoint(center);
-        if (distance3 < negRadius) {
+        const distance4 = planes[i].distanceToPoint(center);
+        if (distance4 < negRadius) {
           return false;
         }
       }
@@ -19699,10 +19823,10 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
     const distSq = ray.distanceSqToSegment(_vStart, _vEnd, _intersectPointOnRay, _intersectPointOnSegment);
     if (distSq > thresholdSq) return;
     _intersectPointOnRay.applyMatrix4(object.matrixWorld);
-    const distance3 = raycaster.ray.origin.distanceTo(_intersectPointOnRay);
-    if (distance3 < raycaster.near || distance3 > raycaster.far) return;
+    const distance4 = raycaster.ray.origin.distanceTo(_intersectPointOnRay);
+    if (distance4 < raycaster.near || distance4 > raycaster.far) return;
     return {
-      distance: distance3,
+      distance: distance4,
       // What do we want? intersection point on the ray or on the segment??
       // point: raycaster.ray.at( distance ),
       point: _intersectPointOnSegment.clone().applyMatrix4(object.matrixWorld),
@@ -19886,10 +20010,10 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
       const intersectPoint = new Vector3();
       _ray.closestPointToPoint(point2, intersectPoint);
       intersectPoint.applyMatrix4(matrixWorld);
-      const distance3 = raycaster.ray.origin.distanceTo(intersectPoint);
-      if (distance3 < raycaster.near || distance3 > raycaster.far) return;
+      const distance4 = raycaster.ray.origin.distanceTo(intersectPoint);
+      if (distance4 < raycaster.near || distance4 > raycaster.far) return;
       intersects2.push({
-        distance: distance3,
+        distance: distance4,
         distanceToRay: Math.sqrt(rayPointDistanceSq),
         point: intersectPoint,
         index,
@@ -20260,13 +20384,13 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {?number} distance - An optional distance on the curve.
      * @return {number} The updated interpolation factor.
      */
-    getUtoTmapping(u, distance3 = null) {
+    getUtoTmapping(u, distance4 = null) {
       const arcLengths = this.getLengths();
       let i = 0;
       const il = arcLengths.length;
       let targetArcLength;
-      if (distance3) {
-        targetArcLength = distance3;
+      if (distance4) {
+        targetArcLength = distance4;
       } else {
         targetArcLength = u * arcLengths[il - 1];
       }
@@ -25161,14 +25285,14 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {number} [penumbra=0] - Percent of the spotlight cone that is attenuated due to penumbra. Value range is `[0,1]`.
      * @param {number} [decay=2] - The amount the light dims along the distance of the light.
      */
-    constructor(color, intensity, distance3 = 0, angle = Math.PI / 3, penumbra = 0, decay = 2) {
+    constructor(color, intensity, distance4 = 0, angle = Math.PI / 3, penumbra = 0, decay = 2) {
       super(color, intensity);
       this.isSpotLight = true;
       this.type = "SpotLight";
       this.position.copy(Object3D.DEFAULT_UP);
       this.updateMatrix();
       this.target = new Object3D();
-      this.distance = distance3;
+      this.distance = distance4;
       this.angle = angle;
       this.penumbra = penumbra;
       this.decay = decay;
@@ -25291,11 +25415,11 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
      * @param {number} [distance=0] - Maximum range of the light. `0` means no limit.
      * @param {number} [decay=2] - The amount the light dims along the distance of the light.
      */
-    constructor(color, intensity, distance3 = 0, decay = 2) {
+    constructor(color, intensity, distance4 = 0, decay = 2) {
       super(color, intensity);
       this.isPointLight = true;
       this.type = "PointLight";
-      this.distance = distance3;
+      this.distance = distance4;
       this.decay = decay;
       this.shadow = new PointLightShadow();
     }
@@ -32322,7 +32446,7 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
         const light = lights[i];
         const color = light.color;
         const intensity = light.intensity;
-        const distance3 = light.distance;
+        const distance4 = light.distance;
         const shadowMap = light.shadow && light.shadow.map ? light.shadow.map.texture : null;
         if (light.isAmbientLight) {
           r += color.r * intensity;
@@ -32355,7 +32479,7 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
           const uniforms = cache.get(light);
           uniforms.position.setFromMatrixPosition(light.matrixWorld);
           uniforms.color.copy(color).multiplyScalar(intensity);
-          uniforms.distance = distance3;
+          uniforms.distance = distance4;
           uniforms.coneCos = Math.cos(light.angle);
           uniforms.penumbraCos = Math.cos(light.angle * (1 - light.penumbra));
           uniforms.decay = light.decay;
@@ -37516,6 +37640,65 @@ void main() {
     }
   };
 
+  // projects/supermarket-tycoon/src/game/render/OriginalFishMotion.ts
+  var deformation = `
+vec3 transformed = vec3(position);
+float fishU = clamp(position.x + .5, 0., 1.);
+float fishPhase = uOriginalFishTime * 7.5 + uOriginalFishPhase;
+float fishWave = fishPhase - fishU * 5.;
+float fishSine = sin(fishWave), fishCosine = cos(fishWave);
+float fishEnvelope = fishU * fishU * (.55 + .45 * fishU) + .015;
+float fishDerivative = 2. * fishU * (.55 + .45 * fishU) + fishU * fishU * .45;
+float fishDisplacement = .085 * fishEnvelope * fishSine;
+float fishSlope = .085 * (fishDerivative * fishSine - 5. * fishEnvelope * fishCosine);
+float fishTail = smoothstep(.78, 1., fishU);
+float fishFin = .5 * cos(fishWave - .6);
+fishDisplacement += fishTail * (fishU - .78) * fishFin * .6;
+fishSlope += fishTail * fishFin * .6;
+float fishAngle = atan(fishSlope);
+float fishWidth = position.z * 1.4;
+transformed.x = position.x - fishWidth * sin(fishAngle);
+transformed.z = (fishDisplacement + fishWidth * cos(fishAngle)) / 1.4;
+transformed.y += .012 * fishEnvelope * fishCosine;
+`;
+  function restoreOriginalFishMotion(root, phase) {
+    const time = { value: 0 }, phaseUniform = { value: phase };
+    const motions = [];
+    root.traverse((node) => {
+      if (!(node instanceof Mesh)) return;
+      const original = (Array.isArray(node.material) ? node.material[0] : node.material).clone();
+      original.userData.preservedShared = false;
+      const motion = { time, phase: phaseUniform, body: original, compiled: false };
+      const bind = (material2, main = false) => {
+        material2.onBeforeCompile = (shader) => {
+          shader.uniforms.uOriginalFishTime = time;
+          shader.uniforms.uOriginalFishPhase = phaseUniform;
+          shader.vertexShader = "uniform float uOriginalFishTime; uniform float uOriginalFishPhase;\n" + shader.vertexShader.replace("#include <begin_vertex>", deformation);
+          if (main) motion.compiled = true;
+        };
+        material2.customProgramCacheKey = () => "supplied-original-fish-swim-v1";
+      };
+      bind(original, true);
+      node.material = original;
+      const depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+      const distance4 = new MeshDistanceMaterial();
+      bind(depth);
+      bind(distance4);
+      node.customDepthMaterial = depth;
+      node.customDistanceMaterial = distance4;
+      node.frustumCulled = false;
+      motions.push(motion);
+    });
+    root.userData.originalFishMotion = motions;
+  }
+  function updateOriginalFishMotion(root, seconds) {
+    for (const motion of root.userData.originalFishMotion ?? []) motion.time.value = seconds;
+  }
+  function originalFishMotionSnapshot(root) {
+    const motions = root.userData.originalFishMotion ?? [];
+    return motions.map((motion) => ({ time: motion.time.value, phase: motion.phase.value, compiled: motion.compiled }));
+  }
+
   // projects/supermarket-tycoon/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
   function toTrianglesDrawMode(geometry, drawMode) {
     if (drawMode === TrianglesDrawMode) {
@@ -40719,13 +40902,7 @@ void main() {
       if (!value) throw Error("Original clip missing: " + role + ":" + name);
       return value;
     };
-    root.animations = [
-      clip("run"),
-      clip("idle_hands"),
-      clip("run_hands"),
-      clip("idle"),
-      clip("idle_hands")
-    ];
+    root.animations = ["idle", "walk", "run", "idle_hands", "walk_hands", "run_hands"].map(clip);
     const pose = new AnimationMixer(root);
     pose.clipAction(clip("idle")).play();
     pose.update(0);
@@ -40783,8 +40960,8 @@ void main() {
     const placements = [];
     for (let index = 1; index < path.length; index++) {
       const a = path[index - 1], b = path[index];
-      const dx = b.x - a.x, dz = b.z - a.z, distance3 = Math.hypot(dx, dz);
-      const count2 = Math.ceil(distance3 / 0.9), length = distance3 / count2;
+      const dx = b.x - a.x, dz = b.z - a.z, distance4 = Math.hypot(dx, dz);
+      const count2 = Math.ceil(distance4 / 0.9), length = distance4 / count2;
       for (let part = 0; part < count2; part++) {
         const t = (part + 0.5) / count2;
         const yaw = size.x >= size.z ? Math.atan2(-dz, dx) : Math.atan2(dx, dz);
@@ -40823,6 +41000,8 @@ void main() {
       const model = prop(file, [name], width);
       model.position.set(x, 0, z);
       model.rotation.y = rotation;
+      model.name = "scenery-" + name + "-" + root.children.length;
+      model.userData.ambientSway = /tree|cypress|plant|flower/i.test(name);
       root.add(model);
     };
     place2("decor", "treeBig", 3, -13, 5);
@@ -40861,12 +41040,14 @@ void main() {
     }
     return root;
   }
-  function createFloatingKit() {
-    const model = prop("floating-kit", null, 8);
+  function createFloatingKit(phase = 0) {
+    const model = prop("floating-kit", null, 5.8);
+    model.children[0].scale.z *= 1.4;
+    restoreOriginalFishMotion(model, phase);
     const height = new Box3().setFromObject(model).getSize(new Vector3()).y;
     model.children[0].position.y -= height * 0.12;
     const foam = new Mesh(
-      new PlaneGeometry(8, 4),
+      new PlaneGeometry(5.8 * 1.14, 1.1 * 2.7),
       new MeshBasicMaterial({
         map: foamTexture,
         transparent: true,
@@ -40877,6 +41058,12 @@ void main() {
     foam.rotation.set(-Math.PI / 2, 0, 0);
     foam.position.y = -0.06;
     model.add(foam);
+    foam.name = "original-fish-ripple-0";
+    const second = foam.clone();
+    second.material = foam.material.clone();
+    second.name = "original-fish-ripple-1";
+    second.position.y += 0.012;
+    model.add(second);
     return model;
   }
   function createProduct2(id) {
@@ -40923,12 +41110,16 @@ void main() {
   function animatePreservedWater(seconds) {
     waterTexture.offset.x = seconds * 0.012 % 1;
   }
+  function preservedWaterOffset() {
+    return waterTexture.offset.x;
+  }
 
   // projects/supermarket-tycoon/src/game/render/WorkshopScene.ts
   var WorkshopScene = class {
-    constructor(canvas, arrow, mode = "auto") {
+    constructor(canvas, arrow, mode = "auto", padArt) {
       this.canvas = canvas;
       this.mode = mode;
+      this.padArt = padArt;
       this.renderer = new WebGLRenderer({
         canvas,
         antialias: true,
@@ -40948,7 +41139,7 @@ void main() {
       sun.shadow.camera.top = 15;
       sun.shadow.camera.bottom = -15;
       this.scene.add(sun);
-      this.scene.add(this.world, this.items);
+      this.scene.add(this.world, this.items, this.beltItems);
       const markerTexture = new TextureLoader().load(arrow, (texture) => {
         const image = texture.image;
         this.marker.scale.set(1.6, 1.6 * image.height / image.width, 1);
@@ -40984,6 +41175,7 @@ void main() {
     }
     canvas;
     mode;
+    padArt;
     renderer;
     scene = new Scene();
     camera = new OrthographicCamera(
@@ -40996,8 +41188,13 @@ void main() {
     );
     world = new Group();
     items = new Group();
+    beltItems = new Group();
+    beltFlights = [];
     inventorySignature = "";
     actors = /* @__PURE__ */ new Map();
+    visitors = /* @__PURE__ */ new Map();
+    visualTime = 0;
+    heroReactUntil = 0;
     ray = new Raycaster();
     ground = new Plane(new Vector3(0, 1, 0), 0);
     area = "";
@@ -41046,7 +41243,38 @@ void main() {
         halfHeight: this.camera.top,
         hero: actor?.model.name,
         clip: actor?.current?.getClip().name,
-        thighQuaternion: bone?.quaternion.toArray()
+        thighQuaternion: bone?.quaternion.toArray(),
+        sceneLife: {
+          time: this.visualTime,
+          fish: [0, 1, 2, 3, 4, 5].map((index) => this.world.getObjectByName("floating-kit-" + index)?.position.toArray()),
+          fishMotion: [0, 1, 2, 3, 4, 5].map((index) => {
+            const fish = this.world.getObjectByName("floating-kit-" + index);
+            return fish ? originalFishMotionSnapshot(fish) : [];
+          }),
+          visitors: [...this.visitors].map(([id, visitor]) => ({
+            id,
+            ...visitor,
+            clip: this.actors.get(id)?.current?.getClip().name,
+            mixerTime: this.actors.get(id)?.mixer.time
+          })),
+          actors: [...this.actors].map(([id, value]) => {
+            let pose = 0, index = 1;
+            value.model.traverse((node) => {
+              if (node instanceof Bone) {
+                for (const coordinate of [...node.position.toArray(), ...node.quaternion.toArray()]) pose += coordinate * index++;
+              }
+            });
+            return { id, clip: value.current?.getClip().name, mixerTime: value.mixer.time, pose };
+          }),
+          scenery: this.world.children.flatMap((root) => root.children.filter((node) => node.userData.ambientSway).map((node) => ({ name: node.name, tilt: node.rotation.z }))),
+          waterOffset: preservedWaterOffset(),
+          beltCargo: this.beltFlights.map((flight) => flight.model.position.toArray()),
+          machines: ["press", "press2", "craft", "dispatch"].map((name) => ({
+            name,
+            y: this.world.getObjectByName(name)?.position.y,
+            tilt: this.world.getObjectByName(name)?.rotation.z
+          }))
+        }
       };
     }
     setViewMode(mode) {
@@ -41055,6 +41283,8 @@ void main() {
     }
     createWorld(state) {
       this.disposeGroup(this.world);
+      this.disposeGroup(this.beltItems);
+      this.beltFlights.length = 0;
       for (const actor of this.actors.values()) {
         actor.mixer.stopAllAction();
         actor.mixer.uncacheRoot(actor.model);
@@ -41062,6 +41292,7 @@ void main() {
         this.scene.remove(actor.model);
       }
       this.actors.clear();
+      this.visitors.clear();
       const definition = AREAS.find((area2) => area2.id === state.activeArea);
       const lawn = new Mesh(
         new PlaneGeometry(180, 180),
@@ -41114,10 +41345,28 @@ void main() {
       intake.rotation.y = Math.PI / 2;
       intake.position.set(INTAKE.x, 0, INTAKE.z - 1.2);
       this.world.add(intake);
-      for (let index = 0; index < 3; index++) {
-        const kit = createFloatingKit();
+      if (this.padArt && new GameEngine(state).upgradeUnlocked("worker")) {
+        for (const [src, size, lift] of [[this.padArt.ring, 2.3, 0.025], [this.padArt.helper, 1.15, 0.035]]) {
+          const texture2 = new TextureLoader().load(src, (loaded2) => {
+            const image = loaded2.image;
+            pad.scale.set(size, size * image.height / image.width, 1);
+          });
+          texture2.colorSpace = SRGBColorSpace;
+          texture2.userData.disposeWithMaterial = true;
+          const pad = new Mesh(
+            new PlaneGeometry(1, 1),
+            new MeshBasicMaterial({ map: texture2, transparent: true, depthWrite: false, side: DoubleSide })
+          );
+          pad.rotation.x = -Math.PI / 2;
+          pad.position.set(HIRE_PAD.x, lift, HIRE_PAD.z);
+          pad.scale.set(size, size, 1);
+          this.world.add(pad);
+        }
+      }
+      for (let index = 0; index < 6; index++) {
+        const kit = createFloatingKit(index * 1.7);
         kit.name = "floating-kit-" + index;
-        kit.position.set(-8 + index * 8, 0.04, -11.5);
+        kit.position.set(-24 + index * (62.9 / 6), 0.04, -11.5);
         this.world.add(kit);
       }
       this.world.add(createEnvironment(state.activeArea));
@@ -41126,21 +41375,29 @@ void main() {
       this.area = this.worldSignature(state);
       this.inventorySignature = "";
     }
-    actor(id, color) {
+    actor(id, color, customer = false) {
       let actor = this.actors.get(id);
       if (!actor) {
-        const model = createStaff(color), mixer = new AnimationMixer(model);
+        const model = customer ? createCustomer(id % 4) : createStaff(color), mixer = new AnimationMixer(model);
+        if (customer) model.scale.setScalar(0.75);
+        const action = (name) => {
+          const clip = model.animations.find((clip2) => clip2.name.endsWith(":" + name));
+          if (!clip) throw Error("Preserved actor clip unavailable: " + name);
+          return mixer.clipAction(clip);
+        };
         const cargo = new Group();
         cargo.position.set(0, 0.56, 0.74);
         model.add(cargo);
         actor = {
           model,
           mixer,
-          walk: mixer.clipAction(model.animations[0]),
-          work: mixer.clipAction(model.animations[1]),
-          carry: mixer.clipAction(model.animations[2]),
-          idle: mixer.clipAction(model.animations[3]),
-          hold: mixer.clipAction(model.animations[4]),
+          walk: action("walk"),
+          run: action("run"),
+          work: action("idle_hands"),
+          carry: action("run_hands"),
+          carryWalk: action("walk_hands"),
+          idle: action("idle"),
+          hold: action("idle_hands"),
           previous: { x: 0, z: 0 },
           cargo,
           cargoSignature: ""
@@ -41150,7 +41407,7 @@ void main() {
       }
       return actor;
     }
-    render(state, seconds, guide = null) {
+    render(state, seconds, guide = null, activity = {}) {
       if (seconds === 0 && !this.dirty && this.drawnState === state && this.drawnRevision === state.revision && this.drawnGuide?.x === guide?.x && this.drawnGuide?.z === guide?.z)
         return;
       const focus = this.closeView ? {
@@ -41173,13 +41430,44 @@ void main() {
           guide.z
         );
       if (this.area !== this.worldSignature(state)) this.createWorld(state);
+      this.visualTime += seconds;
+      const time = this.visualTime;
       const area2 = state.areas[state.activeArea];
-      const placeActor = (id, position, yaw, working = false, inventory2 = {}) => {
-        const actor = this.actor(id, id === 0 ? 7643060 : 9353127), dx = position.x - actor.previous.x, dz = position.z - actor.previous.z, moving = Math.hypot(dx, dz) > 1e-3;
+      if (seconds > 0 && area2.belt) {
+        for (const event of activity.events ?? []) {
+          if (event.type !== "conveyor" || event.area !== state.activeArea || !event.product) continue;
+          const path = conveyorPath(state);
+          if (path.length < 2) continue;
+          const model = createProduct2(event.product);
+          model.scale.setScalar(0.34);
+          model.position.set(path[0].x, 0.42, path[0].z);
+          this.beltItems.add(model);
+          this.beltFlights.push({ model, path, segment: 1 });
+        }
+        for (let index = this.beltFlights.length - 1; index >= 0; index--) {
+          const flight = this.beltFlights[index], target = flight.path[flight.segment];
+          const dx = target.x - flight.model.position.x, dz = target.z - flight.model.position.z, distance4 = Math.hypot(dx, dz);
+          const amount = Math.min(distance4, seconds * 7);
+          if (distance4 > 1e-3) {
+            flight.model.position.x += dx / distance4 * amount;
+            flight.model.position.z += dz / distance4 * amount;
+            flight.model.rotation.y = Math.atan2(dx, dz);
+          }
+          if (distance4 < 0.08) flight.segment++;
+          if (flight.segment >= flight.path.length || this.beltFlights.length > 8) {
+            this.disposeGroup(flight.model);
+            this.beltItems.remove(flight.model);
+            this.beltFlights.splice(index, 1);
+          }
+        }
+      }
+      const placeActor = (id, position, yaw, working = false, inventory2 = {}, customer = false) => {
+        const actor = this.actor(id, id === 0 ? 7643060 : 9353127, customer), dx = position.x - actor.previous.x, dz = position.z - actor.previous.z, moving = Math.hypot(dx, dz) > 1e-3;
         actor.model.position.set(position.x, 0, position.z);
         if (moving) actor.model.rotation.y = yaw ?? Math.atan2(dx, dz);
         const carrying = Object.values(inventory2).some((n) => n > 0);
-        const next = carrying ? moving ? actor.carry : actor.hold : moving ? actor.walk : working ? actor.work : actor.idle;
+        const running = seconds > 0 && Math.hypot(dx, dz) / seconds > 3;
+        const next = carrying ? moving ? running ? actor.carry : actor.carryWalk : actor.hold : moving ? running ? actor.run : actor.walk : working ? actor.work : actor.idle;
         if (actor.current !== next) {
           actor.current?.fadeOut(0.12);
           next.reset().fadeIn(0.12).play();
@@ -41208,7 +41496,7 @@ void main() {
         0,
         state.player.position,
         state.player.yaw,
-        false,
+        Boolean(activity.workAt && (activity.workAt === "shop" ? area2.customers.length && Object.values(area2.shop).some((n) => n > 0) : activity.workAt === "press" || activity.workAt === "press2" || activity.workAt === "craft" ? area2.machines[activity.workAt].job : false)) || time < this.heroReactUntil,
         state.player.inventory
       );
       for (const worker of area2.workers)
@@ -41219,10 +41507,63 @@ void main() {
           worker.mode === "work",
           worker.carry
         );
-      for (const station of ["press", "press2"]) {
-        const head = this.world.getObjectByName(station)?.getObjectByName("press_head");
-        if (head)
-          head.position.y = 1.55 + (seconds && area2.machines[station].job ? Math.sin(state.simulationSeconds * 6) * 0.15 : 0);
+      if (activity.events?.some((event) => event.type === "pickup" || event.type === "payment")) this.heroReactUntil = time + 0.45;
+      for (const station of ["press", "press2", "craft", "dispatch"]) {
+        const model = this.world.getObjectByName(station);
+        const working = station === "dispatch" ? state.transfers.some((cargo) => cargo.from === state.activeArea && cargo.remaining > 0) : !!area2.machines[station].job;
+        if (model && seconds > 0) {
+          model.position.y = working ? Math.sin(time * 16) * 0.025 : 0;
+          model.rotation.z = working ? Math.sin(time * 12) * 9e-3 : 0;
+        }
+      }
+      const active = new Set(area2.customers.map((customer) => customer.id));
+      const sales = (activity.events ?? []).filter((event) => event.type === "sale" && (!event.area || event.area === state.activeArea)).map((event) => event.product);
+      for (const [id, visitor] of this.visitors) {
+        if (!active.has(id) && !visitor.leaving) {
+          visitor.leaving = true;
+          visitor.lifetime = 0;
+          const sale = sales.indexOf(visitor.product);
+          visitor.carrying = sale >= 0;
+          if (sale >= 0) sales.splice(sale, 1);
+        }
+      }
+      area2.customers.forEach((customer) => {
+        if (!this.visitors.has(customer.id)) this.visitors.set(customer.id, {
+          position: { x: 10.5, z: 7.5 },
+          product: customer.product,
+          leaving: false,
+          carrying: false,
+          lifetime: 0
+        });
+      });
+      for (const [id, visitor] of this.visitors) {
+        const index = area2.customers.findIndex((customer) => customer.id === id);
+        const target = visitor.leaving ? { x: 11.7, z: 8.4 } : { x: 6 - Math.max(0, index) * 0.9, z: 7 };
+        const dx = target.x - visitor.position.x, dz = target.z - visitor.position.z, distance4 = Math.hypot(dx, dz);
+        const amount = Math.min(distance4, seconds * 1.7);
+        if (distance4 > 1e-3) {
+          visitor.position.x += dx / distance4 * amount;
+          visitor.position.z += dz / distance4 * amount;
+        }
+        visitor.lifetime += seconds;
+        placeActor(
+          id,
+          visitor.position,
+          distance4 > 0.05 ? Math.atan2(dx, dz) : Math.PI,
+          false,
+          visitor.carrying ? { [visitor.product]: 1 } : {},
+          true
+        );
+        if (distance4 <= 0.05) this.actors.get(id).model.rotation.y = Math.PI;
+        if (visitor.leaving && (distance4 < 0.05 || visitor.lifetime > 8)) {
+          const actor = this.actors.get(id);
+          actor.mixer.stopAllAction();
+          actor.mixer.uncacheRoot(actor.model);
+          this.disposeGroup(actor.model);
+          this.scene.remove(actor.model);
+          this.actors.delete(id);
+          this.visitors.delete(id);
+        }
       }
       const signature = JSON.stringify([
         area2.crates.map((crate) => [crate.id, crate.product]),
@@ -41262,21 +41603,32 @@ void main() {
             definition.stations.shop.x - 1 + index++ * 0.6,
             definition.stations.shop.z + 0.3
           );
-        area2.customers.forEach((customer, index2) => {
-          const doll = createCustomer(index2);
-          doll.scale.setScalar(0.75);
-          doll.position.set(6 - index2 * 0.9, 0, 7);
-          doll.rotation.y = Math.PI;
-          this.items.add(doll);
-        });
       }
       if (seconds > 0) {
         animatePreservedWater(state.simulationSeconds);
-        for (let index = 0; index < 3; index++) {
+        for (let index = 0; index < 6; index++) {
           const kit = this.world.getObjectByName("floating-kit-" + index);
-          if (kit)
-            kit.position.y = 0.04 + Math.sin(state.simulationSeconds * 2 + index) * 0.04;
+          if (kit) {
+            const phase = index * 1.7;
+            kit.position.x = -34 + ((-24 + index * (62.9 / 6) - time * 2.35 + 34) % 62.9 + 62.9) % 62.9;
+            kit.position.y = 0.04 + Math.sin(time * 2.1 + phase) * 0.05;
+            kit.rotation.y = Math.sin(time * 7.5 + phase - 1.4) * 0.05;
+            kit.rotation.z = Math.sin(time * 3.75 + phase) * 0.03;
+            kit.rotation.x = Math.sin(time * 1.3 + phase) * 0.05;
+            updateOriginalFishMotion(kit, time);
+            for (let ripple = 0; ripple < 2; ripple++) {
+              const mesh = kit.getObjectByName("original-fish-ripple-" + ripple);
+              if (mesh) {
+                const progress = (time * 0.55 + phase * 0.17 + ripple * 0.5) % 1;
+                mesh.scale.setScalar(0.86 + 0.3 * progress);
+                mesh.material.opacity = Math.sin(progress * Math.PI) * 0.95;
+              }
+            }
+          }
         }
+        this.world.traverse((node) => {
+          if (node.userData.ambientSway) node.rotation.z = Math.sin(time * 0.8 + node.position.z) * 0.012;
+        });
       }
       this.renderer.render(this.scene, this.camera);
       this.dirty = false;
@@ -41291,7 +41643,8 @@ void main() {
         area2.machines.press2.level > 0,
         area2.truck,
         area2.belt,
-        area2.route
+        area2.route,
+        new GameEngine(state).upgradeUnlocked("worker")
       ].join(":");
     }
     disposeGroup(group) {
@@ -41303,10 +41656,16 @@ void main() {
             node.skeleton.dispose();
           }
           if (node instanceof Mesh) {
+            node.customDepthMaterial?.dispose();
+            node.customDistanceMaterial?.dispose();
             if (node instanceof InstancedMesh) node.dispose();
             if (!node.geometry.userData.preservedShared) node.geometry.dispose();
             for (const material2 of Array.isArray(node.material) ? node.material : [node.material])
-              if (!material2.userData.preservedShared) material2.dispose();
+              if (!material2.userData.preservedShared) {
+                const map = material2.map;
+                if (map?.userData.disposeWithMaterial) map.dispose();
+                material2.dispose();
+              }
           }
         });
         group.remove(child);
@@ -41350,6 +41709,16 @@ void main() {
       const x = Math.max(0, Math.min(width - 1, Math.floor(hit.uv.x * width)));
       const y = Math.max(0, Math.min(height - 1, Math.floor((1 - hit.uv.y) * height)));
       return pixels[(y * width + x) * 4 + 3] >= 32;
+    }
+    avatarScreenBounds() {
+      const actor = this.actors.get(0);
+      if (!actor) return new DOMRect();
+      const box2 = new Box3().setFromObject(actor.model);
+      const points = [];
+      for (const x of [box2.min.x, box2.max.x]) for (const y of [box2.min.y, box2.max.y]) for (const z of [box2.min.z, box2.max.z])
+        points.push(this.screenPoint({ x, z }, y));
+      const left = Math.min(...points.map((point2) => point2.x)) - 12, top = Math.min(...points.map((point2) => point2.y)) - 12;
+      return new DOMRect(left, top, Math.max(...points.map((point2) => point2.x)) - left + 12, Math.max(...points.map((point2) => point2.y)) - top + 12);
     }
     guideScreenPoint() {
       return this.marker.visible && this.markerTarget ? this.screenPoint({ x: this.marker.position.x, z: this.marker.position.z }, this.marker.position.y) : null;
@@ -41776,8 +42145,8 @@ void main() {
     {
       title: "You run the toy workshop",
       image: "move",
-      text: "Tap the floor to walk. Tap the Next card or yellow arrow to walk to the right station and work.",
-      tip: "When the next task changes, tap it again. Tap the floor to stop."
+      text: "Tap the floor to walk, or use WASD / arrow keys. Walk into a work circle: collecting, making, stocking and payment happen automatically.",
+      tip: "Walk out of the circle to stop. Next and the yellow arrow are optional walking shortcuts; no Interact button is needed."
     },
     {
       title: "1. Pick up supplies",
@@ -41795,13 +42164,13 @@ void main() {
       title: "3. Build a toy",
       image: "craft",
       text: "Bring parts and paint to the Crafting bench. Stay to make and collect the toy.",
-      tip: "Missing an ingredient? Follow Next. Use Open at a bench to change its recipe."
+      tip: "Missing an ingredient? Follow the arrow. Required recipes switch automatically at the bench; other choices are in Menu \u2192 Station details."
     },
     {
       title: "4. Sell, earn and grow",
       image: "sell",
       text: "Take toys to the Sales counter. Stay to serve customers and collect coins. Finish the order, then Continue.",
-      tip: "Menu \u2192 Manage workshop buys helpers and tools as new orders unlock them."
+      tip: "From Stage 5, stand on the helper floor pad to hire. Its cost and short countdown are shown; step off to cancel. Tools and other choices are in Menu."
     }
   ];
 
@@ -41814,7 +42183,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;colo
 .game-status{padding:28px 32px;min-width:220px}.game-message{padding:24px 28px;min-height:64px;box-sizing:border-box}.game-panel{padding:34px}.game-station-actions{display:flex;gap:4px}
 @media(max-width:600px){.game-status{width:calc(100vw - 170px);box-sizing:border-box;min-width:0;padding:26px 30px}.game-status h1{font-size:14px}.game-status p{font-size:11px}.game-controls,.game-station-actions{flex-direction:column}.game-action{font-size:13px;padding:10px 18px}.game-message{max-width:210px;padding:24px 28px}.game-grid{grid-template-columns:1fr}.game-panel{padding:32px}.game-hud{gap:4px}}@media(max-height:450px){.game-status{width:auto;max-width:330px;padding:24px 32px}.game-status p{display:none}.game-controls,.game-station-actions{flex-direction:row}.game-panel{padding:30px}.game-content{max-height:calc(100dvh - 80px)}.game-grid{grid-template-columns:1fr 1fr}}
 `;
-  var distance2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  var distance3 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   async function startAuthoredGame() {
     const style = document.createElement("style");
     style.textContent = css;
@@ -41843,6 +42212,12 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;colo
 .hire-marker>img{width:48px;height:54px;object-fit:contain}.hire-marker>span{position:relative;isolation:isolate;padding:10px 14px;font-size:11px;line-height:1.2;width:116px;box-sizing:border-box}
 .hire-marker>span>.campaign-frame{position:absolute;inset:0;z-index:-1}
 .game-modal-open .hire-marker,body.monetization-modal .hire-marker{visibility:hidden}.hire-marker[hidden]{display:none}
+.hire-marker{width:104px}.hire-marker>img{width:40px;height:44px}.hire-marker>span{width:104px}
+html,body{touch-action:auto}.game-overlay{touch-action:auto}
+.game-panel{max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden}
+.game-content{min-height:0;max-height:none;flex:1 1 auto;overflow:auto;touch-action:auto;-webkit-overflow-scrolling:touch}
+.game-content>*{flex-shrink:0}.stage-tabs{touch-action:auto}
+.game-content>.dialog-back{position:sticky;top:0;z-index:3}button{touch-action:manipulation}
 `;
     document.head.append(style);
     const sprites = await loadWorkshopSprites(true), database = await openDeviceDatabase(), repository = new GameRepository(database);
@@ -41879,11 +42254,12 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     );
     const viewMode = savedView?.version === 1 && ["auto", "close", "overview"].includes(savedView.mode) ? savedView.mode : "auto";
     await loadPreservedArt();
-    const scene = new WorkshopScene(canvas, sprites.arrow, viewMode), hud = document.createElement("div");
+    const scene = new WorkshopScene(canvas, sprites.arrow, viewMode, { ring: sprites.ring, helper: sprites.helper }), hud = document.createElement("div");
     hud.className = "game-hud";
     document.body.append(hud);
     const feedback = new GameFeedback(sprites, (point2) => scene.screenPoint(point2, 1.4));
-    const status = document.createElement("section");
+    const status = document.createElement("button");
+    status.type = "button";
     status.className = "game-status";
     const frame = panelFrame(sprites.panel);
     frame.classList.add("game-frame");
@@ -41902,13 +42278,6 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     status.setAttribute("role", "button");
     status.setAttribute("aria-label", "Open stages and challenges");
     status.onclick = () => stages();
-    status.onkeydown = (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        event.stopPropagation();
-        stages();
-      }
-    };
     const controls = document.createElement("div");
     controls.className = "game-controls";
     hud.append(controls);
@@ -41924,7 +42293,8 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     document.body.append(footer);
     let overlay = null, target = null, paused = false, working = false, saveError = false, last = performance.now(), saveTimer = 0, uiTimer = 0;
     let waypoints = [];
-    let workAt = null, guidedWork = false, workTimer = 0;
+    let workAt = null;
+    const proximity = new ProximityWork(engine.state);
     let messageUntil = performance.now() + 5e3;
     let displayedStep = workStep(engine.state);
     let pressedStep;
@@ -41948,7 +42318,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       });
       return pendingSave;
     };
-    const button = (label, action2, parent, graphic) => {
+    const button = (label, action, parent, graphic) => {
       const node = document.createElement("button");
       node.type = "button";
       node.className = "game-action";
@@ -41958,7 +42328,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       );
       node.onclick = () => {
         try {
-          void Promise.resolve(action2()).catch((error) => tell(String(error)));
+          void Promise.resolve(action()).catch((error) => tell(String(error)));
         } catch (error) {
           tell(String(error));
         }
@@ -41979,16 +42349,17 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       nextDetail.textContent = next?.detail ?? "";
       uiTimer = 1;
     };
-    const availableButton = (label, action2, parent, available) => {
+    const availableButton = (label, action, parent, available) => {
       const node = button(
         label + (available.ok ? "" : " \u2014 " + available.reason),
-        action2,
+        action,
         parent
       );
       node.disabled = !available.ok;
       return node;
     };
     const menu = (title) => {
+      proximity.pause();
       workAt = null;
       close();
       target = null;
@@ -42013,7 +42384,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       overlay = root;
       document.body.classList.add("game-modal-open");
       if (engine.state.phase === "playing")
-        button("Back to workshop", close, content);
+        button("Back to workshop", close, content).classList.add("dialog-back");
       titleNode.tabIndex = -1;
       titleNode.style.outline = "none";
       titleNode.focus();
@@ -42068,6 +42439,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         );
         return false;
       }
+      if (value.type === "take" && value.source === "warehouse" || value.type === "put" && value.destination === "warehouse") proximity.suppressCurrentVisit();
       const result = perform(value, true);
       tell(result.ok ? engine.events.at(-1)?.text ?? "Action confirmed." : result.reason ?? "Unavailable");
       void save();
@@ -42375,15 +42747,15 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         content
       );
       paragraph(
-        "Tap Next task or a named station to walk there and work. Transfers repeat while you stay at that station. The carrying display shows what you hold; station labels show ingredients, ready goods and payments.",
+        "Walk into a station circle to work automatically. Transfers repeat while you stay nearby. Walk away to stop. Next and station names are optional walking shortcuts.",
         content
       );
       paragraph(
-        "Tap the floor or use WASD/arrows to stop station work and move. E or Space performs one nearby quick action. Menu \u2192 Walk to a station also gives precise destinations.",
+        "Tap the floor or use WASD/arrows to move. No bottom-right action button is needed. Menu \u2192 Walk to a station offers precise destinations.",
         content
       );
       paragraph(
-        "Open a station for recipes, storage choices and delivery destinations. Recipes consume their listed real ingredients. Close menus to let production and deliveries run.",
+        "Menu \u2192 Station details has optional recipes, storage choices and delivery destinations. Required recipes switch automatically at the bench. Close menus to let production and deliveries run.",
         content
       );
       paragraph(
@@ -42702,6 +43074,11 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     button("Order / help", instructions, controls);
     const mainMenu = () => {
       const content = menu("Workshop menu");
+      button("Station details / recipes", () => {
+        const nearest = nearestStation();
+        if (nearest && nearest.distance <= 2.1) stationMenu(nearest.id);
+        else stationsMenu();
+      }, content);
       button("Learn to play \xB7 picture guide", () => tutorial(), content);
       button(
         "Third-party licenses",
@@ -42771,9 +43148,6 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       );
     };
     button("Menu", mainMenu, controls);
-    const stationActions = document.createElement("div");
-    stationActions.className = "game-station-actions";
-    footer.append(stationActions);
     const walkTo = (destination) => {
       workAt = null;
       const path = planPath(engine.state, destination);
@@ -42781,13 +43155,10 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       waypoints = path;
       target = waypoints.shift() ?? null;
     };
-    const visit = (id, guided = false) => {
+    const visit = (id) => {
       walkTo(
         id === "intake" ? INTAKE : areaDefinition(engine.state.activeArea).stations[id]
       );
-      workAt = id;
-      guidedWork = guided;
-      workTimer = 0;
     };
     const nextFrame = panelFrame(sprites.panel, 14);
     nextFrame.classList.add("game-frame");
@@ -42803,18 +43174,16 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
           waypoints = [];
           command({ type: "travel", area: next.travelTo });
         } else if (next?.action === "manage") {
-          if (next.helperRole) recruitment();
+          if (next.helperRole) walkTo(HIRE_PAD);
           else upgrades();
-        } else if (next?.action === "inspect" && distance2(engine.state.player.position, next.point) <= 2.1)
+        } else if (next?.action === "inspect" && distance3(engine.state.player.position, next.point) <= 2.1)
           stationMenu(next.station);
         else if (next?.action === "inspect") walkTo(next.point);
-        else if (next?.action === "recipe" && distance2(engine.state.player.position, next.point) <= 2.1)
-          stationMenu("craft");
         else if (next?.action === "recipe") walkTo(next.point);
-        else if (next?.action === "ship" && distance2(engine.state.player.position, next.point) <= 2.1)
+        else if (next?.action === "ship" && distance3(engine.state.player.position, next.point) <= 2.1)
           stationMenu("dispatch");
         else if (next?.action === "ship") walkTo(next.point);
-        else if (next) visit(next.station, true);
+        else if (next) visit(next.station);
       },
       document.body,
       nextFrame
@@ -42852,7 +43221,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     const hireLabel = document.createElement("span"), hireText = document.createElement("strong");
     hireLabel.append(panelFrame(sprites.panel, 12), hireText);
     hireMarker.append(art("helper", "crew-portrait"), hireLabel);
-    hireMarker.onclick = () => recruitment();
+    hireMarker.onclick = () => walkTo(HIRE_PAD);
     document.body.append(hireMarker);
     document.body.append(destinationCue);
     const worldStations = document.createElement("div");
@@ -42914,25 +43283,15 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       }
       for (const value of choice.commands) if (!command(value)) break;
     };
-    const quickAction = button("Interact", useNearest, stationActions);
-    const action = button(
-      "Walk to a station",
-      () => {
-        const nearest = nearestStation();
-        if (nearest && nearest.distance <= 2.1) stationMenu(nearest.id);
-        else stationsMenu();
-      },
-      stationActions
-    );
     function nearestStation() {
       const stations = [
         ...Object.entries(areaDefinition(engine.state.activeArea).stations).filter(([id]) => stationAvailable(engine.state, id)).map(([id, point2]) => ({
           id,
-          distance: distance2(point2, engine.state.player.position)
+          distance: distance3(point2, engine.state.player.position)
         })),
         {
           id: "intake",
-          distance: distance2(INTAKE, engine.state.player.position)
+          distance: distance3(INTAKE, engine.state.player.position)
         }
       ];
       return stations.sort((a, b) => a.distance - b.distance)[0];
@@ -43034,13 +43393,23 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         target,
         waypoints: waypoints.length,
         workAt,
-        guidedWork: Boolean(workAt && guidedWork),
         paused,
         working,
         overlay: overlay?.getAttribute("aria-label") ?? null,
-        displayedTask: displayedStep?.title ?? null
+        displayedTask: displayedStep?.title ?? null,
+        automaticArea: proximity.area,
+        hireElapsed: proximity.hireElapsed
       },
       art: scene.artSnapshot(),
+      avatarScreenBounds: (() => {
+        const rect = scene.avatarScreenBounds();
+        return {
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom
+        };
+      })(),
       guideScreenPoint: scene.guideScreenPoint(),
       guideScreenBounds: (() => {
         const rect = scene.guideScreenBounds();
@@ -43056,7 +43425,12 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
           ...Object.entries(areaDefinition(engine.state.activeArea).stations),
           ["intake", INTAKE]
         ].map(([id, point2]) => [id, scene.screenPoint(point2)])
-      )
+      ),
+      floorPoints: Object.fromEntries([
+        ...Object.keys(areaDefinition(engine.state.activeArea).stations).map((id) => [id, scene.screenPoint(interactionPoint(engine.state, id))]),
+        ["intake", scene.screenPoint(INTAKE)],
+        ["hire", scene.screenPoint(HIRE_PAD)]
+      ])
     });
     Object.defineProperty(window, "authoredGameDiagnostics", {
       value: diagnostic,
@@ -43068,7 +43442,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       if (!paused && !overlay && !lab.blocked && !working && !saveError) {
         let direction = { x: 0, z: 0 };
         if (target) {
-          const d = distance2(engine.state.player.position, target);
+          const d = distance3(engine.state.player.position, target);
           if (d < 0.08) target = waypoints.shift() ?? null;
           else {
             const scale = Math.min(
@@ -43090,31 +43464,21 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         }
         engine.move(direction, dt);
         engine.advance(dt);
-        workTimer += dt;
-        if (workAt && !target && !waypoints.length && workTimer >= 0.45) {
-          workTimer = 0;
-          const point2 = workAt === "intake" ? INTAKE : areaDefinition(engine.state.activeArea).stations[workAt];
-          if (distance2(engine.state.player.position, point2) <= 2.1) {
-            const choice = interaction(engine.state, workAt);
-            const preferred = guidedWork && workAt === "intake" ? workStep(engine.state)?.supply : void 0;
-            const storedIngredient = guidedWork && workAt === "storage" ? workStep(engine.state)?.supply : void 0;
-            const commands = storedIngredient ? [
-              {
-                type: "take",
-                source: "warehouse",
-                product: storedIngredient,
-                amount: 4
-              }
-            ] : guidedWork && workAt === "intake" && workStep(engine.state)?.station !== "intake" ? [] : preferred ? [{ type: "catch", product: preferred }] : choice.commands;
-            let changed = false;
-            for (const value of commands) {
-              if (engine.state.phase !== "playing") break;
-              changed = perform(value).ok || changed;
-            }
-            if (changed) void save();
-            if (changed && storedIngredient) workAt = null;
-          }
+        const automatic = proximity.update(
+          engine.state,
+          dt,
+          Boolean(target || waypoints.length || keys.size),
+          workStep(engine.state)
+        );
+        workAt = proximity.area === "hire" ? null : proximity.area;
+        let changed = false;
+        for (const value of automatic) {
+          if (engine.state.phase !== "playing") break;
+          const result = perform(value);
+          if (proximity.area === "hire") proximity.settleHire(result.ok);
+          changed = result.ok || changed;
         }
+        if (changed) void save();
         lab.observe(engine.state.activeSeconds);
         saveTimer += dt;
         if (saveTimer >= 5) {
@@ -43136,7 +43500,8 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       scene.render(
         engine.state,
         paused || overlay || lab.blocked || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : dt,
-        displayedStep?.helperRole && !hireMarker.hidden ? null : guidance(engine.state)
+        guidance(engine.state),
+        { events, workAt }
       );
       uiTimer += dt;
       if (uiTimer > 0.15) {
@@ -43151,10 +43516,32 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         const next = workStep(engine.state);
         const shopScreen = scene.screenPoint(areaDefinition(engine.state.activeArea).stations.shop, 1.8);
         const shopVisible = shopScreen.x > 80 && shopScreen.x < innerWidth - 80 && shopScreen.y > 150 && shopScreen.y < innerHeight - 180;
-        hireMarker.hidden = engine.state.phase !== "playing" || !engine.upgradeUnlocked("worker") && !shopVisible;
-        hireText.textContent = !engine.upgradeUnlocked("worker") ? "Helpers \xB7 Stage 5" : next?.helperRole ? `Hire ${next.helperRole} \xB7 ${engine.upgradeCost("worker")} coins` : `Helpers \xB7 ${engine.area.workers.length}/5`;
-        hireMarker.style.left = (shopVisible ? Math.max(12, Math.min(innerWidth - 128, shopScreen.x - 58)) : 12) + "px";
-        hireMarker.style.top = (shopVisible ? shopScreen.y - 80 : Math.max(120, innerHeight - footer.getBoundingClientRect().height - 110)) + "px";
+        hireMarker.hidden = engine.state.phase !== "playing" || Boolean(target || waypoints.length || keys.size) || !engine.upgradeUnlocked("worker") && !shopVisible;
+        hireText.textContent = !engine.upgradeUnlocked("worker") ? "Helpers \xB7 Stage 5" : proximity.area === "hire" && proximity.hiredThisVisit ? "Step off to start another hire" : proximity.area === "hire" && hireOffer(engine.state, next?.helperRole).command ? `Stand still: ${Math.max(0, HIRE_SECONDS - proximity.hireElapsed).toFixed(1)}s \xB7 ${hireOffer(engine.state, next?.helperRole).cost} coins` : `${hireOffer(engine.state, next?.helperRole).label} \xB7 ${hireOffer(engine.state, next?.helperRole).cost} coins \xB7 walk to pad`;
+        if (!hireMarker.hidden) {
+          const actor = scene.avatarScreenBounds();
+          const size = hireMarker.getBoundingClientRect();
+          const bottom = innerHeight - footer.getBoundingClientRect().height - size.height - 20;
+          const blocked = [
+            actor,
+            status.getBoundingClientRect(),
+            controls.getBoundingClientRect(),
+            ...!nextStep.hidden ? [nextStep.getBoundingClientRect()] : [],
+            footer.getBoundingClientRect()
+          ];
+          const candidates = [
+            { x: 12, y: bottom },
+            { x: innerWidth - size.width - 12, y: bottom },
+            { x: 12, y: innerHeight / 2 - size.height / 2 },
+            { x: innerWidth - size.width - 12, y: innerHeight / 2 - size.height / 2 }
+          ];
+          const safe = candidates.find(({ x, y }) => y >= 12 && y + size.height <= innerHeight - 12 && !blocked.some((rect) => x < rect.right + 8 && x + size.width > rect.left - 8 && y < rect.bottom + 8 && y + size.height > rect.top - 8));
+          hireMarker.hidden = !safe;
+          if (safe) {
+            hireMarker.style.left = safe.x + "px";
+            hireMarker.style.top = safe.y + "px";
+          }
+        }
         const workingMachine = workAt === "press" || workAt === "press2" || workAt === "craft" ? engine.area.machines[workAt] : null;
         const job = workingMachine?.job;
         feedback.working(!overlay && !lab.blocked && !paused && job && !target && !waypoints.length ? job.remaining > 0 ? `Making ${product(job.recipe).name}\u2026 ${Math.ceil(job.remaining)}s` : "Make room for the finished batch" : null, job && workAt && workAt !== "intake" ? areaDefinition(engine.state.activeArea).stations[workAt] : void 0);
@@ -43166,7 +43553,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         const occupied = [status, controls, nextStep, hireMarker, ...footer.children].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => node.getBoundingClientRect());
         const arrowBounds = scene.guideScreenBounds();
         const worldArrowExposed = arrowBounds && arrowBounds.left >= 8 && arrowBounds.right <= innerWidth - 8 && arrowBounds.top >= 8 && arrowBounds.bottom <= innerHeight - 8 && !occupied.some((rect) => arrowBounds.left < rect.right && arrowBounds.right > rect.left && arrowBounds.top < rect.bottom && arrowBounds.bottom > rect.top);
-        destinationCue.hidden = !next || Boolean(next?.helperRole) || engine.state.phase !== "playing" || Boolean(target || waypoints.length) || Boolean(worldArrowExposed) || distance2(engine.state.player.position, next.point) <= 2.1;
+        destinationCue.hidden = !next || engine.state.phase !== "playing" || Boolean(target || waypoints.length) || Boolean(worldArrowExposed) || distance3(engine.state.player.position, next.point) <= 2.1;
         if (next && !destinationCue.hidden) {
           const projected = scene.screenPoint(next.point, 0.3);
           const x = Math.max(82, Math.min(innerWidth - 82, projected.x));
@@ -43224,14 +43611,11 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
             if (!label.node.hidden) occupied.push(bounds);
           }
         }
-        const near = nearestStation();
-        action.lastChild.textContent = near && near.distance <= 2.1 ? "Open " + (near.id === "intake" ? "supplies" : stationLabel(engine.state.activeArea, near.id)) : "Stations";
-        quickAction.lastChild.textContent = near && near.distance <= 2.1 ? interaction(engine.state, near.id).title : "Follow guide";
       }
       requestAnimationFrame(loop);
     }
     tell(
-      loaded2.recovered ? "Recovered the previous valid save." : loaded2.offlineSeconds && engine.area.workers.length ? "Offline workshop work applied once." : audio.active ? "Sound on. Tap Next to start; pops and sparkles show progress." : "Sound is muted. Turn it on in Menu; visual feedback stays on."
+      loaded2.recovered ? "Recovered the previous valid save." : loaded2.offlineSeconds && engine.area.workers.length ? "Offline workshop work applied once." : audio.active ? "Walk into a work circle to start automatically. Leave to stop." : "Sound is muted. Turn it on in Menu; visual feedback stays on."
     );
     if (engine.state.phase !== "playing") completion();
     else if (!learned?.seen) tutorial();

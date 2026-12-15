@@ -48131,7 +48131,7 @@ function seedFrom(text) {
 }
 
 // projects/critter-defense/src/game/content/Enemies.ts
-var ENEMIES = [
+var LEGACY_ENEMIES = [
   {
     id: "scout",
     name: "Bramble Scout",
@@ -48313,6 +48313,16 @@ var ENEMIES = [
     asset: "boss-ember-shogun"
   }
 ];
+var DANGER_ENEMIES = [
+  { id: "petal-dasher", name: "Petal Dasher", description: "Winds up a short sprint. Cover the exit or slow its rush.", hp: 12, speed: 72, reward: 3, coreDamage: 7, radius: 20, region: 0, asset: "danger-dasher" },
+  { id: "banner-moth", name: "Banner Moth", description: "Its pennant reduces damage to nearby allies. Focus the moth first.", hp: 28, speed: 40, reward: 6, coreDamage: 6, radius: 25, region: 0, asset: "danger-banner" },
+  { id: "spore-bomber", name: "Spore Bomber", description: "A breach costs18core health. Defeat it, then move heroes out of its delayed spore bloom.", hp: 26, speed: 55, reward: 6, coreDamage: 18, radius: 24, region: 1, asset: "danger-bomber" },
+  { id: "thorn-vanguard", name: "Thorn Vanguard", description: "Mini-boss. Armors up, then charges. A commander ability interrupts the wind-up.", hp: 420, speed: 35, reward: 30, coreDamage: 32, radius: 40, region: 0, asset: "mini-thorn" },
+  { id: "prism-sentinel", name: "Prism Sentinel", description: "Mini-boss. Marks a hero's position, then slams and dazes heroes left there. Move out or interrupt.", hp: 260, speed: 28, reward: 40, coreDamage: 32, radius: 42, region: 1, asset: "mini-prism" },
+  { id: "cinder-artillerist", name: "Cinder Artillerist", description: "Mini-boss. Charges12-damage gate volleys. Interrupt with an ability or focus it before the shot.", hp: 360, speed: 26, reward: 50, coreDamage: 38, radius: 43, region: 2, asset: "mini-cinder" }
+];
+var MINIBOSSES = ["thorn-vanguard", "prism-sentinel", "cinder-artillerist"];
+var ENEMIES = [...LEGACY_ENEMIES, ...DANGER_ENEMIES];
 var enemyDefinition = (id) => ENEMIES.find((e3) => e3.id === id);
 var BOSSES = [
   "briar-regent",
@@ -48461,9 +48471,29 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
   const count2 = profile.waves;
   for (let wave = 0; wave < count2; wave++) {
     const spawn = [];
+    const opening = 72 + region * 6 + encounter * 2 + wave * 3;
+    for (let i2 = 0; i2 < opening; i2++) spawn.push({
+      at: 0,
+      kind: i2 % 3 === 0 ? "scout" : "swarm",
+      crowd: true,
+      hpMultiplier: scale * (4 / (1 + region * 0.9)),
+      speedMultiplier: 1.35,
+      startFraction: 0.04 + i2 / opening * 0.61
+    });
+    const traffic = 240 + region * 20 + encounter * 8 + wave * 12;
+    for (let i2 = 0; i2 < traffic; i2++) spawn.push({
+      at: 0.15 + i2 * Math.max(0.06, 0.1 - region * 0.01 - encounter * 2e-3),
+      kind: i2 % 4 === 0 ? "scout" : "swarm",
+      crowd: true,
+      hpMultiplier: scale * (4 / (1 + region * 0.9)) * (1 + wave * 0.06),
+      speedMultiplier: 1.35 + region * 0.06
+    });
     const n2 = profile.enemies + wave * 2;
     for (let i2 = 0; i2 < n2; i2++) {
-      const kind = profile.formation[(i2 + wave + variant) % profile.formation.length];
+      let kind = profile.formation[(i2 + wave + variant) % profile.formation.length];
+      if (encounter >= 1 && i2 % 5 === 1) kind = "petal-dasher";
+      if (encounter >= 3 && i2 % 6 === 2) kind = "banner-moth";
+      if (region >= 1 && encounter >= 1 && i2 % 7 === 3) kind = "spore-bomber";
       spawn.push({
         at: 3 + Math.floor(i2 / profile.pack) * profile.interval + i2 % profile.pack * 0.16,
         kind,
@@ -48471,6 +48501,18 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
         speedMultiplier: 1 + region * 0.08 + encounter * 0.035
       });
     }
+    if ((encounter === 2 || encounter === 5) && wave === count2 - 1)
+      spawn.push({
+        at: 3.5,
+        kind: MINIBOSSES[region],
+        hpMultiplier: [1, 2.5, 5.5][region] * (encounter === 5 ? 1.3 : 1) * (1 + endless * 0.12)
+      });
+    if (encounter >= 1) for (let flank = 0; flank < 2; flank++) spawn.push({
+      at: 8 + wave * 2 + flank * 0.2,
+      kind: region === 2 ? "sapper" : "petal-dasher",
+      hpMultiplier: scale * 0.55,
+      flankFraction: 0.42
+    });
     if (battle === 3 && wave === count2 - 1)
       spawn.push({
         at: 5,
@@ -48484,7 +48526,7 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
     region: layout.region,
     name: profile.name,
     stage: region * 7 + encounter + 1,
-    briefing: profile.briefing,
+    briefing: profile.briefing + (encounter >= 1 ? " Watch the marked mid-road flank entrance; keep some coverage beyond the main group." : "") + (encounter === 2 || encounter === 5 ? " Mini-boss incoming in the last wave: interrupt its wind-up with an ability and react to marked zones." : ""),
     boss: battle === 3,
     route: layout.route.map((p2) => ({ ...p2 })),
     grid: layout.grid.map((r2) => [...r2]),
@@ -48495,13 +48537,28 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
 function makeLegacyRoom(region, battle, variant, endless = 0) {
   const room = makeRoom(region, battle, variant, endless);
   const scale = [1, 2.35, 5.4][region] * (1 + endless * 0.08);
-  const allowed = ENEMIES.filter((e3) => e3.region <= region && !BOSSES.includes(e3.id));
+  const allowed = LEGACY_ENEMIES.filter((e3) => e3.region <= region && !BOSSES.includes(e3.id));
   room.waves = Array.from({ length: battle === 3 ? 4 : 3 }, (_, wave) => {
     const spawn = Array.from({ length: 7 + region * 2 + wave * 2 + battle }, (_2, i2) => ({
       at: 3 + i2 * (region === 0 ? 2.6 : 2.2),
       kind: region === 0 && battle === 0 && wave === 0 ? i2 % 4 === 0 ? "runner" : "scout" : allowed[(i2 * 3 + wave + battle + variant) % allowed.length].id,
       hpMultiplier: scale * (1 + wave * 0.08)
     }));
+    for (let i2 = 0; i2 < 72; i2++) spawn.push({
+      at: 0,
+      kind: i2 % 3 ? "swarm" : "scout",
+      crowd: true,
+      hpMultiplier: scale * 4,
+      speedMultiplier: 1.35,
+      startFraction: 0.04 + i2 / 72 * 0.61
+    });
+    for (let i2 = 0; i2 < 240; i2++) spawn.push({
+      at: 0.15 + i2 * 0.1,
+      kind: i2 % 4 ? "swarm" : "scout",
+      crowd: true,
+      hpMultiplier: scale * 4,
+      speedMultiplier: 1.35
+    });
     if (battle === 3 && wave === 3) spawn.push({ at: 5, kind: BOSSES[region], hpMultiplier: 1 + endless * 0.12 });
     return spawn.sort((a2, b2) => a2.at - b2.at);
   });
@@ -48560,6 +48617,7 @@ function newRun(commander, mode, seed, tutorial2, id = "run-" + Date.now()) {
     node: 0,
     encounterLeg: 0,
     campaignRevision: 2,
+    swarmRevision: 3,
     roomId: room.id,
     wave: 0,
     waveTime: 0,
@@ -49112,6 +49170,8 @@ var Battle = class _Battle {
     this.room = this.resolveRoom();
     if (!state.crystal && state.recruitRemaining > 0 && state.phase === "preparation")
       this.placeCrystal();
+    this.upgradeSavedCrowd();
+    this.seedCrowd();
   }
   resolveRoom() {
     const s2 = this.state, variant = Number(s2.roomId.split("-battle-")[0].split("-").at(-1));
@@ -49156,7 +49216,11 @@ var Battle = class _Battle {
     return unit.cell ? cellPoint(unit.cell) : { x: 0, y: -500 };
   }
   enemyPoint(enemy) {
-    return routePoint(this.room.route, enemy.distance);
+    const point = routePoint(this.room.route, enemy.distance);
+    if (!enemy.crowd) return point;
+    const lane = (Number(enemy.id.slice(1)) % 5 - 2) * 17;
+    const heading2 = routeHeading(this.room.route, enemy.distance);
+    return { x: point.x - Math.sin(heading2) * lane, y: point.y + Math.cos(heading2) * lane };
   }
   legalCells(unitId) {
     return availableCells(this.room.grid).filter(
@@ -49188,9 +49252,13 @@ var Battle = class _Battle {
       if (!s2.roster.some((u2) => u2.cell))
         return { ok: false, reason: "Deploy a unit before starting." };
       s2.phase = "battle";
+      delete s2.autoWaveIn;
       s2.waveStarted = true;
       s2.waveTime = 0;
-      s2.spawnIndex = 0;
+      if (!s2.enemies.length) {
+        s2.spawnIndex = 0;
+        this.seedCrowd();
+      }
       s2.tutorialStep = Math.max(s2.tutorialStep, 1);
       this.emit("wave", void 0, s2.wave + 1);
       return { ok: true };
@@ -49372,6 +49440,24 @@ var Battle = class _Battle {
       return { ok: false, reason: "Wait for enemies: this ability affects enemies already on the field." };
     s2.abilityReadyAt = s2.time + 30 * (1 - this.effect("abilityHaste"));
     s2.abilityUntil = s2.time + (s2.commander === "grove" ? 6 : 5);
+    let interrupted = 0;
+    s2.telegraphs = s2.telegraphs.filter((warning) => {
+      if (warning.action && warning.action !== "spores" && warning.ownerId) {
+        const owner = s2.enemies.find((e3) => e3.id === warning.ownerId);
+        if (owner) {
+          owner.chargingUntil = 0;
+          owner.skillAt = Math.max(owner.skillAt, s2.time + 6);
+          interrupted++;
+        }
+        return false;
+      }
+      return true;
+    });
+    for (const e3 of s2.enemies) if ((e3.rushUntil ?? 0) > s2.time) {
+      e3.rushUntil = 0;
+      interrupted++;
+    }
+    if (interrupted) this.emit("warning", void 0, void 0, `Danger stopped: ${interrupted} attack${interrupted === 1 ? "" : "s"} interrupted.`);
     s2.tutorialStep = Math.max(s2.tutorialStep, 5);
     for (const e3 of s2.enemies) {
       if (s2.commander === "ember") {
@@ -49498,6 +49584,7 @@ var Battle = class _Battle {
     s2.wave = 0;
     s2.waveTime = 0;
     s2.waveStarted = false;
+    delete s2.autoWaveIn;
     s2.spawnIndex = 0;
     s2.enemies = [];
     s2.delayedSpawns = [];
@@ -49524,10 +49611,43 @@ var Battle = class _Battle {
       }
     }
     this.placeCrystal();
+    this.seedCrowd();
   }
-  spawn(kind, scale, along = 0, hp, maxHp, speedMultiplier = 1) {
+  /** Normal game rule, not a QA grant: materialize the wave's at-zero road crowd
+   * before Start, and persist spawnIndex so reloads never duplicate the formation. */
+  seedCrowd() {
     const s2 = this.state;
-    if (s2.enemies.length >= 80) return false;
+    if (s2.phase !== "preparation" || s2.spawnIndex !== 0 || s2.enemies.length) return;
+    const wave = this.room.waves[s2.wave];
+    while (wave[s2.spawnIndex]?.at === 0) {
+      const spawn = wave[s2.spawnIndex];
+      if (!this.spawn(spawn.kind, spawn.hpMultiplier, routeLength(this.room.route) * (spawn.startFraction ?? 0), void 0, void 0, spawn.speedMultiplier, spawn.crowd)) break;
+      s2.spawnIndex++;
+    }
+  }
+  /** A refreshed old run gets the new crowd immediately, not only a new run.
+   * Retain units, money, health, wave/time and existing actors; never repeat the
+   * upgrade after serialization. Past elite arrivals are not replayed. */
+  upgradeSavedCrowd() {
+    const s2 = this.state;
+    if (s2.swarmRevision === 3) return;
+    if (s2.phase !== "preparation" && s2.phase !== "battle") return;
+    if (s2.phase === "preparation" || s2.phase === "battle") {
+      const wave = this.room.waves[s2.wave];
+      const opening = wave.filter((p2) => p2.at === 0 && p2.crowd);
+      const present = s2.enemies.filter((e3) => e3.crowd).length;
+      for (let i2 = present; i2 < opening.length; i2++) {
+        const p2 = opening[i2];
+        if (!this.spawn(p2.kind, p2.hpMultiplier, routeLength(this.room.route) * (p2.startFraction ?? 0), void 0, void 0, p2.speedMultiplier, true)) break;
+      }
+      const next = wave.findIndex((p2) => p2.at > (s2.phase === "battle" ? s2.waveTime : 0));
+      s2.spawnIndex = next < 0 ? wave.length : next;
+    }
+    s2.swarmRevision = 3;
+  }
+  spawn(kind, scale, along = 0, hp, maxHp, speedMultiplier = 1, crowd = false) {
+    const s2 = this.state;
+    if (s2.enemies.length >= 144) return false;
     const d2 = enemyDefinition(kind), boss = BOSSES.includes(kind);
     const bossScale = boss ? [1.45, 2.65, 4.6][s2.region] : 1;
     s2.enemies.push({
@@ -49537,8 +49657,8 @@ var Battle = class _Battle {
       maxHp: maxHp ?? d2.hp * scale * bossScale,
       distance: along,
       speed: d2.speed * speedMultiplier,
-      reward: d2.reward,
-      coreDamage: d2.coreDamage,
+      reward: d2.reward * (crowd ? 0.25 : 1),
+      coreDamage: crowd ? Math.max(8, d2.coreDamage) : d2.coreDamage,
       radius: d2.radius,
       slow: 0,
       slowUntil: 0,
@@ -49547,13 +49667,15 @@ var Battle = class _Battle {
       skillAt: s2.time + (kind === "tide-oracle" ? 0 : boss ? 5 : 3),
       bornAt: s2.time,
       marked: false,
-      summons: 0
+      summons: 0,
+      crowd
     });
+    if (MINIBOSSES.includes(kind)) this.emit("warning", void 0, void 0, `Mini-boss: ${d2.name} incoming!`);
     return true;
   }
-  hitCore(enemy) {
+  hitCore(enemy, damageOverride) {
     const s2 = this.state;
-    let amount = enemy.coreDamage;
+    let amount = damageOverride ?? enemy.coreDamage;
     if (this.effect("ward") && s2.roomDamage === 0) amount = 0;
     s2.roomDamage++;
     s2.health = Math.max(0, s2.health - amount);
@@ -49576,22 +49698,46 @@ var Battle = class _Battle {
   }
   step(dt) {
     const s2 = this.state;
-    if (!this.running()) return;
+    this.upgradeSavedCrowd();
     dt = Math.max(0, Math.min(dt, 1 / 15));
+    if (s2.phase === "preparation" && !s2.paused && s2.autoWaveIn !== void 0) {
+      s2.autoWaveIn = Math.max(0, s2.autoWaveIn - dt);
+      if (s2.autoWaveIn === 0 && s2.roster.some((unit) => unit.cell)) this.issue({ type: "start-wave" });
+      return;
+    }
+    if (!this.running()) return;
     s2.time += dt;
     s2.activeTime += dt;
     s2.waveTime += dt;
     s2.texts = s2.texts.filter((t2) => (t2.remaining -= dt) > 0);
+    const expiredThreats = [];
     s2.telegraphs = s2.telegraphs.filter((t2) => {
       const owner = t2.followId ? s2.enemies.find((e3) => e3.id === t2.followId) : null;
       if (t2.followId && !owner) return false;
+      if (t2.ownerId && !s2.enemies.some((e3) => e3.id === t2.ownerId && e3.hp > 0)) return false;
       if (owner) t2.point = this.enemyPoint(owner);
-      return (t2.remaining -= dt) > 0;
+      t2.remaining -= dt;
+      if (t2.remaining > 0) return true;
+      expiredThreats.push(t2);
+      return false;
     });
+    for (const warning of expiredThreats) this.resolveThreat(warning);
+    if (!this.running()) return;
     const wave = this.room.waves[s2.wave];
+    if (!s2.enemies.length && !s2.delayedSpawns.length && s2.spawnIndex < wave.length)
+      s2.waveTime = Math.max(s2.waveTime, wave[s2.spawnIndex].at - 0.9);
     while (s2.spawnIndex < wave.length && wave[s2.spawnIndex].at <= s2.waveTime) {
       const spawn = wave[s2.spawnIndex];
-      if (!this.spawn(spawn.kind, spawn.hpMultiplier, 0, void 0, void 0, spawn.speedMultiplier)) break;
+      if (spawn.flankFraction !== void 0) {
+        const along = routeLength(this.room.route) * spawn.flankFraction;
+        s2.delayedSpawns.push({ at: s2.time + 2, kind: spawn.kind, scale: spawn.hpMultiplier, distance: along, ownerId: null });
+        s2.telegraphs.push({ id: "flank-" + ++s2.serial, point: routePoint(this.room.route, along), radius: 130, remaining: 2, kind: "summon" });
+        if (s2.spawnIndex === 0 || wave[s2.spawnIndex - 1].flankFraction === void 0)
+          this.emit("warning", void 0, void 0, "Danger: flank arrival on the middle road! Split your coverage.");
+        s2.spawnIndex++;
+        continue;
+      }
+      if (!this.spawn(spawn.kind, spawn.hpMultiplier, routeLength(this.room.route) * (spawn.startFraction ?? 0), void 0, void 0, spawn.speedMultiplier, spawn.crowd)) break;
       s2.spawnIndex++;
     }
     s2.delayedSpawns = s2.delayedSpawns.filter((spawn) => {
@@ -49613,7 +49759,7 @@ var Battle = class _Battle {
       if (enemy.hp <= 0) continue;
       const p2 = this.enemyPoint(enemy), captain = s2.enemies.some(
         (e3) => e3.kind === "captain" && e3 !== enemy && distance(this.enemyPoint(e3), p2) < 180
-      ), speed = (1 - (enemy.slowUntil > s2.time ? enemy.slow : 0)) * (captain ? 1.15 : 1) * (enemy.kind === "ember-shogun" && enemy.hp < enemy.maxHp * 0.5 ? 1.6 : 1);
+      ), speed = (1 - (enemy.slowUntil > s2.time ? enemy.slow : 0)) * (captain ? 1.15 : 1) * ((enemy.chargingUntil ?? 0) > s2.time ? 0.3 : (enemy.rushUntil ?? 0) > s2.time ? 2.6 : 1) * (enemy.kind === "ember-shogun" && enemy.hp < enemy.maxHp * 0.5 ? 1.6 : 1);
       enemy.distance += enemy.speed * speed * dt;
       if (enemy.distance >= routeLength(this.room.route)) {
         this.hitCore(enemy);
@@ -49653,12 +49799,15 @@ var Battle = class _Battle {
     }
     this.removeDead();
     if (!this.running()) return;
-    if (s2.spawnIndex >= wave.length && s2.enemies.length === 0 && s2.delayedSpawns.length === 0) {
+    if (s2.spawnIndex >= wave.length && s2.enemies.length === 0 && s2.delayedSpawns.length === 0 && !s2.telegraphs.some((warning) => warning.action)) {
       if (s2.wave < this.room.waves.length - 1) {
         s2.wave++;
         s2.phase = "preparation";
         s2.waveStarted = false;
+        s2.autoWaveIn = 2.5;
         s2.waveTime = 0;
+        s2.spawnIndex = 0;
+        this.seedCrowd();
         for (const u2 of s2.roster) u2.hitTimes = {};
         this.emit(
           "wave",
@@ -49673,6 +49822,27 @@ var Battle = class _Battle {
     const s2 = this.state;
     if (s2.time < e3.skillAt) return;
     const p2 = this.enemyPoint(e3);
+    if (["petal-dasher", "thorn-vanguard", "prism-sentinel", "cinder-artillerist"].includes(e3.kind)) {
+      const action = e3.kind === "prism-sentinel" ? "slam" : e3.kind === "cinder-artillerist" ? "volley" : "charge";
+      const delay = e3.kind === "petal-dasher" ? 1 : 2.2;
+      e3.skillAt = s2.time + (e3.kind === "petal-dasher" ? 9 : 11);
+      e3.chargingUntil = s2.time + delay;
+      const field = s2.roster.filter((u2) => u2.cell);
+      const target = field.sort((a2, b2) => distance(this.unitPoint(a2), p2) - distance(this.unitPoint(b2), p2))[0];
+      const point = action === "slam" && target ? this.unitPoint(target) : p2;
+      s2.telegraphs.push({
+        id: "danger-" + ++s2.serial,
+        action,
+        ownerId: e3.id,
+        point: { ...point },
+        radius: action === "slam" ? 165 : 100,
+        remaining: delay,
+        kind: action === "slam" ? "pulse" : "rush",
+        ...action === "charge" ? { followId: e3.id } : {}
+      });
+      if (MINIBOSSES.includes(e3.kind)) this.emit("warning", p2, void 0, action === "volley" ? "Danger: gate volley charging! Use Ability or defeat the artillerist." : action === "slam" ? "Danger: move heroes out of the marked slam zone!" : "Danger: Vanguard charge! Interrupt with Ability or cover its path.");
+      return;
+    }
     if (e3.kind === "tide-oracle") {
       const cycle = (s2.time - e3.bornAt) % 10;
       e3.skillAt = e3.bornAt + (Math.floor((s2.time - e3.bornAt) / 10) + 1) * 10;
@@ -49721,8 +49891,31 @@ var Battle = class _Battle {
         });
     }
   }
+  /** Delayed, interruptible threats resolve from serializable warning state. */
+  resolveThreat(warning) {
+    const s2 = this.state;
+    if (!this.running()) return;
+    if (!warning.action) return;
+    const owner = s2.enemies.find((e3) => e3.id === warning.ownerId && e3.hp > 0);
+    if (warning.action !== "spores" && !owner) return;
+    if (owner) owner.chargingUntil = 0;
+    if (warning.action === "charge") owner.rushUntil = s2.time + 3;
+    else if (warning.action === "volley") {
+      this.hitCore(owner, 12);
+      s2.telegraphs.push({ id: "impact-" + ++s2.serial, point: { ...this.room.route.at(-1) }, radius: 115, remaining: 0.6, kind: "rush" });
+      this.emit("warning", void 0, void 0, "Danger: gate volley impact! Protect the core.");
+    } else {
+      const duration = warning.action === "slam" ? 2.5 : 1.5;
+      for (const unit of s2.roster) if (unit.cell && distance(this.unitPoint(unit), warning.point) < warning.radius)
+        unit.stunnedUntil = Math.max(unit.stunnedUntil ?? 0, s2.time + duration);
+    }
+  }
   attack(unit, dt) {
     const s2 = this.state, d2 = unitDefinition(unit.family, unit.tier), p2 = this.unitPoint(unit), families = new Set(s2.roster.filter((u2) => u2.cell).map((u2) => u2.family));
+    if ((unit.stunnedUntil ?? 0) > s2.time) {
+      unit.attackFlash = 0;
+      return;
+    }
     const hex = s2.enemies.some(
       (e3) => e3.kind === "hexer" && (s2.time - e3.bornAt) % 6 < 2 && distance(p2, this.enemyPoint(e3)) < 180
     );
@@ -49772,6 +49965,8 @@ var Battle = class _Battle {
         if (critical) amount *= 1.5;
         if (target.enemy) {
           const enemy = target.enemy;
+          if ((enemy.chargingUntil ?? 0) > s2.time && enemy.kind === "thorn-vanguard") amount *= 0.45;
+          if (s2.enemies.some((moth) => moth.kind === "banner-moth" && moth !== enemy && moth.hp > 0 && distance(this.enemyPoint(moth), target.point) < 170)) amount *= 0.65;
           if (enemy.kind === "shield" && Math.cos(
             Math.atan2(p2.y - target.point.y, p2.x - target.point.x) - routeHeading(this.room.route, enemy.distance)
           ) > 0.2)
@@ -49839,6 +50034,14 @@ var Battle = class _Battle {
       s2.coins += whole;
       s2.coinRemainder = Math.max(0, earned - whole);
       this.emit("kill", p2, e3.reward);
+      if (e3.kind === "spore-bomber") s2.telegraphs.push({
+        id: "spores-" + ++s2.serial,
+        point: p2,
+        radius: 130,
+        remaining: 1.5,
+        kind: "pulse",
+        action: "spores"
+      });
       if (e3.kind === "splitter")
         for (let i2 = 0; i2 < 2; i2++)
           s2.delayedSpawns.push({
@@ -55125,6 +55328,16 @@ var BattleView = class {
   get activeAbilityEffects() {
     return this.hintSprites.filter((sprite) => sprite.visible && sprite.label.startsWith("commander-")).length;
   }
+  /** Counts actual visible renderer objects, not scheduled model arrivals. */
+  get visibleEnemyCount() {
+    if (!this.battle) return 0;
+    return this.battle.state.enemies.filter((enemy) => {
+      const figure = this.figures.get(enemy.id);
+      if (!figure?.container.visible || !figure.sprite.visible) return false;
+      const bounds = figure.sprite.getBounds();
+      return bounds.maxX > 0 && bounds.minX < this.app.screen.width && bounds.maxY > 0 && bounds.minY < this.app.screen.height;
+    }).length;
+  }
   async init(onProgress) {
     await prepareBattleFont();
     await this.app.init({
@@ -55390,8 +55603,9 @@ var BattleView = class {
       const heroScale = (this.catalogue.sheets[unit.family + "-" + unit.tier].worldHeight ?? 128) / 320 * d2.scale;
       f2.sprite.scale.set(heroScale, -heroScale);
       f2.sprite.y = HERO_FOOT_HEIGHT;
-      f2.sprite.tint = unit.id === this.selected ? 16772520 : 16777215;
-      f2.label.text = "" + (unit.tier + 1);
+      const stunned = (unit.stunnedUntil ?? 0) > state.time;
+      f2.sprite.tint = stunned ? 12105965 : unit.id === this.selected ? 16772520 : 16777215;
+      f2.label.text = (stunned ? "Stunned\n" : "") + (unit.tier + 1);
       const labelHeight = HERO_FOOT_HEIGHT + (this.catalogue.sheets[unit.family + "-" + unit.tier].bodyHeight ?? 88) * d2.scale + 6 / this.scale;
       sizeBattleText(f2.label, 15, this.scale);
       this.placeLabel(f2.label, p2.x, p2.y + labelHeight);
@@ -55427,15 +55641,21 @@ var BattleView = class {
         f2 = this.figure(definition.asset);
         this.figures.set(enemy.id, f2);
       }
-      const p2 = battle.enemyPoint(enemy), boss = BOSSES.includes(enemy.kind);
+      const p2 = battle.enemyPoint(enemy), boss = BOSSES.includes(enemy.kind), mini = MINIBOSSES.includes(enemy.kind);
       f2.container.position.set(p2.x, p2.y);
       f2.container.zIndex = -p2.y;
-      f2.sprite.texture = f2.frames[boss ? Math.floor(state.time * 3) % 2 ? 1 : 2 : 4 + Math.floor(state.time * 5) % 2];
-      const scale = boss ? 0.62 : enemy.kind === "swarm" ? 0.22 : 0.34;
+      const walk = this.catalogue.sheets[definition.asset].walkFrames;
+      f2.sprite.texture = f2.frames[walk ? walk[Math.floor(state.time * 5) % 2] : boss ? Math.floor(state.time * 3) % 2 ? 1 : 2 : 4 + Math.floor(state.time * 5) % 2];
+      const scale = boss ? 0.62 : mini ? 0.56 : enemy.kind === "swarm" ? 0.22 : 0.34;
       f2.sprite.scale.set(scale, -scale);
       f2.sprite.tint = enemy.burnUntil > state.time ? 16766127 : enemy.slowUntil > state.time ? 12643071 : 16777215;
-      f2.label.text = boss ? definition.name + "\n" + Math.ceil(enemy.hp) + "/" + Math.ceil(enemy.maxHp) : Math.ceil(enemy.hp) + "/" + Math.ceil(enemy.maxHp);
-      sizeBattleText(f2.label, boss ? 15 : 13, this.scale);
+      if (enemy.crowd) {
+        f2.label.visible = false;
+        continue;
+      }
+      f2.label.visible = true;
+      f2.label.text = boss || mini ? definition.name + "\n" + Math.ceil(enemy.hp) + "/" + Math.ceil(enemy.maxHp) : Math.ceil(enemy.hp) + "/" + Math.ceil(enemy.maxHp);
+      sizeBattleText(f2.label, boss || mini ? 15 : 13, this.scale);
       this.placeLabel(
         f2.label,
         p2.x,
@@ -55485,13 +55705,16 @@ var BattleView = class {
       }
     }
     for (const t2 of state.telegraphs) {
+      const warningArt = this.catalogue.ui[t2.action === "slam" ? "ability-frost" : t2.action === "spores" || t2.kind === "summon" ? "ability-grove" : "ability-ember"];
+      const visibleFraction = this.catalogue.uiVisibleFraction?.[warningArt] ?? 1;
       const sprite = this.hint(
-        this.catalogue.ui.ability,
+        warningArt,
         t2.point,
-        t2.radius * 2,
-        t2.radius * 2
+        t2.radius * 2 / visibleFraction,
+        t2.radius * 2 / visibleFraction
       );
-      sprite.alpha = 0.4 + 0.3 * Math.sin(state.time * 12);
+      sprite.label = "warning-" + t2.id;
+      sprite.alpha = t2.action ? 0.75 + 0.15 * Math.sin(state.time * 9) : 0.4 + 0.3 * Math.sin(state.time * 12);
       sprite.tint = t2.kind === "rush" ? 16742263 : t2.kind === "pulse" ? 8970239 : 15381247;
     }
     if (this.selected) {
@@ -55647,7 +55870,7 @@ var GameAudio = class {
   events(events) {
     const played = /* @__PURE__ */ new Set();
     for (const event of events) {
-      const cue = event.type === "attack" ? (event.family ?? "grove") + "-attack" : event.type === "hit" ? "enemy-hit" : event.type === "kill" ? "enemy-defeat" : event.type === "room" ? "room-win" : event.type === "wave" ? "wave-start" : event.type === "win" ? "run-win" : event.type === "lose" ? "run-loss" : event.type === "warning" ? "core-hit" : event.type;
+      const cue = event.type === "attack" ? (event.family ?? "grove") + "-attack" : event.type === "hit" ? "enemy-hit" : event.type === "kill" ? "enemy-defeat" : event.type === "room" ? "room-win" : event.type === "wave" ? "wave-start" : event.type === "win" ? "run-win" : event.type === "lose" ? "run-loss" : event.type === "warning" ? event.value === void 0 ? "ability" : "core-hit" : event.type;
       if (!played.has(cue)) void this.play(cue).catch(() => void 0);
       played.add(cue);
     }
@@ -56150,7 +56373,7 @@ var Game = class {
       )
     );
   }
-  notify(message) {
+  notify(message, duration = 5e3) {
     window.clearTimeout(this.toastTimer);
     const text = el("p", "", message);
     text.setAttribute("role", "status");
@@ -56159,7 +56382,7 @@ var Game = class {
     this.toastBox.replaceChildren(notice);
     this.toastTimer = window.setTimeout(
       () => this.toastBox.replaceChildren(),
-      5e3
+      duration
     );
   }
   tick(time) {
@@ -56174,6 +56397,8 @@ var Game = class {
       }
       const events = battle.drainEvents();
       this.audio.events(events);
+      const danger = events.findLast((e3) => e3.message && /^(Mini-boss:|Danger:|Danger stopped:)/.test(e3.message));
+      if (danger?.message) this.notify(danger.message, 2600);
       if (events.some(
         (e3) => ["room", "win", "lose", "merge", "recruit"].includes(e3.type)
       ))
@@ -56210,6 +56435,7 @@ var Game = class {
       screen: this.screen,
       busy: this.busy,
       abilityEffects: this.view.activeAbilityEffects,
+      visibleEnemies: this.view.visibleEnemyCount,
       lastCommand: this.lastCommand,
       run: battle ? structuredClone(battle.state) : null,
       room: battle ? structuredClone(battle.room) : null,
@@ -56660,6 +56886,13 @@ var Game = class {
     this.statHealth.textContent = Math.ceil(state.health) + "/" + state.maxHealth;
     this.statCoins.textContent = String(state.coins);
     this.statWave.textContent = state.wave + 1 + "/" + this.battle.room.waves.length;
+    const enemyCount = this.footer.querySelector(".enemy-count");
+    if (enemyCount) enemyCount.textContent = `${state.enemies.length} foes \xB7 `;
+    const startLabel = this.footer.querySelector('[data-action="start-wave"] span');
+    if (startLabel) {
+      const next = state.autoWaveIn === void 0 ? "Start" : !state.roster.some((u2) => u2.cell) ? "Deploy" : `Next ${Math.ceil(state.autoWaveIn)}s`;
+      if (startLabel.textContent !== next) startLabel.textContent = next;
+    }
     const ability = this.footer.querySelector('[data-action="ability"]');
     if (ability) {
       const commander = COMMANDERS.find((c2) => c2.id === state.commander);
@@ -56705,9 +56938,11 @@ var Game = class {
       );
     actions.append(button("Team", () => this.team(), { id: "team" }));
     const selected = state.roster.find((u2) => u2.id === this.input.selected), text = selected ? unitDefinition(selected.family, selected.tier).name + (selected.cell ? " \xB7 On field. Tap a diamond." : " \xB7 In reserve. Tap an empty diamond.") : !this.profile.tutorialComplete && state.tutorialStep < 8 ? `Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${tutorialSummary[Math.min(7, state.tutorialStep)]}` : `Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${state.roster.filter((u2) => u2.cell).length}/8 on field`;
+    const status = el("p", "status-line");
+    status.append(el("span", "enemy-count", `${state.enemies.length} foes \xB7 `), document.createTextNode(text));
     this.footer.replaceChildren(
       this.footerPaper,
-      el("p", "status-line", text),
+      status,
       actions
     );
     requestAnimationFrame(() => this.layoutBattle());
@@ -57023,6 +57258,10 @@ var Game = class {
       article(
         "Defense and defeat",
         "Each enemy that reaches the blue gate damages your core. Healers repair enemies, shields resist front attacks, and sappers hit especially hard. A boss that breaches the gate returns after three seconds with its remaining health: defeat it to clear the room. A fallen core ends the run, but all earned Essence is banked. Use it to unlock commanders and, after your first victory, earn cosmetic outfits."
+      ),
+      article(
+        "Mini-bosses and reinforcements",
+        "Thorn Vanguard charges after a wind-up. Prism Sentinel marks a slam zone: move heroes out before it lands or they become briefly stunned. Cinder Artillerist fires at the gate after charging. Use a ready commander ability to interrupt their warning, or focus them down. Banner Moths protect nearby enemies; Spore Bombers leave a delayed stun bloom on defeat. Clear groups quickly to bring the next enemies forward. Later waves follow a short countdown; open Team or Pause to plan safely."
       ),
       article(
         "Controls",
