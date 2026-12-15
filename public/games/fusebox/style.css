@@ -117,6 +117,9 @@ meter::-moz-meter-bar { background: var(--color); }
 .cool { text-align: left; padding: 0 11px; min-height: clamp(46px,6.6cqh,61px); background: #103348; border-color: #3b859f; }
 .cool small { margin-top: 2px; color: #80c9e0; font-size: 9px; letter-spacing: .03em; }
 .cool svg { color: #69e9ff !important; }
+.second { justify-content: flex-start; gap: 12px; text-align: left; background: #103348; border-color: #3b859f; }
+.second svg { color: #69e9ff; }
+.second small { display: block; margin-top: 3px; color: #80c9e0; font-size: 10px; letter-spacing: .03em; text-transform: none; }
 
 dialog { background: linear-gradient(135deg, #183650, #0b1d30 70%); color: #f4fbff; border: 1px solid #46708c; box-shadow: 0 14px 54px #010a15db; border-radius: 20px; width: min(93vw, 392px); max-height: 93dvh; padding: 0; overflow: hidden; }
 dialog[open] { display: flex; flex-direction: column; }
@@ -139,6 +142,13 @@ input { width: 100%; font-size: 16px; margin-top: 5px; background: var(--ink); }
 dialog .body:has(.result) { text-align: center; }
 .body:has(.result) h3 { justify-content: center; }
 ol { margin: 0; padding-left: 24px; line-height: 1.8; }
+.volume { display: grid; gap: 4px; font-size: 14px; color: #d1e5ee; }
+.volume span { display: flex; justify-content: space-between; align-items: center; }
+.volume output { font: 700 13px var(--mono); color: var(--gold); }
+input[type=range] { min-height: 32px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; accent-color: var(--gold); cursor: pointer; }
+input[type=range]:disabled { opacity: .4; cursor: default; }
+button.text.credit { align-self: center; min-height: 30px; padding: 2px 8px; font-size: 11px; font-weight: 700; color: var(--dim); }
+dialog .box p { overflow-wrap: anywhere; }
 progress { width: 100%; accent-color: var(--cyan); }
 #flash { pointer-events: none; position: absolute; inset: 0; opacity: 0; background: #ffa971; }
 .shock #flash { animation: flash .52s ease-out; }

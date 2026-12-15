@@ -325,6 +325,62 @@ export function solution(start) {
   return null;
 }
 
+// Auto-lose check. A win needs every district balanced at the same time, so
+// if no wiring still reachable from here balances them, the round is lost:
+// any subset of the remaining snips on uncut cables, any switch positions,
+// any lead patch and either relay phase. Timing, heat and stress are left
+// out on purpose. That makes the check one-sided: it can miss a doomed board
+// (the normal overload, stress and clock losses still end it), but it never
+// ends a round that could still be won.
+export function winnable(s) {
+  if (s.status !== 'active') return s.status === 'won';
+  const timed = s.board.lines.some(r => r.kind === 'relay');
+  for (const moves of layouts(s)) {
+    const trial = { ...s, cut: [...s.cut], flips: [...s.flips], jumps: [...s.jumps] };
+    for (const m of moves) {
+      if (m.kind === 'snip') trial.cut[m.row] = true;
+      else if (m.kind === 'flip') trial.flips[m.row] = !trial.flips[m.row];
+      else if (m.kind === 'jump') trial.jumps.push({ from: m.from, to: m.to });
+      else if (m.kind === 'unplug') trial.jumps = trial.jumps.filter(j => j.from !== m.from);
+    }
+    for (const tick of timed ? [s.tick, s.tick + PERIOD] : [s.tick]) {
+      trial.tick = tick;
+      trial.flow = solve(trial);
+      if (balanced(trial)) return true;
+    }
+  }
+  return false;
+}
+
+// Called by the game after a snip, switch, lead change or burnout. Ends the
+// round at once ("No winning path") when winnable() finds nothing.
+export function deadlock(s, cause) {
+  if (s.status !== 'active' || winnable(s)) return false;
+  s.status = 'blackout';
+  s.reason = 'No winning path';
+  s.cause = cause;
+  return true;
+}
+
+// The state a move or tick started from, kept for a second chance.
+export const snapshot = s => copy(s);
+
+// Rewarded second chance: continue from just before the loss with cool
+// cables, empty overload meters and 15 more seconds on the clock.
+export function rescue(before) {
+  const s = copy(before);
+  s.status = 'active';
+  s.reason = '';
+  delete s.cause;
+  s.heat.fill(0);
+  s.overload.fill(0);
+  s.hold = 0;
+  s.vent = -1;
+  s.remaining += 15 * HZ;
+  s.flow = solve(s);
+  return s;
+}
+
 // Hand-authored city orders. Commissioning uses named feeder states to set
 // the requested loads once; the search above independently finds a route.
 function order(title, seconds, snips, lines, service, lesson = '', feed = 1.5) {
