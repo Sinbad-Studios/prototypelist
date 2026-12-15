@@ -394,7 +394,7 @@
     "author": "Anthony Castor",
     "category": "Strategy",
     "description": "Build and merge an anime defender team against dense enemy swarms. Choose commanders, routes and relics through a three-region roguelite with mini-bosses, bosses and visible commander magic.",
-    "notes": "Current authored TypeScript/Pixi normal-1x browser build: empty preparation and entrance-only dense waves, additional enemy families/mini-bosses, selectable skin collections and durable test-shop equipment, three regions and 21 stages plus camps, commander skills, relics and local saved progression. Ads, purchases, accounts and cloud screens remain local simulations with no real charge or remote game service. Native/store readiness is not claimed. Client ratings/session integration remains; per-stage telemetry is not instrumented.",
+    "notes": "Current authored TypeScript/Pixi normal-1x browser build: entrance-only dense waves, stage-specific enemy tactics, warned short blinks and temporary weapon immunity, new sound palette, placement feedback, skin collections and fitted browser layouts. Three regions and 21 stages plus camps, commander skills, relics and local saved progression. Ads/purchases/account features remain local simulations without real billing or remote game services. The LAN-only balance recorder is excluded. Native/store readiness is not claimed. Client ratings/session integration remains; per-stage telemetry is not instrumented.",
     "src": "/games/critter-defense/index.html",
     "external": false,
     "reference": {

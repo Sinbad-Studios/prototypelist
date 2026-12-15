@@ -15035,7 +15035,7 @@ var init_EventBoundary = __esm({
         propagationPath.reverse();
         return propagationPath;
       }
-      hitTestMoveRecursive(currentTarget, eventMode, location, testFn, pruneFn, ignore = false) {
+      hitTestMoveRecursive(currentTarget, eventMode, location2, testFn, pruneFn, ignore = false) {
         let shouldReturn = false;
         if (this._interactivePrune(currentTarget)) return null;
         if (currentTarget.eventMode === "dynamic" || eventMode === "dynamic") {
@@ -15043,13 +15043,13 @@ var init_EventBoundary = __esm({
         }
         if (currentTarget.interactiveChildren && currentTarget.children && currentTarget.children.length > 0) {
           const children = currentTarget.children;
-          const ignoreChildren = ignore || pruneFn(currentTarget, location);
+          const ignoreChildren = ignore || pruneFn(currentTarget, location2);
           for (let i2 = children.length - 1; i2 >= 0; i2--) {
             const child = children[i2];
             const nestedHit = this.hitTestMoveRecursive(
               child,
               this._isInteractive(eventMode) ? eventMode : child.eventMode,
-              location,
+              location2,
               testFn,
               pruneFn,
               ignoreChildren
@@ -15071,7 +15071,7 @@ var init_EventBoundary = __esm({
         if (isInteractiveTarget) this._allInteractiveElements.push(currentTarget);
         if (ignore || this._hitElements.length > 0) return null;
         if (shouldReturn) return this._hitElements;
-        if (isInteractiveMode && (!pruneFn(currentTarget, location) && testFn(currentTarget, location))) {
+        if (isInteractiveMode && (!pruneFn(currentTarget, location2) && testFn(currentTarget, location2))) {
           return isInteractiveTarget ? [currentTarget] : [];
         }
         return null;
@@ -15090,8 +15090,8 @@ var init_EventBoundary = __esm({
        *  is the target itself and the last is {@link EventBoundary.rootTarget rootTarget}. This is the opposite
        *  order w.r.t. the propagation path. If no hit testing target is found, null is returned.
        */
-      hitTestRecursive(currentTarget, eventMode, location, testFn, pruneFn) {
-        if (this._interactivePrune(currentTarget) || pruneFn(currentTarget, location)) {
+      hitTestRecursive(currentTarget, eventMode, location2, testFn, pruneFn) {
+        if (this._interactivePrune(currentTarget) || pruneFn(currentTarget, location2)) {
           return null;
         }
         if (currentTarget.eventMode === "dynamic" || eventMode === "dynamic") {
@@ -15099,7 +15099,7 @@ var init_EventBoundary = __esm({
         }
         if (currentTarget.interactiveChildren && currentTarget.children) {
           const children = currentTarget.children;
-          const relativeLocation = location;
+          const relativeLocation = location2;
           for (let i2 = children.length - 1; i2 >= 0; i2--) {
             const child = children[i2];
             const nestedHit = this.hitTestRecursive(
@@ -15121,7 +15121,7 @@ var init_EventBoundary = __esm({
         }
         const isInteractiveMode = this._isInteractive(eventMode);
         const isInteractiveTarget = currentTarget.isInteractive();
-        if (isInteractiveMode && testFn(currentTarget, location)) {
+        if (isInteractiveMode && testFn(currentTarget, location2)) {
           return isInteractiveTarget ? [currentTarget] : [];
         }
         return null;
@@ -15149,9 +15149,9 @@ var init_EventBoundary = __esm({
        * @param container - The container to prune.
        * @param location - The location to test for overlap.
        */
-      hitPruneFn(container, location) {
+      hitPruneFn(container, location2) {
         if (container.hitArea) {
-          container.worldTransform.applyInverse(location, tempLocalMapping);
+          container.worldTransform.applyInverse(location2, tempLocalMapping);
           if (!container.hitArea.contains(tempLocalMapping.x, tempLocalMapping.y)) {
             return true;
           }
@@ -15160,7 +15160,7 @@ var init_EventBoundary = __esm({
           for (let i2 = 0; i2 < container.effects.length; i2++) {
             const effect = container.effects[i2];
             if (effect.containsPoint) {
-              const effectContainsPoint = effect.containsPoint(location, this.hitTestFn);
+              const effectContainsPoint = effect.containsPoint(location2, this.hitTestFn);
               if (!effectContainsPoint) {
                 return true;
               }
@@ -15175,12 +15175,12 @@ var init_EventBoundary = __esm({
        * @param location - The location to test for overlap.
        * @returns - Whether `container` passes hit testing for `location`.
        */
-      hitTestFn(container, location) {
+      hitTestFn(container, location2) {
         if (container.hitArea) {
           return true;
         }
         if (container?.containsPoint) {
-          container.worldTransform.applyInverse(location, tempLocalMapping);
+          container.worldTransform.applyInverse(location2, tempLocalMapping);
           return container.containsPoint(tempLocalMapping);
         }
         return false;
@@ -20429,9 +20429,9 @@ var init_Polygon = __esm({
         const { points } = this;
         const alignedByWinding = alignment === 0.5 ? alignment : (alignment - 0.5) * getOrientationOfPoints(points) + 0.5;
         const outerWidth = strokeWidth * alignedByWinding;
-        const innerWidth = strokeWidth - outerWidth;
+        const innerWidth2 = strokeWidth - outerWidth;
         const outerWidthSquared = outerWidth * outerWidth;
-        const innerWidthSquared = innerWidth * innerWidth;
+        const innerWidthSquared = innerWidth2 * innerWidth2;
         const iterationLength = points.length - (this.closePath ? 0 : 2);
         for (let i2 = 0; i2 < iterationLength; i2 += 2) {
           const x1 = points[i2];
@@ -20820,14 +20820,14 @@ var init_RoundedRectangle = __esm({
         const strokeWidthInner = strokeWidth - strokeWidthOuter;
         const innerX = x2 + radius;
         const innerY = y2 + radius;
-        const innerWidth = width - radius * 2;
-        const innerHeight = height - radius * 2;
+        const innerWidth2 = width - radius * 2;
+        const innerHeight2 = height - radius * 2;
         const rightBound = x2 + width;
         const bottomBound = y2 + height;
-        if ((pX >= x2 - strokeWidthOuter && pX <= x2 + strokeWidthInner || pX >= rightBound - strokeWidthInner && pX <= rightBound + strokeWidthOuter) && pY >= innerY && pY <= innerY + innerHeight) {
+        if ((pX >= x2 - strokeWidthOuter && pX <= x2 + strokeWidthInner || pX >= rightBound - strokeWidthInner && pX <= rightBound + strokeWidthOuter) && pY >= innerY && pY <= innerY + innerHeight2) {
           return true;
         }
-        if ((pY >= y2 - strokeWidthOuter && pY <= y2 + strokeWidthInner || pY >= bottomBound - strokeWidthInner && pY <= bottomBound + strokeWidthOuter) && pX >= innerX && pX <= innerX + innerWidth) {
+        if ((pY >= y2 - strokeWidthOuter && pY <= y2 + strokeWidthInner || pY >= bottomBound - strokeWidthInner && pY <= bottomBound + strokeWidthOuter) && pX >= innerX && pX <= innerX + innerWidth2) {
           return true;
         }
         return (
@@ -21260,9 +21260,9 @@ function extractFragmentOutputMaskFromGlProgram(fragment3) {
   let mask = 0;
   let match;
   while ((match = OUTPUT_REGEX.exec(clean)) !== null) {
-    const location = match[1] === void 0 ? 0 : parseInt(match[1], 10);
+    const location2 = match[1] === void 0 ? 0 : parseInt(match[1], 10);
     const length2 = match[2] === void 0 ? 1 : parseInt(match[2], 10);
-    mask |= (1 << length2) - 1 << location;
+    mask |= (1 << length2) - 1 << location2;
   }
   OUTPUT_REGEX.lastIndex = 0;
   if (mask) return mask;
@@ -31335,9 +31335,9 @@ var init_GpuRenderTargetAdaptor = __esm({
             const clearsColor = (clear & CLEAR.COLOR) !== 0;
             let loadOp = clearsColor && colorAttachment.loadOp !== "load" ? "clear" : "load";
             const transient = !!msaa?.transient;
-            const load = transient && loadOp !== "clear";
-            const restore = load && !newCanvasFrame;
-            if (load) {
+            const load2 = transient && loadOp !== "clear";
+            const restore = load2 && !newCanvasFrame;
+            if (load2) {
               loadOp = "clear";
               if (restore) (restoreList ?? (restoreList = [])).push(i2);
             }
@@ -31350,7 +31350,7 @@ var init_GpuRenderTargetAdaptor = __esm({
             if (colorTexture.dimension === "3d") {
               baseAttachment.depthSlice = layer;
             }
-            if (load) {
+            if (load2) {
               baseAttachment.clearValue = [0, 0, 0, 0];
             } else if (loadOp === "clear") {
               baseAttachment.clearValue = colorAttachment.clearValue ?? clearValue ?? renderTargetSystem.defaultClearColor;
@@ -33682,13 +33682,13 @@ var init_GlGeometrySystem = __esm({
               bufferSystem.bind(buffer);
               lastBuffer = glBuffer;
             }
-            const location = programAttrib.location;
-            gl.enableVertexAttribArray(location);
+            const location2 = programAttrib.location;
+            gl.enableVertexAttribArray(location2);
             const attributeInfo = getAttributeInfoFromFormat(attribute.format);
             const type = getGlTypeFromFormat(attribute.format);
             if (programAttrib.format?.substring(1, 4) === "int") {
               gl.vertexAttribIPointer(
-                location,
+                location2,
                 attributeInfo.size,
                 type,
                 attribute.stride,
@@ -33696,7 +33696,7 @@ var init_GlGeometrySystem = __esm({
               );
             } else {
               gl.vertexAttribPointer(
-                location,
+                location2,
                 attributeInfo.size,
                 type,
                 attributeInfo.normalised,
@@ -33707,7 +33707,7 @@ var init_GlGeometrySystem = __esm({
             if (attribute.instance) {
               if (this.hasInstance) {
                 const divisor = attribute.divisor ?? 1;
-                gl.vertexAttribDivisor(location, divisor);
+                gl.vertexAttribDivisor(location2, divisor);
               } else {
                 throw new Error("geometry error, GPU Instancing is not supported on this device");
               }
@@ -36002,26 +36002,26 @@ var init_GlTextureSystem = __esm({
       initSource(source3) {
         this.bind(source3);
       }
-      bind(texture, location = 0) {
+      bind(texture, location2 = 0) {
         const source3 = texture.source;
         if (texture) {
-          this.bindSource(source3, location);
+          this.bindSource(source3, location2);
           if (this._useSeparateSamplers) {
-            this._bindSampler(source3.style, location);
+            this._bindSampler(source3.style, location2);
           }
         } else {
-          this.bindSource(null, location);
+          this.bindSource(null, location2);
           if (this._useSeparateSamplers) {
-            this._bindSampler(null, location);
+            this._bindSampler(null, location2);
           }
         }
       }
-      bindSource(source3, location = 0) {
+      bindSource(source3, location2 = 0) {
         const gl = this._gl;
         source3._gcLastUsed = this._renderer.gc.now;
-        if (this._boundTextures[location] !== source3) {
-          this._setBoundTexture(location, source3);
-          this._activateLocation(location);
+        if (this._boundTextures[location2] !== source3) {
+          this._setBoundTexture(location2, source3);
+          this._activateLocation(location2);
           source3 || (source3 = Texture.EMPTY.source);
           const glTexture = this.getGlSource(source3);
           gl.bindTexture(glTexture.target, glTexture.texture);
@@ -36035,9 +36035,9 @@ var init_GlTextureSystem = __esm({
        * samplers than the batch binds.
        * @param location - The first texture unit to check.
        */
-      unbindIntegerTextures(location) {
-        if (location >= 32) return;
-        let units = this._integerUnits >>> location << location;
+      unbindIntegerTextures(location2) {
+        if (location2 >= 32) return;
+        let units = this._integerUnits >>> location2 << location2;
         while (units) {
           const unit = 31 - Math.clz32(units);
           units &= ~(1 << unit);
@@ -36056,27 +36056,27 @@ var init_GlTextureSystem = __esm({
        * @param location - The texture unit.
        * @param source - The source now bound there, or null.
        */
-      _setBoundTexture(location, source3) {
-        this._boundTextures[location] = source3;
-        if (location < 0 || location > 31) return;
+      _setBoundTexture(location2, source3) {
+        this._boundTextures[location2] = source3;
+        if (location2 < 0 || location2 > 31) return;
         if (!source3 || source3.viewDimension !== "2d") return;
         if (isIntegerFormat(source3.format)) {
-          this._integerUnits |= 1 << location;
+          this._integerUnits |= 1 << location2;
         } else {
-          this._integerUnits &= ~(1 << location);
+          this._integerUnits &= ~(1 << location2);
         }
       }
-      _bindSampler(style, location = 0) {
+      _bindSampler(style, location2 = 0) {
         const gl = this._gl;
         if (!style) {
-          this._boundSamplers[location] = null;
-          gl.bindSampler(location, null);
+          this._boundSamplers[location2] = null;
+          gl.bindSampler(location2, null);
           return;
         }
         const sampler = this._getGlSampler(style);
-        if (this._boundSamplers[location] !== sampler) {
-          this._boundSamplers[location] = sampler;
-          gl.bindSampler(location, sampler);
+        if (this._boundSamplers[location2] !== sampler) {
+          this._boundSamplers[location2] = sampler;
+          gl.bindSampler(location2, sampler);
         }
       }
       unbind(texture) {
@@ -36092,10 +36092,10 @@ var init_GlTextureSystem = __esm({
           }
         }
       }
-      _activateLocation(location) {
-        if (this._activeTextureLocation !== location) {
-          this._activeTextureLocation = location;
-          this._gl.activeTexture(this._gl.TEXTURE0 + location);
+      _activateLocation(location2) {
+        if (this._activeTextureLocation !== location2) {
+          this._activeTextureLocation = location2;
+          this._gl.activeTexture(this._gl.TEXTURE0 + location2);
         }
       }
       _initSource(source3) {
@@ -48147,7 +48147,7 @@ var LEGACY_ENEMIES = [
   {
     id: "runner",
     name: "Wind Runner",
-    description: "Fragile but fast. Frost buys time.",
+    description: "Fast and fragile. From Stage2 it warns before a sprint near defenders. Slow it or interrupt the dash.",
     hp: 10,
     speed: 85,
     reward: 2,
@@ -48159,7 +48159,7 @@ var LEGACY_ENEMIES = [
   {
     id: "brute",
     name: "Iron Brute",
-    description: "Slow and durable; focus several units on its route.",
+    description: "Durable frontliner. Its orange wind-up precedes a short stunning stomp; move heroes outside the ring.",
     hp: 48,
     speed: 31,
     reward: 5,
@@ -48171,7 +48171,7 @@ var LEGACY_ENEMIES = [
   {
     id: "shield",
     name: "Jade Shieldguard",
-    description: "Blocks frontal hits; attacks from the rear bypass its guard.",
+    description: "Blocks frontal hits and briefly braces for stronger protection. Rear attacks and burns bypass the frontal guard.",
     hp: 34,
     speed: 39,
     reward: 4,
@@ -48195,7 +48195,7 @@ var LEGACY_ENEMIES = [
   {
     id: "healer",
     name: "Pearl Healer",
-    description: "Repairs nearby allies every three seconds. Defeat it first.",
+    description: "Casts an interruptible green bloom that repairs up to four wounded allies. Focus or interrupt it before the cast finishes.",
     hp: 24,
     speed: 37,
     reward: 5,
@@ -48219,7 +48219,7 @@ var LEGACY_ENEMIES = [
   {
     id: "hexer",
     name: "Lantern Hexer",
-    description: "Briefly slows nearby attack cadence; its warning is visible.",
+    description: "Marks a purple curse zone. Move heroes out before impact; a hit briefly slows their attacks. Commander abilities cleanse it.",
     hp: 27,
     speed: 42,
     reward: 5,
@@ -48231,7 +48231,7 @@ var LEGACY_ENEMIES = [
   {
     id: "sapper",
     name: "Copper Sapper",
-    description: "Especially dangerous if it reaches the core.",
+    description: "Primes a visible fuse near the gate, boosting speed and breach damage. Interrupt its charge or defeat it before the breach.",
     hp: 25,
     speed: 54,
     reward: 5,
@@ -48255,7 +48255,7 @@ var LEGACY_ENEMIES = [
   {
     id: "captain",
     name: "Dusk Captain",
-    description: "Strengthens nearby ordinary invaders. Auras never stack.",
+    description: "Rallies nearby invaders with15% extra movement speed. Defeat the captain to remove the non-stacking aura.",
     hp: 52,
     speed: 35,
     reward: 8,
@@ -48322,7 +48322,11 @@ var DANGER_ENEMIES = [
   { id: "cinder-artillerist", name: "Cinder Artillerist", description: "Mini-boss. Charges12-damage gate volleys. Interrupt with an ability or focus it before the shot.", hp: 360, speed: 26, reward: 50, coreDamage: 38, radius: 43, region: 2, asset: "mini-cinder" }
 ];
 var MINIBOSSES = ["thorn-vanguard", "prism-sentinel", "cinder-artillerist"];
-var ENEMIES = [...LEGACY_ENEMIES, ...DANGER_ENEMIES];
+var PHASE_ENEMIES = [
+  { id: "blink-stalker", name: "Blink Stalker", description: "Marks a short jump along the road, then lands after a warning. It never jumps into the gate's protected approach. Interrupt it or cover its landing; each stalker can blink twice.", hp: 25, speed: 51, reward: 7, coreDamage: 7, radius: 22, region: 0, asset: "enemy-blink-stalker" },
+  { id: "aegis-warden", name: "Aegis Warden", description: "Warns before2.2seconds of direct-weapon immunity. Interrupt or dispel it with your commander, or attack during its vulnerable window. Existing burns continue through its shield.", hp: 62, speed: 32, reward: 8, coreDamage: 8, radius: 30, region: 1, asset: "enemy-aegis-warden" }
+];
+var ENEMIES = [...LEGACY_ENEMIES, ...DANGER_ENEMIES, ...PHASE_ENEMIES];
 var enemyDefinition = (id) => ENEMIES.find((e3) => e3.id === id);
 var BOSSES = [
   "briar-regent",
@@ -48361,6 +48365,73 @@ var CAMPAIGN = [
     { name: "Shogun's Citadel", briefing: "The Shogun's captains and sappers demand split coverage. Save a commander burst for the reinforcement surge.", formation: ["captain", "summoner", "sapper", "healer", "shield"], health: 2.2, pack: 4, interval: 3.4, enemies: 18, waves: 4 }
   ]
 ];
+
+// projects/critter-defense/src/game/content/EnemyRoles.ts
+var ENEMY_ALERTS = { runner: "Sprint: cover the next bend", brute: "Stomp: leave the orange circle", shield: "Brace: attack from behind", healer: "Healing: interrupt the green cast", hexer: "Curse: leave the purple circle", sapper: "Fuse: stop the gate-breaker", "briar-regent": "Regent healing: interrupt the cast", "blink-stalker": "Blink: cover the marked landing", "aegis-warden": "Immunity: interrupt or wait for its opening" };
+var ENEMY_ROLES = {
+  runner: { name: "Sprinter", icon: "attack-sanctuary-grove", counter: "Winds up a short dash near defenders. Slow it or interrupt with your commander." },
+  "petal-dasher": { name: "Charger", icon: "attack-sanctuary-grove", counter: "A warning precedes its rush. Keep a second group covering the next bend." },
+  brute: { name: "Ground stomp", icon: "attack-sanctuary-ember", counter: "Move heroes outside its orange ring before the stomp lands. Staggered defenders avoid a shared stun." },
+  shield: { name: "Frontal brace", icon: "shield", counter: "Bracing blocks most frontal damage for a short time. Strike from behind, burn it, or interrupt its guard." },
+  healer: { name: "Mending bloom", icon: "heart", counter: "Its green wind-up heals up to four wounded allies. Kill the healer or use your commander before it finishes." },
+  hexer: { name: "Marked curse", icon: "ability", counter: "Move out of the purple circle before it lands. A hit reduces attack speed briefly; your commander cleanses it." },
+  sapper: { name: "Gate fuse", icon: "attack-sanctuary-ember", counter: "Near the gate it charges a speed and breach-damage boost. Interrupt the fuse or stop it before it reaches the gate." },
+  "blink-stalker": { name: "Short road blink", icon: "attack-starlight-frost", counter: "The landing glows before a short road jump. Interrupt its cast or cover that tile. It cannot blink into the gate approach and pauses briefly after landing." },
+  "aegis-warden": { name: "Weapon immunity", icon: "shield", counter: "After a warning it blocks direct weapon hits for2.2seconds, then becomes vulnerable. Use your commander to interrupt or strip the shield; existing burns keep ticking." },
+  "banner-moth": { name: "Protective banner", icon: "shield", counter: "Its nearby allies resist hits. Focus the banner first; protection never stacks." },
+  captain: { name: "Rally aura", icon: "star", counter: "Nearby invaders move faster while the captain lives. Defeat the captain to remove its aura." },
+  splitter: { name: "Split escort", icon: "crystal", counter: "Leaves two smaller scouts when defeated. Keep a second line behind the first engagement." },
+  summoner: { name: "Escort ritual", icon: "crystal", counter: "Calls a limited, visibly marked escort. Defeat the summoner before it completes more rituals." },
+  wisp: { name: "Phase shell", icon: "shield", counter: "Its shell reduces direct damage during a visible phase. Burns continue through the shell." },
+  "spore-bomber": { name: "Death bloom", icon: "attack-sanctuary-ember", counter: "Defeat it, then move heroes out of its delayed spore circle." },
+  "thorn-vanguard": { name: "Armored charge", icon: "shield", counter: "Interrupt its wind-up with your commander. Keep exit coverage while it charges." },
+  "prism-sentinel": { name: "Marked slam", icon: "attack-sanctuary-frost", counter: "Move heroes out of the marked zone or interrupt before the slam resolves." },
+  "cinder-artillerist": { name: "Gate volley", icon: "attack-sanctuary-ember", counter: "Interrupt its charged volley or defeat it before it fires at the gate." },
+  "briar-regent": { name: "Healing court", icon: "heart", counter: "Interrupt its mending bloom and contain the summoned escort." },
+  "tide-oracle": { name: "Shield escort", icon: "shield", counter: "Her visible shell protects nearby escorts. Burn protected enemies and spread coverage." },
+  "ember-shogun": { name: "Raging commander", icon: "attack-sanctuary-ember", counter: "Below half health he rushes faster with an escort. Save a commander burst for this phase." }
+};
+function crowdKind(region, encounter, index, wave, formation) {
+  if (region === 0 && encounter === 0) return index % 12 === 0 ? "runner" : index % 3 === 0 ? "scout" : "swarm";
+  if (region === 0 && encounter === 1) return index % 12 === 0 ? "petal-dasher" : index % 12 === 6 ? "runner" : index % 3 === 0 ? "scout" : "swarm";
+  if ((region > 0 || encounter >= 4) && index % 48 === 22) return "blink-stalker";
+  if (region >= 1 && encounter >= 1 && index % 48 === 34) return "aegis-warden";
+  if (encounter >= 3 && index % 36 === 8) return "banner-moth";
+  if (region >= 1 && encounter >= 1 && index % 36 === 20) return "spore-bomber";
+  if (index % 6 === 0) return formation[(Math.floor(index / 6) + wave) % formation.length];
+  if (encounter >= 1 && index % 24 === 15) return "petal-dasher";
+  return index % 3 === 0 ? "scout" : "swarm";
+}
+function crowdHealth(kind) {
+  if (kind === "swarm") return 8;
+  if (kind === "scout") return 4;
+  const toughness = kind === "brute" ? 1.6 : kind === "shield" || kind === "aegis-warden" ? 1.25 : kind === "runner" || kind === "petal-dasher" || kind === "blink-stalker" ? 0.7 : 1;
+  return 56 * toughness / enemyDefinition(kind).hp;
+}
+var STAGE_TACTICS = [
+  "Scouts form the main pack; faster runners test gaps in your coverage.",
+  "Chargers signal their dash. Slow or interrupt them and cover the next bend.",
+  "Brutes now warn before stomping; shieldguards brace against frontal hits.",
+  "Banners protect the pack. Remove the banner before committing to its escort.",
+  "Blink Stalkers mark short jumps along the road. Cover the landing while attacking bracing shields from behind.",
+  "Charge and banner packs overlap. Hold a commander ability for their wind-ups.",
+  "The Regent can mend wounded escorts; interrupt the green casting circle.",
+  "Healers cast visible mending blooms. Interrupt them before they repair the front.",
+  "Golems split, and Aegis Wardens briefly block weapon hits. Save a commander interrupt or attack during their openings.",
+  "Hexers mark heroes. Leave the purple circle before it curses their attack speed.",
+  "Wisps show their protected phase. Burns continue while their shells are active.",
+  "Death blooms and healing escorts punish clumped defenders. Watch both circles.",
+  "Curse, heal and shield packs combine. Prioritize the support caster that is winding up.",
+  "The Oracle's shell protects escorts. Use mixed attacks and preserve exit coverage.",
+  "Sappers prime a gate fuse late on the road. Interrupt the fuse before it accelerates.",
+  "Captains speed nearby escorts. Kill the captain to break the rally.",
+  "Summoners add a limited escort. Pressure them before repeated rituals finish.",
+  "Rally auras carry primed sappers. Save control for the gate approach.",
+  "Healers sustain the shield line while curses disrupt clustered heroes.",
+  "Summoners and gate-breakers overlap. Keep one group free to intercept leaks.",
+  "The Shogun accelerates below half health. Preserve your burst for that phase."
+];
+var stageTactics = (region, encounter) => STAGE_TACTICS[region * 7 + encounter] ?? "Watch enemy wind-ups and protect the gate.";
 
 // projects/critter-defense/src/game/content/Rooms.ts
 var REGIONS = [
@@ -48472,27 +48543,35 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
   for (let wave = 0; wave < count2; wave++) {
     const spawn = [];
     const opening = 72 + region * 6 + encounter * 2 + wave * 3;
-    for (let i2 = 0; i2 < opening; i2++) spawn.push({
-      at: 0.05 + i2 * 0.055,
-      kind: i2 % 3 === 0 ? "scout" : "swarm",
-      crowd: true,
-      hpMultiplier: scale * (8 / (1 + region * 0.9)),
-      speedMultiplier: 1.35
-    });
+    for (let i2 = 0; i2 < opening; i2++) {
+      const kind = crowdKind(region, encounter, i2, wave, profile.formation);
+      spawn.push({
+        at: 0.05 + i2 * 0.055,
+        kind,
+        crowd: true,
+        hpMultiplier: scale * (crowdHealth(kind) / (1 + region * 0.9)),
+        speedMultiplier: 1.35
+      });
+    }
     const traffic = 240 + region * 20 + encounter * 8 + wave * 12;
-    for (let i2 = 0; i2 < traffic; i2++) spawn.push({
-      at: 0.15 + i2 * Math.max(0.06, 0.1 - region * 0.01 - encounter * 2e-3),
-      kind: i2 % 4 === 0 ? "scout" : "swarm",
-      crowd: true,
-      hpMultiplier: scale * (8 / (1 + region * 0.9)) * (1 + wave * 0.06),
-      speedMultiplier: 1.35 + region * 0.06
-    });
+    for (let i2 = 0; i2 < traffic; i2++) {
+      const kind = crowdKind(region, encounter, i2 + opening, wave, profile.formation);
+      spawn.push({
+        at: 0.15 + i2 * Math.max(0.06, 0.1 - region * 0.01 - encounter * 2e-3),
+        kind,
+        crowd: true,
+        hpMultiplier: scale * (crowdHealth(kind) / (1 + region * 0.9)) * (1 + wave * 0.06),
+        speedMultiplier: 1.35 + region * 0.06
+      });
+    }
     const n2 = profile.enemies + wave * 2;
     for (let i2 = 0; i2 < n2; i2++) {
       let kind = profile.formation[(i2 + wave + variant) % profile.formation.length];
       if (encounter >= 1 && i2 % 5 === 1) kind = "petal-dasher";
       if (encounter >= 3 && i2 % 6 === 2) kind = "banner-moth";
       if (region >= 1 && encounter >= 1 && i2 % 7 === 3) kind = "spore-bomber";
+      if ((region > 0 || encounter >= 4) && i2 % 9 === 4) kind = "blink-stalker";
+      if (region >= 1 && encounter >= 1 && i2 % 11 === 7) kind = "aegis-warden";
       spawn.push({
         at: 3 + Math.floor(i2 / profile.pack) * profile.interval + i2 % profile.pack * 0.16,
         kind,
@@ -48524,7 +48603,7 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
     region: layout.region,
     name: profile.name,
     stage: region * 7 + encounter + 1,
-    briefing: profile.briefing + (encounter >= 1 ? " Heavy reinforcements enter from the main entrance; cover the bends as they advance." : "") + (encounter === 2 || encounter === 5 ? " Mini-boss incoming in the last wave: interrupt its wind-up with an ability and react to marked zones." : ""),
+    briefing: profile.briefing + " " + stageTactics(region, encounter) + (encounter >= 1 ? " Heavy reinforcements enter from the main entrance; cover the bends as they advance." : "") + (encounter === 2 || encounter === 5 ? " Mini-boss incoming in the last wave: interrupt its wind-up with an ability and react to marked zones." : ""),
     boss: battle === 3,
     route: layout.route.map((p2) => ({ ...p2 })),
     grid: layout.grid.map((r2) => [...r2]),
@@ -49158,6 +49237,35 @@ function weaponBearing(tier, phase, blade) {
   return Math.atan2(x2, y2) + weaponRotation(phase) + blade * Math.PI * 2 / (tier + 1);
 }
 
+// projects/critter-defense/src/game/model/PhaseEnemy.ts
+var BLINK_RULES = { jump: 240, minJump: 80, exitRoadBuffer: 520, exitWorldBuffer: 280, windup: 1.4, recovery: 0.7, cooldown: 10.5, maxBlinks: 2 };
+function lanePoint(room, along, lane) {
+  const p2 = routePoint(room.route, along), heading2 = routeHeading(room.route, along);
+  return { x: p2.x - Math.sin(heading2) * lane, y: p2.y + Math.cos(heading2) * lane };
+}
+var exitRoadBuffer = (room) => Math.max(BLINK_RULES.exitRoadBuffer, routeLength(room.route) * 0.18);
+function validBlinkLanding(room, enemy, foes, along, lane) {
+  const length2 = routeLength(room.route);
+  if (!Number.isFinite(along) || !Number.isFinite(lane) || ![-34, -17, 0, 17, 34].includes(lane)) return false;
+  if (along < enemy.distance + BLINK_RULES.minJump || along > enemy.distance + BLINK_RULES.jump + 1e-3 || along > length2 - exitRoadBuffer(room)) return false;
+  const point = lanePoint(room, along, lane);
+  if (distance(point, room.route.at(-1)) < BLINK_RULES.exitWorldBuffer) return false;
+  return !foes.some((other) => {
+    if (other === enemy || other.id === enemy.id || other.hp <= 0) return false;
+    const otherLane = other.crowd ? other.laneOffset ?? (Number(other.id.slice(1)) % 5 - 2) * 17 : 0;
+    return distance(point, lanePoint(room, other.distance, otherLane)) < 30 || Math.abs(other.distance - along) < 40 && Math.abs(otherLane - lane) < 10;
+  });
+}
+function planBlink(room, enemy, foes) {
+  if ((enemy.blinks ?? 0) >= BLINK_RULES.maxBlinks) return null;
+  const max = Math.min(enemy.distance + BLINK_RULES.jump, routeLength(room.route) - exitRoadBuffer(room));
+  const lanes = enemy.crowd ? [enemy.laneOffset ?? 0, -34, -17, 0, 17, 34] : [0];
+  for (let along = max; along >= enemy.distance + BLINK_RULES.minJump + 45; along -= 20) for (const lane of [...new Set(lanes)])
+    if (validBlinkLanding(room, enemy, foes, along, lane)) return { distance: along, lane, point: lanePoint(room, along, lane) };
+  return null;
+}
+var weaponImmune = (enemy, time) => enemy.kind === "aegis-warden" && (enemy.immuneUntil ?? 0) > time;
+
 // projects/critter-defense/src/game/model/Battle.ts
 var Battle = class _Battle {
   state;
@@ -49284,15 +49392,24 @@ var Battle = class _Battle {
       unit.cell = null;
       return { ok: true };
     }
-    if (!Number.isInteger(cell.row) || !Number.isInteger(cell.column) || this.room.grid[cell.row]?.[cell.column] !== 0 || sameCell(s2.crystal?.cell ?? null, cell))
-      return { ok: false, reason: "Choose a clear deployment tile." };
-    const other = s2.roster.find((u2) => u2.id !== id && sameCell(u2.cell, cell));
-    if (other) return this.merge(id, other.id);
-    if (!unit.cell && s2.roster.filter((u2) => u2.cell).length >= 8)
-      return { ok: false, reason: "Eight units are already deployed." };
+    const placement = this.placementAt(id, cell);
+    if (placement.kind === "blocked") return { ok: false, reason: placement.reason };
+    if (placement.kind === "merge") return this.merge(id, placement.targetId);
     unit.cell = { ...cell };
     s2.tutorialStep = Math.max(s2.tutorialStep, 1);
     return { ok: true };
+  }
+  /** Read-only placement uses the exact same validation as a real move. */
+  placementAt(id, cell) {
+    const s2 = this.state, unit = s2.roster.find((u2) => u2.id === id);
+    if (!unit || s2.phase === "victory" || s2.phase === "defeat") return { kind: "blocked", reason: "Unit unavailable." };
+    if (!Number.isInteger(cell.row) || !Number.isInteger(cell.column) || this.room.grid[cell.row]?.[cell.column] !== 0 || sameCell(s2.crystal?.cell ?? null, cell))
+      return { kind: "blocked", reason: "Choose a clear deployment tile." };
+    const other = s2.roster.find((u2) => u2.id !== id && sameCell(u2.cell, cell));
+    if (other) return other.family === unit.family && other.tier === unit.tier && unit.tier < 3 ? { kind: "merge", targetId: other.id } : { kind: "blocked", reason: "Merge two matching units of the same tier." };
+    if (!unit.cell && s2.roster.filter((u2) => u2.cell).length >= 8)
+      return { kind: "blocked", reason: "Eight units are already deployed." };
+    return { kind: sameCell(unit.cell, cell) ? "current" : "move" };
   }
   merge(aId, bId) {
     const s2 = this.state, a2 = s2.roster.find((u2) => u2.id === aId), b2 = s2.roster.find((u2) => u2.id === bId);
@@ -49438,8 +49555,10 @@ var Battle = class _Battle {
     s2.abilityReadyAt = s2.time + 30 * (1 - this.effect("abilityHaste"));
     s2.abilityUntil = s2.time + (s2.commander === "grove" ? 6 : 5);
     let interrupted = 0;
+    const interruptedOwners = /* @__PURE__ */ new Set();
     s2.telegraphs = s2.telegraphs.filter((warning) => {
       if (warning.action && warning.action !== "spores" && warning.ownerId) {
+        interruptedOwners.add(warning.ownerId);
         const owner = s2.enemies.find((e3) => e3.id === warning.ownerId);
         if (owner) {
           owner.chargingUntil = 0;
@@ -49450,8 +49569,19 @@ var Battle = class _Battle {
       }
       return true;
     });
+    s2.telegraphs = s2.telegraphs.filter((warning) => !(warning.id.startsWith("blink-source-") && warning.ownerId && interruptedOwners.has(warning.ownerId)));
     for (const e3 of s2.enemies) if ((e3.rushUntil ?? 0) > s2.time) {
       e3.rushUntil = 0;
+      interrupted++;
+    }
+    for (const e3 of s2.enemies) if ((e3.guardUntil ?? 0) > s2.time || (e3.fusedUntil ?? 0) > s2.time || (e3.immuneUntil ?? 0) > s2.time) {
+      e3.guardUntil = 0;
+      e3.fusedUntil = 0;
+      e3.immuneUntil = 0;
+      interrupted++;
+    }
+    for (const unit of s2.roster) if ((unit.hexedUntil ?? 0) > s2.time) {
+      unit.hexedUntil = 0;
       interrupted++;
     }
     if (interrupted) this.emit("warning", void 0, void 0, `Danger stopped: ${interrupted} attack${interrupted === 1 ? "" : "s"} interrupted.`);
@@ -49668,15 +49798,22 @@ var Battle = class _Battle {
       ...laneOffset === void 0 ? {} : { laneOffset }
     });
     if (MINIBOSSES.includes(kind)) this.emit("warning", void 0, void 0, `Mini-boss: ${d2.name} incoming!`);
+    if (kind === "captain" || kind === "banner-moth") this.enemySound(s2.enemies.at(-1), "rally");
+    if (kind === "wisp") this.enemySound(s2.enemies.at(-1), "shield");
     return true;
+  }
+  /** Presentation-only events do not consume gameplay serials or RNG. */
+  enemySound(enemy, sound) {
+    this.events.push({ type: "enemy-sound", id: `audio-${enemy.id}-${sound}-${this.state.time}`, enemyId: enemy.id, enemyKind: enemy.kind, enemySound: sound });
   }
   hitCore(enemy, damageOverride) {
     const s2 = this.state;
-    let amount = damageOverride ?? enemy.coreDamage;
+    let amount = (damageOverride ?? enemy.coreDamage) * ((enemy.fusedUntil ?? 0) > s2.time ? 1.5 : 1);
     if (this.effect("ward") && s2.roomDamage === 0) amount = 0;
     s2.roomDamage++;
     s2.health = Math.max(0, s2.health - amount);
     this.emit("warning", this.room.route.at(-1), amount, "Core hit");
+    this.enemySound(enemy, "attack");
     if (this.effect("thorns"))
       for (const e3 of s2.enemies) e3.hp -= this.effect("thorns");
     if (s2.health <= 0 && this.effect("phoenix") && !s2.preventedDeath) {
@@ -49757,7 +49894,7 @@ var Battle = class _Battle {
       if (enemy.hp <= 0) continue;
       const p2 = this.enemyPoint(enemy), captain = s2.enemies.some(
         (e3) => e3.kind === "captain" && e3 !== enemy && distance(this.enemyPoint(e3), p2) < 180
-      ), speed = (1 - (enemy.slowUntil > s2.time ? enemy.slow : 0)) * (captain ? 1.15 : 1) * ((enemy.chargingUntil ?? 0) > s2.time ? 0.3 : (enemy.rushUntil ?? 0) > s2.time ? 2.6 : 1) * (enemy.kind === "ember-shogun" && enemy.hp < enemy.maxHp * 0.5 ? 1.6 : 1);
+      ), speed = (1 - (enemy.slowUntil > s2.time ? enemy.slow : 0)) * (captain ? 1.15 : 1) * ((enemy.blinkRecoveryUntil ?? 0) > s2.time ? 0 : (enemy.chargingUntil ?? 0) > s2.time ? 0.3 : (enemy.rushUntil ?? 0) > s2.time ? 2.6 : 1) * ((enemy.fusedUntil ?? 0) > s2.time ? 1.45 : 1) * (enemy.kind === "ember-shogun" && enemy.hp < enemy.maxHp * 0.5 ? 1.6 : 1);
       enemy.distance += enemy.speed * speed * dt;
       if (enemy.crowd) {
         const lane = enemy.laneOffset ?? (Number(enemy.id.slice(1)) % 5 - 2) * 17;
@@ -49821,10 +49958,90 @@ var Battle = class _Battle {
       } else this.completeRoom();
     }
   }
+  queueEnemyCast(e3, action, point, radius, windup, cooldown, follow, message) {
+    const s2 = this.state;
+    e3.skillAt = s2.time + cooldown;
+    e3.chargingUntil = s2.time + windup;
+    s2.telegraphs.push({ id: "skill-" + ++s2.serial, action, ownerId: e3.id, point: { ...point }, radius, remaining: windup, kind: action === "fuse" ? "rush" : "pulse", ...follow ? { followId: e3.id } : {} });
+    const cue = action === "stomp" ? "slam-windup" : action === "guard" || action === "aegis" ? "shield" : action === "blink" ? "summon" : action === "mend" ? "heal" : action === "hex" ? "hex" : action === "fuse" ? "spores-windup" : "charge-windup";
+    this.enemySound(e3, cue);
+    s2.enemyNoticeTimes ??= {};
+    if ((s2.enemyNoticeTimes[action] ?? 0) <= s2.time) {
+      s2.enemyNoticeTimes[action] = s2.time + 5;
+      this.emit("warning", point, void 0, "Danger: " + message).enemyKind = e3.kind;
+    }
+  }
+  tryEnemyMend(e3, cooldown) {
+    const s2 = this.state, p2 = this.enemyPoint(e3);
+    if ((s2.enemyMendReadyAt ?? 0) > s2.time || !s2.enemies.some((ally) => ally.hp > 0 && ally.hp < ally.maxHp && distance(p2, this.enemyPoint(ally)) < 220)) return false;
+    s2.enemyMendReadyAt = s2.time + 2.8;
+    this.queueEnemyCast(e3, "mend", p2, 220, 1.35, cooldown, true, "Mending bloom! Interrupt the healer before its green cast completes.");
+    return true;
+  }
   enemySkill(e3) {
     const s2 = this.state;
     if (s2.time < e3.skillAt) return;
     const p2 = this.enemyPoint(e3);
+    const nearbyHero = s2.roster.filter((u2) => u2.cell).sort((a2, b2) => distance(this.unitPoint(a2), p2) - distance(this.unitPoint(b2), p2))[0];
+    const heroDistance = nearbyHero ? distance(this.unitPoint(nearbyHero), p2) : Infinity;
+    if (e3.kind === "blink-stalker") {
+      e3.skillAt = s2.time + 0.8;
+      if (e3.distance > 200 && (e3.blinks ?? 0) < BLINK_RULES.maxBlinks && (s2.enemyBlinkReadyAt ?? 0) <= s2.time && !s2.telegraphs.some((t2) => t2.action === "blink") && (heroDistance < 300 || e3.distance > routeLength(this.room.route) * 0.3)) {
+        const landing = planBlink(this.room, e3, s2.enemies);
+        if (landing) {
+          s2.enemyBlinkReadyAt = s2.time + 2.8;
+          this.queueEnemyCast(e3, "blink", landing.point, 70, BLINK_RULES.windup, BLINK_RULES.cooldown, false, "Short blink! Cover its marked landing; it cannot blink into the gate approach.");
+          const marker = s2.telegraphs.at(-1);
+          marker.destinationDistance = landing.distance;
+          marker.destinationLane = landing.lane;
+          s2.telegraphs.push({ id: "blink-source-" + ++s2.serial, point: { ...p2 }, radius: 55, remaining: BLINK_RULES.windup, kind: "summon", ownerId: e3.id, followId: e3.id });
+        }
+      }
+      return;
+    }
+    if (e3.kind === "aegis-warden") {
+      e3.skillAt = s2.time + 0.8;
+      if (heroDistance < 280 && !weaponImmune(e3, s2.time)) this.queueEnemyCast(e3, "aegis", p2, 80, 1.1, 8.5, true, "Weapon immunity charging! Interrupt it or attack during its vulnerable window.");
+      return;
+    }
+    if (e3.kind === "runner") {
+      e3.skillAt = s2.time + 0.8;
+      if (this.room.stage >= 2 && (heroDistance < 260 || e3.distance > routeLength(this.room.route) * 0.45))
+        this.queueEnemyCast(e3, "charge", p2, 85, 0.85, 9, true, "Runner sprint! Slow or interrupt the dash; cover the next bend.");
+      return;
+    }
+    if (e3.kind === "brute") {
+      e3.skillAt = s2.time + 0.7;
+      if (heroDistance <= 170 && (s2.enemyControlReadyAt ?? 0) <= s2.time && !s2.telegraphs.some((t2) => t2.action === "stomp" || t2.action === "hex" || t2.action === "slam")) {
+        s2.enemyControlReadyAt = s2.time + 4.8;
+        this.queueEnemyCast(e3, "stomp", p2, 150, 1.2, 10, false, "Brute stomp! Move heroes outside the orange circle.");
+      }
+      return;
+    }
+    if (e3.kind === "shield") {
+      e3.skillAt = s2.time + 0.8;
+      if (heroDistance < 230) this.queueEnemyCast(e3, "guard", p2, 75, 0.9, 8, true, "Shield brace! Attack from behind, burn it or interrupt its guard.");
+      return;
+    }
+    if (e3.kind === "healer") {
+      e3.skillAt = s2.time + 0.8;
+      this.tryEnemyMend(e3, 6);
+      return;
+    }
+    if (e3.kind === "hexer") {
+      e3.skillAt = s2.time + 0.7;
+      if (nearbyHero && heroDistance < 300 && (s2.enemyControlReadyAt ?? 0) <= s2.time && !s2.telegraphs.some((t2) => t2.action === "stomp" || t2.action === "hex" || t2.action === "slam")) {
+        s2.enemyControlReadyAt = s2.time + 4.8;
+        this.queueEnemyCast(e3, "hex", this.unitPoint(nearbyHero), 125, 1.4, 8, false, "Marked curse! Move out of the purple circle or interrupt the hexer.");
+      }
+      return;
+    }
+    if (e3.kind === "sapper") {
+      e3.skillAt = s2.time + 0.8;
+      if (e3.distance > routeLength(this.room.route) * 0.65 && (e3.fusedUntil ?? 0) <= s2.time)
+        this.queueEnemyCast(e3, "fuse", p2, 80, 1.5, 14, true, "Sapper fuse! Stop or interrupt it before its boosted gate breach.");
+      return;
+    }
     if (["petal-dasher", "thorn-vanguard", "prism-sentinel", "cinder-artillerist"].includes(e3.kind)) {
       const action = e3.kind === "prism-sentinel" ? "slam" : e3.kind === "cinder-artillerist" ? "volley" : "charge";
       const delay = e3.kind === "petal-dasher" ? 1 : 2.2;
@@ -49843,13 +50060,15 @@ var Battle = class _Battle {
         kind: action === "slam" ? "pulse" : "rush",
         ...action === "charge" ? { followId: e3.id } : {}
       });
+      this.enemySound(e3, action === "slam" ? "slam-windup" : action === "volley" ? "volley-windup" : "charge-windup");
       if (MINIBOSSES.includes(e3.kind)) this.emit("warning", p2, void 0, action === "volley" ? "Danger: gate volley charging! Use Ability or defeat the artillerist." : action === "slam" ? "Danger: move heroes out of the marked slam zone!" : "Danger: Vanguard charge! Interrupt with Ability or cover its path.");
       return;
     }
     if (e3.kind === "tide-oracle") {
       const cycle = (s2.time - e3.bornAt) % 10;
       e3.skillAt = e3.bornAt + (Math.floor((s2.time - e3.bornAt) / 10) + 1) * 10;
-      if (cycle < 4)
+      if (cycle < 4) {
+        this.enemySound(e3, "shield");
         s2.telegraphs.push({
           id: "oracle" + ++s2.serial,
           point: p2,
@@ -49858,24 +50077,15 @@ var Battle = class _Battle {
           kind: "pulse",
           followId: e3.id
         });
+      }
       return;
     }
     e3.skillAt = s2.time + (BOSSES.includes(e3.kind) ? 7 : 3);
-    if (e3.kind === "healer" || e3.kind === "briar-regent") {
-      for (const target of s2.enemies)
-        if (distance(p2, this.enemyPoint(target)) < 220)
-          target.hp = Math.min(target.maxHp, target.hp + target.maxHp * 0.07);
-    }
-    if (e3.kind === "hexer")
-      s2.telegraphs.push({
-        id: "hex" + ++s2.serial,
-        point: p2,
-        radius: 180,
-        remaining: 1,
-        kind: "pulse"
-      });
+    if (e3.kind === "wisp" && (s2.time - e3.bornAt) % 6 < 2) this.enemySound(e3, "shield");
+    if (e3.kind === "briar-regent") this.tryEnemyMend(e3, 7);
     if (["summoner", "briar-regent", "ember-shogun"].includes(e3.kind) && e3.summons < 6) {
       const count2 = Math.min(2, 6 - e3.summons);
+      this.enemySound(e3, "summon");
       e3.summons += count2;
       s2.telegraphs.push({
         id: "summon" + ++s2.serial,
@@ -49902,13 +50112,52 @@ var Battle = class _Battle {
     const owner = s2.enemies.find((e3) => e3.id === warning.ownerId && e3.hp > 0);
     if (warning.action !== "spores" && !owner) return;
     if (owner) owner.chargingUntil = 0;
+    if (warning.action === "blink") {
+      const along = warning.destinationDistance, lane = warning.destinationLane;
+      if (along !== void 0 && lane !== void 0 && validBlinkLanding(this.room, owner, s2.enemies, along, lane)) {
+        owner.blinkFrom = { ...this.enemyPoint(owner) };
+        owner.distance = along;
+        if (owner.crowd) owner.laneOffset = lane;
+        owner.blinks = (owner.blinks ?? 0) + 1;
+        owner.blinkRecoveryUntil = s2.time + BLINK_RULES.recovery;
+        owner.blinkFlashUntil = s2.time + 0.6;
+        this.enemySound(owner, "summon");
+      } else this.enemySound(owner, "hex");
+      return;
+    }
+    const sound = { charge: "charge", slam: "slam", volley: "volley", spores: "spores", stomp: "slam", guard: "shield", mend: "heal", hex: "hex", fuse: "rally", aegis: "shield" };
+    this.enemySound(owner ?? { id: warning.id, kind: "spore-bomber" }, sound[warning.action]);
+    if (warning.action === "aegis") {
+      owner.immuneUntil = s2.time + 2.2;
+      return;
+    }
+    if (warning.action === "guard") {
+      owner.guardUntil = s2.time + 2.6;
+      return;
+    }
+    if (warning.action === "fuse") {
+      owner.fusedUntil = s2.time + 12;
+      return;
+    }
+    if (warning.action === "mend") {
+      const allies = s2.enemies.filter((e3) => e3.hp > 0 && e3.hp < e3.maxHp && distance(this.enemyPoint(e3), warning.point) < warning.radius).sort((a2, b2) => a2.hp / a2.maxHp - b2.hp / b2.maxHp).slice(0, 4);
+      for (const ally of allies) {
+        ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * (0.06 + s2.region * 0.015));
+        ally.healedUntil = s2.time + 0.8;
+      }
+      return;
+    }
+    if (warning.action === "hex") {
+      for (const unit of s2.roster) if (unit.cell && distance(this.unitPoint(unit), warning.point) < warning.radius) unit.hexedUntil = Math.max(unit.hexedUntil ?? 0, s2.time + 2.5 + s2.region * 0.5);
+      return;
+    }
     if (warning.action === "charge") owner.rushUntil = s2.time + 3;
     else if (warning.action === "volley") {
       this.hitCore(owner, 12);
       s2.telegraphs.push({ id: "impact-" + ++s2.serial, point: { ...this.room.route.at(-1) }, radius: 115, remaining: 0.6, kind: "rush" });
       this.emit("warning", void 0, void 0, "Danger: gate volley impact! Protect the core.");
     } else {
-      const duration = warning.action === "slam" ? 2.5 : 1.5;
+      const duration = warning.action === "slam" ? 2.5 : warning.action === "stomp" ? 0.8 + s2.region * 0.15 : 1.5;
       for (const unit of s2.roster) if (unit.cell && distance(this.unitPoint(unit), warning.point) < warning.radius)
         unit.stunnedUntil = Math.max(unit.stunnedUntil ?? 0, s2.time + duration);
     }
@@ -49919,14 +50168,12 @@ var Battle = class _Battle {
       unit.attackFlash = 0;
       return;
     }
-    const hex = s2.enemies.some(
-      (e3) => e3.kind === "hexer" && (s2.time - e3.bornAt) % 6 < 2 && distance(p2, this.enemyPoint(e3)) < 180
-    );
+    const hex = (unit.hexedUntil ?? 0) > s2.time;
     const adjacent = this.effect("adjacency") && s2.roster.some(
       (u2) => u2 !== unit && u2.cell && u2.family !== unit.family && distance(p2, this.unitPoint(u2)) < 240
     );
     const haste = 1 + this.effect("haste") + (unit.family === "grove" ? this.effect("groveHaste") : 0) + (adjacent ? this.effect("adjacency") : 0) + (s2.recruitAttack > s2.time ? this.effect("mergeHaste") : 0) + (s2.commander === "grove" && s2.abilityUntil > s2.time ? 0.25 : 0);
-    unit.phase += dt / d2.orbitSeconds * haste * (hex ? 0.7 : 1) * Math.PI * 2;
+    unit.phase += dt / d2.orbitSeconds * haste * (hex ? 0.65 : 1) * Math.PI * 2;
     unit.attackFlash = Math.max(0, unit.attackFlash - dt);
     const base = d2.baseDps * d2.orbitSeconds / d2.blades;
     const factor = 1 + this.effect("damage") + (unit.family === "ember" ? this.effect("emberDamage") : 0) + (families.size === 3 ? this.effect("triad") : 0) + (s2.roster.filter((u2) => u2.cell).length <= 3 ? this.effect("smallArmy") : 0) + (s2.waveTime < 10 ? this.effect("opening") : 0);
@@ -49958,6 +50205,14 @@ var Battle = class _Battle {
         ) > arc || s2.time - (unit.hitTimes[key] ?? -100) < d2.orbitSeconds / haste * 0.72)
           continue;
         unit.hitTimes[key] = s2.time;
+        if (target.enemy && weaponImmune(target.enemy, s2.time)) {
+          unit.attackFlash = 0.1;
+          const blocked = this.emit("blocked", target.point, 0, void 0, unit.family);
+          blocked.unitId = unit.id;
+          blocked.targetId = target.id;
+          blocked.enemyKind = target.enemy.kind;
+          continue;
+        }
         unit.attackHits++;
         unit.attackFlash = 0.1;
         let amount = base * factor;
@@ -49973,7 +50228,7 @@ var Battle = class _Battle {
           if (enemy.kind === "shield" && Math.cos(
             Math.atan2(p2.y - target.point.y, p2.x - target.point.x) - routeHeading(this.room.route, enemy.distance)
           ) > 0.2)
-            amount *= 0.45;
+            amount *= (enemy.guardUntil ?? 0) > s2.time ? 0.2 : 0.45;
           if (enemy.kind === "wisp" && (s2.time - enemy.bornAt) % 6 < 2)
             amount *= 0.5;
           if (enemy.kind === "tide-oracle" && (s2.time - enemy.bornAt) % 10 < 4)
@@ -50034,21 +50289,28 @@ var Battle = class _Battle {
     s2.enemies = s2.enemies.filter((e3) => e3.hp > 0);
     for (const e3 of dead) {
       if (e3.marked) continue;
+      s2.telegraphs = s2.telegraphs.filter((warning) => warning.ownerId !== e3.id || warning.action === "spores");
       const p2 = this.enemyPoint(e3);
       s2.enemyKills++;
       const earned = e3.reward * (1 + this.effect("coins")) + (s2.coinRemainder ?? 0), whole = Math.floor(earned + 1e-9);
       s2.coins += whole;
       s2.coinRemainder = Math.max(0, earned - whole);
-      this.emit("kill", p2, e3.reward);
-      if (e3.kind === "spore-bomber") s2.telegraphs.push({
-        id: "spores-" + ++s2.serial,
-        point: p2,
-        radius: 130,
-        remaining: 1.5,
-        kind: "pulse",
-        action: "spores"
-      });
-      if (e3.kind === "splitter")
+      const death = this.emit("kill", p2, e3.reward);
+      death.enemyKind = e3.kind;
+      death.enemyId = e3.id;
+      if (e3.kind === "spore-bomber") {
+        this.enemySound(e3, "spores-windup");
+        s2.telegraphs.push({
+          id: "spores-" + ++s2.serial,
+          point: p2,
+          radius: 130,
+          remaining: 1.5,
+          kind: "pulse",
+          action: "spores"
+        });
+      }
+      if (e3.kind === "splitter") {
+        this.enemySound(e3, "split");
         for (let i2 = 0; i2 < 2; i2++)
           s2.delayedSpawns.push({
             at: s2.time + 0.15,
@@ -50057,6 +50319,7 @@ var Battle = class _Battle {
             scale: [0.65, 1.5, 3.5][s2.region],
             ownerId: null
           });
+      }
       if (e3.burnUntil > s2.time && this.effect("spreadBurn"))
         for (const target of s2.enemies.filter((t2) => distance(this.enemyPoint(t2), p2) < 200).slice(0, 2)) {
           target.burn = Math.max(target.burn, e3.burn);
@@ -50471,56 +50734,56 @@ var PRODUCTS = [
   {
     id: "remove_ads",
     name: "Remove automatic ads",
-    testPrice: "US$4.99 \xB7 TEST",
-    description: "Removes automatic advertisements. Optional rewarded videos remain available. This is a simulated purchase; no money is charged.",
+    testPrice: "US$4.99",
+    description: "Removes automatic advertisements. Optional rewarded videos remain available. ",
     entitlements: ["no-auto-ads"],
     benefit: { type: "remove-ads" }
   },
   {
     id: "grove_skin",
     name: "Moonlit Grove outfit",
-    testPrice: "US$1.99 \xB7 TEST",
-    description: "A cosmetic outfit for all four Grove tiers. No combat advantage. Simulated purchase.",
+    testPrice: "US$1.99",
+    description: "A cosmetic outfit for all four Grove tiers. No combat advantage. ",
     entitlements: ["skin-grove"],
     benefit: { type: "skins", families: ["grove"] }
   },
   {
     id: "ember_skin",
     name: "Sakura Ember outfit",
-    testPrice: "US$1.99 \xB7 TEST",
-    description: "A cosmetic outfit for all four Ember tiers. No combat advantage. Simulated purchase.",
+    testPrice: "US$1.99",
+    description: "A cosmetic outfit for all four Ember tiers. No combat advantage. ",
     entitlements: ["skin-ember"],
     benefit: { type: "skins", families: ["ember"] }
   },
   {
     id: "frost_skin",
     name: "Aurora Frost outfit",
-    testPrice: "US$1.99 \xB7 TEST",
-    description: "A cosmetic outfit for all four Frost tiers. No combat advantage. Simulated purchase.",
+    testPrice: "US$1.99",
+    description: "A cosmetic outfit for all four Frost tiers. No combat advantage. ",
     entitlements: ["skin-frost"],
     benefit: { type: "skins", families: ["frost"] }
   },
   {
     id: "skin_bundle",
     name: "Three-outfit collection",
-    testPrice: "US$4.99 \xB7 TEST",
-    description: "All three cosmetic outfit sets. No combat advantage. Simulated purchase.",
+    testPrice: "US$4.99",
+    description: "All three cosmetic outfit sets. No combat advantage. ",
     entitlements: ["skin-grove", "skin-ember", "skin-frost"],
     benefit: { type: "skins", families: ["grove", "ember", "frost"] }
   },
   {
     id: "essence_pouch",
     name: "Essence pouch",
-    testPrice: "US$0.99 \xB7 TEST",
-    description: "400 Essence for this local profile. Spend it on permanent unlocks and earned outfits; normal unlock requirements still apply. Repeatable simulated purchase.",
+    testPrice: "US$0.99",
+    description: "400 Essence for this local profile. Spend it on permanent unlocks and earned outfits; normal unlock requirements still apply. Can be purchased again.",
     entitlements: [],
     benefit: { type: "essence", amount: 400 }
   },
   {
     id: "essence_chest",
     name: "Essence chest",
-    testPrice: "US$2.49 \xB7 TEST",
-    description: "1,200 Essence for this local profile. Spend it on permanent unlocks and earned outfits; normal unlock requirements still apply. Repeatable simulated purchase.",
+    testPrice: "US$2.49",
+    description: "1,200 Essence for this local profile. Spend it on permanent unlocks and earned outfits; normal unlock requirements still apply. Can be purchased again.",
     entitlements: [],
     benefit: { type: "essence", amount: 1200 }
   },
@@ -50528,16 +50791,16 @@ var PRODUCTS = [
     ...["grove", "ember", "frost"].map((family) => ({
       id: `${family}_${collection.id}_skin`,
       name: `${collection.shortName} ${family[0].toUpperCase() + family.slice(1)} outfit`,
-      testPrice: "US$1.99 \xB7 TEST",
-      description: `${collection.name} outfit for all four ${family} tiers. New generated clothing and accessories. Cosmetic only; no combat advantage. Simulated purchase.`,
+      testPrice: "US$1.99",
+      description: `${collection.name} outfit for all four ${family} tiers. New generated clothing and accessories. Cosmetic only; no combat advantage. `,
       entitlements: [skinEntitlement(family, collection.id)],
       benefit: { type: "skins", families: [family], skinId: collection.id }
     })),
     {
       id: `${collection.id}_bundle`,
       name: collection.name + " collection",
-      testPrice: "US$4.99 \xB7 TEST",
-      description: `All three ${collection.name} hero outfits, including all four tiers for each hero. Cosmetic only. Simulated purchase.`,
+      testPrice: "US$4.99",
+      description: `All three ${collection.name} hero outfits, including all four tiers for each hero. Cosmetic only. `,
       entitlements: ["grove", "ember", "frost"].map((family) => skinEntitlement(family, collection.id)),
       benefit: { type: "skins", families: ["grove", "ember", "frost"], skinId: collection.id }
     }
@@ -50706,7 +50969,7 @@ var LocalIdentity = class {
   repository;
   async create(name) {
     return this.repository.transact((d2) => {
-      const id = "sim-account-" + ++d2.store.serial, profile = newProfile(id, name.trim().slice(0, 24) || "Test player"), account = {
+      const id = "sim-account-" + ++d2.store.serial, profile = newProfile(id, name.trim().slice(0, 24) || "Player"), account = {
         id,
         name: profile.name,
         profileId: profile.id,
@@ -50862,7 +51125,7 @@ function fit(button2) {
   }
   const image2 = button2.querySelector("img"), label = button2.querySelector("span");
   if (!image2 || !label || !image2.naturalWidth || !button2.clientWidth) return;
-  const style = getComputedStyle(button2), ratio = image2.naturalWidth / image2.naturalHeight, slots = Math.max(1, Number(button2.dataset.fitColumns ?? 1)), parentStyle = getComputedStyle(button2.parentElement), gap = parseFloat(parentStyle.columnGap) || 0, innerWidth = button2.parentElement.clientWidth - (parseFloat(parentStyle.paddingLeft) || 0) - (parseFloat(parentStyle.paddingRight) || 0), available = Math.max(1, Math.min(300, (innerWidth - gap * (slots - 1)) / slots)), text = label.textContent ?? "";
+  const style = getComputedStyle(button2), ratio = image2.naturalWidth / image2.naturalHeight, slots = Math.max(1, Number(button2.dataset.fitColumns ?? 1)), parentStyle = getComputedStyle(button2.parentElement), gap = parseFloat(parentStyle.columnGap) || 0, innerWidth2 = button2.parentElement.clientWidth - (parseFloat(parentStyle.paddingLeft) || 0) - (parseFloat(parentStyle.paddingRight) || 0), available = Math.max(1, Math.min(300, (innerWidth2 - gap * (slots - 1)) / slots)), text = label.textContent ?? "";
   const font = (size2) => style.fontWeight + " " + size2 + "px " + style.fontFamily;
   let minimum = 96;
   for (; minimum < available; minimum += 2) {
@@ -51075,7 +51338,7 @@ function shopContents(product) {
     contents.append(amount);
   } else {
     const benefit = el("figure", "shop-resource");
-    benefit.append(image("ui-shield.png", "Automatic ad removal"), el("figcaption", "", "Automatic test ads OFF"));
+    benefit.append(image("ui-shield.png", "Automatic ad removal"), el("figcaption", "", "Automatic ads removed"));
     contents.append(benefit);
   }
   return contents;
@@ -51122,6 +51385,129 @@ function attachDialogScroll(frame2, content) {
   };
   frame2.addEventListener("touchend", end);
   frame2.addEventListener("touchcancel", end);
+}
+
+// projects/critter-defense/src/game/render/Terrain.ts
+function terrainStamps(room, gate) {
+  const stamps = [];
+  const length2 = routeLength(room.route);
+  for (let d2 = 0; d2 <= length2; d2 += 50) stamps.push({ file: room.region + "-road.png", point: routePoint(room.route, d2), width: 105, height: 70, alpha: 1 });
+  for (const cell of availableCells(room.grid)) stamps.push({ file: room.region + "-floor.png", point: cellPoint(cell), width: 148, height: 70, alpha: 0.58 });
+  stamps.push({ file: gate, point: room.route.at(-1), width: 140, height: 170, alpha: 1 });
+  return stamps;
+}
+
+// projects/critter-defense/src/game/ui/RoutePreview.ts
+var images = /* @__PURE__ */ new Map();
+function load(file) {
+  let pending2 = images.get(file);
+  if (!pending2) {
+    pending2 = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(Error("Missing road preview artwork: " + file));
+      img.src = assetUrl(file);
+    });
+    images.set(file, pending2);
+  }
+  return pending2;
+}
+function routePreview(room, gate, label) {
+  const figure = el("figure", "route-map"), canvas2 = el("canvas");
+  canvas2.width = 480;
+  canvas2.height = 600;
+  canvas2.setAttribute("role", "img");
+  canvas2.setAttribute("aria-label", label + ": actual road and hero placement tiles, entrance at top and blue gate at end");
+  figure.dataset.room = room.id;
+  figure.dataset.route = JSON.stringify(room.route);
+  figure.dataset.ready = "loading";
+  const caption = el("figcaption", "small", "Entrance at top \xB7 defend the blue gate at the end.");
+  figure.append(canvas2, caption);
+  const stamps = terrainStamps(room, gate);
+  void Promise.all([.../* @__PURE__ */ new Set([room.scenery, ...stamps.map((s2) => s2.file)])].map(async (file) => [file, await load(file)])).then((entries) => {
+    const art = new Map(entries), ctx = canvas2.getContext("2d");
+    if (!ctx) throw Error("Canvas unavailable");
+    const scenery = art.get(room.scenery), cover = Math.max(canvas2.width / scenery.width, canvas2.height / scenery.height);
+    ctx.drawImage(scenery, (canvas2.width - scenery.width * cover) / 2, (canvas2.height - scenery.height * cover) / 2, scenery.width * cover, scenery.height * cover);
+    const scale = Math.min(canvas2.width / 1320, canvas2.height / 1470), originY = canvas2.height / 2 + 265 * scale;
+    for (const stamp of stamps) {
+      const img = art.get(stamp.file), size = Math.min(stamp.width / img.width, stamp.height / img.height) * scale, w2 = img.width * size, h2 = img.height * size;
+      ctx.globalAlpha = stamp.alpha;
+      ctx.drawImage(img, 240 + stamp.point.x * scale - w2 / 2, originY - stamp.point.y * scale - h2 / 2, w2, h2);
+    }
+    ctx.globalAlpha = 1;
+    figure.dataset.ready = "true";
+  }).catch(() => {
+    figure.dataset.ready = "error";
+    canvas2.hidden = true;
+    caption.textContent = "Road preview unavailable. Reopen this screen to retry.";
+  });
+  return figure;
+}
+
+// projects/critter-defense/src/game/ui/VideoAd.ts
+function videoAd(content, kind, outcome) {
+  const video = el("video", "ad-video"), status = el("p", "ad-countdown", "Loading video\u2026");
+  video.playsInline = true;
+  video.muted = true;
+  video.preload = "auto";
+  video.poster = assetUrl("lantern-garden.png");
+  video.src = assetUrl("sanctuary-ad.mp4");
+  video.setAttribute("aria-label", "The Three Sanctuaries gameplay advertisement");
+  const controls = el("div", "ad-video-controls");
+  let finish = () => {
+  };
+  const sound = button("Sound on", () => {
+    video.muted = !video.muted;
+    sound.querySelector("span").textContent = video.muted ? "Sound on" : "Sound off";
+  }, { id: "ad-sound" });
+  const play = button("Play video", () => void video.play().catch(() => {
+    status.textContent = "Tap Play video to continue.";
+    play.hidden = false;
+  }), { id: "ad-play" });
+  play.hidden = true;
+  controls.append(play, sound, button(kind === "rewarded" ? "Close video" : "Skip video", () => finish("closed"), { id: "close-ad" }));
+  content.append(video, el("p", "ad-tagline", "Recruit. Merge. Defend the three sanctuaries."));
+  const footer = el("div", "ad-player-footer");
+  footer.append(status, controls);
+  content.parentElement.classList.add("ad-dialog");
+  content.parentElement.append(footer);
+  const done = new Promise((resolve) => {
+    let ended = false;
+    const loading = window.setTimeout(() => finish("failed"), 12e3);
+    finish = (value) => {
+      if (ended) return;
+      ended = true;
+      window.clearTimeout(loading);
+      video.onended = null;
+      video.onerror = null;
+      video.onplaying = null;
+      video.ontimeupdate = null;
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      resolve(value);
+    };
+    video.onplaying = () => {
+      window.clearTimeout(loading);
+      play.hidden = true;
+      status.textContent = kind === "rewarded" ? "Watch to the end to receive your bonus." : "Advertisement";
+    };
+    video.ontimeupdate = () => {
+      if (Number.isFinite(video.duration)) status.textContent = `${Math.max(0, Math.ceil(video.duration - video.currentTime))}s remaining` + (kind === "rewarded" ? " \xB7 Bonus at the end" : "");
+    };
+    video.onended = () => finish(outcome);
+    video.onerror = () => finish("failed");
+    if (["no-fill", "offline", "failed"].includes(outcome)) {
+      finish(outcome);
+      return;
+    }
+    void video.play().catch(() => {
+      status.textContent = "Tap Play video to begin.";
+      play.hidden = false;
+    });
+  });
+  return { done, interrupt: () => finish("interrupted") };
 }
 
 // projects/critter-defense/node_modules/pixi.js/lib/environment-browser/browserExt.mjs
@@ -55719,9 +56105,19 @@ var BattleView = class {
   oy = 0;
   selected = null;
   drag = null;
+  aim = null;
+  placement = { valid: 0, merge: 0, hover: "none" };
+  get placementFeedback() {
+    return { ...this.placement };
+  }
+  threats = { roles: 0, casting: 0, guarding: 0, primed: 0, hexedHeroes: 0, healed: 0, immune: 0, blinkWindups: 0, blinkRecoveries: 0, blocked: 0 };
+  get enemyThreatFeedback() {
+    return { ...this.threats };
+  }
   skins = {};
   impacts = [];
   hitFlash = /* @__PURE__ */ new Map();
+  blockedImpacts = [];
   sourcePulses = /* @__PURE__ */ new Map();
   feedback = { hits: 0, critical: 0, sources: 0, burn: 0, slow: 0 };
   get combatFeedback() {
@@ -55732,6 +56128,11 @@ var BattleView = class {
     const battle = this.battle;
     if (!battle) return;
     for (const event of events) {
+      if (event.type === "blocked" && event.point) {
+        if (!this.blockedImpacts.some((old) => old.targetId === event.targetId && battle.state.time - old.at < 0.08)) this.blockedImpacts.push({ id: event.id, at: battle.state.time, point: { ...event.point }, targetId: event.targetId });
+        this.blockedImpacts = this.blockedImpacts.slice(-12);
+        continue;
+      }
       if (event.type !== "hit" || !event.family || !event.point || !event.unitId) continue;
       const visual = attackVisual(event.family, this.skins[event.family]), time = battle.state.time;
       const existing = this.impacts.find((hit) => hit.targetId === event.targetId && hit.family === event.family && hit.file === visual.file && time - hit.at < 0.08);
@@ -55833,15 +56234,18 @@ var BattleView = class {
   showBattle(value) {
     if (!value) {
       this.impacts = [];
+      this.blockedImpacts = [];
       this.sourcePulses.clear();
       this.hitFlash.clear();
       this.feedback = { hits: 0, critical: 0, sources: 0, burn: 0, slow: 0 };
+      for (const key of Object.keys(this.threats)) this.threats[key] = 0;
     }
     this.world.visible = value;
   }
   setBattle(battle) {
     if (battle?.state.id !== this.battle?.state.id) {
       this.impacts = [];
+      this.blockedImpacts = [];
       this.sourcePulses.clear();
       this.hitFlash.clear();
     }
@@ -55851,9 +56255,10 @@ var BattleView = class {
     }
     this.roomId = "";
   }
-  setSelection(id, drag = null) {
+  setSelection(id, drag = null, aim = drag) {
     this.selected = id;
     this.drag = drag;
+    this.aim = aim;
   }
   clear() {
     for (const label of this.floating) label.visible = false;
@@ -55914,30 +56319,14 @@ var BattleView = class {
     const battle = this.battle;
     this.ground.removeChildren().forEach((c2) => c2.destroy());
     this.roomId = battle.state.roomId;
-    const length2 = routeLength(battle.room.route);
-    for (let d2 = 0; d2 <= length2; d2 += 50)
-      this.tile(
-        battle.room.region + "-road.png",
-        routePoint(battle.room.route, d2),
-        105,
-        70
-      );
-    for (const cell of availableCells(battle.room.grid)) {
-      const t2 = this.tile(
-        battle.room.region + "-floor.png",
-        cellPoint(cell),
-        148,
-        70
-      );
-      t2.alpha = 0.58;
-    }
-    this.tile(this.catalogue.ui.gate, battle.room.route.at(-1), 140, 170);
+    for (const stamp of terrainStamps(battle.room, this.catalogue.ui.gate))
+      this.tile(stamp.file, stamp.point, stamp.width, stamp.height).alpha = stamp.alpha;
   }
   figure(key, layer = this.actors) {
     const frames = this.frames.get(key);
     if (!frames) throw Error("Missing character artwork " + key);
     const container = new Container(), sprite = new Sprite(frames[0]), label = battleText();
-    sprite.anchor.set(0.5, this.catalogue.sheets[key].foot);
+    sprite.anchor.set(this.catalogue.sheets[key].footX ?? 0.5, this.catalogue.sheets[key].foot);
     sprite.scale.set(0.4, -0.4);
     label.anchor.set(0.5, 1);
     label.scale.y = -1;
@@ -56097,7 +56486,8 @@ var BattleView = class {
       f2.sprite.texture = f2.frames[walk ? walk[Math.floor(state.time * 5) % 2] : boss ? Math.floor(state.time * 3) % 2 ? 1 : 2 : 4 + Math.floor(state.time * 5) % 2];
       const scale = boss ? 0.62 : mini ? 0.56 : enemy.kind === "swarm" ? 0.22 : 0.34;
       f2.sprite.scale.set(scale, -scale);
-      f2.sprite.tint = (this.hitFlash.get(enemy.id) ?? 0) > state.time ? 16772546 : enemy.burnUntil > state.time ? 16766127 : enemy.slowUntil > state.time ? 12643071 : 16777215;
+      f2.sprite.alpha = enemy.kind === "blink-stalker" && (enemy.blinkRecoveryUntil ?? 0) > state.time ? 0.8 : 1;
+      f2.sprite.tint = weaponImmune(enemy, state.time) ? 11463423 : (this.hitFlash.get(enemy.id) ?? 0) > state.time ? 16772546 : (enemy.healedUntil ?? 0) > state.time ? 10354611 : (enemy.guardUntil ?? 0) > state.time ? 11131391 : (enemy.fusedUntil ?? 0) > state.time ? 16751490 : enemy.burnUntil > state.time ? 16766127 : enemy.slowUntil > state.time ? 12643071 : 16777215;
       if (enemy.crowd) {
         f2.label.visible = false;
         continue;
@@ -56185,6 +56575,62 @@ var BattleView = class {
         index++;
       }
     }
+    this.threats = { roles: 0, casting: 0, guarding: 0, primed: 0, hexedHeroes: 0, healed: 0, immune: 0, blinkWindups: 0, blinkRecoveries: 0, blocked: 0 };
+    this.blockedImpacts = this.blockedImpacts.filter((hit) => state.time - hit.at < 0.35);
+    for (const hit of this.blockedImpacts.slice(reducedEffects ? -3 : -8)) {
+      const spark = this.hint(this.catalogue.ui.shield, { x: hit.point.x, y: hit.point.y + 45 }, 20 / this.scale, 20 / this.scale);
+      spark.label = "blocked-" + hit.id;
+      spark.alpha = 1 - (state.time - hit.at) / 0.35;
+      this.threats.blocked++;
+    }
+    for (const enemy of state.enemies.filter((e3) => weaponImmune(e3, state.time) || (e3.blinkFlashUntil ?? 0) > state.time).slice(0, reducedEffects ? 6 : 12)) {
+      const p2 = battle.enemyPoint(enemy);
+      if (weaponImmune(enemy, state.time)) {
+        const bubble = this.hint(this.catalogue.ui["ability-frost"], { x: p2.x, y: p2.y + 55 }, 180, 180);
+        bubble.label = "immune-" + enemy.id;
+        bubble.alpha = 0.75;
+        bubble.tint = 11136767;
+        this.threats.immune++;
+      }
+      if ((enemy.blinkFlashUntil ?? 0) > state.time) {
+        for (const point of [enemy.blinkFrom, p2].filter((p3) => Boolean(p3))) {
+          const portal = this.hint(this.catalogue.ui["ability-frost"], point, 120, 120);
+          portal.label = "blink-arrival-" + enemy.id;
+          portal.alpha = Math.max(0, (enemy.blinkFlashUntil - state.time) / 0.6);
+          portal.tint = 10803967;
+        }
+        this.threats.blinkRecoveries++;
+      }
+    }
+    const rolePriority = (enemy) => (enemy.chargingUntil ?? 0) > state.time ? 5 : BOSSES.includes(enemy.kind) || MINIBOSSES.includes(enemy.kind) ? 4 : ["healer", "hexer", "banner-moth", "captain", "summoner", "sapper", "blink-stalker", "aegis-warden"].includes(enemy.kind) ? 3 : 1;
+    const marked = [];
+    for (const enemy of state.enemies.filter((e3) => e3.hp > 0 && e3.distance >= 0 && ENEMY_ROLES[e3.kind]).sort((a2, b2) => rolePriority(b2) - rolePriority(a2) || b2.distance - a2.distance)) {
+      if (this.threats.roles >= (reducedEffects ? 10 : 20)) break;
+      const role = ENEMY_ROLES[enemy.kind], figure = this.figures.get(enemy.id);
+      if (!figure) continue;
+      const p2 = battle.enemyPoint(enemy), point = { x: p2.x - Math.abs(figure.sprite.width) / 2 - 9 / this.scale, y: p2.y + Math.abs(figure.sprite.height) * 0.55 }, screen = this.screenPoint(point);
+      if (screen.x < 8 || screen.x > width - 8 || screen.y < 8 || screen.y > height - 8 || marked.some((old) => distance(old, screen) < 17)) continue;
+      marked.push(screen);
+      const icon = this.hint(this.catalogue.ui[role.icon], point, 13 / this.scale, 13 / this.scale);
+      icon.label = "enemy-role-" + enemy.kind;
+      icon.alpha = 0.95;
+      this.threats.roles++;
+      if ((enemy.chargingUntil ?? 0) > state.time) {
+        const cast = this.hint(this.catalogue.ui.ability, { x: point.x + 13 / this.scale, y: point.y }, 11 / this.scale, 11 / this.scale);
+        cast.label = "enemy-casting-" + enemy.id;
+        cast.alpha = reducedEffects ? 1 : 0.75 + 0.25 * Math.sin(state.time * 8);
+        this.threats.casting++;
+      }
+      if ((enemy.guardUntil ?? 0) > state.time) this.threats.guarding++;
+      if ((enemy.fusedUntil ?? 0) > state.time) this.threats.primed++;
+      if ((enemy.healedUntil ?? 0) > state.time) this.threats.healed++;
+    }
+    for (const unit of state.roster.filter((u2) => u2.cell && (u2.hexedUntil ?? 0) > state.time)) {
+      const p2 = this.unitCenter(unit), curse = this.hint(this.catalogue.ui.ability, { x: p2.x - 15 / this.scale, y: p2.y + 10 / this.scale }, 15 / this.scale, 15 / this.scale);
+      curse.label = "hero-hex-" + unit.id;
+      curse.tint = 13733375;
+      this.threats.hexedHeroes++;
+    }
     if (state.abilityUntil > state.time) {
       const family = state.commander;
       const file = this.catalogue.ui["ability-" + family];
@@ -56202,7 +56648,8 @@ var BattleView = class {
       }
     }
     for (const t2 of state.telegraphs) {
-      const warningArt = this.catalogue.ui[t2.action === "slam" ? "ability-frost" : t2.action === "spores" || t2.kind === "summon" ? "ability-grove" : "ability-ember"];
+      const blinking = t2.action === "blink" || t2.id.startsWith("blink-source-");
+      const warningArt = this.catalogue.ui[blinking || t2.action === "aegis" || t2.action === "slam" || t2.action === "hex" || t2.action === "guard" ? "ability-frost" : t2.action === "spores" || t2.action === "mend" || t2.kind === "summon" ? "ability-grove" : "ability-ember"];
       const visibleFraction = this.catalogue.uiVisibleFraction?.[warningArt] ?? 1;
       const sprite = this.hint(
         warningArt,
@@ -56211,15 +56658,41 @@ var BattleView = class {
         t2.radius * 2 / visibleFraction
       );
       sprite.label = "warning-" + t2.id;
-      sprite.alpha = t2.action ? 0.75 + 0.15 * Math.sin(state.time * 9) : 0.4 + 0.3 * Math.sin(state.time * 12);
-      sprite.tint = t2.kind === "rush" ? 16742263 : t2.kind === "pulse" ? 8970239 : 15381247;
+      sprite.alpha = reducedEffects ? 0.8 : t2.action ? 0.75 + 0.15 * Math.sin(state.time * 9) : 0.4 + 0.3 * Math.sin(state.time * 12);
+      sprite.tint = blinking ? 12560895 : t2.action === "aegis" ? 10810623 : t2.action === "hex" ? 13077759 : t2.action === "mend" ? 9306032 : t2.action === "stomp" ? 16757099 : t2.kind === "rush" ? 16742263 : t2.kind === "pulse" ? 8970239 : 15381247;
+      if (t2.action === "blink") {
+        this.threats.blinkWindups++;
+        const owner = state.enemies.find((e3) => e3.id === t2.ownerId);
+        if (owner && t2.destinationDistance !== void 0) for (let step = 1; step <= 4; step++) {
+          const point = lanePoint(battle.room, owner.distance + (t2.destinationDistance - owner.distance) * step / 5, t2.destinationLane ?? 0);
+          const trail = this.hint(this.catalogue.ui.star, point, 7 / this.scale, 7 / this.scale);
+          trail.label = "blink-path-" + owner.id;
+          trail.alpha = 0.85;
+        }
+      }
     }
+    this.placement = { valid: 0, merge: 0, hover: "none" };
     if (this.selected) {
       const unit = state.roster.find((u2) => u2.id === this.selected);
       if (unit) {
-        const p2 = this.drag ?? battle.unitPoint(unit);
-        const ring = this.hint(this.catalogue.ui.shield, p2, 80, 80);
-        ring.alpha = 0.45;
+        for (const cell of availableCells(battle.room.grid)) {
+          const option = battle.placementAt(unit.id, cell);
+          if (option.kind !== "move" && option.kind !== "merge" && option.kind !== "current") continue;
+          const isMerge = option.kind === "merge", file = this.catalogue.ui[isMerge ? "placement-merge" : "placement-valid"];
+          const mark = this.hint(file, cellPoint(cell), 156, 100);
+          mark.alpha = isMerge ? 1 : option.kind === "current" ? 0.3 : 0.85;
+          mark.label = "placement-" + (isMerge ? "merge" : "valid");
+          this.placement[isMerge ? "merge" : "valid"]++;
+        }
+        if (this.aim) {
+          const other = this.hitUnit(this.aim), cell = other && other.id !== unit.id ? other.cell : this.nearestCell(this.drag ?? this.aim, unit.id);
+          const option = cell ? battle.placementAt(unit.id, cell) : { kind: "blocked" };
+          const kind = option.kind === "merge" ? "merge" : option.kind === "move" || option.kind === "current" ? "valid" : "blocked";
+          const mark = this.hint(this.catalogue.ui["placement-" + kind], cell ? cellPoint(cell) : this.drag ?? this.aim, 196, 128);
+          mark.alpha = 1;
+          mark.label = "placement-hover-" + kind;
+          this.placement.hover = kind;
+        }
       }
     }
     const groups = /* @__PURE__ */ new Map();
@@ -56272,6 +56745,37 @@ var BattleView = class {
   }
 };
 
+// projects/critter-defense/src/game/content/EnemySounds.ts
+var ENEMY_VOICES = ["light", "armor", "arcane", "organic", "boss"];
+var ENEMY_SPECIALS = ["charge-windup", "charge", "slam-windup", "slam", "volley-windup", "volley", "heal", "hex", "summon", "shield", "split", "spores-windup", "spores", "rally"];
+var ENEMY_SOUND_IDS = [...ENEMY_VOICES.flatMap((voice) => ["enemy-attack-" + voice, "enemy-death-" + voice]), ...ENEMY_SPECIALS.map((action) => "enemy-special-" + action)];
+function enemyVoice(kind) {
+  if (["briar-regent", "tide-oracle", "ember-shogun", "thorn-vanguard", "prism-sentinel", "cinder-artillerist"].includes(kind)) return "boss";
+  if (["brute", "shield", "captain", "aegis-warden"].includes(kind)) return "armor";
+  if (["healer", "hexer", "summoner", "wisp", "blink-stalker"].includes(kind)) return "arcane";
+  if (["splitter", "sapper", "spore-bomber", "banner-moth"].includes(kind)) return "organic";
+  return "light";
+}
+function enemySoundCue(event) {
+  if (event.type === "kill" && event.enemyKind) return "enemy-death-" + enemyVoice(event.enemyKind);
+  if (event.type !== "enemy-sound" || !event.enemyKind || !event.enemySound) return null;
+  return event.enemySound === "attack" ? "enemy-attack-" + enemyVoice(event.enemyKind) : "enemy-special-" + event.enemySound;
+}
+function soundPolicy(id) {
+  if (id === "enemy-death-boss") return { group: "boss-death", cooldown: 0.6, priority: 3 };
+  if (id.startsWith("enemy-special-")) return { group: id, cooldown: 0.4, priority: 2 };
+  if (id.startsWith("enemy-death-")) return { group: "enemy-deaths", cooldown: 0.18, priority: 1 };
+  if (id.startsWith("enemy-attack-")) return { group: "enemy-attacks", cooldown: 0.18, priority: 1 };
+  if (["enemy-hit", "grove-attack", "ember-attack", "frost-attack"].includes(id)) return { group: "hero-contacts", cooldown: 0.09, priority: 0 };
+  if (id === "core-hit") return { group: id, cooldown: 0.25, priority: 2 };
+  return { group: id, cooldown: 0.06, priority: 2 };
+}
+
+// projects/critter-defense/src/game/content/SoundBank.ts
+var ACTION_SOUND_IDS = ["select", "place", "invalid", "merge", "recruit", "crystal-hit", "crystal-break", "grove-attack", "ember-attack", "frost-attack", "enemy-hit", "enemy-defeat", "core-hit", "wave-start", "wave-clear", "room-win", "boss-arrive", "boss-win", "run-win", "run-loss", "ability", "heal", "relic", "coins", "purchase-test", "ad-complete", "save", "ability-grove", "ability-ember", "ability-frost"];
+var SOUND_BANK_IDS = [...ACTION_SOUND_IDS, ...ENEMY_SOUND_IDS];
+var soundTake = (id, take) => id + (take % 3 === 0 ? "" : "-v" + take % 3);
+
 // projects/critter-defense/src/game/render/Audio.ts
 var GameAudio = class {
   context = null;
@@ -56282,15 +56786,34 @@ var GameAudio = class {
   musicGain = null;
   sfxGain = null;
   track = "";
-  lastEffect = 0;
+  lastGroup = /* @__PURE__ */ new Map();
+  voices = /* @__PURE__ */ new Set();
+  fading = /* @__PURE__ */ new Set();
+  pendingStarts = 0;
+  generation = 0;
+  advertisement = false;
+  takeCounts = /* @__PURE__ */ new Map();
+  duckUntil = 0;
+  duckTimer = null;
   settings = null;
   async unlock() {
+    if (this.advertisement) return;
     if (!this.context) {
-      this.context = new AudioContext();
+      const Context = window.AudioContext ?? window.webkitAudioContext;
+      if (!Context) return;
+      this.context = new Context();
       this.musicGain = this.context.createGain();
       this.sfxGain = this.context.createGain();
-      this.musicGain.connect(this.context.destination);
-      this.sfxGain.connect(this.context.destination);
+      const master = this.context.createDynamicsCompressor();
+      master.threshold.value = -9;
+      master.knee.value = 6;
+      master.ratio.value = 8;
+      master.attack.value = 2e-3;
+      master.release.value = 0.16;
+      this.musicGain.connect(master);
+      this.sfxGain.connect(master);
+      master.connect(this.context.destination);
+      void Promise.allSettled([...ENEMY_SOUND_IDS, "grove-attack", "ember-attack", "frost-attack", "ability-grove", "ability-ember", "ability-frost"].map((id) => this.buffer("sfx-" + id)));
     }
     if (this.context.state === "suspended") await this.context.resume();
     if (this.settings) this.apply(this.settings);
@@ -56324,8 +56847,15 @@ var GameAudio = class {
   }
   apply(settings) {
     this.settings = settings;
-    if (this.musicGain) this.musicGain.gain.value = settings.music * 0.55;
-    if (this.sfxGain) this.sfxGain.gain.value = settings.sound * 0.7;
+    const at = this.context?.currentTime ?? 0;
+    if (this.musicGain) {
+      this.musicGain.gain.cancelScheduledValues(at);
+      this.musicGain.gain.setValueAtTime(settings.music * 0.4 * (at < this.duckUntil ? 0.5 : 1), at);
+    }
+    if (this.sfxGain) {
+      this.sfxGain.gain.cancelScheduledValues(at);
+      this.sfxGain.gain.setValueAtTime(settings.sound * 0.7, at);
+    }
   }
   async soundtrack(track) {
     if (!this.context || track === this.track || performance.now() < (this.failedUntil.get(track) ?? 0))
@@ -56349,34 +56879,93 @@ var GameAudio = class {
     source3.start();
     this.music = source3;
   }
-  async play(id) {
+  async play(id, variant = 0) {
     if (!this.context || this.context.state !== "running" || !this.settings?.sound)
       return;
-    const now = this.context.currentTime;
-    if (now - this.lastEffect < 0.06 && ["enemy-hit", "grove-attack", "ember-attack", "frost-attack"].includes(id))
-      return;
-    this.lastEffect = now;
-    const buffer = await this.buffer("sfx-" + id);
-    if (this.context.state !== "running") return;
+    const now = this.context.currentTime, policy = soundPolicy(id), generation = this.generation, requested = performance.now();
+    if (now - (this.lastGroup.get(policy.group) ?? -Infinity) < policy.cooldown || this.pendingStarts >= 8) return;
+    this.lastGroup.set(policy.group, now);
+    this.pendingStarts++;
+    const count2 = this.takeCounts.get(id) ?? 0, take = SOUND_BANK_IDS.includes(id) ? (count2 + Math.abs(variant)) % 3 : 0;
+    this.takeCounts.set(id, count2 + 1);
+    let buffer;
+    try {
+      buffer = await this.buffer("sfx-" + soundTake(id, take));
+    } finally {
+      this.pendingStarts--;
+    }
+    if (this.context.state !== "running" || !this.settings?.sound || generation !== this.generation || performance.now() - requested > 350) return;
+    if (policy.priority === 0 && [...this.voices].filter((v2) => v2.priority === 0).length >= 4) return;
+    if (this.voices.size >= 8) {
+      const quietest = [...this.voices].sort((a2, b2) => a2.priority - b2.priority)[0];
+      if (quietest.priority >= policy.priority) return;
+      quietest.gain.gain.cancelScheduledValues(this.context.currentTime);
+      quietest.gain.gain.setValueAtTime(quietest.gain.gain.value, this.context.currentTime);
+      quietest.gain.gain.linearRampToValueAtTime(0, this.context.currentTime + 0.012);
+      quietest.source.stop(this.context.currentTime + 0.015);
+      this.fading.add(quietest.source);
+      this.voices.delete(quietest);
+    }
     const source3 = this.context.createBufferSource();
     source3.buffer = buffer;
-    source3.connect(this.sfxGain);
-    source3.onended = () => source3.disconnect();
+    if (id.startsWith("enemy-")) source3.playbackRate.value = 0.97 + Math.abs(variant) % 7 * 0.01;
+    const gain = this.context.createGain();
+    source3.connect(gain);
+    gain.connect(this.sfxGain);
+    const voice = { source: source3, gain, priority: policy.priority };
+    this.voices.add(voice);
+    source3.onended = () => {
+      source3.disconnect();
+      gain.disconnect();
+      this.voices.delete(voice);
+      this.fading.delete(source3);
+    };
     source3.start();
+    if (SOUND_BANK_IDS.includes(id)) void this.buffer("sfx-" + soundTake(id, (take + 1) % 3)).catch(() => void 0);
+    if (policy.priority >= 2 && this.musicGain) {
+      this.duckUntil = Math.max(this.duckUntil, this.context.currentTime + Math.min(1.6, buffer.duration));
+      this.musicGain.gain.setTargetAtTime((this.settings?.music ?? 0) * 0.2, this.context.currentTime, 0.025);
+      if (this.duckTimer !== null) window.clearTimeout(this.duckTimer);
+      this.duckTimer = window.setTimeout(() => {
+        this.duckTimer = null;
+        if (this.context?.state === "running" && this.musicGain) this.musicGain.gain.setTargetAtTime((this.settings?.music ?? 0) * 0.4, this.context.currentTime, 0.14);
+      }, Math.ceil((this.duckUntil - this.context.currentTime) * 1e3));
+    }
   }
   events(events) {
     const played = /* @__PURE__ */ new Set();
-    for (const event of events) {
-      const cue = event.type === "attack" ? (event.family ?? "grove") + "-attack" : event.type === "hit" ? "enemy-hit" : event.type === "kill" ? "enemy-defeat" : event.type === "room" ? "room-win" : event.type === "wave" ? "wave-start" : event.type === "win" ? "run-win" : event.type === "lose" ? "run-loss" : event.type === "warning" ? event.value === void 0 ? "ability" : "core-hit" : event.type;
-      if (!played.has(cue)) void this.play(cue).catch(() => void 0);
+    const cues = events.map((event) => {
+      const cue = enemySoundCue(event) ?? (event.type === "enemy-sound" ? null : event.type === "attack" ? null : event.type === "blocked" ? "enemy-special-shield" : event.type === "hit" ? event.family ? event.family + "-attack" : "enemy-hit" : event.type === "kill" ? "enemy-defeat" : event.type === "room" ? "room-win" : event.type === "wave" ? "wave-start" : event.type === "win" ? "run-win" : event.type === "lose" ? "run-loss" : event.type === "ability" ? event.family ? "ability-" + event.family : "ability" : event.type === "warning" ? event.value === void 0 ? event.message?.startsWith("Mini-boss:") ? "boss-arrive" : null : "core-hit" : event.type);
+      return { cue, variant: [...event.enemyId ?? ""].reduce((sum, char) => sum + char.charCodeAt(0), 0) };
+    }).filter((entry) => Boolean(entry.cue)).sort((a2, b2) => soundPolicy(b2.cue).priority - soundPolicy(a2.cue).priority);
+    for (const { cue, variant } of cues) {
+      if (!played.has(cue)) void this.play(cue, variant).catch(() => void 0);
       played.add(cue);
     }
   }
   suspend() {
+    this.generation++;
+    this.duckUntil = 0;
+    if (this.duckTimer !== null) {
+      window.clearTimeout(this.duckTimer);
+      this.duckTimer = null;
+    }
+    for (const voice of this.voices) voice.source.stop();
+    this.voices.clear();
+    for (const source3 of this.fading) source3.stop();
+    this.fading.clear();
     void this.context?.suspend();
   }
   resumeStarted() {
-    if (this.context) void this.context.resume().catch(() => void 0);
+    if (this.advertisement) return;
+    if (this.context) void this.context.resume().then(() => {
+      if (this.settings) this.apply(this.settings);
+    }).catch(() => void 0);
+  }
+  setAdvertisement(active, resume = true) {
+    this.advertisement = active;
+    if (active) this.suspend();
+    else if (resume) this.resumeStarted();
   }
 };
 
@@ -56392,6 +56981,9 @@ var PointerInput = class {
     this.tapOnly = tapOnly;
     surface.addEventListener("pointerdown", (e3) => this.down(e3));
     surface.addEventListener("pointermove", (e3) => this.move(e3));
+    surface.addEventListener("pointerleave", () => {
+      if (this.pointerId === null) this.view.setSelection(this.selected);
+    });
     surface.addEventListener("pointerup", (e3) => this.up(e3));
     surface.addEventListener("pointercancel", (e3) => {
       if (e3.pointerId === this.pointerId) this.finishGesture();
@@ -56442,6 +57034,10 @@ var PointerInput = class {
     this.surface.setPointerCapture(e3.pointerId);
   }
   move(e3) {
+    if (this.pointerId === null && this.selected && this.enabled()) {
+      this.view.setSelection(this.selected, null, this.view.modelPoint(e3.clientX, e3.clientY));
+      return;
+    }
     if (e3.pointerId !== this.pointerId || !this.start || !this.enabled())
       return;
     if (Math.hypot(e3.clientX - this.start.x, e3.clientY - this.start.y) > 8)
@@ -56452,7 +57048,8 @@ var PointerInput = class {
       if (this.selected)
         this.view.setSelection(
           this.selected,
-          this.dragPoint(this.view.modelPoint(e3.clientX, e3.clientY))
+          this.dragPoint(this.view.modelPoint(e3.clientX, e3.clientY)),
+          this.view.modelPoint(e3.clientX, e3.clientY)
         );
     }
   }
@@ -56518,6 +57115,7 @@ var Game = class {
     this.root = root2;
   }
   root;
+  balanceRecorder = null;
   repository = new Repository(localSaveDriver());
   purchases = new LocalPurchases(this.repository);
   ads = new LocalAds(this.repository);
@@ -56527,7 +57125,6 @@ var Game = class {
   backdrop = image("lantern-garden.png", "", "scene-backdrop");
   hud = el("div", "hud");
   footer = el("div", "footer");
-  footerPaper = image("ui-paper.png", "", "footer-paper");
   overlay = el("div", "overlay");
   tutorialBox = el("div", "tutorial");
   toastBox = el("div", "toast");
@@ -56557,6 +57154,8 @@ var Game = class {
   lastHud = 0;
   phaseKey = "";
   toastTimer = 0;
+  enemyAlert = "";
+  enemyAlertUntil = 0;
   adInterrupt = null;
   statHealth = el("span");
   statCoins = el("span");
@@ -56606,7 +57205,13 @@ var Game = class {
     const layoutObserver = new ResizeObserver(() => this.layoutBattle());
     layoutObserver.observe(this.hud);
     layoutObserver.observe(this.footer);
-    window.addEventListener("resize", () => this.layoutBattle());
+    layoutObserver.observe(this.root);
+    const resized = () => {
+      this.input.cancel();
+      this.layoutBattle();
+    };
+    window.addEventListener("resize", resized);
+    this.root.addEventListener("game-viewport-resize", resized);
     window.addEventListener(
       "game-error",
       (event) => this.notify(event.detail)
@@ -56664,6 +57269,14 @@ var Game = class {
         this.navigate(this.returnScreen);
       else if (this.screen !== "home") this.navigate("home");
     });
+    if (false) void null.then(({ LocalBalanceRecorder, BalanceIndexedStore, localBalanceHost }) => {
+      if (!localBalanceHost(location.hostname)) return;
+      this.balanceRecorder = new LocalBalanceRecorder(new BalanceIndexedStore(), Date.now, "");
+      window.addEventListener("pagehide", () => this.balanceRecorder?.flush());
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) this.balanceRecorder?.flush();
+      });
+    });
     this.navigate("home");
     if (false)
       window.__critterReview = { snapshot: () => this.observe() };
@@ -56689,10 +57302,13 @@ var Game = class {
   }
   notify(message, duration = 5e3) {
     window.clearTimeout(this.toastTimer);
-    const text = el("p", "", message);
+    const text = el("p", "notice-copy", message);
     text.setAttribute("role", "status");
     const notice = el("section", "notice-panel");
-    notice.append(image("ui-paper.png", "", "notice-paper"), text);
+    const art = el("div", "notice-art");
+    art.setAttribute("aria-hidden", "true");
+    for (const part of ["left", "middle", "right"]) art.append(image("ui-status-" + part + ".png"));
+    notice.append(art, text);
     this.toastBox.replaceChildren(notice);
     this.toastTimer = window.setTimeout(
       () => this.toastBox.replaceChildren(),
@@ -56710,10 +57326,17 @@ var Game = class {
         this.accumulator -= 1 / 60;
       }
       const events = battle.drainEvents();
+      if (false) this.balanceRecorder?.observe(battle.state, battle.room, events);
       this.view.combatEvents(events);
       this.audio.events(events);
       const danger = events.findLast((e3) => e3.message && /^(Mini-boss:|Danger:|Danger stopped:)/.test(e3.message));
-      if (danger?.message) this.notify(danger.message, 2600);
+      if (danger?.message) {
+        if (danger.enemyKind) {
+          this.enemyAlert = ENEMY_ALERTS[danger.enemyKind] ?? ENEMY_ROLES[danger.enemyKind]?.name ?? "Watch the enemy wind-up";
+          this.enemyAlertUntil = time + 2400;
+          this.renderFooter();
+        } else this.notify(danger.message, 2600);
+      }
       if (events.some(
         (e3) => ["room", "win", "lose", "merge", "recruit"].includes(e3.type)
       ))
@@ -56725,6 +57348,10 @@ var Game = class {
         this.render();
       }
     } else this.accumulator = 0;
+    if (this.enemyAlert && time >= this.enemyAlertUntil) {
+      this.enemyAlert = "";
+      this.renderFooter();
+    }
     if (!this.hidden && time - this.lastRender >= 1e3 / settings.fps - 1) {
       this.view.render(settings.reducedEffects, settings.reducedText);
       this.lastRender = time;
@@ -56752,6 +57379,8 @@ var Game = class {
       abilityEffects: this.view.activeAbilityEffects,
       visibleEnemies: this.view.visibleEnemyCount,
       combatFeedback: this.view.combatFeedback,
+      placementFeedback: this.view.placementFeedback,
+      enemyThreatFeedback: this.view.enemyThreatFeedback,
       lastCommand: this.lastCommand,
       run: battle ? structuredClone(battle.state) : null,
       room: battle ? structuredClone(battle.room) : null,
@@ -56991,7 +57620,7 @@ var Game = class {
       ["Journey overview", "journey"],
       ["How to play", "help"],
       ["Collection", "codex"],
-      ["Test shop", "store"],
+      ["Shop", "store"],
       ["Settings", "settings"]
     ])
       navigation.append(
@@ -57006,7 +57635,7 @@ var Game = class {
       el(
         "p",
         "simulation-note",
-        "Offline review build. All ads, purchases, accounts and cloud features are LOCAL SIMULATIONS. No money is charged."
+        "Your journey and purchases are saved on this device."
       )
     );
   }
@@ -57148,7 +57777,7 @@ var Game = class {
   layoutBattle() {
     if (this.screen !== "battle" || this.input?.gestureActive || this.hud.classList.contains("hidden") || this.footer.classList.contains("hidden"))
       return;
-    if (matchMedia("(max-height: 520px) and (min-width: 600px)").matches) {
+    if (matchMedia("(max-height: 520px) and (min-width: 500px)").matches) {
       this.stage.style.removeProperty("top");
       this.stage.style.removeProperty("bottom");
     } else {
@@ -57258,11 +57887,17 @@ var Game = class {
         )
       );
     actions.append(button("Team", () => this.team(), { id: "team" }));
-    const selected = state.roster.find((u2) => u2.id === this.input.selected), text = selected ? unitDefinition(selected.family, selected.tier).name + (selected.cell ? " \xB7 On field. Tap a diamond." : " \xB7 In reserve. Tap an empty diamond.") : !this.profile.tutorialComplete && state.tutorialStep < 8 ? `Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${tutorialSummary[Math.min(7, state.tutorialStep)]}` : `Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${state.roster.filter((u2) => u2.cell).length}/8 on field`;
-    const status = el("p", "status-line");
-    status.append(el("span", "enemy-count", `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `), document.createTextNode(text));
+    const selected = state.roster.find((u2) => u2.id === this.input.selected), text = performance.now() < this.enemyAlertUntil ? this.enemyAlert : selected ? unitDefinition(selected.family, selected.tier).name + (selected.cell ? " \xB7 Green: place \xB7 blue: merge \xB7 red: blocked." : " \xB7 Reserve. Green: place \xB7 blue: merge.") : !this.profile.tutorialComplete && state.tutorialStep < 8 ? `Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${tutorialSummary[Math.min(7, state.tutorialStep)]}` : `Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${state.roster.filter((u2) => u2.cell).length}/8 on field`;
+    const status = el("div", "battle-status"), statusText = el("p", "status-line");
+    const art = el("div", "battle-status-art");
+    art.setAttribute("aria-hidden", "true");
+    for (const part of ["left", "middle", "right"]) art.append(image("ui-status-" + part + ".png"));
+    const copy = el("span", "battle-status-copy");
+    copy.append(el("span", "enemy-count", `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `), document.createTextNode(text));
+    statusText.append(copy);
+    statusText.title = statusText.textContent ?? "";
+    status.append(art, statusText);
     this.footer.replaceChildren(
-      this.footerPaper,
       status,
       actions
     );
@@ -57277,6 +57912,17 @@ var Game = class {
     this.battle.issue({ type: "pause", value: true });
     this.busy = true;
     content.append(article(`Stage ${this.battle.room.stage}/${CAMPAIGN_FIGHTS}: ${this.battle.room.name}`, this.battle.room.briefing));
+    const stageEnemies = [...new Set(this.battle.room.waves.flatMap((wave) => wave.map((spawn) => spawn.kind)))].filter((kind) => ENEMY_ROLES[kind]);
+    const threatTips = el("div", "stage-enemy-abilities");
+    threatTips.hidden = true;
+    content.append(button("Enemy abilities & counters", () => {
+      threatTips.hidden = !threatTips.hidden;
+    }, { id: "enemy-abilities" }), threatTips);
+    for (const kind of stageEnemies) {
+      const role = ENEMY_ROLES[kind], tip = article(ENEMIES.find((enemy) => enemy.id === kind).name + " \xB7 " + role.name, role.counter);
+      tip.prepend(image(this.view.assets.ui[role.icon], role.name, "enemy-role-icon"));
+      threatTips.append(tip);
+    }
     for (const unit of state.roster) {
       const row = el("section", "team-unit-actions");
       row.append(
@@ -57405,14 +58051,15 @@ var Game = class {
       "Sanctuary secured",
       this.battle.room.boss ? REGIONS[state.region].ending : "Your team, health, coins and relics continue into the next room."
     );
-    const routePreview = this.battle.previewNextRoom(0);
-    if (routePreview && (state.node < 2 || state.node === 2 && (state.encounterLeg ?? 0) === 0)) {
+    const routePreview2 = this.battle.previewNextRoom(0);
+    const canChooseRoad = state.node < 2 || state.node === 2 && (state.encounterLeg ?? 0) === 0;
+    if (routePreview2 && canChooseRoad) {
       const previews = el("div", "route-previews");
       for (const branch of [0, 1]) {
         const next = this.battle.previewNextRoom(branch);
         const card = el("section", "route-preview");
         card.dataset.branch = String(branch);
-        card.append(image(next.scenery, "", "journey-scenery"));
+        card.append(routePreview(next, this.view.assets.ui.gate, branch ? "Road B" : "Road A"));
         const threats = [
           ...new Set(
             next.waves.flatMap((wave) => wave.map((spawn) => spawn.kind))
@@ -57420,7 +58067,7 @@ var Game = class {
         ];
         card.append(
           article(
-            (branch ? "Alternate route: " : "Winding route: ") + next.name,
+            (branch ? "Road B: " : "Road A: ") + next.name,
             next.waves.length + ` waves. Stage ${next.stage}/${CAMPAIGN_FIGHTS}. ${next.briefing} Threats: ` + threats.map((id) => ENEMIES.find((enemy) => enemy.id === id).name).join(", ") + "."
           )
         );
@@ -57436,7 +58083,7 @@ var Game = class {
     );
     content.append(
       button(
-        state.node === 2 && state.encounterLeg === 1 ? "Visit camp" : state.node === 4 && state.region === 2 ? "See the ending" : "Continue \xB7 winding route",
+        state.node === 2 && state.encounterLeg === 1 ? "Visit camp" : state.node === 4 && state.region === 2 ? "See the ending" : canChooseRoad ? "Take Road A" : "Continue",
         async () => {
           await this.checkpoint();
           if (this.ads.eligibleAutomatic(state)) await this.showAd("automatic");
@@ -57445,10 +58092,10 @@ var Game = class {
         { id: "next-room", kind: "primary" }
       )
     );
-    if (state.node < 2 || state.node === 2 && (state.encounterLeg ?? 0) === 0)
+    if (canChooseRoad)
       content.append(
         button(
-          "Continue \xB7 alternate route",
+          "Take Road B",
           async () => {
             await this.checkpoint();
             if (this.ads.eligibleAutomatic(state))
@@ -57474,7 +58121,7 @@ var Game = class {
     const rewarded = this.data.ads.rewardedRuns.includes(state.id);
     content.append(
       button(
-        rewarded ? "Bonus already claimed" : "Optional TEST video \xB7 +" + Math.floor(state.essence * 0.5) + " Essence",
+        rewarded ? "Bonus already claimed" : "Watch video \xB7 +" + Math.floor(state.essence * 0.5) + " Essence",
         async () => {
           await this.checkpoint();
           await this.showAd("rewarded");
@@ -57641,7 +58288,7 @@ var Game = class {
   settings() {
     const content = this.panel(
       "Settings",
-      "Audio, readability and local simulation controls. All data stays on this device."
+      "Audio, accessibility and saved progress."
     ), settings = this.data.settings;
     const change = async (key, value) => {
       await this.repository.transact((d2) => {
@@ -57694,14 +58341,15 @@ var Game = class {
         String(settings.fps),
         (v2) => change("fps", v2 === "30" ? 30 : 60)
       ),
-      button("Simulation Lab", () => this.navigate("lab"), {
+      button("Preview controls", () => this.navigate("lab"), {
         id: "simulation-lab"
       }),
       button("Local data & licenses", () => this.navigate("notices"), {
         id: "notices"
       }),
-      button("Local test accounts", () => this.navigate("accounts"))
+      button("Player profiles", () => this.navigate("accounts"))
     );
+    if (false) content.append(button("Balance records (LAN only)", () => this.balanceReport(), { id: "balance-records" }));
     content.append(
       button("Reset progress only", () => this.confirmReset(), {
         id: "reset-progress",
@@ -57715,10 +58363,32 @@ var Game = class {
     );
     this.back(content, this.screenBeforeSettings);
   }
+  async balanceReport() {
+    if (true) return;
+    const content = this.panel("Local balance records", "LAN testing only. Automatic five-second snapshots and ten-second local checkpoints. No upload. Reloads create separately marked segments.");
+    content.append(button("Back to settings", () => this.settings(), { id: "balance-back" }));
+    try {
+      const records = await this.balanceRecorder.records();
+      if (!records.length) content.append(article("No battles recorded yet", "Play a stage on this LAN test build, then return here."));
+      if (this.balanceRecorder.error) content.append(article("Recorder storage issue", this.balanceRecorder.error));
+      for (const row of records) {
+        const box = el("section", "entry");
+        box.append(article(`Stage ${row.stage} \xB7 ${row.outcome}${row.partial ? " \xB7 partial segment" : ""}`, `${row.commander} \xB7 ${Math.round(row.lastSimTime - row.firstSimTime)}s observed \xB7 core ${row.healthStart} \u2192 ${row.healthEnd} \xB7 peak ${row.peakEnemies} foes \xB7 ${row.kills} kills \xB7 ${row.abilities} abilities \xB7 ${row.merges} merges`));
+        for (const [id, hero] of Object.entries(row.heroes)) box.append(el("p", "small", `${hero.family} tier ${hero.tier} (${id}): ${hero.hits} enemy hits \xB7 ${Math.round(hero.reportedHitDamage)} reported hit damage \xB7 ${hero.blocked} blocked`));
+        for (const [kind, enemy] of Object.entries(row.enemies)) box.append(el("p", "small", `${kind}: ${enemy.observed} observed \xB7 HP ${Math.round(enemy.minHp)}\u2013${Math.round(enemy.maxHp)} \xB7 speed ${Math.round(enemy.speedMin)}\u2013${Math.round(enemy.speedMax)} \xB7 ${row.killsByKind[kind] ?? 0} killed`));
+        const details = el("details"), summary = el("summary", "", "Full local record"), raw = el("pre", "balance-raw", JSON.stringify(row, null, 2));
+        details.append(summary, raw);
+        box.append(details);
+        content.append(box);
+      }
+    } catch (error) {
+      content.append(article("Local records unavailable", String(error)));
+    }
+  }
   confirmReset() {
     const content = this.panel(
       "Reset this profile?",
-      "This deletes the current run, earned Essence, earned outfits, discoveries and commander unlocks. Your local test purchase ledger and settings remain."
+      "This deletes the current run, earned Essence, earned outfits, discoveries and commander unlocks. Your local purchase history and settings remain."
     );
     content.append(
       button(
@@ -57741,13 +58411,13 @@ var Game = class {
   async notices() {
     const content = this.panel(
       "Local data & software notices",
-      "This game uses only local save data. Test purchases, advertisements, accounts and cloud-shaped snapshots are simulations. No player database or real payment is uploaded."
+      "This game uses only local save data. Purchases, advertisements, profiles and backup previews run locally in this client preview. No player database or real payment is uploaded."
     );
     this.back(content, "settings");
     content.append(
       article(
         "Local data",
-        "Browser review uses IndexedDB. Android and iOS use sandboxed SQLite; native backup/transfer exclusions are configured. Clear app data or uninstalling deletes local history, including test receipts. Local Restore needs the preserved ledger. No real sign-in or password is collected."
+        "Browser review uses IndexedDB. Android and iOS use sandboxed SQLite; native backup/transfer exclusions are configured. Clear app data or uninstalling deletes local history, including purchase receipts. Local Restore needs the preserved ledger. No real sign-in or password is collected."
       ),
       article(
         "Original art and audio",
@@ -57768,7 +58438,7 @@ var Game = class {
   store() {
     const content = this.panel(
       "Shop",
-      "Local purchase simulation. No real money is charged."
+      "Choose a new look, stock up on Essence or remove automatic ads."
     );
     content.parentElement.classList.add("shop-dialog");
     content.append(shopWallet(this.profile.essence));
@@ -57827,7 +58497,7 @@ var Game = class {
       card.append(el("h2", "", product.name), shopContents(product));
       if (product.benefit.type === "skins") card.append(el("p", "small", "Cosmetic set \xB7 all four tiers \xB7 no combat advantage"));
       else if (product.benefit.type === "essence") card.append(el("p", "small", `Balance after approval: ${(this.profile.essence + product.benefit.amount).toLocaleString("en-US")} Essence`));
-      else card.append(el("p", "small", "Optional rewarded test videos remain available."));
+      else card.append(el("p", "small", "Optional rewarded videos remain available."));
       card.append(button(product.benefit.type === "skins" ? "Preview" : "View contents", () => this.previewProduct(product.id), { id: "preview-" + product.id }));
       const owned = this.ownsProduct(product);
       card.append(button(owned ? "Owned" : product.testPrice, () => this.checkout(product.id), { id: "buy-" + product.id, kind: "primary", disabled: owned }));
@@ -57856,7 +58526,7 @@ var Game = class {
       const restored = await this.purchases.restore();
       this.shopNotice = `${restored.length} local entitlements restored. Resource packs are not re-granted. No store was contacted.`;
       this.store();
-    }), { id: "restore" }), el("p", "small", "All items and balances stay on this device. Test prices are placeholders. Restore does not replenish consumed Essence."));
+    }), { id: "restore" }), el("p", "small", "All items and balances stay on this device. Restore does not replenish consumed Essence."));
     this.back(content, "home");
   }
   ownsProduct(product) {
@@ -57895,7 +58565,7 @@ var Game = class {
   }
   previewProduct(productId, family, tier = 0) {
     const product = this.purchases.products().find((p2) => p2.id === productId);
-    const content = this.panel(product.name, "Preview the exact contents before a local test purchase.");
+    const content = this.panel(product.name, "Preview the exact contents before you purchase.");
     content.parentElement.classList.add("shop-dialog");
     if (product.benefit.type === "skins") {
       const selected = family ?? product.benefit.families[0];
@@ -57935,7 +58605,7 @@ var Game = class {
   }
   checkout(productId) {
     const product = this.purchases.products().find((p2) => p2.id === productId), content = this.panel(
-      "Confirm TEST purchase",
+      "Confirm purchase",
       product.name + " \xB7 " + product.testPrice
     );
     content.parentElement.classList.add("shop-dialog");
@@ -57945,19 +58615,19 @@ var Game = class {
       el(
         "p",
         "simulation-note",
-        "No money will be charged. This changes only the local simulator ledger."
+        "Preview purchase \u2014 no real payment will be charged."
       )
     );
     if (product.benefit.type === "essence") content.append(shopWallet(this.profile.essence), el("p", "shop-balance-after", `After approval: ${(this.profile.essence + product.benefit.amount).toLocaleString("en-US")} Essence`));
     content.append(
       button(
-        "Confirm test",
+        "Confirm purchase",
         () => this.shopTransaction(async () => {
           const record = await this.purchases.begin(productId), result = await this.purchases.resolve(
             record.id,
             this.data.lab.purchaseOutcome
           );
-          this.shopNotice = result.state === "approved" ? product.benefit.type === "essence" ? `+${product.benefit.amount.toLocaleString("en-US")} Essence added. Balance: ${this.profile.essence.toLocaleString("en-US")}. No charge.` : `${product.name} is now owned${product.benefit.type === "skins" ? " and equipped" : ""}. No charge.` : `Test transaction: ${result.state}. Nothing was delivered. No charge.`;
+          this.shopNotice = result.state === "approved" ? product.benefit.type === "essence" ? `+${product.benefit.amount.toLocaleString("en-US")} Essence added. Balance: ${this.profile.essence.toLocaleString("en-US")}.` : `${product.name} is now owned${product.benefit.type === "skins" ? " and equipped" : ""}.` : `Purchase: ${result.state}. Nothing was delivered. No charge.`;
           this.store();
         }),
         { id: "confirm-purchase", kind: "primary" }
@@ -57969,12 +58639,12 @@ var Game = class {
   }
   lab() {
     const content = this.panel(
-      "Simulation Lab",
-      "Developer test controls. All operations use this device\u2019s database. No live ads, billing, identity or cloud services."
+      "Preview controls",
+      "Preview options for purchase, video and backup outcomes. All changes stay on this device."
     ), lab = this.data.lab;
     content.append(
       select(
-        "Next test purchase",
+        "Purchase outcome",
         ["approved", "canceled", "declined", "pending", "offline"],
         lab.purchaseOutcome,
         async (v2) => {
@@ -57984,7 +58654,7 @@ var Game = class {
         }
       ),
       select(
-        "Next test video",
+        "Video outcome",
         ["completed", "closed", "no-fill", "offline", "failed", "interrupted"],
         lab.adOutcome,
         async (v2) => {
@@ -58022,7 +58692,7 @@ var Game = class {
       if (purchase.state === "approved")
         content.append(
           button(
-            "Refund test transaction",
+            "Refund purchase",
             async () => {
               await this.purchases.refund(purchase.id);
               this.notify("Refund simulated; entitlement revoked.");
@@ -58034,28 +58704,28 @@ var Game = class {
     }
     content.append(
       article(
-        "Ad test history",
+        "Ad history",
         this.data.ads.records.slice(-8).map(
           (a2) => a2.kind + ": " + a2.outcome + " (+" + a2.reward + " Essence)"
         ).join(" \xB7 ") || "No simulated ads yet."
       ),
-      button("Open test shop", () => this.navigate("store"))
+      button("Open shop", () => this.navigate("store"))
     );
     this.back(content, "settings");
   }
   accounts() {
     const content = this.panel(
-      "Local test accounts",
-      "These are fake profiles on this device. Use test names only; no email, password or network sign-in is used."
+      "Player profiles",
+      "Keep separate journeys on this device. No email or password is required."
     );
     const name = el("input");
-    name.placeholder = "Test profile name";
+    name.placeholder = "Player name";
     name.maxLength = 24;
-    name.setAttribute("aria-label", "Test profile name");
+    name.setAttribute("aria-label", "Player name");
     content.append(
       name,
       button(
-        "Create local test profile",
+        "Create profile",
         async () => {
           await this.checkpoint();
           await this.identity.create(name.value);
@@ -58110,7 +58780,7 @@ var Game = class {
         button("Delete local profile", () => {
           const c2 = this.panel(
             "Delete " + account.name + "?",
-            "This removes this test profile and its local snapshots, not the separate test purchase ledger."
+            "This removes this profile and its local snapshots, not the separate purchase history."
           );
           c2.append(
             button(
@@ -58176,39 +58846,19 @@ var Game = class {
     if (!this.battle) return;
     this.busy = true;
     const run = structuredClone(this.battle.state), lab = this.data.lab, content = this.panel(
-      "TEST video \xB7 local simulation",
-      kind === "rewarded" ? "Optional reward: +50% of earned run Essence on completion. No advertiser or network is contacted." : "Automatic ad simulation between rooms. Remove automatic ads is available in the TEST shop."
+      kind === "rewarded" ? "Watch & earn" : "Advertisement",
+      kind === "rewarded" ? "Watch the full video for +50% of your earned Essence." : "Enjoy a short video before your next room. Remove automatic ads in the Shop."
     );
-    let seconds = lab.adSeconds, outcome = lab.adOutcome;
-    const counter = el("p", "ad-countdown", String(seconds));
-    content.append(image("ui-star.png", "", "content-art"), counter);
-    await new Promise((resolve) => {
-      let ended = false;
-      const finish = (value) => {
-        if (ended) return;
-        ended = true;
-        outcome = value;
-        window.clearInterval(timer);
-        this.adInterrupt = null;
-        resolve();
-      };
-      this.adInterrupt = () => finish("interrupted");
-      const timer = window.setInterval(() => {
-        seconds--;
-        counter.textContent = String(Math.max(0, seconds));
-        if (seconds <= 0) finish(lab.adOutcome);
-      }, 1e3);
-      content.append(
-        button("Close test video early", () => finish("closed"), {
-          id: "close-ad"
-        })
-      );
-      if (["no-fill", "offline", "failed"].includes(outcome)) finish(outcome);
-    });
+    this.audio.setAdvertisement(true);
+    const player = videoAd(content, kind, lab.adOutcome);
+    this.adInterrupt = player.interrupt;
+    const outcome = await player.done;
+    this.adInterrupt = null;
+    this.audio.setAdvertisement(false, !this.hidden);
     try {
       const result = await this.ads.finish(kind, run, outcome);
       this.notify(
-        "Test video: " + outcome + (result.reward ? " \xB7 +" + result.reward + " Essence" : " \xB7 no bonus") + "."
+        result.reward ? `Reward received: +${result.reward} Essence.` : outcome === "completed" ? "Back to your journey." : outcome === "closed" ? "Video closed. No bonus claimed." : "Video unavailable. Please try again."
       );
     } finally {
       this.busy = false;
@@ -58277,9 +58927,39 @@ async function initializePlatform() {
   );
 }
 
+// projects/critter-defense/src/game/ui/Viewport.ts
+function followViewport(root2) {
+  let pending2 = 0, previous = "";
+  const update = () => {
+    pending2 = 0;
+    const viewport = window.visualViewport;
+    const usable = viewport && Math.abs(viewport.scale - 1) < 0.01;
+    const width = Math.round(usable ? Math.min(innerWidth, viewport.width) : innerWidth);
+    const height = Math.round(usable ? Math.min(innerHeight, viewport.height) : innerHeight);
+    const key = width + "x" + height;
+    if (width <= 0 || height <= 0 || key === previous) return;
+    previous = key;
+    root2.style.setProperty("--game-viewport-width", width + "px");
+    root2.style.setProperty("--game-viewport-height", height + "px");
+    root2.dispatchEvent(new Event("game-viewport-resize"));
+  };
+  const schedule2 = () => {
+    if (!pending2) pending2 = requestAnimationFrame(update);
+  };
+  window.addEventListener("resize", schedule2);
+  window.addEventListener("pageshow", schedule2);
+  window.addEventListener("native-active", schedule2);
+  window.visualViewport?.addEventListener("resize", schedule2);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) schedule2();
+  });
+  update();
+}
+
 // projects/critter-defense/src/game/main.ts
 var root = document.querySelector("#game");
 if (!root) throw Error("Game root missing");
+followViewport(root);
 initializePlatform().then(() => new Game(root).init()).catch((error) => {
   root.textContent = "Could not open the local game: " + String(error) + ". Reload to retry. Existing saves are kept.";
   console.error(error);
