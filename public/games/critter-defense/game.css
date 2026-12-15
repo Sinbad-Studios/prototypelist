@@ -1,0 +1,940 @@
+@font-face {
+  font-family: GameSans;
+  src: url("./assets/font-400.woff2");
+}
+@font-face {
+  font-family: GameSans;
+  src: url("./assets/font-600.woff2");
+  font-weight: 600;
+}
+@font-face {
+  font-family: GameSans;
+  src: url("./assets/font-700.woff2");
+  font-weight: 700;
+}
+@font-face {
+  font-family: GameDisplay;
+  src: url("./assets/font-display-600.woff2");
+  font-weight: 600;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  font-family: GameSans, sans-serif;
+  color: #382b4b;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #754ec0;
+  outline-offset: 2px;
+}
+button:active {
+  transform: translateY(1px);
+}
+#game {
+  height: 100dvh;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.stage {
+  position: absolute;
+  inset: 85px 0 136px;
+  touch-action: none;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scene-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hud {
+  position: absolute;
+  inset: env(safe-area-inset-top, 0) 0 auto;
+  padding: 5px max(8px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 80px;
+}
+.hud .frame {
+  min-width: 92px;
+  padding: 18px 22px;
+  flex: 0 1 240px;
+}
+.hud-value {
+  font-size: 14px;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.hud-value img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.hud button {
+  width: 66px;
+  min-width: 54px;
+}
+.footer {
+  position: absolute;
+  inset: auto 0 env(safe-area-inset-bottom, 0);
+  padding: 3px 10px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.footer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: min(100%, 720px);
+}
+.footer-actions > .art-button {
+  flex: 1;
+}
+.bench {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 42px;
+}
+.bench button {
+  min-width: 48px;
+  min-height: 44px;
+}
+.bench .art-button {
+  width: 110px;
+}
+.status-line {
+  min-height: 22px;
+  font-size: 13px;
+  text-align: center;
+  max-width: 700px;
+}
+.journey-region,
+.route-preview {
+  min-width: 0;
+  margin-block: 16px;
+  text-align: left;
+}
+.journey-scenery {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+}
+.journey-stops {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 24px;
+}
+.journey-stop {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 56px;
+  padding-block: 6px;
+}
+.journey-stop > .small {
+  grid-column: 2;
+}
+.journey-icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  grid-row: span 2;
+}
+.journey-stop[aria-current] {
+  font-weight: 700;
+}
+.route-previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}
+.frame > .panel-back {
+  position: relative;
+  align-self: center;
+  flex-shrink: 0;
+  width: min(100%, 180px);
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  font-size: 14px;
+  margin-top: 10px;
+  z-index: 2;
+}
+.license-entry p {
+  white-space: pre-wrap;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.reveal-art {
+  height: min(32dvh, 280px);
+  width: 100%;
+  object-fit: contain;
+}
+/* Paused battle choices stay compact; their escape/continue control never
+   disappears into the scrolling body. All frame/button graphics remain PNGs. */
+.overlay > .frame.reveal-dialog {
+  width: min(100%, 480px);
+  max-height: min(calc(100dvh - 24px), 640px);
+  gap: 8px;
+}
+.reveal-dialog .reveal-art {
+  height: clamp(72px, 18dvh, 160px);
+}
+.overlay > .frame.reward-dialog {
+  max-height: min(76dvh, 680px);
+  gap: 8px;
+}
+.frame > .dialog-action {
+  flex-shrink: 0;
+  width: min(100%, 240px);
+}
+@media (max-height: 600px) and (min-width: 600px) {
+  .overlay > .frame.reward-dialog {
+    max-height: calc(100dvh - 24px);
+  }
+}
+.art-button {
+  position: relative;
+  min-height: 54px;
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  padding: 14px 30px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+}
+.art-button > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: -1;
+}
+.art-button > span {
+  max-width: 100%;
+  display: block;
+}
+.art-button.primary,
+.art-button.danger {
+  color: #fff;
+}
+.frame {
+  position: relative;
+  isolation: isolate;
+  padding: 37px 26px 25px;
+}
+.frame-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 38px 1fr 48px 1fr 38px;
+  grid-template-rows: 48px 1fr 38px;
+  z-index: -1;
+  pointer-events: none;
+}
+.frame-art img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: fill;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px
+    max(12px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.overlay > .frame {
+  pointer-events: auto;
+  width: min(100%, 760px);
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+}
+.panel-content {
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 7px 5px;
+}
+.panel-heading {
+  text-align: center;
+}
+h1 {
+  font-size: 25px;
+  margin: 0 0 5px;
+}
+h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+h3 {
+  font-size: 15px;
+  margin: 0;
+}
+p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+}
+.panel-heading p {
+  max-width: 580px;
+  margin: auto;
+}
+.row {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px 2px;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  min-width: 0;
+}
+.choice > .portrait {
+  height: 140px;
+  width: 100%;
+  object-fit: contain;
+}
+.choice .art-button {
+  min-width: 0;
+  width: 100%;
+  padding-inline: 20px;
+}
+.icon {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.icon-button {
+  width: 52px;
+  height: 48px;
+  min-height: 48px;
+}
+.icon-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: 14px;
+}
+.setting select,
+.setting input {
+  max-width: 50%;
+  min-height: 40px;
+}
+.simulation-note {
+  font-size: 12px;
+  text-align: center;
+  font-weight: 600;
+}
+.toast {
+  position: absolute;
+  inset: auto 12px 155px;
+  display: flex;
+  justify-content: center;
+  z-index: 40;
+  pointer-events: none;
+}
+.toast > .frame {
+  max-width: 580px;
+  padding: 24px 30px;
+  text-align: center;
+  font-size: 14px;
+}
+.tutorial {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 720px);
+  pointer-events: auto;
+}
+.tutorial:empty {
+  display: none;
+}
+.tutorial > p {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.tutorial > .art-button {
+  width: 88px;
+  min-width: 88px;
+  min-height: 48px;
+  padding: 8px;
+  font-size: 12px;
+}
+.tutorial .frame {
+  max-width: 640px;
+  padding: 28px 26px 22px;
+}
+.tutorial p {
+  font-size: 13px;
+}
+.hidden {
+  display: none !important;
+}
+.progress-note {
+  font-size: 12px;
+  text-align: center;
+}
+.table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font-size: 13px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field input {
+  min-height: 42px;
+  padding: 4px 8px;
+}
+.ad-countdown {
+  font-size: 38px;
+  font-weight: 700;
+  text-align: center;
+}
+.hero-strip {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  height: 180px;
+}
+.hero-strip img {
+  height: 100%;
+  max-width: 28%;
+  object-fit: contain;
+}
+.small {
+  font-size: 12px;
+}
+.choice > .entry {
+  flex: 1;
+}
+.content-art {
+  height: 120px;
+  width: 100%;
+  object-fit: contain;
+}
+@media (max-width: 480px) {
+  .choices {
+    grid-template-columns: 1fr;
+  }
+  .choice {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    gap: 5px;
+    text-align: left;
+    align-items: center;
+  }
+  .choice > .portrait {
+    width: 70px;
+    height: 100px;
+    grid-row: span 2;
+  }
+  .choice > .art-button {
+    grid-column: 2;
+  }
+  .overlay > .frame {
+    padding: 34px 20px 25px;
+  }
+  .panel-content {
+    padding: 0 3px 3px;
+  }
+  .hud {
+    gap: 2px;
+    padding-inline: 2px;
+  }
+  .hud .frame {
+    padding: 18px 15px;
+  }
+  .hud-value {
+    font-size: 12px;
+  }
+  .hud button {
+    min-width: 44px;
+    width: 44px;
+  }
+  .hud-value img {
+    width: 22px;
+    height: 22px;
+  }
+  .hero-strip {
+    height: 140px;
+  }
+  .footer-actions .art-button {
+    min-width: 0;
+    padding: 12px 20px;
+    font-size: 12px;
+  }
+  .tutorial .frame {
+    padding-top: 24px;
+  }
+  .tutorial {
+    top: 80px;
+  }
+  .status-line {
+    font-size: 12px;
+  }
+  .art-button {
+    min-height: 50px;
+  }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  .stage {
+    inset: 0 235px 0 100px;
+  }
+  .hud {
+    right: auto;
+    bottom: 0;
+    width: 100px;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .hud .frame {
+    min-width: 95px;
+    flex: 0 0 auto;
+  }
+  .footer {
+    left: auto;
+    top: 0;
+    width: 235px;
+    justify-content: center;
+  }
+  .footer-actions {
+    flex-direction: column;
+  }
+  .bench {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tutorial {
+    left: 110px;
+    right: 240px;
+    top: 0;
+  }
+  .tutorial p {
+    font-size: 11px;
+  }
+  .overlay > .frame {
+    max-height: 96dvh;
+  }
+  .hero-strip {
+    height: 90px;
+  }
+  .panel-heading h1 {
+    font-size: 22px;
+  }
+  .choices {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .choice > .portrait {
+    height: 90px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active {
+    transform: none;
+  }
+}
+/* Button boxes follow the trimmed artwork's ratio, including the primary gem. */
+.art-button {
+  width: min(100%, 300px);
+  aspect-ratio: 3.4;
+  align-self: center;
+  height: auto;
+  padding: 10px 28px;
+}
+.art-button.primary {
+  aspect-ratio: 2.8;
+}
+.row > .art-button {
+  flex: 1 1 145px;
+  max-width: 300px;
+}
+.panel-content > .art-button {
+  flex-shrink: 0;
+}
+.frame {
+  padding: 54px 34px 36px;
+}
+.hud .frame {
+  padding: 18px 22px;
+}
+.tutorial .frame {
+  padding: 36px 32px 28px;
+}
+.choice .art-button {
+  aspect-ratio: 2.8;
+  min-height: 60px;
+}
+@media (max-width: 480px) {
+  .overlay > .frame {
+    padding: 52px 30px 34px;
+  }
+  .hud .frame {
+    padding: 18px 15px;
+  }
+  .choices .art-button {
+    padding-inline: 22px;
+  }
+  .footer-actions .art-button {
+    width: auto;
+    aspect-ratio: 2.8;
+    min-height: 50px;
+  }
+}
+.frame-art {
+  grid-template-rows: 86px 1fr 38px;
+}
+.overlay > .frame {
+  padding-top: 85px;
+}
+.hud-stat {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  max-width: 170px;
+  min-width: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hud-stat .stat-art {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: -1;
+}
+.hud-value {
+  font-weight: 700;
+  font-size: 13px;
+  gap: 2px;
+  padding-inline: 6px;
+}
+.hud-value img {
+  width: 22px;
+  height: 22px;
+}
+.hud > .icon-button {
+  width: 48px;
+  min-width: 42px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.tutorial .frame-art {
+  grid-template-rows: 64px 1fr 38px;
+}
+.tutorial .frame {
+  padding: 40px 32px 28px;
+  min-height: 110px;
+}
+.status-line {
+  font-weight: 600;
+  color: #251c30;
+}
+@media (max-width: 480px) {
+  .hud-value {
+    font-size: 11px;
+  }
+  .hud-value img {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Text uses the clear centre of the contained button artwork. Component sizing
+   wraps rows before labels have to shrink below readable game text. */
+h1,
+h2,
+h3,
+.art-button,
+.hud-value {
+  font-family: GameDisplay, GameSans, sans-serif;
+  font-weight: 600;
+}
+h1 {
+  font-size: clamp(22px, 4vw, 28px);
+  line-height: 1.2;
+}
+h2 {
+  line-height: 1.25;
+}
+p {
+  line-height: 1.5;
+}
+.art-button {
+  padding: 0;
+}
+.art-button > span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.footer {
+  isolation: isolate;
+  padding: 8px 10px;
+  gap: 6px;
+}
+.footer-paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: -1;
+}
+.notice-panel {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 580px);
+  padding: 14px 22px;
+  text-align: center;
+}
+.notice-paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: -1;
+}
+.footer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.footer-actions > .art-button {
+  width: 100%;
+  max-width: 300px;
+}
+.bench {
+  width: min(100%, 720px);
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  min-height: 50px;
+}
+.bench > * {
+  flex-shrink: 0;
+}
+.bench .art-button {
+  min-height: 48px;
+}
+.bench:not(:has(button)) {
+  min-height: 20px;
+}
+@media (min-width: 420px) {
+  .footer-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.hud {
+  min-height: 60px;
+}
+.hud-stat {
+  height: 50px;
+}
+.choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+.panel-content {
+  gap: 14px;
+  padding-inline: 10px;
+}
+.overlay > .frame {
+  padding-inline: 36px;
+  padding-bottom: 42px;
+}
+.entry {
+  gap: 8px;
+  padding-block: 8px;
+}
+.hud-value {
+  color: #fff;
+  line-height: 1.2;
+  font-size: 13px;
+  padding: 0;
+}
+.hud-value img {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 480px) {
+  .hud-value {
+    font-size: 11px;
+  }
+  .hud-value img {
+    width: 12px;
+    height: 12px;
+  }
+  .footer-actions .art-button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 400px) {
+  .choice {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .choice > .portrait {
+    grid-row: auto;
+    width: 56px;
+    height: 80px;
+  }
+  .choice > .art-button {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 260px);
+  }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  .footer-actions {
+    grid-template-columns: 1fr;
+  }
+  .footer-actions > .art-button {
+    flex: 0 0 auto;
+  }
+}
+
+/* Compact image-backed battle dock: one contextual hint and one action row.
+ * Detailed reserves/guide live in the paused Team panel. Artwork stays contained. */
+.footer {
+  padding: 3px 8px max(4px, env(safe-area-inset-bottom, 0px));
+  gap: 0;
+}
+.footer .status-line {
+  margin: 0;
+  padding: 2px 4px;
+  min-height: 18px;
+  line-height: 1.2;
+  font-size: 12px;
+}
+.footer-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 420px;
+}
+.team-unit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.team-unit-actions > .art-button {
+  flex: 1 1 150px;
+  max-width: 300px;
+}
+.footer-actions > .art-button {
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 13px;
+}
+.toast {
+  bottom: calc(var(--battle-controls-height, 80px) + 4px);
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  .stage { inset: 0 180px 0 100px; }
+  .footer { width: 180px; padding-inline: 6px; }
+  .footer-actions { grid-template-columns: 1fr; }
+  .toast { left: 104px; right: 184px; bottom: 8px; }
+}

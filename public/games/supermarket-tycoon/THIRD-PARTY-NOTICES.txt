@@ -1,32 +1,16 @@
-Third-party notices retained for the supplied browser runtime
+Toy Tide Workshop - current software notices
 
-three.js — https://threejs.org/ — MIT
-Copyright (c) three.js authors
+The authored gameplay, original procedural models/score and generated game artwork are documented in the source asset registry. Required third-party software/font attributions are retained separately and are not game ownership branding.
 
-meshoptimizer / MeshoptDecoder — https://github.com/zeux/meshoptimizer — MIT
-Copyright (c) Arseny Kapoulkine
+Three.js 0.180.0: MIT, assets/authored/legal/three-MIT.txt
+Baloo 2: SIL Open Font License, assets/authored/fonts/OFL.txt
+@capacitor/core 7.6.11: MIT, assets/authored/legal/capacitor-core-MIT.txt
+@capacitor/android 7.6.11: MIT, assets/authored/legal/capacitor-android-MIT.txt
+@capacitor/ios 7.6.11: MIT, assets/authored/legal/capacitor-ios-MIT.txt
+@capacitor/app 7.1.2: MIT, assets/authored/legal/capacitor-app-MIT.txt
+@capacitor/status-bar 7.0.6: MIT, assets/authored/legal/capacitor-status-bar-MIT.txt
+@capacitor-community/sqlite 7.0.3: MIT, assets/authored/legal/capacitor-community-sqlite-MIT.txt
+@boengli/capacitor-fullscreen 0.0.19: MIT metadata/author and terms in assets/authored/legal/fullscreen-MIT.txt
+Native community components and Apache/BSD grants: assets/authored/legal/native-components.txt, sqlcipher-BSD.txt, Apache-2.0.txt
 
-MIT License
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-Other recovered models, animation and audio come from the owner-supplied
-Supermarket HTML reference. Their provenance remains in the private original
-export and recovered asset manifest; a visual reskin does not change that
-provenance. Generated art prompts and new bindings are documented in ASSETS.md.
+Full terms are available offline through the in-game Third-party licenses menu. Historical supplied-runtime notices remain privately with the retired comparison; that runtime is not part of this authored build.

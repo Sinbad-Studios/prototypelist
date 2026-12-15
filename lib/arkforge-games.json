@@ -393,8 +393,8 @@
     "title": "Critter Defense",
     "author": "Anthony Castor",
     "category": "Strategy",
-    "description": "Defend three anime battlefields: Lantern Garden, Crystal Tide and Emberleaf Ruins. Place and merge defenders, clear five waves per map and save your cleared maps.",
-    "notes": "Three authored map routes/deployment layouts, map chooser, next/retry and saved clears; switching maps starts a fresh battle. Approved anime characters and emerald/ruby starter weapons remain. Session time and ratings use the client tracker; per-map/per-level telemetry is not instrumented. Typed map/progression extension surrounds supplied compiled Cocos combat; this is not a complete authored combat rewrite.",
+    "description": "Build and merge an anime defender team through a three-region roguelite adventure. Choose commanders, routes and relics, defend against waves and use visible commander abilities.",
+    "notes": "Authored TypeScript/Pixi browser build with local saved progression, three regions and 21 stages plus camps, commander skills, relics and replay modes. Ads, purchases, accounts and cloud screens are local simulations only; no real charge or remote game service. Normal 1x gameplay build; native/store readiness is not claimed. Client session time and ratings remain integrated; per-stage telemetry is not instrumented.",
     "src": "/games/critter-defense/index.html",
     "external": false,
     "reference": {
@@ -403,35 +403,24 @@
       "publisher": "FARLIGHT",
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.farlightgames.pgame.gp",
       "packageId": "com.farlightgames.pgame.gp",
-      "implementationType": "Supplied playable adaptation",
+      "implementationType": "Authored TypeScript browser reconstruction",
       "linkBasis": "embedded-store-link",
       "verificationStatus": "primary-listing-checked",
       "checkedOn": "2026-12-07",
       "identityNote": "Play Store package identity checked against the recorded reference.",
       "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
       "preserved": [
-        "Supplied compiled Cocos 2 gameplay, original sword geometry, timing, reach, collision and paired front/back weapon masks.",
-        "The supplied five-wave selection, placement, merging, combat, unit rewards/reveals and native result animations."
+        "Approved anime hero/enemy artwork and coherent weapon silhouettes, animation/size envelopes and merging-defense concept from the supplied reference."
       ],
       "modified": [
-        "Approved anime artwork for all 12 hero tiers and four enemy characters; matching HUD, guides, combat effects, introduction and result presentation.",
-        "The original leek and matchstick starters are replaced by complete transparent emerald-sword and ruby-dagger silhouettes fitted within original UV meshes. These two alpha regions intentionally change; the other fourteen weapon-atlas regions remain unchanged.",
-        "Original atlas rectangles, pivots, meshes, weapon counts/scales, attack reach and clip timing remain; original-size weapon/trail registration is preserved.",
-        "TypeScript presentation/lifecycle controls, pause/audio/retry and reviewed promotional-path removal; neutral in-game presentation without studio branding or store/download actions.",
-        "Three newly authored anime environments with distinct enemy routes, legal deployment layouts and spawn spacing; TypeScript map selection, saved clears and next/retry flow. These maps are new content, not recovered original commercial levels."
+        "Authored TypeScript combat, economy, progression, save handling and Pixi presentation replace the supplied compiled gameplay runtime.",
+        "Three-region roguelite journey with 21 stages and camps, route choices, relics, commander abilities, local service simulations and compact image-backed controls."
       ],
       "notReplicatedOrUnverified": [
-        "This is an adaptation of the supplied playable scenario, not an independently rewritten game or the complete Play Store release.",
-        "Full commercial campaign, multiplayer/services and underlying editable gameplay source are not supplied."
+        "Authored content is not a recovered complete commercial campaign or a measured percentage of copying.",
+        "Browser QA is not physical Android/iOS, store or real-service certification. All game service simulations and gameplay saves remain local."
       ],
-      "evidenceRecords": [
-        "references/critter-defense/provenance.json",
-        "projects/critter-defense/MAPS-HANDOFF.md",
-        "projects/critter-defense/STARTER-WEAPONS.md",
-        "projects/critter-defense/FULL-RESKIN-HANDOFF.md",
-        "qa/critter-map-delivery.json",
-        "qa/critter-client-update.json"
-      ],
+      "evidenceRecords": [],
       "suppliedExport": {
         "sha256": "877ffe98672b9f1e61002eff8982a71d7b24a91026d3ca484b030d706e1009d6",
         "bytes": 4755521,
@@ -447,8 +436,8 @@
     "title": "Toy Tide Workshop",
     "author": "Anthony Castor",
     "category": "Simulation",
-    "description": "Catch floating wooden toy kits, turn them into star blocks, stock the gift counter and earn tokens to expand your workshop.",
-    "notes": "Updated Toy Tide Workshop concept. Existing catch/carry/stock/sell and six-upgrade scenario retained; resets on reload. Supplied compiled gameplay remains, not an authored TypeScript simulation rewrite. Session time and ratings use the existing client tracker; per-level telemetry is not instrumented.",
+    "description": "Run five toy workshops: gather materials, craft and sell toys, hire helpers, route conveyors and complete fifty missions plus repeatable contracts.",
+    "notes": "Authored TypeScript/Three browser game with five permanent workshops, fifty missions, finale/contracts and local IndexedDB progression. Glossy illustrated controls, directions, action feedback and gesture-enabled sound. Ads, purchases and restore are labelled local simulations only. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client session time and ratings remain integrated; per-mission telemetry is not instrumented.",
     "src": "/games/supermarket-tycoon/index.html",
     "external": false,
     "reference": {
@@ -457,30 +446,24 @@
       "publisher": "Sopot Studios",
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.supermarkettycoon.idle",
       "packageId": "com.supermarkettycoon.idle",
-      "implementationType": "Supplied playable adaptation",
+      "implementationType": "Authored TypeScript browser reconstruction",
       "linkBasis": "embedded-store-link",
       "verificationStatus": "primary-listing-checked",
       "checkedOn": "2026-12-07",
       "identityNote": "Play Store package identity checked against the recorded reference.",
       "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
       "preserved": [
-        "The supplied continuous 3D catch, process, carry, stock, sell and upgrade scenario, including original anchors, movement, quantities, prices, timings, demand and unlocks.",
-        "Coherent staff rig/mesh/UV/animation data, original toy-kit topology and GPU movement; required runtime notices and original sounds."
+        "Catch, process, carry, stock, sell and upgrade gameplay inspiration; original camera perspective and coherent preserved staff/workshop models, UVs, rigs and animations."
       ],
       "modified": [
-        "Toy Tide Workshop concept: generated wooden toy-kit/star-block art, new complete brick and token geometry, staff outfit materials, workshop environment/counter and image-backed interface graphics.",
-        "Typed TypeScript presentation/build tooling, neutral in-game UI, native-guided movement, completion/replay handling and removal of promotional/store/download actions."
+        "Authored TypeScript game rules, economy, fifty missions across five workshops, helpers, conveyor routing, finale and contracts replace supplied compiled gameplay.",
+        "Toy Tide Workshop glossy UI, generated toy materials, illustrated directions, local persistence, feedback/audio and clearly labelled local purchase/ad simulations."
       ],
       "notReplicatedOrUnverified": [
-        "The simulation remains supplied compiled gameplay, not an independently rewritten authored TypeScript client or the complete commercial release.",
-        "No new persistence or levels: reload/replay starts the supplied scenario again. Desktop viewport/browser QA is not physical iPhone/Android certification."
+        "Authored content is not a recovered complete commercial campaign or a measured percentage of copying.",
+        "Browser QA is not physical Android/iOS, store or real-service certification. All game service simulations and gameplay saves remain local."
       ],
-      "evidenceRecords": [
-        "references/supermarket-tycoon/provenance.json",
-        "projects/supermarket-tycoon/CLIENT-SOURCE-STATUS.md",
-        "projects/supermarket-tycoon/QA.md",
-        "qa/supermarket-client-update.json"
-      ],
+      "evidenceRecords": [],
       "suppliedExport": {
         "sha256": "6787870bed346e40fb36bd72ff17c26fdb7c2a4936ac37dfc27701dd719a7317",
         "bytes": 2162473,
