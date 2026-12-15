@@ -1,5 +1,12 @@
 # Change log
 
+## 2026-12-15 - Add FuseBox
+
+- Add FuseBox, a live power-grid puzzle with 30 handcrafted missions, layered relay trays, solver-checked endless grids, a three-board Daily Blitz, Circuit Credits and toolkit upgrades.
+- Load the playtest shim and Sinbad splash and report campaign starts, wins and blackouts. Add the icon and public.games migration.
+- Add music: "Static Motion" on the main menu and "Long Time Coming" in missions and the Daily Blitz, both by Kevin MacLeod (incompetech.com) under CC BY 4.0. The old track fades out before the new one fades in, so they never overlap. Music follows the Sound toggle, has a saved volume slider, and is credited in Settings.
+- End the round as soon as a snip or burnout leaves no way to balance every district, then open the Retry sheet. Outside the Daily Blitz, a mock rewarded ad offers one second chance per board: it rewinds to just before the loss, clears the heat and adds 15 seconds. If the ad fails, stalls or is skipped, Retry stays free. The coolant ad uses the same mock.
+
 ## 2026-12-15 - Update GlassBalance and MagniFlick
 
 - GlassBalance: new build with an interactive step-by-step tutorial on first play (with practice and skip), a Controls & Physics guide, and sound and menu buttons in the HUD.

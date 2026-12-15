@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script src="/playtest/shim.js" data-game="fusebox"></script>
+  <script src="/brand/splash.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>FuseBox</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="cabinet">
+    <section id="menu" aria-label="FuseBox"></section>
+    <section id="game" hidden aria-label="Power grid">
+      <header id="hud"></header>
+      <div id="meters">
+        <div><b>Grid stress</b><output id="stress"></output><meter id="risk" min="0" max="1"></meter></div>
+        <div><b>Balanced</b><output id="hold"></output><meter id="good" min="0" max="1"></meter></div>
+      </div>
+      <div id="board"><canvas id="grid" aria-label="City grid"></canvas><div id="pads"></div></div>
+      <div id="hint" role="status"></div>
+      <footer id="tools"></footer>
+    </section>
+    <dialog id="sheet" aria-labelledby="dialog-title"></dialog>
+    <div id="flash"></div>
+  </main>
+  <script type="module">
+    import { mount } from './ui.js';
+    mount((missionNumber, result) => {
+      if (result === 'won') window.Playtest?.progress(missionNumber, 'won');
+      else if (result === 'game over') window.Playtest?.progress(missionNumber, 'game over');
+      else window.Playtest?.progress(missionNumber, 'mission ' + missionNumber);
+    });
+  </script>
+</body>
+</html>

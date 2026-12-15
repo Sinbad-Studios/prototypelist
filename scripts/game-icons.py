@@ -501,6 +501,17 @@ ICONS['brain-twist'] = (('#3fa9f5', '#2563eb'), f'''
 <path d="M66 86 l6 6 l2 -9z" fill="#ffd23f"/>
 {sparkle(84, 18, 7, '#fff7c2')}{sparkle(16, 80, 5, '#fff7c2')}''')
 
+ICONS['fusebox'] = (('#1d979c', '#122953'), f'''
+<path d="M8 12V30H25M93 23H84V9M9 87H22V71M91 93V72H79" stroke="#6bfaff" stroke-width="4" fill="none"/>
+<rect x="16" y="30" width="68" height="54" rx="16" fill="#16859d" {S}/>
+<rect x="22" y="38" width="56" height="39" rx="13" fill="#0a203e" {S}/>
+<path d="M19 39Q20 11 50 11T81 39Z" fill="#ffb020" {S}/>
+<rect x="42" y="8" width="16" height="29" rx="4" fill="#ffdb54" {S}/>
+<path d="M12 38Q50 29 88 38L86 46Q50 41 14 46Z" fill="#ffda44" {S}/>
+<path d="M33 56v7m34-7v7M44 65q6 7 12 0" stroke="#68fff1" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M83 49L65 72H76L71 92 94 62H82Z" fill="#ffcf30" {S}/>
+{sparkle(17, 14, 7, '#fff4af')}{sparkle(15, 72, 4, '#fff4af')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'
