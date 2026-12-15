@@ -52,7 +52,7 @@ export const GAMES: Game[] = [
     "title": "Fishapocalypse",
     "author": "jameroluke",
     "category": "Action",
-    "description": "Steer your hook past underwater debris, reel in your catch, and shoot airborne fish. Spend your earnings on gear and reach the bottom to unlock new fishing maps.",
+    "description": "Steer your hook past debris, reel in your catch, and shoot airborne fish. Dive through 30 levels across three regions, spend Fish Bucks on gear and consumables, and defeat bosses to unlock new waters.",
     "src": "/games/fishapocalypse/index.html",
     "external": false
   },

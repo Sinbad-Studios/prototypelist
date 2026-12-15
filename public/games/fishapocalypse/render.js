@@ -13,6 +13,14 @@ window.FishView = (canvas) => {
   const framesPerSprite = 6;
   const maxBackingScale = 2;
   const context = canvas.getContext("2d", { alpha: false });
+  const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const shotShake = { pistol: 4, shotgun: 8, laser: 0 };
+  const impacts = {
+    damage: { duration: .18, radius: 12, rays: 4, shake: 2 },
+    penalty: { duration: .24, radius: 18, rays: 4, shake: 4 },
+    reward: { duration: .3, radius: 23, rays: 8, shake: 5 },
+    boss: { duration: .42, radius: 40, rays: 10, shake: 13 },
+  };
   const images = {};
   let renderedScene = null;
   // Each row records its sprite key, center, and visible size in 256 px frames.
@@ -44,6 +52,18 @@ window.FishView = (canvas) => {
     level_02: "rgba(16, 79, 118, .23)",
     level_03: "rgba(27, 42, 94, .39)",
   };
+  const environments = {
+    frost: { water: "frost-reef", skyTint: "rgba(75,162,222,.79)", floor: "#213e61", edge: "#64adca" },
+    glow: { water: "lumen-caves", skyTint: "rgba(62,32,120,.73)", floor: "#271941", edge: "#8769ae" },
+  };
+  const campaignSprites = [
+    "ice_darter", "frostscale", "snowfin", "glacier_ray",
+    "prism_fish", "lantern_fish", "ghost_eel", "velvet_ray",
+    "tidemaw", "glacierback", "prism_leviathan",
+  ];
+  const abilityBadges = {
+    dash: ["!", "#ffdb7c"], armor: ["◇", "#adf1ff"], dodge: ["↔", "#ffd993"], regen: ["+", "#a3ffcc"],
+  };
 
   const ready = Promise.all([
     loadImage("sky", makeLoop),
@@ -51,8 +71,11 @@ window.FishView = (canvas) => {
     loadImage("surface", fadeSurfaceEdges),
     loadImage("harbor-boat"),
     loadImage("hook"),
+    loadImage("crownjaw"),
     loadImage("fish", registerAtlas),
     loadImage("obstacles", registerAtlas),
+    ...Object.values(environments).map(({ water }) => loadImage(water, makeLoop)),
+    ...campaignSprites.map((sprite) => loadImage(sprite)),
   ]);
 
   new ResizeObserver(resizeCanvas).observe(canvas);
@@ -148,8 +171,9 @@ window.FishView = (canvas) => {
     const harbor = scene.phase === "harbor";
     const surfaceY = harbor ? harborWaterline : screenY(0, scene);
     context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    drawBackground(scene, surfaceY);
+    drawBackdrop(scene, surfaceY);
     if (harbor && images["harbor-boat"]) drawHarborBoat(images["harbor-boat"], surfaceY);
+    if (scene.map?.boss && (scene.phase === "descend" || scene.phase === "reel")) drawLairFloor(scene);
     const hookVisible = scene.hookVisible ?? (
       scene.phase === "harbor" || scene.phase === "descend" || scene.phase === "reel"
     );
@@ -158,8 +182,8 @@ window.FishView = (canvas) => {
     for (const item of scene.encounters) drawEncounter(item, scene);
     if (hookVisible) drawHook(scene);
     if (scene.highlight) drawHighlight(scene.highlight, scene);
-    if (scene.aim) drawAim(scene.aim, scene);
     for (const effect of scene.effects) drawEffect(effect, scene);
+    if (scene.aim) drawAim(scene.aim, scene);
     if (scene.debug) drawHitboxes(scene, hookVisible);
   }
 
@@ -167,8 +191,8 @@ window.FishView = (canvas) => {
     return width / 2 + x * pixelsPerMeter;
   }
 
-  function screenY(depth, scene) {
-    return height / 2 + (depth - scene.camera) * pixelsPerMeter;
+  function screenY(depth, scene, camera = scene.camera) {
+    return height / 2 + (depth - camera) * pixelsPerMeter;
   }
 
   function drawHitboxes(scene, hookVisible) {
@@ -197,23 +221,65 @@ window.FishView = (canvas) => {
     context.restore();
   }
 
+  function drawBackdrop(scene, surfaceY) {
+    if (scene.phase !== "shoot" || reducedMotion?.matches) {
+      drawBackground(scene, surfaceY);
+      return;
+    }
+
+    let strength = 0;
+    let phase = 0;
+    for (const effect of scene.effects) {
+      const duration = effect.kind === "boss" ? .3 : .16;
+      if (effect.age >= duration) continue;
+      const kick = effect.kind === "shot" ? shotShake[effect.weapon] :
+        effect.weapon === "laser" && effect.kind !== "boss" ? 0 : impacts[effect.kind]?.shake ?? 0;
+      const impulse = kick * (1 - effect.age / duration) ** 2;
+      // Pick the strongest impulse so several targets hit by one shell don't stack shake.
+      if (impulse > strength) {
+        strength = impulse;
+        phase = effect.age * 94;
+      }
+    }
+
+    if (strength === 0) {
+      drawBackground(scene, surfaceY);
+      return;
+    }
+
+    // Recoil moves the backdrop. Fish, hitboxes, and the reticle stay in the input coordinate space.
+    const overscan = 1 + 2 * strength / width;
+    context.save();
+    context.translate(width / 2 + Math.cos(phase) * strength, height / 2 - Math.cos(phase * .7) * strength * .55);
+    context.scale(overscan, overscan);
+    context.translate(-width / 2, -height / 2);
+    drawBackground(scene, surfaceY);
+    context.restore();
+  }
+
   function drawBackground(scene, surfaceY) {
     const waterStart = Math.max(0, Math.min(height, surfaceY));
     const surface = images.surface;
     const surfaceHeight = surface ? backgroundWidth * surface.height / surface.width : backgroundWidth;
     const top = surfaceY - surfaceHeight * surfaceHorizon;
     const bottom = top + surfaceHeight;
+    const environment = scene.phase === "harbor" ? null : environments[scene.map?.region];
     context.fillStyle = "#fa905e";
     context.fillRect(0, 0, width, waterStart);
     context.fillStyle = "#0d6091";
     context.fillRect(0, waterStart, width, height - waterStart);
     drawLoop(images.sky, top, 0, Math.min(height, top + edgeBlend));
-    drawLoop(images.underwater, bottom, Math.max(0, bottom - edgeBlend), height);
+    drawLoop(images[environment?.water] ?? images.underwater, bottom, Math.max(0, bottom - edgeBlend), height);
     if (surface && top < height && bottom > 0) {
       context.drawImage(surface, backgroundLeft, top, backgroundWidth, surfaceHeight);
     }
 
-    const tint = waterTints[scene.map?.id];
+    if (environment && waterStart > 0) {
+      context.fillStyle = environment.skyTint;
+      context.fillRect(0, 0, width, waterStart);
+    }
+
+    const tint = waterTints[scene.map?.id] ?? scene.map?.tint;
     if (tint && waterStart < height && scene.phase !== "harbor") {
       const fade = context.createLinearGradient(0, surfaceY, 0, surfaceY + 2 * edgeBlend);
       fade.addColorStop(0, "transparent");
@@ -221,6 +287,24 @@ window.FishView = (canvas) => {
       context.fillStyle = fade;
       context.fillRect(0, waterStart, width, height - waterStart);
     }
+  }
+
+  function drawLairFloor(scene) {
+    const floor = screenY(scene.map.depth, scene);
+    if (floor - 28 > height) return;
+    const environment = environments[scene.map.region];
+    context.fillStyle = environment?.floor ?? "#182440";
+    context.strokeStyle = environment?.edge ?? "#434b6b";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(0, floor - 28);
+    context.bezierCurveTo(width * .18, floor - 43, width * .34, floor + 25, width * .53, floor + 10);
+    context.bezierCurveTo(width * .72, floor - 5, width * .85, floor - 28, width, floor - 13);
+    context.lineTo(width, height);
+    context.lineTo(0, height);
+    context.closePath();
+    context.fill();
+    context.stroke();
   }
 
   function drawHarborBoat(boat, surfaceY) {
@@ -316,6 +400,7 @@ window.FishView = (canvas) => {
     const extent = Math.max(w, h);
     if (y < -extent || y > height + extent) return;
     const sprite = atlas.get(item.sprite);
+    const still = images[item.sprite];
     context.save();
     context.translate(x, y);
     context.rotate(item.angle || 0);
@@ -326,13 +411,42 @@ window.FishView = (canvas) => {
       const ratio = Math.min(w / sprite.spanX, h / sprite.spanY);
       context.drawImage(sprite.image, frame * sprite.cell, sprite.frameY, sprite.cell, sprite.cell,
         -sprite.centerX * ratio, -sprite.centerY * ratio, sprite.cell * ratio, sprite.cell * ratio);
+    } else if (still) {
+      const ratio = Math.min(w / still.width, h / still.height);
+      const displayWidth = still.width * ratio;
+      const displayHeight = still.height * ratio;
+      context.drawImage(still, -displayWidth / 2, -displayHeight / 2, displayWidth, displayHeight);
     } else {
       drawFallbackItem(item, w, h);
     }
     context.restore();
     if (item.state === "airborne" && item.kind === "fish" && item.maxHp > 1) {
-      drawHealth(item.hp, item.maxHp, x, y - h / 2 - 8);
+      drawHealth(item, x, y - h / 2 - 8);
     }
+    drawAbilityBadge(item, x + w * .4, y - h * .43);
+  }
+
+  function drawAbilityBadge(item, x, y) {
+    const badge = abilityBadges[item.ability];
+    if (!badge || item.abilitySpent) return;
+    const dashing = item.ability === "dash";
+    if (dashing ? item.state !== "swim" || !(item.dashWindup > 0 || item.dashRemaining > 0) :
+      item.state !== "airborne") return;
+    const [symbol, color] = badge;
+    context.save();
+    context.beginPath();
+    context.arc(x, y, 10, 0, Math.PI * 2);
+    context.fillStyle = "#17314c";
+    context.strokeStyle = color;
+    context.lineWidth = 1.5;
+    context.fill();
+    context.stroke();
+    context.fillStyle = color;
+    context.font = "900 14px system-ui, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(dashing && item.dashRemaining > 0 ? "»" : symbol, x, y);
+    context.restore();
   }
 
   function drawFallbackItem(item, w, h) {
@@ -358,12 +472,13 @@ window.FishView = (canvas) => {
     context.fill();
   }
 
-  function drawHealth(health, maxHealth, x, y) {
-    const barWidth = 29;
+  function drawHealth(item, x, y) {
+    const barWidth = item.boss ? 104 : 29;
+    const barHeight = item.boss ? 6 : 3;
     context.fillStyle = "#143248";
-    context.fillRect(x - barWidth / 2 - 1, y - 1, barWidth + 2, 5);
+    context.fillRect(x - barWidth / 2 - 1, y - 1, barWidth + 2, barHeight + 2);
     context.fillStyle = "#e99f39";
-    context.fillRect(x - barWidth / 2, y, barWidth * health / maxHealth, 3);
+    context.fillRect(x - barWidth / 2, y, barWidth * item.hp / item.maxHp, barHeight);
   }
 
   function drawHighlight(item, scene) {
@@ -414,28 +529,252 @@ window.FishView = (canvas) => {
     context.restore();
   }
 
-  function drawEffect(effect, scene) {
-    const x = screenX(effect.x);
-    const y = screenY(effect.d, scene);
+  function drawShot(effect, x, y) {
+    if (reducedMotion?.matches) return;
+    const laser = effect.weapon === "laser";
+    const shotgun = effect.weapon === "shotgun";
+    const lifetime = laser ? .095 : shotgun ? .44 : .32;
+    if (effect.age >= lifetime) return;
+
+    const originX = width * (laser ? .5 : .88);
+    const originY = height - (laser ? 0 : 24);
+    const dx = x - originX;
+    const dy = y - originY;
     context.save();
-    context.globalAlpha = Math.max(0, 1 - effect.age);
-    if (effect.text) {
-      context.font = "900 24px 'Trebuchet MS', system-ui, sans-serif";
-      context.textAlign = "center";
-      context.lineJoin = "round";
-      context.lineWidth = 4;
-      context.strokeStyle = "#142237";
-      context.fillStyle = effect.color ?? "#ffe18c";
-      const offset = 15 + effect.age * 44;
-      context.strokeText(effect.text, x, y - offset);
-      context.fillText(effect.text, x, y - offset);
+    context.lineCap = "round";
+    if (laser) {
+      drawLaserPulse(originX, originY, x, y, effect.age / lifetime, effect.boosted);
     } else {
-      context.strokeStyle = effect.color ?? "#fff4ce";
-      context.lineWidth = 2;
+      const angle = Math.atan2(dy, dx);
+      drawPelletTrails(effect, originX, originY, dx, dy, angle, shotgun);
+      context.translate(originX, originY);
+      context.rotate(angle);
+      drawMuzzleBurst(effect.age, lifetime, shotgun, effect.boosted);
+    }
+    context.restore();
+  }
+
+  function drawLaserPulse(originX, originY, x, y, progress, boosted) {
+    context.globalAlpha = (1 - progress) * .32;
+    context.beginPath();
+    context.moveTo(originX, originY);
+    context.lineTo(x, y);
+    context.strokeStyle = "#42f4d6";
+    context.lineWidth = (boosted ? 24 : 15) + progress * 6;
+    context.stroke();
+    context.globalAlpha = (1 - progress) * .9;
+    context.strokeStyle = "#1aafaa";
+    context.lineWidth = boosted ? 9 : 6;
+    context.stroke();
+    context.strokeStyle = "#e9fff2";
+    context.lineWidth = boosted ? 4 : 2.8;
+    context.stroke();
+
+    context.beginPath();
+    context.arc(x, y, 7 + progress * (boosted ? 26 : 16), 0, Math.PI * 2);
+    context.strokeStyle = "#cefff0";
+    context.lineWidth = 2.5;
+    context.stroke();
+  }
+
+  function drawPelletTrails(effect, originX, originY, dx, dy, angle, shotgun) {
+    const progress = effect.age / (shotgun ? .19 : .15);
+    if (progress >= 1) return;
+    const offsets = shotgun ? [-27, -9, 9, 27] : [0];
+    const acrossX = -Math.sin(angle);
+    const acrossY = Math.cos(angle);
+    context.globalAlpha = (1 - progress) * .88;
+    context.beginPath();
+    for (const offset of offsets) {
+      const pelletX = dx + acrossX * offset;
+      const pelletY = dy + acrossY * offset;
+      const tail = .18 + progress * .6 + Math.abs(offset) * .002;
+      context.moveTo(originX + pelletX * tail, originY + pelletY * tail);
+      context.lineTo(originX + pelletX, originY + pelletY);
+    }
+    context.strokeStyle = "#b85a38";
+    context.lineWidth = effect.boosted ? 6 : shotgun ? 4 : 3.6;
+    context.stroke();
+    context.strokeStyle = "#fff0ac";
+    context.lineWidth = effect.boosted ? 3.4 : 2;
+    context.stroke();
+  }
+
+  function drawMuzzleBurst(age, lifetime, shotgun, boosted) {
+    if (age > .045) {
+      const drift = (age - .045) / (lifetime - .045);
+      context.globalAlpha = (shotgun ? .46 : .28) * (1 - drift) ** 2;
+      context.fillStyle = "#c8e2df";
+      for (let puff = 0; puff < (shotgun ? 4 : 2); puff++) {
+        const x = 7 + puff * 6 + drift * 39;
+        const y = (puff % 2 ? -1 : 1) * (puff + 1) * (2 + drift * 5);
+        context.beginPath();
+        context.ellipse(x, y, 8 + drift * 12, 6 + drift * 9, 0, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+
+    const flash = age / .115;
+    if (flash < 1) {
+      const size = (boosted ? 27 : shotgun ? 24 : 17) * (1 + flash * .25);
+      context.globalAlpha = 1 - flash;
+      context.fillStyle = "#ff9a47";
       context.beginPath();
-      context.arc(x, y, 5 + effect.age * 35, 0, Math.PI * 2);
+      context.moveTo(size * 1.65, 0);
+      context.lineTo(size * .65, -size * .31);
+      context.lineTo(size * .37, -size * .86);
+      context.lineTo(0, -size * .36);
+      context.lineTo(-size * .52, 0);
+      context.lineTo(0, size * .35);
+      context.lineTo(size * .36, size * .85);
+      context.lineTo(size * .66, size * .3);
+      context.closePath();
+      context.fill();
+      context.fillStyle = "#fff8ce";
+      context.beginPath();
+      context.ellipse(size * .36, 0, size * .72, size * .28, 0, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    const spark = age / .24;
+    if (spark >= 1) return;
+    const count = shotgun || boosted ? 8 : 5;
+    context.beginPath();
+    context.globalAlpha = (1 - spark) * .88;
+    context.lineWidth = 2.6;
+    context.strokeStyle = "#fff0a3";
+    for (let i = 0; i < count; i++) {
+      const angle = (i / (count - 1) - .5) * (shotgun ? 2 : 1.6);
+      const distance = 13 + spark * (36 + i % 3 * 11);
+      const length = 4 + i % 3 * 2;
+      const vx = Math.cos(angle);
+      const vy = Math.sin(angle);
+      context.moveTo(vx * distance, vy * distance);
+      context.lineTo(vx * (distance + length), vy * (distance + length));
+    }
+    context.stroke();
+  }
+
+  function drawImpact(effect, style, x, y) {
+    const progress = effect.age / style.duration;
+    if (progress >= 1) return;
+
+    const motion = !reducedMotion?.matches;
+    const spread = motion ? progress : .2;
+    const radius = style.radius * (.55 + spread);
+    const rays = motion ? style.rays : 4;
+    context.save();
+    context.globalAlpha = 1 - progress;
+    context.lineCap = "round";
+    context.beginPath();
+    for (let ray = 0; ray < rays; ray++) {
+      const angle = ray * 2 * Math.PI / rays + (effect.kind === "penalty" ? 0 : Math.PI / 4);
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      context.moveTo(x + cos * radius * .48, y + sin * radius * .48);
+      context.lineTo(x + cos * radius, y + sin * radius);
+    }
+    if (motion && (effect.kind === "reward" || effect.kind === "boss")) {
+      context.moveTo(x + radius * 1.2, y);
+      context.arc(x, y, radius * 1.2, 0, Math.PI * 2);
+    }
+    context.lineWidth = 4.5;
+    context.strokeStyle = "#193a4c";
+    context.stroke();
+    context.lineWidth = 2.2;
+    context.strokeStyle = effect.color;
+    context.stroke();
+    if (motion && effect.kind === "penalty") drawTrashChips(style, x, y, progress);
+    context.restore();
+  }
+
+  function drawTrashChips(style, x, y, progress) {
+    const count = 5;
+    context.globalAlpha = (1 - progress) * .9;
+    context.fillStyle = "#f3a482";
+    context.strokeStyle = "#724b45";
+    context.lineWidth = 1.75;
+    for (let i = 0; i < count; i++) {
+      const angle = (i + .35) * 2 * Math.PI / count;
+      const distance = style.radius * (.65 + progress * (1.3 + i % 3 * .28));
+      const px = x + Math.cos(angle) * distance;
+      const py = y + Math.sin(angle) * distance + 24 * progress ** 2;
+      const size = (i % 3 + 3) * (1 - progress * .45);
+      context.beginPath();
+      context.moveTo(px - size, py);
+      context.lineTo(px + size * .4, py - size);
+      context.lineTo(px + size, py + size * .55);
+      context.closePath();
+      context.fill();
       context.stroke();
     }
+  }
+
+  function drawFishBurst(effect, x, y) {
+    const boss = effect.kind === "boss";
+    const progress = effect.age / (boss ? .53 : .5);
+    if (progress >= 1) return;
+
+    const count = boss ? 30 : 18;
+    const spread = (boss ? 112 : 72) * (1 - (1 - progress) ** 2);
+    // Stagger the directions and speeds so nearby fish produce distinct bursts.
+    const phase = effect.x * 1.4 + effect.d * .3;
+    context.save();
+    context.globalAlpha = 1 - progress ** 3;
+    context.lineWidth = 1.8;
+    for (let index = 0; index < count; index++) {
+      const coin = index % 3 === 0;
+      const angle = phase + index * 2.4;
+      const distance = 11 + spread * (.55 + index % 5 * .135);
+      const px = x + Math.cos(angle) * distance;
+      const py = y + Math.sin(angle) * distance * .8 + 29 * progress ** 2;
+      const size = (coin ? 6.8 : 4.8 + index % 4) * (boss ? 1.23 : 1) * (1 - progress * .35);
+      const flip = Math.abs(Math.cos(index + progress * 9));
+      context.beginPath();
+      context.ellipse(px, py, size * (.35 + flip * .45), size, angle + progress * 4, 0, Math.PI * 2);
+      context.fillStyle = coin ? "#ffda67" : index % 2 ? "#63d9d5" : "#9cb9f8";
+      context.strokeStyle = coin ? "#ac5e2d" : "#285978";
+      context.fill();
+      context.stroke();
+      if (coin) {
+        context.beginPath();
+        context.arc(px - size * .12, py - size * .22, size * .22, 0, Math.PI * 2);
+        context.fillStyle = "#fff2b3";
+        context.fill();
+      }
+    }
+    context.restore();
+  }
+
+  function drawEffect(effect, scene) {
+    if (effect.kind === "damage" && effect.target.state === "gone") return;
+    const position = effect.target?.state === "airborne" ? effect.target : effect;
+    const x = screenX(position.x);
+    // A defeat burst stays at the point of impact when the camera picks its next target.
+    const y = screenY(position.d, scene, effect.cameraAtDefeat ?? scene.camera);
+    if (effect.kind === "shot") {
+      drawShot(effect, x, y);
+      return;
+    }
+    if (!reducedMotion?.matches && (effect.kind === "reward" || effect.kind === "boss")) drawFishBurst(effect, x, y);
+    const impact = impacts[effect.kind];
+    if (impact) drawImpact(effect, impact, x, y);
+    if (!effect.text) return;
+
+    context.save();
+    context.globalAlpha = Math.max(0, 1 - effect.age / .8);
+    const size = effect.kind === "boss" ? 32 : effect.kind === "reward" ? 27 : 24;
+    context.font = `900 ${size}px 'Trebuchet MS', system-ui, sans-serif`;
+    context.textAlign = "center";
+    context.lineJoin = "round";
+    context.lineWidth = 4;
+    context.strokeStyle = "#142237";
+    context.fillStyle = effect.color ?? "#ffe18c";
+    const rise = reducedMotion?.matches ? 0 : effect.age * 44;
+    const offset = (effect.kind === "damage" ? effect.target.height * pixelsPerMeter / 2 + 18 :
+      impact ? impact.radius + 9 : 15) + rise;
+    context.strokeText(effect.text, x, y - offset);
+    context.fillText(effect.text, x, y - offset);
     context.restore();
   }
 

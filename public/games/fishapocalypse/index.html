@@ -7,12 +7,12 @@
   <meta name="description" content="Dive for fish, reel them in, and blast your catch in Fishapocalypse.">
   <title>Fishapocalypse</title>
   <link rel="icon" href="media/hook.webp" type="image/webp">
-  <link rel="stylesheet" href="game.css?v=reel-in">
+  <link rel="stylesheet" href="game.css?v=three-regions">
   <script src="/playtest/shim.js" data-game="fishapocalypse"></script>
   <script src="/brand/splash.js"></script>
-  <script defer src="progression.js?v=fish-health"></script>
-  <script defer src="render.js"></script>
-  <script defer src="game.js?v=fish-health"></script>
+  <script defer src="progression.js?v=three-regions"></script>
+  <script defer src="render.js?v=three-regions"></script>
+  <script defer src="game.js?v=three-regions"></script>
 </head>
 <body>
   <main id="game" aria-label="Fishapocalypse">
@@ -25,21 +25,37 @@
     </header>
 
     <section id="harbor" class="screen" aria-label="Harbor">
+      <button id="start-surface" type="button" aria-labelledby="start-prompt" aria-describedby="start-map"></button>
       <picture class="logo"><img src="media/logo.webp" alt="Fishapocalypse" width="720" height="293"></picture>
       <div class="dock-panel">
+        <p id="start-prompt" class="start-prompt">Tap to Start</p>
+        <div class="harbor-actions">
+          <button id="select-map" type="button" class="button secondary map-picker" aria-labelledby="select-map-label" aria-describedby="start-map">
+            <span id="select-map-label">Map Selection</span>
+            <span id="start-map" class="start-map"></span>
+          </button>
+          <button id="open-shop" type="button" class="button secondary">Harbor Shop</button>
+        </div>
         <div class="section-label">Equip a weapon</div>
         <div id="weapons" class="weapons" aria-label="Weapons"></div>
-        <button id="select-map" type="button" class="button primary">Choose level</button>
-        <button id="open-shop" type="button" class="button secondary">Harbor Shop</button>
         <p class="controls">Drag or use A / D to steer · Tap or click to shoot</p>
       </div>
     </section>
 
     <section id="maps" class="screen menu-screen" aria-labelledby="maps-title" hidden>
-      <div class="menu">
-        <div class="menu-header"><h1 id="maps-title">Choose level</h1><button type="button" class="back" data-back>Back</button></div>
-        <div id="map-list" class="map-list"></div>
-        <button id="dive" type="button" class="button primary">Play</button>
+      <div class="menu chart-menu">
+        <div class="menu-header"><h1 id="maps-title">Dive Chart</h1><button type="button" class="back" data-back>Back</button></div>
+        <div id="chart-regions" class="chart-regions" role="group" aria-label="Dive regions"></div>
+        <div id="chart-viewport" class="chart-viewport" role="region" aria-label="Dive route" tabindex="0">
+          <div id="map-list" class="map-list"></div>
+        </div>
+        <div class="chart-dock">
+          <div class="chart-summary" aria-live="polite">
+            <strong id="selected-map-name"></strong>
+            <span id="selected-map-note"></span>
+          </div>
+          <button id="dive" type="button" class="button primary">Play</button>
+        </div>
       </div>
     </section>
 
@@ -63,6 +79,7 @@
       <div class="hud-bottom">
         <div id="phase" class="phase"></div>
         <p id="hint"></p>
+        <div id="run-items" class="run-items" role="group" aria-label="Usable items" hidden></div>
         <button id="reel-in" type="button" class="button primary" hidden>Reel In</button>
       </div>
     </section>

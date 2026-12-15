@@ -9,6 +9,31 @@
   ]);
   const shallowObstacles = ["paper_scrap", "plastic_bag", "tin_can", "rock_shelf"];
   const reefObstacles = [...shallowObstacles, "old_tire", "reef_wall"];
+  const deepObstacles = Object.freeze([...reefObstacles, "naval_mine"]);
+  const frostObstacles = Object.freeze(["plastic_bag", "tin_can", "old_tire", "rock_shelf", "reef_wall"]);
+  const glowObstacles = Object.freeze(["paper_scrap", "tin_can", "old_tire", "rock_shelf", "reef_wall", "naval_mine"]);
+  const regions = Object.freeze({ coast: "Coastal Waters", frost: "Frostwake Sea", glow: "Lumen Caves" });
+
+  const coastExpert = Object.freeze({ fragile: 3, small: 3, medium: 4, sturdy: 5, premium: 6 });
+  const frostEntry = Object.freeze({ fragile: 2, small: 3, medium: 4, sturdy: 4, premium: 5 });
+  const frostDeep = Object.freeze({ fragile: 3, small: 3, medium: 4, sturdy: 5, premium: 6 });
+  const glowEntry = Object.freeze({ fragile: 3, small: 3, medium: 4, sturdy: 5, premium: 6 });
+  const glowDeep = Object.freeze({ fragile: 3, small: 4, medium: 5, sturdy: 6, premium: 7 });
+
+  const mapId = (level) => `level_${String(level).padStart(2, "0")}`;
+
+  function regionMaps({ region, firstLevel, firstDepth, tint, color, obstacles, stops }) {
+    return stops.map(([name, obstaclesPer100, maxDepthBonus, floorBonus, fishHealth, boss], index) => {
+      const level = firstLevel + index;
+      return {
+        id: mapId(level), name, region, depth: firstDepth + index * 50,
+        difficulty: boss ? "Boss" : obstaclesPer100 < 17 ? "Hard" : "Expert",
+        difficultyColor: boss ? "#ffd675" : color, fishHealth, obstaclesPer100, requires: mapId(level - 1),
+        maxDepthBonus, floorBonus, tint, obstacles,
+        ...(boss ? { boss: Object.freeze(boss) } : {}),
+      };
+    });
+  }
 
   // Map and shop values based on FishingRunConfig.asset and FishingEconomyCatalog.asset.
   const maps = Object.freeze([
@@ -28,13 +53,92 @@
       id: "level_03", name: "Abyssal Trench", difficulty: "Hard", difficultyColor: "#ca3037",
       depth: 300, fishHealth: Object.freeze({ fragile: 2, small: 2, medium: 3, sturdy: 3, premium: 4 }),
       obstaclesPer100: 16, requires: "level_02",
-      maxDepthBonus: 3000, floorBonus: 600, tint: "rgba(11,31,85,.690)", obstacles: Object.freeze([...reefObstacles, "naval_mine"])
-    }
+      maxDepthBonus: 3000, floorBonus: 600, tint: "rgba(11,31,85,.690)", obstacles: deepObstacles
+    },
+    {
+      id: "level_04", name: "Sunken Grove", difficulty: "Hard", difficultyColor: "#7bdd9c",
+      depth: 350, fishHealth: Object.freeze({ fragile: 2, small: 2, medium: 3, sturdy: 4, premium: 4 }),
+      obstaclesPer100: 17, requires: "level_03", maxDepthBonus: 3550, floorBonus: 750,
+      tint: "rgba(11,71,57,.38)", obstacles: Object.freeze([...reefObstacles, "reef_wall"])
+    },
+    {
+      id: "level_05", name: "Shipwreck Reach", difficulty: "Hard", difficultyColor: "#f4ad62",
+      depth: 400, fishHealth: Object.freeze({ fragile: 2, small: 2, medium: 4, sturdy: 4, premium: 5 }),
+      obstaclesPer100: 18, requires: "level_04", maxDepthBonus: 4100, floorBonus: 900,
+      tint: "rgba(98,63,43,.31)", obstacles: Object.freeze(["tin_can", "old_tire", "plastic_bag", "rock_shelf", "reef_wall", "naval_mine"])
+    },
+    {
+      id: "level_06", name: "Ember Vents", difficulty: "Expert", difficultyColor: "#ff8b6e",
+      depth: 450, fishHealth: Object.freeze({ fragile: 2, small: 3, medium: 4, sturdy: 4, premium: 5 }),
+      obstaclesPer100: 19, requires: "level_05", maxDepthBonus: 4650, floorBonus: 1050,
+      tint: "rgba(119,43,76,.37)", obstacles: Object.freeze([...deepObstacles, "rock_shelf"])
+    },
+    {
+      id: "level_07", name: "Midnight Basin", difficulty: "Expert", difficultyColor: "#b4a5ff",
+      depth: 500, fishHealth: Object.freeze({ fragile: 3, small: 3, medium: 4, sturdy: 5, premium: 6 }),
+      obstaclesPer100: 20, requires: "level_06", maxDepthBonus: 5200, floorBonus: 1200,
+      tint: "rgba(18,22,61,.48)", obstacles: deepObstacles
+    },
+    {
+      id: "level_08", name: "Crownjaw's Lair", difficulty: "Boss", difficultyColor: "#ffd675",
+      depth: 550, fishHealth: Object.freeze({ fragile: 3, small: 3, medium: 4, sturdy: 5, premium: 6 }),
+      obstaclesPer100: 20, requires: "level_07", maxDepthBonus: 5800, floorBonus: 1450,
+      tint: "rgba(33,18,55,.46)", obstacles: deepObstacles,
+      boss: Object.freeze({ name: "Crownjaw", health: 24, reward: 3000 })
+    },
+    {
+      id: "level_09", name: "Breakwater Deep", region: "coast", difficulty: "Expert", difficultyColor: "#88d4ec",
+      depth: 600, fishHealth: coastExpert, obstaclesPer100: 20, requires: "level_08",
+      maxDepthBonus: 6350, floorBonus: 1600, tint: "rgba(18,43,88,.4)", obstacles: deepObstacles
+    },
+    {
+      id: "level_10", name: "Tidemaw's Gate", region: "coast", difficulty: "Boss", difficultyColor: "#ffd675",
+      depth: 650, fishHealth: coastExpert, obstaclesPer100: 20, requires: "level_09",
+      maxDepthBonus: 6900, floorBonus: 1800, tint: "rgba(18,29,71,.42)", obstacles: deepObstacles,
+      boss: Object.freeze({ name: "Tidemaw", sprite: "tidemaw", health: 26, reward: 4200 })
+    },
+    ...regionMaps({
+      region: "frost", firstLevel: 11, firstDepth: 350, tint: "rgba(37,94,146,.18)", color: "#9feeff",
+      obstacles: frostObstacles,
+      // Name, obstacles per 100 m, depth bonus cap, floor bonus, fish health, optional boss.
+      stops: [
+        ["Icebreak Sound", 14, 4000, 1050, frostEntry],
+        ["Blueglass Reef", 15, 4550, 1150, frostEntry],
+        ["Rimefin Run", 15, 5100, 1250, frostEntry],
+        ["Drift Ice Shelf", 16, 5650, 1350, frostEntry],
+        ["Snowmelt Fjord", 16, 6200, 1450, frostEntry],
+        ["Silver Kelp Forest", 17, 6750, 1550, frostDeep],
+        ["Shiver Channel", 17, 7300, 1650, frostDeep],
+        ["Icefall Trench", 18, 7850, 1750, frostDeep],
+        ["Whiteout Reach", 19, 8400, 1850, frostDeep],
+        ["Glacierback's Hollow", 19, 8950, 2150, frostDeep,
+          { name: "Glacierback", sprite: "glacierback", health: 28, reward: 5200, ability: "armor" }],
+      ],
+    }),
+    ...regionMaps({
+      region: "glow", firstLevel: 21, firstDepth: 450, tint: "rgba(54,29,120,.23)", color: "#c8b1ff",
+      obstacles: glowObstacles,
+      stops: [
+        ["Lantern Mouth", 16, 5350, 1350, glowEntry],
+        ["Crystal Reef", 16, 5950, 1450, glowEntry],
+        ["Fluorite Garden", 17, 6550, 1550, glowEntry],
+        ["Echo Vault", 17, 7150, 1650, glowEntry],
+        ["Firefly Grotto", 18, 7750, 1750, glowEntry],
+        ["Violet Siphon", 18, 8350, 1850, glowDeep],
+        ["Moonstone Labyrinth", 19, 8950, 1950, glowDeep],
+        ["Wispwater Drop", 19, 9550, 2050, glowDeep],
+        ["Prism Gorge", 20, 10150, 2150, glowDeep],
+        ["Leviathan's Cradle", 20, 10750, 2500, glowDeep,
+          { name: "Prism Leviathan", sprite: "prism_leviathan", health: 30, reward: 6500, ability: "regen" }],
+      ],
+    }),
   ].map(Object.freeze));
 
   const categories = {
     hook: [
-      { id: "reel_distance", label: "Reel Distance", unit: "m", values: [100, 150, 200, 250, 300], prices: [0, 400, 800, 1400, 2200] },
+      { id: "reel_distance", label: "Reel Distance", unit: "m",
+        values: [100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900],
+        prices: [0, 400, 800, 1400, 2200, 2700, 3300, 3900, 4600, 5400, 6300, 7200, 8000, 8800, 9600, 10400, 11200] },
       { id: "hook_capacity", label: "Hook Capacity", unit: "", values: [30, 35, 40, 45, 50], prices: [0, 350, 750, 1300, 2200] }
     ],
     pistol: [
@@ -54,6 +158,13 @@
     ]
   };
   const weapons = Object.freeze({ pistol: "Pistol", shotgun: "Shotgun", laser: "Laser" });
+  const items = Object.freeze({
+    line_shield: Object.freeze({ label: "Line Shield", price: 400, description: "Block the next hard obstacle during descent." }),
+    trash_release: Object.freeze({ label: "Trash Release", price: 250, description: "Drop all snagged trash before surfacing." }),
+    current_brake: Object.freeze({ label: "Current Brake", price: 300, description: "Halve descent speed for 8 seconds while you steer." }),
+    power_shot: Object.freeze({ label: "Power Shot", price: 200, description: "Add 3 damage to your next shot." }),
+    quick_reload: Object.freeze({ label: "Quick Reload", price: 150, description: "Instantly refill your Pistol or Shotgun during the shootout." }),
+  });
   const demoPack = Object.freeze({ bucks: 1000, price: "$0.99" });
   const unlocks = {
     pistol: { price: 0, requires: "" },
@@ -72,6 +183,9 @@
   }
   for (const [weapon, { price, requires }] of Object.entries(unlocks)) {
     products.set(`weapon_${weapon}`, { weapon, price, requires });
+  }
+  for (const [id, { price }] of Object.entries(items)) {
+    products.set(id, { tab: "items", price });
   }
 
   let storage;
@@ -116,6 +230,11 @@
         if (Number.isInteger(tier) && tier > 0 && tier < values.length) tiers[id] = tier;
       }
     }
+    const inventory = {};
+    for (const id of Object.keys(items)) {
+      const count = save?.inventory?.[id];
+      if (Number.isSafeInteger(count) && count > 0) inventory[id] = count;
+    }
     const completed = Array.isArray(save?.completedMaps) ? maps.filter(map => save.completedMaps.includes(map.id)) : [];
     const deepestCompleted = completed.reduce((depth, map) => Math.max(depth, map.depth), 0);
     const requiredTier = upgrades.get("reel_distance").values.findIndex(distance => distance >= deepestCompleted);
@@ -127,7 +246,7 @@
     // Store the earned range and any retired-tier refund in the same save.
     if (migrate) writeSave({ ...save, wallet, tiers: savedTiers }, snapshot);
     return {
-      wallet, unlocked, tiers,
+      wallet, unlocked, tiers, inventory,
       weapon: unlocked.includes(save?.weapon) ? save.weapon : "pistol",
       allMapsUnlocked: save?.allMapsUnlocked === true,
       completedMaps: completed.map(map => map.id),
@@ -164,6 +283,7 @@
   }
 
   const ownedTier = id => state.tiers[id] ?? 0;
+  const itemCount = id => typeof id === "string" && Object.hasOwn(items, id) ? state.inventory[id] ?? 0 : 0;
   const effect = id => upgrades.get(id).values[ownedTier(id)];
   const isUnlocked = weapon => state.unlocked.includes(weapon);
   const isMapCompleted = id => state.completedMaps.includes(id);
@@ -199,6 +319,12 @@
   }
 
   function shop(tab) {
+    if (tab === "items") {
+      return Object.entries(items).map(([id, item]) => {
+        const count = itemCount(id);
+        return { id, ...item, count, available: count < Number.MAX_SAFE_INTEGER && state.wallet >= item.price };
+      });
+    }
     if (!Object.hasOwn(categories, tab)) return [];
     if (tab !== "hook" && !isUnlocked(tab)) {
       const { price, requires } = unlocks[tab];
@@ -230,15 +356,28 @@
     const product = products.get(id);
     if (!product) return reject("Unknown Harbor Shop product.");
     const { tab, upgrade, tier, weapon, price, requires } = product;
-    if (weapon ? isUnlocked(weapon) : ownedTier(upgrade) >= tier) return reject("This product is already owned.");
-    if (weapon ? !isUnlocked(requires) : (tab !== "hook" && !isUnlocked(tab)) || ownedTier(upgrade) + 1 !== tier) {
-      return reject("Purchase the previous item first.");
+    const consumable = tab === "items";
+    if (consumable) {
+      if (itemCount(id) === Number.MAX_SAFE_INTEGER) return reject("Your stock of this item is full.");
+    } else {
+      if (weapon ? isUnlocked(weapon) : ownedTier(upgrade) >= tier) return reject("This product is already owned.");
+      if (weapon ? !isUnlocked(requires) : (tab !== "hook" && !isUnlocked(tab)) || ownedTier(upgrade) + 1 !== tier) {
+        return reject("Purchase the previous item first.");
+      }
     }
     if (state.wallet < price) return reject("Not enough Fish Bucks.");
     const wallet = state.wallet - price;
-    if (weapon) commit({ wallet, unlocked: [...state.unlocked, weapon] });
+    if (consumable) commit({ wallet, inventory: { ...state.inventory, [id]: itemCount(id) + 1 } });
+    else if (weapon) commit({ wallet, unlocked: [...state.unlocked, weapon] });
     else commit({ wallet, tiers: { ...state.tiers, [upgrade]: tier } });
     return { ok: true, price, wallet, message: "" };
+  }
+
+  function useItem(id) {
+    const count = itemCount(id);
+    if (count === 0) return false;
+    commit({ inventory: { ...state.inventory, [id]: count - 1 } });
+    return true;
   }
 
   function equip(weapon) {
@@ -294,7 +433,7 @@
   }
 
   globalThis.FishProgress = Object.freeze({
-    maps, weapons, tutorialSteps, demoPack, buyDemoPack,
+    maps, regions, weapons, items, itemCount, useItem, tutorialSteps, demoPack, buyDemoPack,
     unlockAllMaps, grantBucks, unlockAllUpgrades, resetProgress,
     get wallet() { return state.wallet; },
     get weapon() { return state.weapon; },

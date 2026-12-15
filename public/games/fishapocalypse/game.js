@@ -9,13 +9,17 @@
   const worldEdge = 270 / scale;
   const steerLimit = worldEdge - 0.5;
   const lineSpeed = 3;
+  const regionLineSpeed = { frost: 4.1, glow: 4.6 };
   const reelSpeed = 30;
   const steerSpeed = 6;
   const hookRadius = 0.34;
   const fishSize = 1.35;
   const obstacleSize = 1.3;
+  const bossArenaDepth = 10;
   const shotgunTargetsPerShell = 4;
   const laserTargetsPerPulse = 2;
+  const powerShotBonus = 3;
+  const currentBrakeSeconds = 8;
   const depthBonusCurve = 1.5;
   const maxBonusPerEarnedBuck = 5;
   const demoAdSeconds = 3;
@@ -42,6 +46,26 @@
     ["medium_swimmer_b", 75, 2, 1.5, "sturdy"],
     ["medium_swimmer_c", 100, 2.4, 1.75, "premium"],
   ];
+  // Regional species append an optional ability to the same encounter definition.
+  const regionFish = {
+    frost: [
+      ["ice_darter", 55, 1.72, 0.64, "small", "dash"],
+      ["frostscale", 110, 1.05, 1.64, "sturdy", "armor"],
+      ["snowfin", 35, 0.95, 0.51, "fragile"],
+      ["glacier_ray", 145, 1.52, 2.3, "premium"],
+    ],
+    glow: [
+      ["prism_fish", 95, 1.7, 1.25, "medium", "dodge"],
+      ["lantern_fish", 135, 1.3, 1.7, "sturdy", "regen"],
+      ["ghost_eel", 60, 2.1, 0.7, "fragile"],
+      ["velvet_ray", 165, 1.38, 2.1, "premium"],
+    ],
+  };
+  // Height-to-width ratios of the trimmed regional sprites.
+  const regionalFishAspect = {
+    ice_darter: .43, frostscale: .79, snowfin: .87, glacier_ray: .82,
+    prism_fish: .66, lantern_fish: .7, ghost_eel: .58, velvet_ray: .87,
+  };
   // Display extents and browser collision radii, in metres.
   const obstacles = {
     paper_scrap: ["trash", 1.0, 0.7, 0.41, 0.1, 50],
@@ -54,7 +78,7 @@
   };
 
   const weapons = { pistol: "Pistol", shotgun: "Shotgun", laser: "Laser" };
-  const tabs = { hook: "Hook", ...weapons };
+  const tabs = { hook: "Hook", ...weapons, items: "Items" };
   const lessons = {
     catch: ["Catch fish", "Drag left or right to catch fish. You can also use A / D or the arrow keys."],
     trash: ["Avoid trash", "Trash gets caught on your line. Steer around it."],
@@ -168,6 +192,15 @@
     return element;
   }
 
+  function itemIcon(id) {
+    const icon = new Image(64, 64);
+    icon.src = `media/item-icons/${id}.webp`;
+    icon.alt = "";
+    icon.className = "item-icon";
+    icon.draggable = false;
+    return icon;
+  }
+
   function clearControls() {
     if (pointerId !== null && canvas.hasPointerCapture(pointerId)) canvas.releasePointerCapture(pointerId);
     pointerId = null;
@@ -212,6 +245,7 @@
       return control;
     });
     byId("weapons").replaceChildren(...buttons);
+    byId("start-map").textContent = selectedMap.name;
     show("harbor");
     scheduleFrame();
   }
@@ -219,49 +253,92 @@
   function showMaps() {
     if (!progress.isMapUnlocked(selectedMap.id)) selectedMap = progress.maps[0];
     const { reelDistance } = progress.stats();
-    const cards = progress.maps.map((map, index) => {
-      const available = progress.isMapUnlocked(map.id);
-      const card = button("map", "", () => {
-        selectedMap = map;
-        for (const item of byId("map-list").children) {
-          item.setAttribute("aria-pressed", String(item === card));
-        }
-      });
-      card.disabled = !available;
-      card.setAttribute("aria-pressed", String(map.id === selectedMap.id));
-      const logo = new Image(144, 144);
-      logo.src = `media/${map.id}-logo.png`;
-      logo.alt = "";
-      const details = document.createElement("span");
-      const name = document.createElement("strong");
-      name.textContent = map.name;
-      const detail = document.createElement("small");
-      detail.textContent = `Level ${index + 1} · ${map.difficulty} · ${map.depth} m`;
-      details.append(name, detail);
-      if (!available) {
-        const requirement = document.createElement("small");
-        requirement.textContent = `Complete ${progress.maps[index - 1].name}`;
-        details.append(requirement);
-      } else if (reelDistance < map.depth) {
-        const range = document.createElement("small");
-        range.textContent = `Reel reaches ${reelDistance} m · Upgrade in shop`;
-        details.append(range);
-      } else if (map.maxDepthBonus > 0) {
-        const bonus = document.createElement("small");
-        bonus.textContent = `Up to ${fb(map.maxDepthBonus)} depth bonus`;
-        details.append(bonus);
+    const regionOf = (map) => map.region ?? "coast";
+    const chart = byId("map-list");
+    const viewport = byId("chart-viewport");
+    const summaryName = byId("selected-map-name");
+    const summaryNote = byId("selected-map-note");
+    const playButton = byId("dive");
+    const numberedMaps = progress.maps.map((map, index) => ({ map, number: index + 1 }));
+    const regions = Object.entries(progress.regions).map(([id, name]) => {
+      const maps = numberedMaps.filter(({ map }) => regionOf(map) === id);
+      const unlocked = progress.isMapUnlocked(maps[0].map.id);
+      const control = button("chart-region", name, () => renderRegion(id));
+      control.dataset.region = id;
+      control.setAttribute("aria-controls", "chart-viewport");
+      if (!unlocked) {
+        const status = document.createElement("small");
+        status.textContent = "Locked";
+        control.append(status);
       }
-      card.append(logo, details);
-      if (!available || progress.isMapCompleted(map.id)) {
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = available ? "Completed" : "Locked";
-        card.append(badge);
-      }
-      return card;
+      return { id, name, maps, unlocked, control };
     });
-    byId("map-list").replaceChildren(...cards);
+
+    function renderRegion(id) {
+      const region = regions.find((entry) => entry.id === id);
+      for (const entry of regions) entry.control.setAttribute("aria-pressed", String(entry === region));
+      chart.dataset.region = id;
+      viewport.setAttribute("aria-label", `${region.name} dive route`);
+
+      const select = (map) => {
+        selectedMap = map;
+        for (const stop of stops) stop.setAttribute("aria-pressed", String(stop.dataset.map === map.id));
+        summaryName.textContent = `${map.name} · ${map.depth} m`;
+        summaryNote.textContent = reelDistance < map.depth ? `Reel reaches ${reelDistance} m. Upgrade in the Harbor Shop.` :
+          map.boss ? `Catch and defeat ${map.boss.name}.` :
+          map.id === "level_11" ? "Ice Darters dash. Frostscales block their first hit." :
+          map.id === "level_21" ? "Prism Fish dodge. Lantern Fish heal once." :
+          map.maxDepthBonus > 0 ? `Up to ${fb(map.maxDepthBonus)} depth bonus` : map.difficulty;
+        playButton.disabled = false;
+      };
+      const stops = region.maps.map(({ map, number }) => {
+        const available = progress.isMapUnlocked(map.id);
+        const completed = progress.isMapCompleted(map.id);
+        const stop = button("map", "", () => select(map));
+        stop.dataset.map = map.id;
+        stop.disabled = !available;
+        stop.setAttribute("aria-pressed", "false");
+        stop.classList.toggle("boss-stop", Boolean(map.boss));
+        stop.classList.toggle("completed-stop", completed);
+        const marker = document.createElement("span");
+        marker.className = "map-marker";
+        marker.textContent = String(number);
+        marker.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.className = "map-label";
+        const name = document.createElement("strong");
+        name.textContent = map.name;
+        const detail = document.createElement("small");
+        const status = !available ? "Locked" : completed ? "Completed" : map.difficulty;
+        detail.textContent = `${map.depth} m · ${map.boss && status !== "Boss" ? "Boss · " : ""}${status}`;
+        label.append(name, detail);
+        if (!available) {
+          const requirement = document.createElement("small");
+          const previous = progress.maps.find((entry) => entry.id === map.requires);
+          requirement.textContent = `Complete ${previous.name}`;
+          label.append(requirement);
+        }
+        stop.append(marker, label);
+        return stop;
+      });
+      chart.replaceChildren(...stops);
+
+      const active = stops.find((stop) => !stop.disabled && stop.dataset.map === selectedMap.id);
+      if (active) {
+        select(selectedMap);
+        viewport.scrollTop = active.offsetTop - (viewport.clientHeight - active.offsetHeight) / 2;
+      } else {
+        summaryName.textContent = region.name;
+        const previous = progress.maps.find((map) => map.id === region.maps[0].map.requires);
+        summaryNote.textContent = region.unlocked ? "Choose a level to dive." : `Defeat ${previous.boss.name} to unlock this region.`;
+        playButton.disabled = true;
+        viewport.scrollTop = 0;
+      }
+    }
+
+    byId("chart-regions").replaceChildren(...regions.map(({ control }) => control));
     show("maps");
+    renderRegion(regionOf(selectedMap));
   }
 
   function showShop(message = "") {
@@ -278,17 +355,24 @@
     byId("shop-tabs").replaceChildren(...categories);
     byId("products").replaceChildren(...progress.shop(shopTab).map((product) => {
       const row = document.createElement("div");
-      row.className = "product";
+      row.className = product.description ? "product item-product" : "product";
       const detail = document.createElement("div");
       const label = document.createElement("strong");
       label.textContent = product.label;
       const stats = document.createElement("small");
       const format = (value) => `${value}${product.unit ? ` ${product.unit}` : ""}`;
-      stats.textContent = product.value == null
+      stats.textContent = product.description ?? (product.value == null
         ? (product.reason || "Unlock this weapon")
-        : product.maxed ? format(product.value) : `${format(product.value)} → ${format(product.nextValue)}`;
+        : product.maxed ? format(product.value) : `${format(product.value)} → ${format(product.nextValue)}`);
       detail.append(label, stats);
-      const buy = button("buy", product.maxed ? "Maxed" : fb(product.price), () => {
+      if (product.description) {
+        row.append(itemIcon(product.id));
+        const stock = document.createElement("small");
+        stock.className = "item-stock";
+        stock.textContent = `In stock: ${product.count}`;
+        detail.append(stock);
+      }
+      const buy = button(product.description ? "buy item-buy" : "buy", product.maxed ? "Maxed" : fb(product.price), () => {
         const result = progress.buy(product.id);
         showShop(result.message || (result.ok ? "Purchased" : "Purchase unavailable"));
         (byId("products").querySelector(`[data-product="${product.id}"]:not(:disabled)`) ||
@@ -296,6 +380,7 @@
         if (result.ok) play("coins");
       });
       buy.dataset.product = product.id;
+      if (product.description) buy.setAttribute("aria-label", `Buy ${product.label} for ${fb(product.price)}`);
       buy.disabled = !product.available || product.maxed || progress.wallet < product.price;
       row.append(detail, buy);
       return row;
@@ -325,15 +410,18 @@
     play("coins");
   }
 
-  function makeFish(sprite, reward, speed, weight, healthType, d) {
-    const medium = reward >= 50;
+  function makeFish([sprite, reward, speed, weight, healthType, ability], d) {
+    const medium = healthType === "medium" || healthType === "sturdy" || healthType === "premium";
     const maxHp = scene.map.fishHealth[healthType];
     const width = (medium ? 1.77 : 1.38) * fishSize;
+    const aspect = regionalFishAspect[sprite];
+    const height = aspect ? width * aspect : (medium ? 1.08 : 0.8) * fishSize;
     const xLimit = worldEdge - width / 2 - 0.24;
     return {
       sprite, reward, speed, weight, d, kind: "fish", state: "swim",
-      width, height: (medium ? 1.08 : 0.8) * fishSize, hitX: (medium ? 0.76 : 0.62) * fishSize,
-      hitY: (medium ? 0.43 : 0.34) * fishSize, x: rand(-xLimit, xLimit),
+      ...(ability ? { ability, abilitySpent: false } : {}),
+      width, height, hitX: (medium ? 0.76 : 0.62) * fishSize,
+      hitY: aspect ? height * .4 : (medium ? 0.43 : 0.34) * fishSize, x: rand(-xLimit, xLimit),
       facing: Math.random() < 0.5 ? -1 : 1, angle: rand(-0.17, 0.17), hp: maxHp, maxHp,
     };
   }
@@ -341,14 +429,18 @@
   function planEncounters() {
     const encounters = [];
     const maxDepth = run.depthLimit;
-    for (let d = 1.5; d < maxDepth; d += rand(1.25, 2.25)) {
-      encounters.push(makeFish(...pick(fish), d));
+    const boss = maxDepth === scene.map.depth ? scene.map.boss : null;
+    const fishPool = regionFish[scene.map.region] ?? fish;
+    // Leave the last stretch open so the boss fight begins with a clean approach.
+    const encounterDepth = maxDepth - (boss ? bossArenaDepth : 0);
+    for (let d = 1.5; d < encounterDepth; d += rand(1.25, 2.25)) {
+      encounters.push(makeFish(pick(fishPool), d));
     }
     // Leave a clear start and end, and space each obstacle into a separate depth slot.
-    for (let start = 0; start < maxDepth; start += 100) {
-      const segmentEnd = Math.min(start + 100, maxDepth);
+    for (let start = 0; start < encounterDepth; start += 100) {
+      const segmentEnd = Math.min(start + 100, encounterDepth);
       const first = Math.max(start, 8);
-      const last = Math.min(segmentEnd, maxDepth - 5);
+      const last = Math.min(segmentEnd, encounterDepth - 5);
       const quota = Math.ceil((segmentEnd - start) * scene.map.obstaclesPer100 / 100);
       const slot = (last - first) / quota;
       if (slot < 1) continue;
@@ -368,21 +460,30 @@
         });
       }
     }
+    if (boss) {
+      encounters.push({
+        sprite: boss.sprite ?? "crownjaw", boss, kind: "fish", state: "swim", reward: boss.reward, hp: boss.health, maxHp: boss.health,
+        ...(boss.ability ? { ability: boss.ability, abilitySpent: false } : {}),
+        x: 0, d: maxDepth - 1.45, speed: 0.28, facing: 1, angle: 0, weight: 7,
+        width: 4.6, height: 3, hitX: 1.9, hitY: 1.04,
+      });
+    }
     return encounters.sort((a, b) => a.d - b.d);
   }
 
   function startRun() {
-    if (screen !== "maps" || !progress.isMapUnlocked(selectedMap.id)) return;
+    if ((screen !== "harbor" && screen !== "maps") || debugDialog.open || !progress.isMapUnlocked(selectedMap.id)) return;
     enableSound();
     const stats = progress.stats();
     run = {
       id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
-      stats, depthLimit: Math.min(stats.reelDistance, selectedMap.depth),
+      stats, depthLimit: Math.min(stats.reelDistance, selectedMap.depth), lineSpeed: regionLineSpeed[selectedMap.region] ?? lineSpeed,
       weapon: progress.weapon, caught: [], count: 0, trash: 0, shot: 0,
-      balance: 0, rewards: 0, penalties: 0, deepest: 0, reachedBottom: false,
+      balance: 0, rewards: 0, penalties: 0, deepest: 0, reachedBottom: false, bossCaught: false, bossDefeated: false,
       reload: 0, nextShot: 0, seconds: 0, obstacleSide: Math.random() < 0.5 ? -1 : 1,
       settled: false, multiplier: 1,
       level: progress.maps.indexOf(selectedMap) + 1,
+      lineShield: false, currentBrake: 0, powerShot: false,
     };
     scene.phase = "descend";
     scene.depth = 0;
@@ -458,11 +559,36 @@
     if (document.activeElement === byId("lesson-next")) document.activeElement.blur();
   }
 
+  function darterSpeed(item, dt, limit) {
+    if (item.dashCooldown > 0) item.dashCooldown = Math.max(0, item.dashCooldown - dt);
+    if (item.dashRemaining > 0) {
+      item.dashRemaining = Math.max(0, item.dashRemaining - dt);
+      return item.speed * 2.5;
+    }
+    if (item.dashWindup > 0) {
+      item.dashWindup = Math.max(0, item.dashWindup - dt);
+      if (item.dashWindup > 0) return item.speed * 0.35;
+      const away = Math.sign(item.x - scene.hookX) || item.facing;
+      item.facing = limit - item.x * away > 0.85 ? away : -away;
+      item.dashRemaining = 0.34;
+      item.dashCooldown = 2.4;
+      feedback(item, "Dash!", "#c6f7ff");
+      return item.speed * 2.5;
+    }
+    const ahead = item.d - scene.depth;
+    if (!item.dashCooldown && ahead > 1.5 && ahead < 3.65 && Math.abs(item.x - scene.hookX) < 1.6) {
+      item.dashWindup = 0.22;
+      return item.speed * 0.35;
+    }
+    return item.speed;
+  }
+
   function moveFish(dt) {
     for (const item of scene.encounters) {
       if (item.kind !== "fish" || item.state !== "swim" || Math.abs(item.d - scene.camera) > 14) continue;
       const limit = worldEdge - item.width / 2 - 0.24;
-      item.x += item.speed * item.facing * dt;
+      const speed = item.ability === "dash" && scene.phase === "descend" ? darterSpeed(item, dt, limit) : item.speed;
+      item.x += speed * item.facing * dt;
       if (Math.abs(item.x) > limit) {
         item.x = clamp(item.x, -limit, limit);
         item.facing *= -1;
@@ -475,8 +601,12 @@
       ? clamp((pointer.x - scene.hookX) / 1.25, -1, 1)
       : Number(keys.has("ArrowRight") || keys.has("KeyD")) - Number(keys.has("ArrowLeft") || keys.has("KeyA")) ||
         ((Math.abs(gamepad?.axes[0] || 0) > 0.17) ? gamepad.axes[0] : 0);
-    scene.hookX = clamp(scene.hookX + dt * steerSpeed * steering, -steerLimit, steerLimit);
-    scene.depth = Math.min(run.depthLimit, scene.depth + dt * lineSpeed);
+    const dropSpeed = run.lineSpeed ?? lineSpeed;
+    // Keep the available lateral movement per meter of descent consistent between regions.
+    scene.hookX = clamp(scene.hookX + dt * steerSpeed * (dropSpeed / lineSpeed) * steering, -steerLimit, steerLimit);
+    const slowedFor = Math.min(dt, run.currentBrake);
+    run.currentBrake -= slowedFor;
+    scene.depth = Math.min(run.depthLimit, scene.depth + (dt - slowedFor * 0.5) * dropSpeed);
     run.deepest = scene.depth;
     scene.camera += (Math.max(harborCamera, scene.depth + 1.5) - scene.camera) * (1 - Math.exp(-dt / 0.12));
     moveFish(dt);
@@ -492,10 +622,17 @@
     for (const item of scene.encounters) {
       if (item.state !== "swim" || Math.abs(scene.depth - item.d) > Math.max(item.hitX, item.hitY) + hookRadius ||
           !near(item, scene.hookX, scene.depth, hookRadius)) continue;
-      if (item.kind === "obstacle") { beginReel("Line damaged"); return; }
-      if (item.kind === "fish" && run.count >= run.stats.capacity) continue;
+      if (item.kind === "obstacle") {
+        if (!run.lineShield) { beginReel("Line damaged"); return; }
+        run.lineShield = false;
+        item.state = "passed";
+        feedback(item, "Shield blocked hit", "#acffe7");
+        continue;
+      }
+      if (item.kind === "fish" && !item.boss && run.count >= run.stats.capacity) continue;
       item.state = "caught";
       run.caught.push(item);
+      if (item.boss) run.bossCaught = true;
       if (item.kind === "fish") run.count++;
       else run.trash++;
       play(item.kind === "fish" ? "catch" : "hazard");
@@ -550,11 +687,13 @@
     });
   }
 
-  function feedback(item, text, color) {
-    scene.effects.push({ x: item.x, d: item.d, age: 0, text, color });
+  function feedback(item, text, color, kind) {
+    const target = kind === "damage" || kind === "penalty" ? item : null;
+    const cameraAtDefeat = kind === "reward" || kind === "boss" ? scene.camera : null;
+    scene.effects.push({ x: item.x, d: item.d, age: 0, text, color, kind, weapon: run.weapon, target, cameraAtDefeat });
   }
 
-  function hit(item) {
+  function hit(item, damage = run.stats.damage) {
     if (item.kind === "trash") {
       const laser = run.weapon === "laser";
       if (laser && item.laserPenaltyPaid) return;
@@ -562,20 +701,34 @@
       if (laser && applied > 0) item.laserPenaltyPaid = true;
       run.balance -= applied;
       run.penalties += applied;
-      feedback(item, `−${applied} FB`, "#ffb99b");
+      feedback(item, `−${applied} FB`, "#ffb99b", "penalty");
       play("hazard");
       return;
     }
-    item.hp -= run.stats.damage;
+    if (item.ability === "armor" && !item.abilitySpent) {
+      item.abilitySpent = true;
+      feedback(item, "Armor cracked", "#c6f7ff");
+      return;
+    }
+    item.hp -= damage;
     if (item.hp > 0) {
-      feedback(item, `−${run.stats.damage} HP`, "#fff3b0");
+      if (item.ability === "dodge" && !item.abilitySpent) {
+        item.abilitySpent = true;
+        item.dodgeRemaining = 0.25;
+        item.dodgeVelocity = item.x > 0 ? -6.2 : 6.2;
+        feedback(item, `−${damage} HP · Dodge`, "#c5fff3", "damage");
+      } else {
+        if (item.ability === "regen" && !item.abilitySpent) item.regrowAt = run.seconds + 1.35;
+        feedback(item, `−${damage} HP`, "#fff3b0", "damage");
+      }
       return;
     }
     item.state = "gone";
+    if (item.boss) run.bossDefeated = true;
     run.balance += item.reward;
     run.rewards += item.reward;
     run.shot++;
-    feedback(item, `+${item.reward} FB`, "#ffe376");
+    feedback(item, `+${item.reward} FB`, "#ffe376", item.boss ? "boss" : "reward");
     play("coins");
   }
 
@@ -583,30 +736,37 @@
     return scene.camera + position.d;
   }
 
+  function hasAirborneFish() {
+    return scene.encounters.some((item) => item.kind === "fish" && item.state === "airborne");
+  }
+
   function fire(position, guided = null) {
     if (scene.phase !== "shoot" || run.finishIn != null || run.reload > 0 || run.seconds < run.nextShot) return false;
     // The next shootout frame may not have processed the final fish yet.
-    if (!scene.encounters.some((item) => item.kind === "fish" && item.state === "airborne")) return false;
+    if (!hasAirborneFish()) return false;
     const laser = run.weapon === "laser";
+    const boosted = Boolean(run.powerShot);
+    const damage = run.stats.damage + (boosted ? powerShotBonus : 0);
+    run.powerShot = false;
     if (run.stats.interval > 0) run.nextShot = run.seconds + run.stats.interval;
     if (!laser && --run.ammo === 0) run.reload = run.stats.reload;
     play(run.weapon);
     const d = guided ? guided.d : worldDepth(position);
     const x = guided ? guided.x : position.x;
-    scene.effects.push({ x, d, age: 0, text: "", color: "#fff3b1" });
-    if (guided) { hit(guided); return true; }
+    scene.effects.push({ x, d, age: 0, text: "", kind: "shot", weapon: run.weapon, boosted });
+    if (guided) { hit(guided, damage); return true; }
     const tolerance = run.weapon === "pistol" && position.touch ? 0.44 : run.stats.radius;
     const targets = scene.encounters.filter((item) => item.state === "airborne" &&
       item.d < 0 && !(laser && item.laserPenaltyPaid) && near(item, x, d, tolerance));
     const nearestFirst = (a, b) => Math.hypot(a.x - x, a.d - d) - Math.hypot(b.x - x, b.d - d);
     if (run.weapon === "pistol") {
       const target = targets.sort(nearestFirst)[0];
-      if (target) hit(target);
+      if (target) hit(target, damage);
     } else {
       const maxTargets = laser ? laserTargetsPerPulse : shotgunTargetsPerShell;
       const hits = targets.sort(nearestFirst).slice(0, maxTargets);
       // Apply rewards before penalties so the zero floor applies to the whole shot.
-      hits.sort((a, b) => Number(a.kind === "trash") - Number(b.kind === "trash")).forEach(hit);
+      hits.sort((a, b) => Number(a.kind === "trash") - Number(b.kind === "trash")).forEach((item) => hit(item, damage));
     }
     return true;
   }
@@ -628,15 +788,26 @@
       if (item.state !== "airborne") continue;
       item.vd += gravity * dt;
       item.d += item.vd * dt;
-      item.x += item.vx * dt;
+      if (item.dodgeRemaining > 0) {
+        const dodgingFor = Math.min(dt, item.dodgeRemaining);
+        item.x += item.dodgeVelocity * dodgingFor + item.vx * (dt - dodgingFor);
+        item.dodgeRemaining -= dodgingFor;
+      } else item.x += item.vx * dt;
       item.angle += item.spin * dt;
       const limit = worldEdge - Math.max(item.width, item.height) / 2 - 0.15;
       if (Math.abs(item.x) > limit) { item.x = clamp(item.x, -limit, limit); item.vx *= -0.75; }
       if (item.d >= 0 && item.vd > 0) { item.state = "gone"; continue; }
+      if (item.ability === "regen" && !item.abilitySpent && item.regrowAt != null && run.seconds >= item.regrowAt) {
+        const restored = Math.min(2, item.maxHp - item.hp);
+        item.hp += restored;
+        item.abilitySpent = true;
+        item.regrowAt = null;
+        feedback(item, `Regrew ${restored} HP`, "#bcffd3");
+      }
       if (item.kind === "fish" && item.d < 0 && (!closest || item.d > closest.d)) closest = item;
     }
 
-    if (!scene.encounters.some((item) => item.kind === "fish" && item.state === "airborne")) {
+    if (!hasAirborneFish()) {
       run.finishIn = 0.55;
       scene.target = null;
       scene.aim = null;
@@ -668,10 +839,45 @@
 
   function canReelEarly() {
     return screen === "hud" && scene.phase === "descend" && !lesson && !debugDialog.open &&
-      run.count >= run.stats.capacity;
+      !run.bossCaught && run.count >= run.stats.capacity;
+  }
+
+  function canUseRunItem(action) {
+    return screen === "hud" && !lesson && !debugDialog.open && action.available() &&
+      !action.armed?.() && action.ready?.() !== false;
+  }
+
+  function useRunItem(id, action) {
+    if (!canUseRunItem(action) || !progress.useItem(id)) return;
+    action.activate();
+    syncHud();
+  }
+
+  function shootoutItemAvailable() {
+    return scene.phase === "shoot" && run.finishIn == null && hasAirborneFish();
+  }
+
+  function syncRunItems() {
+    let anyVisible = false;
+    for (const { id, action, control, status } of itemControls) {
+      const count = progress.itemCount(id);
+      const armed = Boolean(action.armed?.());
+      const visible = (count > 0 || armed) && action.available();
+      if (control.hidden === visible) control.hidden = !visible;
+      if (!visible) continue;
+      const disabled = !canUseRunItem(action) || count === 0;
+      if (control.disabled !== disabled) control.disabled = disabled;
+      const label = armed ? (action.status?.() ?? "Armed") : `×${count}`;
+      if (status.textContent !== label) status.textContent = label;
+      const indicator = String(armed);
+      if (control.dataset.armed !== indicator) control.dataset.armed = indicator;
+      anyVisible = true;
+    }
+    if (runItems.hidden === anyVisible) runItems.hidden = !anyVisible;
   }
 
   function syncHud() {
+    syncRunItems();
     const shooting = scene.phase === "shoot";
     const reeling = scene.phase === "reel";
     const reelButton = byId("reel-in");
@@ -680,18 +886,22 @@
     const count = shooting
       ? scene.encounters.filter((item) => item.kind === "fish" && item.state === "airborne").length
       : run.count;
+    const airborneBoss = shooting && scene.map.boss && scene.encounters.find((item) => item.boss && item.state === "airborne");
+    const bossNearby = scene.map.boss && run.depthLimit === scene.map.depth && scene.depth >= scene.map.depth - bossArenaDepth;
     const values = {
       "depth-label": shooting ? "Target altitude" : "Depth",
       depth: shooting ? (scene.target ? `${(-scene.target.d).toFixed(1)} m` : "—") :
         `${Math.floor(scene.depth)} / ${run.depthLimit} m`,
       "catch-label": shooting ? "Fish left" : "Catch",
-      catch: shooting ? String(count) : `${count} / ${run.stats.capacity}`,
+      catch: shooting ? String(count) : run.bossCaught ? `${count - 1} / ${run.stats.capacity} + Boss` : `${count} / ${run.stats.capacity}`,
       earnings: fb(run.balance),
       phase: shooting ? `${weapons[run.weapon]} · ${run.weapon === "laser" ? "Unlimited" :
         run.reload > 0 ? "Reloading…" : run.seconds < run.nextShot ? "Cycling…" : `${run.ammo} / ${run.stats.ammo}`}` :
         reeling ? "Reeling in" : "Descending",
-      hint: shooting ? (run.weapon === "laser" ? "Hold to fire · Avoid trash" : "Shoot fish · Avoid trash") :
-        reeling ? run.reelReason : run.count >= run.stats.capacity ? "Hook full · Reel in or keep diving" :
+      hint: airborneBoss ? `${airborneBoss.boss.name} · ${airborneBoss.hp} / ${airborneBoss.maxHp} HP` :
+        shooting ? (run.weapon === "laser" ? "Hold to fire · Avoid trash" : "Shoot fish · Avoid trash") :
+        reeling ? run.reelReason : bossNearby ? (run.bossCaught ? `${scene.map.boss.name} hooked` : `Hook ${scene.map.boss.name} near the floor`) :
+        run.count >= run.stats.capacity ? "Hook full · Reel in or keep diving" :
         run.trash ? `${run.trash} trash caught · Steer around debris` : "Drag or use A / D to steer",
     };
     for (const [id, value] of Object.entries(values)) {
@@ -713,15 +923,25 @@
       Math.floor(scene.map.maxDepthBonus * depthFraction ** depthBonusCurve),
       run.balance * maxBonusPerEarnedBuck,
     );
-    const floorBonus = run.reachedBottom ? scene.map.floorBonus : 0;
+    const boss = scene.map.boss;
+    const completed = run.reachedBottom && (!boss || run.bossDefeated);
+    const floorBonus = completed ? scene.map.floorBonus : 0;
     run.balance += depthBonus + floorBonus;
-    const nextMap = progress.maps.find((map) => map.requires === scene.map.id && !progress.isMapUnlocked(map.id));
-    if (run.reachedBottom) progress.completeMap(scene.map.id);
-    window.Playtest?.progress(run.level, run.reachedBottom ? "won" : "game over");
+    const followingMap = progress.maps.find((map) => map.requires === scene.map.id);
+    const nextMap = followingMap && !progress.isMapUnlocked(followingMap.id) ? followingMap : null;
+    const nextRegion = completed && !progress.isMapCompleted(scene.map.id) && followingMap?.region &&
+      followingMap.region !== (scene.map.region ?? "coast") ? followingMap : null;
+    if (completed) progress.completeMap(scene.map.id);
+    window.Playtest?.progress(run.level, completed ? "won" : "game over");
+    if (nextRegion) selectedMap = nextRegion;
     const reachedReelLimit = run.deepest === run.depthLimit && run.depthLimit < scene.map.depth;
-    byId("result-map").textContent = run.reachedBottom
-      ? `${scene.map.name} completed${nextMap ? ` · ${nextMap.name} unlocked` : ""}`
-      : `${scene.map.name} · ${Math.floor(run.deepest)} / ${scene.map.depth} m${reachedReelLimit ? " · Upgrade Reel Distance in the Harbor Shop" : ""}`;
+    const unlock = nextRegion ? progress.regions[nextRegion.region] : nextMap?.name;
+    const result = completed
+      ? `${scene.map.name} completed${unlock ? ` · ${unlock} unlocked` : ""}`
+      : `${scene.map.name} · ${Math.floor(run.deepest)} / ${scene.map.depth} m`;
+    const details = boss && run.reachedBottom ? (run.bossDefeated ? `${boss.name} defeated${followingMap ? "" : " · Campaign complete"}` : `${boss.name} escaped · Try again`) :
+      reachedReelLimit ? "Upgrade Reel Distance in the Harbor Shop" : "";
+    byId("result-map").textContent = details ? `${result} · ${details}` : result;
     byId("result-caught").textContent = run.count;
     byId("result-shot").textContent = run.shot;
     byId("result-rewards").textContent = fb(run.rewards);
@@ -818,7 +1038,7 @@
     lastFrame = now;
     const gamepad = navigator.getGamepads?.()[0];
     const castPressed = Boolean(gamepad?.buttons[0]?.pressed);
-    if (screen === "harbor" && !debugDialog.open && castPressed && !gamepadCast) showMaps();
+    if (screen === "harbor" && castPressed && !gamepadCast) startRun();
     gamepadCast = castPressed;
 
     if (screen === "hud" && !lesson && !debugDialog.open) {
@@ -897,12 +1117,13 @@
     if (event.code === "Escape" && !purchaseDialog.open && ["shop", "maps"].includes(screen)) showHarbor();
     if (event.code === "Space" && screen === "harbor" && !event.repeat && event.target === document.body) {
       event.preventDefault();
-      showMaps();
+      startRun();
     }
   });
   window.addEventListener("keyup", (event) => keys.delete(event.code));
   window.addEventListener("blur", clearControls);
 
+  byId("start-surface").addEventListener("click", startRun);
   byId("select-map").addEventListener("click", showMaps);
   byId("dive").addEventListener("click", startRun);
   byId("open-shop").addEventListener("click", () => { shopTab = "hook"; showShop(); });
@@ -916,6 +1137,58 @@
   });
   byId("settle").addEventListener("click", settle);
   byId("next-run").addEventListener("click", showHarbor);
+  const itemActions = {
+    line_shield: {
+      available: () => scene.phase === "descend",
+      armed: () => run.lineShield,
+      activate() { run.lineShield = true; },
+    },
+    trash_release: {
+      available: () => scene.phase === "descend" || scene.phase === "reel",
+      ready: () => run.trash > 0,
+      activate() {
+        for (const item of run.caught) {
+          if (item.kind === "trash") item.state = "gone";
+        }
+        run.caught = run.caught.filter((item) => item.kind !== "trash");
+        run.trash = 0;
+        feedback({ x: scene.hookX, d: scene.depth }, "Trash released", "#acffe7");
+      },
+    },
+    current_brake: {
+      available: () => scene.phase === "descend",
+      armed: () => run.currentBrake > 0,
+      status: () => `${Math.ceil(run.currentBrake)} s`,
+      activate() { run.currentBrake = currentBrakeSeconds; },
+    },
+    power_shot: {
+      available: shootoutItemAvailable,
+      armed: () => run.powerShot,
+      activate() { run.powerShot = true; },
+    },
+    quick_reload: {
+      available: () => shootoutItemAvailable() && run.weapon !== "laser",
+      ready: () => run.ammo < run.stats.ammo,
+      activate() {
+        run.ammo = run.stats.ammo;
+        run.reload = 0;
+        play("reload");
+      },
+    },
+  };
+  const runItems = byId("run-items");
+  const itemControls = Object.entries(progress.items).map(([id, item]) => {
+    const action = itemActions[id];
+    const control = button("button secondary run-item", "", () => useRunItem(id, action));
+    const label = document.createElement("span");
+    label.textContent = item.label;
+    const status = document.createElement("small");
+    control.dataset.item = id;
+    control.title = item.description;
+    control.append(itemIcon(id), label, status);
+    return { id, action, control, status };
+  });
+  runItems.replaceChildren(...itemControls.map(({ control }) => control));
   byId("reel-in").addEventListener("click", () => {
     if (!canReelEarly()) return;
     clearControls();
