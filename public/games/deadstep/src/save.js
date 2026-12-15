@@ -1,14 +1,14 @@
-import { EXCHANGES, FIRST_CLEAR_GEMS, LAST_ROOM, TALENTS } from './config.js';
+import { CHAPTERS, EXCHANGES, TALENTS, chapterFor } from './config.js?v=4';
 
 export const SAVE_KEY = 'deadstep.profile';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const talentCost = level => Math.round(100 * 1.5 ** level);
 
 export function defaultProfile() {
   return {
     version: SAVE_VERSION,
     gold: 0, gems: 0, talents: {}, selectedCharacter: 'knight',
-    completedChapters: [], bestRoom: 0, completedRuns: 0, claimedRunIds: [], pendingRuns: [],
+    completedChapters: [], bestRooms: {}, completedRuns: 0, claimedRunIds: [], pendingRuns: [],
     ads: { goldDate: '', gemsDate: '', interstitialCounter: 0 },
     purchases: { removeAds: false, starterPack: false, processedIds: [], history: [] },
     settings: { music: true, sound: true, shake: true, debug: null },
@@ -24,9 +24,10 @@ const purchaseHistory = items => Array.isArray(items) ? items.filter(item => ite
   typeof item.status === 'string' && typeof item.date === 'string' && typeof item.granted === 'boolean') : [];
 
 function runSummary(run) {
+  const chapter = chapterFor(run.chapterId);
   return {
-    id: run.id, status: run.status, gold: natural(run.gold),
-    room: { number: Math.min(LAST_ROOM, natural(run.room?.number)) },
+    id: run.id, chapterId: chapter.id, status: run.status, gold: natural(run.gold),
+    room: { number: Math.min(chapter.rooms, natural(run.room?.number)) },
     kills: natural(run.kills), turn: natural(run.turn),
     highestCombo: natural(run.highestCombo), level: natural(run.level),
   };
@@ -48,7 +49,11 @@ function parseProfile(raw) {
     key, Math.min(talent.max, natural(stored.talents?.[key])),
   ]));
   profile.completedChapters = stringList(stored.completedChapters);
-  profile.bestRoom = Math.min(LAST_ROOM, natural(stored.bestRoom));
+  for (const chapter of CHAPTERS) {
+    const previous = chapter === CHAPTERS[0] ? natural(stored.bestRoom) : 0;
+    const best = Math.max(previous, natural(stored.bestRooms?.[chapter.id]));
+    if (best) profile.bestRooms[chapter.id] = Math.min(chapter.rooms, best);
+  }
   profile.completedRuns = natural(stored.completedRuns);
   profile.claimedRunIds = stringList(stored.claimedRunIds);
   if (Array.isArray(stored.pendingRuns)) {
@@ -143,10 +148,11 @@ export class ProfileStore {
     });
   }
 
-  recordRoom(number) {
+  recordRoom(number, chapterId) {
     return this.update(profile => {
-      if (!Number.isInteger(number) || number > LAST_ROOM || number <= profile.bestRoom) return false;
-      profile.bestRoom = number;
+      const chapter = chapterFor(chapterId);
+      if (!Number.isInteger(number) || number > chapter.rooms || number <= (profile.bestRooms[chapter.id] ?? 0)) return false;
+      profile.bestRooms[chapter.id] = number;
       return true;
     });
   }
@@ -164,13 +170,14 @@ export class ProfileStore {
   claimRun(run, doubleGold = false) {
     return this.update(profile => {
       if (!isCompleted(run) || profile.claimedRunIds.includes(run.id)) return false;
+      const chapter = chapterFor(run.chapterId);
       const gold = natural(run.gold) * (doubleGold ? 2 : 1);
-      const firstClear = run.status === 'victory' && !profile.completedChapters.includes('forgotten-ruins');
-      const gems = firstClear ? FIRST_CLEAR_GEMS : 0;
-      if (firstClear) profile.completedChapters.push('forgotten-ruins');
+      const firstClear = run.status === 'victory' && !profile.completedChapters.includes(chapter.id);
+      const gems = firstClear ? chapter.firstClearGems : 0;
+      if (firstClear) profile.completedChapters.push(chapter.id);
       profile.gold += gold;
       profile.gems += gems;
-      profile.bestRoom = Math.max(profile.bestRoom, Math.min(LAST_ROOM, natural(run.room.number)));
+      profile.bestRooms[chapter.id] = Math.max(profile.bestRooms[chapter.id] ?? 0, Math.min(chapter.rooms, natural(run.room?.number)));
       profile.completedRuns++;
       profile.claimedRunIds.push(run.id);
       profile.pendingRuns = profile.pendingRuns.filter(result => result.id !== run.id);

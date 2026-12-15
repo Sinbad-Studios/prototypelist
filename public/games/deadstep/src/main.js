@@ -1,11 +1,11 @@
 import { DungeonAudio } from './audio.js';
-import { DIRECTIONS, EXCHANGES, GEM_REROLL_COST, UPGRADES } from './config.js';
-import { DungeonRun } from './game.js?v=3';
+import { CHAPTERS, DIRECTIONS, EXCHANGES, GEM_REROLL_COST, UPGRADES, chapterFor, chapterUnlocked, latestChapter } from './config.js?v=4';
+import { DungeonRun } from './game.js?v=4';
 import { bindMovement } from './input.js';
-import { ProfileStore, SAVE_KEY } from './save.js?v=2';
+import { ProfileStore, SAVE_KEY } from './save.js?v=4';
 import { AdService } from './services/ad-service.js';
 import { IAPService } from './services/iap-service.js';
-import { renderDialog, renderGame, renderMenu, renderResults, renderSettings, renderShop, renderTalents } from './ui.js?v=3';
+import { renderChapters, renderDialog, renderGame, renderMenu, renderResults, renderSettings, renderShop, renderTalents } from './ui.js?v=4';
 
 const app = document.querySelector('#app');
 const overlay = document.querySelector('#overlay');
@@ -50,6 +50,8 @@ function render(animate = false, dialogFocus = '') {
     app.querySelector('.sub-body').scrollTop = offset;
   } else if (screen === 'talents') {
     app.innerHTML = renderTalents(profile, busy);
+  } else if (screen === 'chapters') {
+    app.innerHTML = renderChapters(profile);
   } else if (screen === 'settings') {
     app.innerHTML = renderSettings(profile, debugSettings, busy);
   } else {
@@ -96,24 +98,36 @@ function navigate(next) {
   render();
 }
 
-function play() {
+function play(chapterId = latestChapter(store.profile).id) {
   const pending = store.profile.pendingRuns[0];
-  run = pending ?? new DungeonRun(store.profile.talents);
+  const index = CHAPTERS.findIndex(chapter => chapter.id === chapterId);
+  if (!pending && (index < 0 || !chapterUnlocked(store.profile, index))) return;
+  run = pending ?? new DungeonRun(store.profile.talents, { chapterId });
   runClaim = null;
   navigate('game');
   if (!pending) recordRoom();
 }
 
+function reportProgress(outcome) {
+  const chapter = chapterFor(run.chapterId);
+  const previousRooms = CHAPTERS.slice(0, CHAPTERS.indexOf(chapter))
+    .reduce((total, entry) => total + entry.rooms, 0);
+  const room = run.room.number;
+  const label = `${chapter.name} · room ${room}${outcome ? ` · ${outcome}` : ''}`;
+  window.Playtest?.progress(previousRooms + room, label);
+}
+
 function recordRoom() {
-  window.Playtest?.progress(run.room.number, `room ${run.room.number}`);
-  if (run.room.number > store.profile.bestRoom) {
-    store.recordRoom(run.room.number).catch(() => toast('Could not save the best room.'));
+  reportProgress();
+  const { room, chapterId } = run;
+  if (room.number > (store.profile.bestRooms[chapterId] ?? 0)) {
+    store.recordRoom(room.number, chapterId).catch(() => toast('Could not save the best room.'));
   }
 }
 
 function recordResult() {
   if (!['victory', 'defeat'].includes(run.status)) return;
-  window.Playtest?.progress(run.room.number, run.status === 'victory' ? 'won' : 'game over');
+  reportProgress(run.status === 'victory' ? 'won' : 'game over');
   store.recordResult(run).catch(() => toast('Could not save the run result.'));
 }
 
@@ -239,6 +253,7 @@ async function purchase(canceled) {
 const actions = {
   play, pause,
   menu: () => navigate('menu'),
+  chapters: () => navigate('chapters'),
   talents: () => navigate('talents'),
   shop: () => navigate('shop'),
   settings: () => navigate('settings'),

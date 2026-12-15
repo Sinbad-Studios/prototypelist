@@ -238,8 +238,18 @@ img { max-width: 100%; display: block; }
   letter-spacing: .07em;
   font-size: 1.02rem;
 }
-.menu-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.menu-secondary .button { min-height: 48px; }
+.menu-secondary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.menu-secondary .button { min-height: 48px; padding-inline: 5px; gap: 5px; font-size: .83rem; }
+
+.campaign-list { display: grid; gap: 10px; }
+.campaign-card { padding: 9px; border: 1px solid #9e754d; background: #8d5f2814; }
+.campaign-heading, .campaign-footer { display: flex; align-items: center; gap: 8px; }
+.campaign-title h2 { font: 700 1.1rem/1.1 var(--display); }
+.campaign-title p { color: #66472f; font-size: .72rem; font-weight: 750; margin-bottom: 2px; }
+.campaign-description { margin: 7px 0; font-size: .82rem; line-height: 1.4; }
+.campaign-footer { min-height: 26px; justify-content: space-between; }
+.campaign-footer p { color: #624229; font-size: .77rem; font-weight: 700; }
+.campaign-footer .button { flex-shrink: 0; }
 
 .subpage, .panel {
   width: min(100%, 464px);
@@ -343,6 +353,19 @@ img { max-width: 100%; display: block; }
   align-content: center;
 }
 .game-screen:has(.boss-banner) { --board-width: min(100%, calc(100svh - 327px)); }
+.game-screen[data-chapter="ashen-foundry"] {
+  --tile-tint: #994f2fb0;
+  --torch-core: #ffc988c2;
+  --torch-middle: #ff8d416f;
+  --torch-edge: #ed4c253b;
+}
+.game-screen[data-chapter="hollow-crypt"] {
+  --tile-tint: #655080a6;
+  --torch-core: #d5e8c1a4;
+  --torch-middle: #a9a6f778;
+  --torch-edge: #756fc73b;
+  --torch-hue: 148deg;
+}
 .game-stage { display: grid; align-content: center; gap: inherit; }
 .game-top {
   border: 1px solid var(--bevel);
@@ -446,7 +469,11 @@ img { max-width: 100%; display: block; }
   min-width: 0;
   display: grid;
   place-items: center;
-  background: #263b49 url("../assets/ruins-tiles.jpg") 0% 0% / 300% 200% no-repeat;
+  background-color: #263b49;
+  background-image: linear-gradient(var(--tile-tint, transparent), var(--tile-tint, transparent)), url("../assets/ruins-tiles.jpg");
+  background-size: 100% 100%, 300% 200%;
+  background-repeat: no-repeat;
+  background-blend-mode: color, normal;
 }
 :where(.board-row:nth-child(odd)) .tile:where(:nth-child(3n + 2)),
 :where(.board-row:nth-child(even)) .tile:where(:nth-child(3n + 1)) { background-position: 50% 0%; }
@@ -468,7 +495,7 @@ img { max-width: 100%; display: block; }
 .wall-torch::before {
   z-index: 1;
   inset: -64% -110% -95%;
-  background: radial-gradient(ellipse at 50% 44%, #ffd894ac 0%, #ffb34769 11%, #ef923d36 27%, transparent 61%);
+  background: radial-gradient(ellipse at 50% 44%, var(--torch-core, #ffd894ac), var(--torch-middle, #ffb34769) 11%, var(--torch-edge, #ef923d36) 27%, transparent 61%);
   animation: torchlight 2.4s ease-in-out infinite alternate;
 }
 .board-row:nth-child(even) .wall-torch::before { animation-delay: -1.3s; }
@@ -476,7 +503,7 @@ img { max-width: 100%; display: block; }
   z-index: 1;
   inset: 19% 26% 8%;
   background: url("../assets/torch.png") center / contain no-repeat;
-  filter: drop-shadow(0 2px 2px #35271d);
+  filter: hue-rotate(var(--torch-hue, 0deg)) drop-shadow(0 2px 2px #35271d);
 }
 .loot {
   width: 56%;
@@ -574,6 +601,7 @@ img { max-width: 100%; display: block; }
   background: radial-gradient(#8bdbdf44, #3e8f9c72);
   box-shadow: 0 0 7px #8bdbdf70;
 }
+.entity-boss img { width: 100%; height: 100%; }
 .entity-king img { width: 110%; height: 110%; max-width: none; filter: hue-rotate(24deg) drop-shadow(0 0 4px #d6ff88a8); }
 .king-crown { position: absolute; top: -10%; left: 32%; z-index: 2; font-size: clamp(.8rem, 4vw, 1.45rem); text-shadow: 0 2px 3px #2e1a19; }
 .warning-mark {

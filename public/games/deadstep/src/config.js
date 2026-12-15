@@ -1,6 +1,37 @@
 export const SIZE = 7;
-export const CHAPTER = 'Forgotten Ruins';
-export const LAST_ROOM = 10;
+
+export const CHAPTERS = [
+  {
+    id: 'forgotten-ruins', name: 'Forgotten Ruins', numeral: 'I', rooms: 10, boss: 'king',
+    icon: 'swords', firstClearGems: 50, description: 'Old stone halls ruled by the Slime King.',
+    bossHint: 'Step out of the Slime King’s marked slam area.',
+  },
+  {
+    id: 'ashen-foundry', name: 'Ashen Foundry', numeral: 'II', rooms: 8, boss: 'warden',
+    icon: 'flame', firstClearGems: 75, description: 'Bomb Slimes crowd the furnace halls.',
+    bossHint: 'Step out of the Forge Warden’s row and column when they light up.',
+    exits: [
+      ['battle', 'healing'], ['battle'], ['treasure', 'elite'],
+      ['battle', 'healing'], ['battle', 'elite'], ['healing', 'elite'],
+    ],
+    encounter: { opening: ['slime', 'bomb'], pool: ['slime', 'bomb', 'bomb', 'charger'], treasure: 'bomb', elite: 'bomb' },
+    extraTraps: 1,
+  },
+  {
+    id: 'hollow-crypt', name: 'Hollow Crypt', numeral: 'III', rooms: 10, boss: 'regent',
+    icon: 'moon', firstClearGems: 100, description: 'Chargers patrol the tombs and guard the Regent.',
+    bossHint: 'Change rows when the Crypt Regent marks the one you’re standing on.',
+    exits: [
+      ['battle', 'treasure'], ['healing', 'elite'], ['battle', 'treasure'], ['elite'],
+      ['healing', 'treasure'], ['battle', 'elite'], ['treasure', 'elite'], ['healing', 'elite'],
+    ],
+    encounter: { opening: ['slime', 'slime', 'charger'], pool: ['slime', 'bomb', 'charger', 'charger'], treasure: 'charger', elite: 'charger' },
+    extraTraps: 2,
+  },
+];
+export const chapterFor = id => CHAPTERS.find(chapter => chapter.id === id) ?? CHAPTERS[0];
+export const chapterUnlocked = (profile, index) => index === 0 || profile.completedChapters.includes(CHAPTERS[index - 1]?.id);
+export const latestChapter = profile => CHAPTERS.findLast((_, index) => chapterUnlocked(profile, index));
 
 export const DIRECTIONS = [
   { x: 0, y: -1, name: 'North' },
@@ -18,14 +49,19 @@ export const ROOMS = {
   treasure: { name: 'Treasure', icon: 'chest', description: 'Collect extra gold.' },
   healing: { name: 'Healing', icon: 'heart', description: 'Recover health in a quiet room.' },
   elite: { name: 'Elite', icon: 'skull', description: 'Face more enemies for better rewards.' },
-  boss: { name: 'Boss', icon: 'crown', description: 'Face the Slime King.' },
+  boss: { name: 'Boss', icon: 'crown' },
 };
 
 export const ENEMIES = {
   slime: { name: 'Slime', hp: 1, attack: 1, xp: 2, gold: 5 },
   bomb: { name: 'Bomb Slime', hp: 1, attack: 2, xp: 3, gold: 8 },
   charger: { name: 'Charger', hp: 3, attack: 3, xp: 4, gold: 12 },
-  king: { name: 'Slime King', hp: 15, attack: 2, slam: 2, xp: 12, gold: 40 },
+  king: { name: 'Slime King', hp: 15, attack: 2, xp: 12, gold: 40,
+    boss: { damage: 2, interval: 4, pattern: 'ring', summons: ['slime', 'slime'] } },
+  warden: { name: 'Forge Warden', hp: 18, attack: 3, xp: 15, gold: 55,
+    boss: { damage: 3, interval: 3, pattern: 'cross', summons: ['bomb'] } },
+  regent: { name: 'Crypt Regent', hp: 22, attack: 3, xp: 18, gold: 70,
+    boss: { damage: 3, interval: 4, pattern: 'row', summons: ['charger'] } },
 };
 
 export const UPGRADES = {
@@ -68,6 +104,5 @@ export const GEM_REROLL_COST = 20;
 export const EXCHANGES = [
   { gems: 20, gold: 100 }, { gems: 100, gold: 600 }, { gems: 500, gold: 3500 },
 ];
-export const FIRST_CLEAR_GEMS = 50;
 export const ROOM_CLEAR = { gold: 15, xp: 3 };
 export const xpRequired = level => 5 + (level - 1) * 3;
