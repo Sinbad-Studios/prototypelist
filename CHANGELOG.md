@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-15 - Update GlassBalance and MagniFlick
+
+- GlassBalance: new build with an interactive step-by-step tutorial on first play (with practice and skip), a Controls & Physics guide, and sound and menu buttons in the HUD.
+- MagniFlick: new build with a start screen, a step-through tutorial, and the stage picker, Armory and Pass moved into the top bar. Handcrafted stages still lead into procedural ones.
+- Both keep the playtest shim and report progress at each stage start, clear or win, and game over. MagniFlick now counts stages from 0 internally, so it reports stage + 1, and it only reports once the player has launched rather than on page load.
+
 ## 2026-12-14 - Add Brain Twist
 
 - Add Brain Twist, a tricky brain-teaser with 20 lateral-thinking levels (tap traps, draggable objects and question words, number-pad riddles, multiple choice), lightbulb hints and skips, synthesised sound effects with a mute toggle, and a no-scroll phone layout for portrait and landscape.

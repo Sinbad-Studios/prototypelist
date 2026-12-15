@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg-deep: #060913;
-      --bg-panel: rgba(13, 19, 36, 0.88);
-      --border-glass: rgba(255, 255, 255, 0.12);
+      --bg-panel: rgba(13, 19, 36, 0.92);
+      --border-glass: rgba(255, 255, 255, 0.14);
       --north: #ff3b5c;
       --north-glow: rgba(255, 59, 92, 0.55);
       --south: #00d2ff;
@@ -43,7 +43,6 @@
       touch-action: none;
     }
 
-    /* 9:16 Portrait Shell */
     #app-shell {
       position: relative;
       width: 100vw;
@@ -66,6 +65,21 @@
       }
     }
 
+    #error-banner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      background: #b91c1c;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
     /* Top HUD */
     #hud-top {
       position: relative;
@@ -74,7 +88,7 @@
       flex-direction: column;
       gap: 6px;
       padding: 10px 12px 8px;
-      background: linear-gradient(180deg, rgba(6, 9, 19, 0.94) 0%, rgba(6, 9, 19, 0.6) 100%);
+      background: linear-gradient(180deg, rgba(6, 9, 19, 0.96) 0%, rgba(6, 9, 19, 0.68) 100%);
       border-bottom: 1px solid var(--border-glass);
       flex-shrink: 0;
     }
@@ -103,7 +117,6 @@
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.3px;
-      backdrop-filter: blur(8px);
     }
 
     .stat-pill.flux { color: var(--flux); border-color: rgba(251, 191, 36, 0.28); }
@@ -122,7 +135,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.18s var(--ease-spring), background 0.18s ease;
+      transition: transform 0.16s var(--ease-spring), background 0.16s ease;
     }
 
     .icon-btn:active {
@@ -142,12 +155,20 @@
       color: #e9d5ff;
     }
 
+    .icon-btn.accent-help {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-weight: 900;
+      min-width: 28px;
+    }
+
     /* Arena Canvas Container */
     #arena-wrap {
       position: relative;
       flex: 1 1 auto;
       width: 100%;
-      min-height: 240px;
+      min-height: 280px;
       overflow: hidden;
       touch-action: none;
     }
@@ -160,15 +181,14 @@
       cursor: crosshair;
     }
 
-    /* Slow-Mo Vignette Overlay */
     #bullettime-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at center, transparent 48%, rgba(56, 189, 248, 0.26) 100%);
-      box-shadow: inset 0 0 42px rgba(56, 189, 248, 0.35);
-      transition: opacity 0.16s ease;
+      background: radial-gradient(circle at center, transparent 46%, rgba(56, 189, 248, 0.28) 100%);
+      box-shadow: inset 0 0 46px rgba(56, 189, 248, 0.38);
+      transition: opacity 0.15s ease;
       z-index: 5;
     }
 
@@ -181,7 +201,7 @@
       position: relative;
       z-index: 20;
       padding: 8px 12px 10px;
-      background: linear-gradient(0deg, rgba(6, 9, 19, 0.96) 0%, rgba(6, 9, 19, 0.72) 100%);
+      background: linear-gradient(0deg, rgba(6, 9, 19, 0.96) 0%, rgba(6, 9, 19, 0.74) 100%);
       border-top: 1px solid var(--border-glass);
       display: flex;
       flex-direction: column;
@@ -197,7 +217,7 @@
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.6px;
     }
 
     #flick-pips {
@@ -210,7 +230,7 @@
       height: 7px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
-      transition: all 0.25s var(--ease-spring);
+      transition: all 0.22s var(--ease-spring);
     }
 
     .flick-pip.active {
@@ -226,9 +246,9 @@
 
     #polarity-btn {
       position: relative;
-      padding: 12px 10px;
+      padding: 13px 10px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.6px;
@@ -238,7 +258,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.14s var(--ease-spring), background 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.14s var(--ease-spring), background 0.18s ease, box-shadow 0.18s ease;
       touch-action: none;
     }
 
@@ -259,7 +279,7 @@
     #focus-btn {
       position: relative;
       overflow: hidden;
-      padding: 12px 10px;
+      padding: 13px 10px;
       border-radius: 16px;
       border: 1px solid rgba(56, 189, 248, 0.35);
       background: rgba(15, 23, 42, 0.9);
@@ -272,7 +292,7 @@
       align-items: center;
       justify-content: center;
       touch-action: none;
-      transition: transform 0.14s var(--ease-spring), border-color 0.2s ease;
+      transition: transform 0.14s var(--ease-spring), border-color 0.18s ease;
     }
 
     #focus-btn.active {
@@ -287,9 +307,9 @@
       top: 0;
       bottom: 0;
       width: 100%;
-      background: linear-gradient(90deg, rgba(14, 165, 233, 0.32), rgba(56, 189, 248, 0.52));
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.32), rgba(56, 189, 248, 0.55));
       z-index: 0;
-      transition: width 0.08s linear;
+      transition: width 0.06s linear;
     }
 
     #focus-label {
@@ -297,7 +317,7 @@
       z-index: 1;
     }
 
-    /* Collapsible Banner Ad */
+    /* Collapsible Sponsor Banner */
     #ad-banner-slot {
       height: 36px;
       background: rgba(9, 13, 24, 0.98);
@@ -310,7 +330,7 @@
       color: var(--text-muted);
       flex-shrink: 0;
       overflow: hidden;
-      transition: height 0.3s var(--ease-spring), opacity 0.25s ease;
+      transition: height 0.28s var(--ease-spring), opacity 0.22s ease;
     }
 
     #ad-banner-slot.removed {
@@ -346,8 +366,9 @@
       position: absolute;
       inset: 0;
       z-index: 50;
-      background: rgba(4, 7, 15, 0.76);
-      backdrop-filter: blur(10px);
+      background: rgba(4, 7, 15, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -355,7 +376,7 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transition: opacity 0.25s var(--ease-spring), visibility 0.25s ease;
+      transition: opacity 0.22s var(--ease-spring);
     }
 
     .overlay-backdrop.hidden {
@@ -365,10 +386,11 @@
       pointer-events: none !important;
     }
 
-    /* Non-blocking floating start card on arena */
-    #menu-overlay {
-      background: rgba(4, 7, 15, 0.58);
-      backdrop-filter: blur(6px);
+    #start-overlay {
+      background: rgba(4, 7, 15, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      cursor: pointer;
     }
 
     .modal-card {
@@ -378,13 +400,14 @@
       border: 1px solid var(--border-glass);
       border-radius: 26px;
       padding: 22px 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
       text-align: center;
-      animation: cardPop 0.32s var(--ease-bounce);
+      cursor: default;
+      animation: cardPop 0.28s var(--ease-bounce);
     }
 
     @keyframes cardPop {
-      from { opacity: 0; transform: translateY(18px) scale(0.95); }
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -400,7 +423,7 @@
       padding: 18px 16px 24px;
       overflow-y: auto;
       box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.8);
-      animation: sheetUp 0.3s var(--ease-spring);
+      animation: sheetUp 0.28s var(--ease-spring);
     }
 
     @keyframes sheetUp {
@@ -436,14 +459,14 @@
       font-size: 12px;
       line-height: 1.55;
       color: #cbd5e1;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .tips-box b { color: #fff; }
 
     .primary-btn {
       width: 100%;
-      padding: 14px 18px;
+      padding: 15px 18px;
       border-radius: 16px;
       border: none;
       background: linear-gradient(135deg, #ff3b5c 0%, #8b5cf6 50%, #00d2ff 100%);
@@ -453,9 +476,10 @@
       letter-spacing: 0.8px;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.45);
-      transition: transform 0.16s var(--ease-spring);
+      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.48);
+      transition: transform 0.14s var(--ease-spring);
       margin-bottom: 10px;
+      touch-action: manipulation;
     }
 
     .primary-btn:active {
@@ -486,6 +510,49 @@
       font-weight: 800;
       cursor: pointer;
       margin-top: 8px;
+    }
+
+    /* Interactive Tutorial Modal Styles */
+    .tut-visual-box {
+      width: 100%;
+      height: 132px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14), rgba(6, 9, 19, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tut-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0 14px;
+    }
+
+    .tut-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: all 0.22s var(--ease-spring);
+      cursor: pointer;
+    }
+
+    .tut-dot.active {
+      width: 22px;
+      background: #38bdf8;
+    }
+
+    .tut-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
     }
 
     /* Shop & Pass Grids */
@@ -584,10 +651,9 @@
       font-size: 12px;
     }
 
-    /* Toast Notification */
     #toast {
       position: absolute;
-      top: 72px;
+      top: 74px;
       left: 50%;
       transform: translateX(-50%) translateY(-12px);
       z-index: 90;
@@ -600,7 +666,7 @@
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.25s var(--ease-spring);
+      transition: all 0.22s var(--ease-spring);
       white-space: nowrap;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
     }
@@ -613,6 +679,8 @@
 <script src="/playtest/shim.js" data-game="magniflick"></script>
 </head>
 <body>
+  <div id="error-banner"></div>
+
   <div id="app-shell">
     <!-- TOP HUD -->
     <header id="hud-top">
@@ -622,17 +690,18 @@
           <div class="stat-pill gem" title="Quantum Gems">💎 <span id="hud-gems">20</span></div>
         </div>
         <div class="pill-group">
-          <button type="button" class="icon-btn accent-shop" id="btn-armory">Armory</button>
-          <button type="button" class="icon-btn accent-pass" id="btn-pass">Pass</button>
-          <button type="button" class="icon-btn" id="btn-mute" aria-label="Toggle Sound">🔊</button>
+          <button type="button" class="icon-btn accent-shop" onclick="window.openModal('shop-drawer')">Armory</button>
+          <button type="button" class="icon-btn accent-pass" onclick="window.openModal('pass-drawer')">Pass</button>
+          <button type="button" class="icon-btn accent-help" title="Controls Guide" onclick="window.openTutorial(0)">?</button>
+          <button type="button" class="icon-btn" id="btn-mute" onclick="window.toggleMute()">🔊</button>
         </div>
       </div>
       <div class="hud-row">
         <div class="pill-group">
-          <button type="button" class="icon-btn" id="btn-stages">Stage <span id="hud-stage">1</span> ▾</button>
+          <button type="button" class="icon-btn" onclick="window.openModal('stage-overlay')">Stage <span id="hud-stage">1</span> ▾</button>
           <div class="stat-pill">Score <span id="hud-score">0</span></div>
         </div>
-        <button type="button" class="icon-btn" id="btn-restart">↻ Reset</button>
+        <button type="button" class="icon-btn" onclick="window.restartWave()">↻ Reset</button>
       </div>
     </header>
 
@@ -646,18 +715,30 @@
     <!-- BOTTOM CONTROLS -->
     <footer id="hud-bottom">
       <div class="flick-row">
-        <span id="state-hint">DRAG ANYWHERE TO SLINGSHOT</span>
+        <span id="state-hint">DRAG TO AIM  •  FLIP CHANGES CURVE</span>
         <div class="pill-group">
           <span>FLICKS</span>
           <div id="flick-pips"></div>
         </div>
       </div>
       <div class="control-deck">
-        <button type="button" id="polarity-btn" class="north">
+        <button
+          type="button"
+          id="polarity-btn"
+          class="north"
+          onclick="window.togglePolarity()"
+        >
           <span id="polarity-icon">●</span>
           <span id="polarity-text">NORTH (+N)</span>
         </button>
-        <button type="button" id="focus-btn">
+        <button
+          type="button"
+          id="focus-btn"
+          onpointerdown="window.startFocus(event)"
+          onpointerup="window.endFocus(event)"
+          onpointercancel="window.endFocus(event)"
+          onpointerleave="window.endFocus(event)"
+        >
           <div id="focus-fill"></div>
           <span id="focus-label">HOLD FOCUS 0.35x</span>
         </button>
@@ -667,43 +748,70 @@
     <!-- COLLAPSIBLE SPONSOR BANNER -->
     <div id="ad-banner-slot">
       <div><span class="ad-tag">AD</span><span>MagniFlick Pro League — Season 1 Live</span></div>
-      <button type="button" class="remove-ads-mini" id="btn-banner-remove">No Ads $1.99</button>
+      <button type="button" class="remove-ads-mini" onclick="window.buyBundle('remove_ads')">No Ads $1.99</button>
     </div>
 
-    <!-- MAIN MENU OVERLAY -->
-    <div id="menu-overlay" class="overlay-backdrop">
-      <div class="modal-card">
+    <!-- START OVERLAY -->
+    <div
+      id="start-overlay"
+      class="overlay-backdrop"
+      onclick="if(event.target === this) window.launchArena()"
+    >
+      <div class="modal-card" onclick="event.stopPropagation()">
         <div class="game-title">MAGNIFLICK</div>
         <div class="subtitle">Polarity Slingshot Arena</div>
         <div class="tips-box">
-          • <b>Aim &amp; Launch:</b> Pull back anywhere on the arena to preview trajectory and fire.<br />
-          • <b>Mid-Slide Flip:</b> Tap screen or bottom pill to switch <b>North (Red)</b> ↔ <b>South (Blue)</b>.<br />
-          • <b>Shatter Rule:</b> Hit cores with <b>OPPOSITE</b> polarity to destroy them; same polarity repels!<br />
+          • <b>Curved Aiming:</b> Drag back anywhere on the arena to see how magnets bend your trajectory.<br />
+          • <b>Polarity Flip:</b> Tap screen or bottom pill anytime to swap <b>North (+N)</b> ↔ <b>South (-S)</b>.<br />
+          • <b>Shatter Rule:</b> Hit cores with <b>OPPOSITE</b> polarity to shatter; same polarity repels!<br />
           • <b>Bullet-Time:</b> Press &amp; hold in flight for <b>0.35x</b> precision slow-motion.
         </div>
         <button
           type="button"
           class="primary-btn"
-          id="btn-play"
-          onclick="window.startGame && window.startGame(event)"
-          onpointerdown="window.startGame && window.startGame(event)"
-          ontouchstart="window.startGame && window.startGame(event)"
+          id="btn-launch-arena"
+          onclick="window.launchArena()"
+          onpointerdown="window.launchArena()"
+          ontouchstart="window.launchArena()"
         >
           LAUNCH ARENA
         </button>
-        <button type="button" class="reward-btn" id="btn-menu-supply">🎁 Watch Ad: Free +150⚡ &amp; +15💎</button>
+        <button type="button" class="secondary-btn" onclick="window.openTutorial(0)">
+          📖 How to Play &amp; Controls Guide
+        </button>
+        <button type="button" class="reward-btn" onclick="window.watchRewardedAd('supply_drop')">
+          🎁 Watch Ad: Free +150⚡ &amp; +15💎
+        </button>
+      </div>
+    </div>
+
+    <!-- 4-STEP INTERACTIVE CONTROLS TUTORIAL MODAL -->
+    <div id="tutorial-overlay" class="overlay-backdrop hidden" onclick="if(event.target === this) window.finishTutorial()">
+      <div class="modal-card" id="tutorial-card" onclick="event.stopPropagation()">
+        <div class="drawer-header" style="margin-bottom:6px;">
+          <span id="tut-step-badge" style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#38bdf8;">STEP 1 OF 4</span>
+          <button type="button" class="icon-btn" onclick="window.finishTutorial()">Skip ✕</button>
+        </div>
+        <h3 id="tut-title" style="font-size:20px;font-weight:900;margin-bottom:4px;">Slingshot &amp; Curved Aim</h3>
+        <div class="tut-visual-box" id="tut-visual"></div>
+        <p id="tut-desc" style="font-size:13px;line-height:1.5;color:#cbd5e1;min-height:60px;"></p>
+        <div class="tut-dots" id="tut-dots"></div>
+        <div class="tut-nav-row">
+          <button type="button" class="secondary-btn" id="tut-prev-btn" style="margin-top:0;" onclick="window.prevTutorialStep()">← Back</button>
+          <button type="button" class="primary-btn" id="tut-next-btn" style="margin-bottom:0;" onclick="window.nextTutorialStep()">Next →</button>
+        </div>
       </div>
     </div>
 
     <!-- STAGE SELECT OVERLAY -->
-    <div id="stage-overlay" class="overlay-backdrop hidden">
-      <div class="modal-card">
+    <div id="stage-overlay" class="overlay-backdrop hidden" onclick="if(event.target === this) window.closeAllModals()">
+      <div class="modal-card" onclick="event.stopPropagation()">
         <div class="drawer-header">
           <h3 style="font-size:18px;font-weight:900;">Select Arena</h3>
-          <button type="button" class="icon-btn" id="btn-close-stages">✕</button>
+          <button type="button" class="icon-btn" onclick="window.closeAllModals()">✕</button>
         </div>
         <div class="stage-grid" id="stage-grid"></div>
-        <button type="button" class="secondary-btn" id="btn-endless">Endless Procedural Arena (Stage 9+)</button>
+        <button type="button" class="secondary-btn" onclick="window.selectStage(9)">Endless Procedural Arena (Stage 9+)</button>
       </div>
     </div>
 
@@ -713,18 +821,18 @@
         <div id="result-badge" style="font-size:12px;font-weight:800;letter-spacing:1.2px;color:#38bdf8;margin-bottom:4px;">WAVE CLEARED</div>
         <h2 id="result-title" style="font-size:26px;font-weight:900;margin-bottom:6px;">ARENA DOMINATED</h2>
         <p id="result-desc" style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">+120 Flux Coins Earned</p>
-        <button type="button" class="primary-btn" id="btn-next-stage">NEXT ARENA</button>
-        <button type="button" class="reward-btn" id="btn-result-ad">📺 Watch Ad: 2x Rewards</button>
-        <button type="button" class="secondary-btn" id="btn-result-retry">Replay Stage</button>
+        <button type="button" class="primary-btn" id="btn-result-primary" onclick="window.nextWave()">NEXT ARENA</button>
+        <button type="button" class="reward-btn" id="btn-result-ad" onclick="window.watchRewardedAd('wave_double')">📺 Watch Ad: 2x Rewards</button>
+        <button type="button" class="secondary-btn" onclick="window.restartWave()">Replay Stage</button>
       </div>
     </div>
 
     <!-- ARMORY & STORE DRAWER -->
-    <div id="shop-drawer" class="overlay-backdrop hidden">
-      <div class="drawer-sheet">
+    <div id="shop-drawer" class="overlay-backdrop hidden" onclick="if(event.target === this) window.closeAllModals()">
+      <div class="drawer-sheet" onclick="event.stopPropagation()">
         <div class="drawer-header">
           <h3 style="font-size:18px;font-weight:900;">Armory &amp; Flux Store</h3>
-          <button type="button" class="icon-btn" id="btn-close-shop">✕</button>
+          <button type="button" class="icon-btn" onclick="window.closeAllModals()">✕</button>
         </div>
         <div class="section-label">Puck Chassis (Stat Modifiers)</div>
         <div class="catalog-grid" id="chassis-grid"></div>
@@ -736,11 +844,11 @@
     </div>
 
     <!-- POLARITY PASS DRAWER -->
-    <div id="pass-drawer" class="overlay-backdrop hidden">
-      <div class="drawer-sheet">
+    <div id="pass-drawer" class="overlay-backdrop hidden" onclick="if(event.target === this) window.closeAllModals()">
+      <div class="drawer-sheet" onclick="event.stopPropagation()">
         <div class="drawer-header">
           <h3 style="font-size:18px;font-weight:900;">Season 1: Polarity Pass</h3>
-          <button type="button" class="icon-btn" id="btn-close-pass">✕</button>
+          <button type="button" class="icon-btn" onclick="window.closeAllModals()">✕</button>
         </div>
         <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
           Shatter cores in any arena to unlock tier rewards. Cores Shattered: <b style="color:#fff;" id="pass-progress-text">0</b>
@@ -758,7 +866,7 @@
         <div style="width:100%;height:10px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;margin-bottom:10px;">
           <div id="ad-progress-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#fbbf24,#38bdf8);transition:width 0.1s linear;"></div>
         </div>
-        <div id="ad-countdown-text" style="font-size:13px;font-weight:800;color:#fff;">3.0s</div>
+        <div id="ad-countdown-text" style="font-size:13px;font-weight:800;color:#fff;">4.0s</div>
       </div>
     </div>
 
@@ -768,1818 +876,1853 @@
         <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:1px;margin-bottom:6px;">SECURE STORE CHECKOUT</div>
         <h3 id="checkout-title" style="font-size:20px;font-weight:900;margin-bottom:6px;">Starter Pack</h3>
         <p id="checkout-desc" style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">Instant delivery to your Armory.</p>
-        <button type="button" class="primary-btn" id="btn-confirm-purchase">Confirm Purchase</button>
-        <button type="button" class="secondary-btn" id="btn-cancel-purchase">Cancel</button>
+        <button type="button" class="primary-btn" onclick="window.confirmPurchase()">Confirm Purchase</button>
+        <button type="button" class="secondary-btn" onclick="window.closeAllModals()">Cancel</button>
       </div>
     </div>
   </div>
 
   <script>
-    (function () {
-      'use strict';
+    try {
+      (function () {
+        'use strict';
 
-      // =========================================================================
-      // 1. DETERMINISTIC PHYSICS & GAME CONSTANTS
-      // =========================================================================
-      const Polarity = { NORTH: 1, SOUTH: -1 };
-      const GameState = {
-        AIM_READY: 'AIM_READY',
-        PUCK_IN_MOTION: 'PUCK_IN_MOTION',
-        WAVE_CLEAR: 'WAVE_CLEAR',
-        GAME_OVER: 'GAME_OVER'
-      };
+        // =========================================================================
+        // 1. DETERMINISTIC PHYSICS & GAME CONSTANTS
+        // =========================================================================
+        const Polarity = { NORTH: 1, SOUTH: -1 };
+        const GameState = {
+          AIM_READY: 'AIM_READY',
+          PUCK_IN_MOTION: 'PUCK_IN_MOTION',
+          WAVE_CLEAR: 'WAVE_CLEAR',
+          GAME_OVER: 'GAME_OVER'
+        };
 
-      const FIXED_DT = 1 / 120;
-      const K_MAG = 18500.0;
-      const D_MIN = 32.0;
-      const LINEAR_DRAG = 0.85;
-      const WALL_BOUNCINESS = 0.88;
-      const MAX_DRAG_DIST = 140;
-      const MAX_LAUNCH_SPEED = 940;
-      const MIN_LAUNCH_SPEED = 140;
-      const STOP_SPEED_THRESHOLD = 16;
-      const POLARITY_COOLDOWN = 0.12;
-      const HIT_STOP_DURATION = 0.05;
-      const PARRY_WINDOW = 0.16;
-      const STORAGE_KEY = 'magniflick_economy_v2';
+        const FIXED_DT = 1 / 120;
+        const K_MAG = 22500.0;
+        const D_MIN = 30.0;
+        const LINEAR_DRAG = 0.85;
+        const WALL_BOUNCINESS = 0.88;
+        const POLARITY_COOLDOWN = 0.12;
+        const HIT_STOP_DURATION = 0.05;
+        const PARRY_WINDOW = 0.16;
 
-      // =========================================================================
-      // 2. MONETIZATION & ARMORY CATALOGS
-      // =========================================================================
-      const CHASSIS_CATALOG = [
-        { id: 'striker', name: 'Standard Striker', desc: 'Balanced magnetic response.', costType: 'free', cost: 0, magMult: 1.0, focusMult: 1.0, radiusBonus: 0, fluxBonusMult: 1.0 },
-        { id: 'twin_coil', name: 'Twin-Coil MK2', desc: '+22% Magnetic Pull & Slingshot.', costType: 'flux', cost: 300, magMult: 1.22, focusMult: 1.0, radiusBonus: 0, fluxBonusMult: 1.1 },
-        { id: 'heavy_titan', name: 'Heavy Core Titan', desc: '+20% Puck Radius, +15% Flux.', costType: 'flux', cost: 650, magMult: 0.92, focusMult: 1.0, radiusBonus: 3.5, fluxBonusMult: 1.15 },
-        { id: 'phase_prime', name: 'Phase Disc Prime', desc: '+35% Bullet-Time & +25% Flux.', costType: 'gem', cost: 45, magMult: 1.12, focusMult: 1.35, radiusBonus: 1.5, fluxBonusMult: 1.25 }
-      ];
+        // =========================================================================
+        // 2. PROCEDURAL WEB AUDIO SYNTHESIZER (SAFE TRY/CATCH)
+        // =========================================================================
+        const SoundEngine = {
+          ctx: null,
+          humOsc: null,
+          humGain: null,
+          muted: false,
+          initialized: false,
 
-      const TRAIL_CATALOG = [
-        { id: 'plasma', name: 'Plasma Core', desc: 'Classic N/S polarity stream.', costType: 'free', cost: 0, colorMode: 'polarity' },
-        { id: 'solar', name: 'Solar Flare', desc: 'Molten gold ion wake.', costType: 'flux', cost: 250, colorMode: 'solar' },
-        { id: 'void', name: 'Void Helix', desc: 'Ultraviolet quantum ribbon.', costType: 'flux', cost: 500, colorMode: 'void' },
-        { id: 'prism', name: 'Prism Arc', desc: 'Full-spectrum chromatic trail.', costType: 'gem', cost: 35, colorMode: 'prism' }
-      ];
-
-      const STORE_BUNDLES = [
-        { id: 'remove_ads', name: 'Remove Banner Ads', desc: 'Permanent ad-free arena + 300⚡.', price: '$1.99', flux: 300, gems: 0, removesAds: true },
-        { id: 'starter_pack', name: 'Starter Overcharge', desc: '+600⚡ Flux & +40💎 Gems.', price: '$2.99', flux: 600, gems: 40, removesAds: false },
-        { id: 'gems_handful', name: 'Quantum Pouch', desc: '+80💎 Quantum Gems.', price: '$4.99', flux: 0, gems: 80, removesAds: false },
-        { id: 'gems_vault', name: 'Commander Vault', desc: '+220💎 Gems + 1,500⚡ + No Ads.', price: '$9.99', flux: 1500, gems: 220, removesAds: true }
-      ];
-
-      const PASS_TIERS = [
-        { tier: 1, reqCores: 3, rewardText: '+200⚡ Flux Coins', flux: 200, gems: 0 },
-        { tier: 2, reqCores: 8, rewardText: '+25💎 Quantum Gems', flux: 0, gems: 25 },
-        { tier: 3, reqCores: 15, rewardText: '+500⚡ Flux Coins', flux: 500, gems: 0 },
-        { tier: 4, reqCores: 25, rewardText: '+60💎 Gems & +800⚡', flux: 800, gems: 60 }
-      ];
-
-      // =========================================================================
-      // 3. PROCEDURAL WEB AUDIO SYNTHESIZER (SAFE FALLBACK)
-      // =========================================================================
-      class SoundEngine {
-        constructor() {
-          this.ctx = null;
-          this.muted = false;
-          this.humOsc = null;
-          this.humGain = null;
-          this.initialized = false;
-        }
-
-        init() {
-          try {
+          init() {
             if (this.initialized) {
               if (this.ctx && this.ctx.state === 'suspended') {
                 this.ctx.resume().catch(() => {});
               }
               return;
             }
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            this.ctx = new AudioCtx();
-            this.humOsc = this.ctx.createOscillator();
-            this.humGain = this.ctx.createGain();
-            this.humOsc.type = 'sawtooth';
-            this.humOsc.frequency.value = 65;
-            this.humGain.gain.value = 0.0001;
-
-            const filter = this.ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.value = 420;
-
-            this.humOsc.connect(filter);
-            filter.connect(this.humGain);
-            this.humGain.connect(this.ctx.destination);
-            this.humOsc.start();
-            this.initialized = true;
-          } catch (_) {
-            this.initialized = false;
-          }
-        }
-
-        toggleMute() {
-          this.muted = !this.muted;
-          if (this.muted && this.humGain && this.ctx) {
             try {
-              this.humGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.03);
-            } catch (_) {}
-          }
-          return this.muted;
-        }
-
-        updateHum(speed, polarity, isMoving, isBulletTime) {
-          if (!this.initialized || this.muted || !this.ctx || !this.humGain || !this.humOsc) return;
-          try {
-            const now = this.ctx.currentTime;
-            if (!isMoving || speed < 20) {
-              this.humGain.gain.setTargetAtTime(0.0001, now, 0.08);
-              return;
-            }
-            const norm = Math.min(speed / MAX_LAUNCH_SPEED, 1);
-            const targetType = polarity === Polarity.NORTH ? 'sawtooth' : 'triangle';
-            if (this.humOsc.type !== targetType) this.humOsc.type = targetType;
-            const baseFreq = polarity === Polarity.NORTH ? 68 : 104;
-            const mult = isBulletTime ? 0.65 : 1.0;
-            this.humOsc.frequency.setTargetAtTime((baseFreq + norm * 145) * mult, now, 0.05);
-            this.humGain.gain.setTargetAtTime(0.015 + norm * 0.04, now, 0.05);
-          } catch (_) {}
-        }
-
-        tone(freqStart, freqEnd, duration, type = 'sine', gainVal = 0.14) {
-          if (!this.initialized || this.muted || !this.ctx) return;
-          try {
-            const now = this.ctx.currentTime;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freqStart, now);
-            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
-            gain.gain.setValueAtTime(gainVal, now);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now);
-            osc.stop(now + duration);
-          } catch (_) {}
-        }
-
-        playLaunch(powerRatio) {
-          this.tone(140 + powerRatio * 120, 420 + powerRatio * 240, 0.18, 'triangle', 0.16);
-        }
-
-        playFlip(polarity) {
-          if (polarity === Polarity.NORTH) {
-            this.tone(240, 520, 0.11, 'sawtooth', 0.13);
-          } else {
-            this.tone(520, 260, 0.11, 'sine', 0.15);
-          }
-        }
-
-        playShatter(combo) {
-          const base = 360 + Math.min(combo, 6) * 65;
-          this.tone(base, base * 1.6, 0.22, 'triangle', 0.18);
-          this.tone(base * 1.25, base * 2.0, 0.26, 'sine', 0.14);
-        }
-
-        playRepel(isParry) {
-          this.tone(isParry ? 680 : 190, isParry ? 980 : 110, isParry ? 0.2 : 0.12, 'square', 0.11);
-        }
-
-        playHazardFail() {
-          this.tone(180, 48, 0.4, 'sawtooth', 0.2);
-        }
-
-        playCoin() {
-          this.tone(740, 1120, 0.14, 'sine', 0.13);
-        }
-      }
-
-      // =========================================================================
-      // 4. STAGE DEFINITIONS (NORMALIZED 0..1 COORDINATES)
-      // =========================================================================
-      const HANDCRAFTED_STAGES = [
-        {
-          name: 'First Attraction',
-          flicks: 4,
-          puck: { x: 0.5, y: 0.82, polarity: Polarity.NORTH },
-          nodes: [
-            { x: 0.5, y: 0.26, polarity: Polarity.SOUTH, radius: 22, strength: 1.15, effectiveRadius: 210, type: 'TARGET' }
-          ],
-          hazards: []
-        },
-        {
-          name: 'Orbital Slingshot',
-          flicks: 4,
-          puck: { x: 0.26, y: 0.82, polarity: Polarity.NORTH },
-          nodes: [
-            { x: 0.5, y: 0.52, polarity: Polarity.SOUTH, radius: 20, strength: 1.5, effectiveRadius: 235, type: 'ANCHOR' },
-            { x: 0.74, y: 0.24, polarity: Polarity.SOUTH, radius: 22, strength: 1.05, effectiveRadius: 170, type: 'TARGET' }
-          ],
-          hazards: []
-        },
-        {
-          name: 'Dual Polarity Twin',
-          flicks: 5,
-          puck: { x: 0.5, y: 0.84, polarity: Polarity.NORTH },
-          nodes: [
-            { x: 0.3, y: 0.34, polarity: Polarity.SOUTH, radius: 21, strength: 1.0, effectiveRadius: 165, type: 'TARGET' },
-            { x: 0.7, y: 0.34, polarity: Polarity.NORTH, radius: 21, strength: 1.0, effectiveRadius: 165, type: 'TARGET' }
-          ],
-          hazards: []
-        },
-        {
-          name: 'Repulsion Ricochet',
-          flicks: 5,
-          puck: { x: 0.5, y: 0.84, polarity: Polarity.NORTH },
-          nodes: [
-            { x: 0.5, y: 0.55, polarity: Polarity.NORTH, radius: 22, strength: 1.65, effectiveRadius: 220, type: 'ANCHOR' },
-            { x: 0.25, y: 0.25, polarity: Polarity.SOUTH, radius: 20, strength: 1.0, effectiveRadius: 160, type: 'TARGET' },
-            { x: 0.75, y: 0.25, polarity: Polarity.NORTH, radius: 20, strength: 1.0, effectiveRadius: 160, type: 'TARGET' }
-          ],
-          hazards: []
-        },
-        {
-          name: 'Plasma Gate',
-          flicks: 5,
-          puck: { x: 0.5, y: 0.84, polarity: Polarity.SOUTH },
-          nodes: [
-            { x: 0.5, y: 0.24, polarity: Polarity.NORTH, radius: 22, strength: 1.15, effectiveRadius: 185, type: 'TARGET' },
-            { x: 0.24, y: 0.42, polarity: Polarity.SOUTH, radius: 20, strength: 1.0, effectiveRadius: 160, type: 'TARGET' }
-          ],
-          hazards: [
-            { x1: 0.34, y1: 0.54, x2: 0.66, y2: 0.54 }
-          ]
-        },
-        {
-          name: 'Aegis Guard',
-          flicks: 6,
-          puck: { x: 0.5, y: 0.85, polarity: Polarity.NORTH },
-          nodes: [
-            { x: 0.5, y: 0.3, polarity: Polarity.SOUTH, radius: 24, strength: 1.1, effectiveRadius: 180, type: 'SHIELDED', shieldAngle: Math.PI * 0.5, shieldSpeed: 1.4 },
-            { x: 0.24, y: 0.54, polarity: Polarity.NORTH, radius: 19, strength: 1.35, effectiveRadius: 190, type: 'ANCHOR' }
-          ],
-          hazards: []
-        },
-        {
-          name: 'Tri-Core Constellation',
-          flicks: 6,
-          puck: { x: 0.5, y: 0.86, polarity: Polarity.NORTH },
-          nodes: [
-            { x: 0.5, y: 0.22, polarity: Polarity.SOUTH, radius: 20, strength: 1.0, effectiveRadius: 155, type: 'TARGET' },
-            { x: 0.25, y: 0.42, polarity: Polarity.NORTH, radius: 20, strength: 1.0, effectiveRadius: 155, type: 'TARGET' },
-            { x: 0.75, y: 0.42, polarity: Polarity.SOUTH, radius: 20, strength: 1.0, effectiveRadius: 155, type: 'TARGET' },
-            { x: 0.5, y: 0.52, polarity: Polarity.SOUTH, radius: 19, strength: 1.4, effectiveRadius: 200, type: 'ANCHOR' }
-          ],
-          hazards: []
-        },
-        {
-          name: 'Reactor Core',
-          flicks: 7,
-          puck: { x: 0.5, y: 0.86, polarity: Polarity.SOUTH },
-          nodes: [
-            { x: 0.5, y: 0.26, polarity: Polarity.NORTH, radius: 23, strength: 1.1, effectiveRadius: 175, type: 'SHIELDED', shieldAngle: Math.PI * 0.5, shieldSpeed: -1.6 },
-            { x: 0.24, y: 0.32, polarity: Polarity.SOUTH, radius: 20, strength: 1.0, effectiveRadius: 160, type: 'TARGET' },
-            { x: 0.76, y: 0.32, polarity: Polarity.NORTH, radius: 20, strength: 1.0, effectiveRadius: 160, type: 'TARGET' }
-          ],
-          hazards: [
-            { x1: 0.16, y1: 0.6, x2: 0.4, y2: 0.6 },
-            { x1: 0.6, y1: 0.6, x2: 0.84, y2: 0.6 }
-          ]
-        }
-      ];
-
-      function generateProceduralStage(stageNum) {
-        const targetCount = Math.min(3 + Math.floor((stageNum - 8) / 2), 6);
-        const nodes = [];
-        for (let i = 0; i < targetCount; i++) {
-          const angle = (i / targetCount) * Math.PI * 2;
-          const nx = 0.5 + Math.cos(angle) * 0.27;
-          const ny = 0.36 + Math.sin(angle) * 0.16;
-          const pol = i % 2 === 0 ? Polarity.SOUTH : Polarity.NORTH;
-          const isShielded = i === 0 && stageNum >= 10;
-          nodes.push({
-            x: nx,
-            y: ny,
-            polarity: pol,
-            radius: isShielded ? 22 : 20,
-            strength: 1.05,
-            effectiveRadius: 165,
-            type: isShielded ? 'SHIELDED' : 'TARGET',
-            shieldAngle: Math.PI * 0.5,
-            shieldSpeed: (i % 2 === 0 ? 1 : -1) * 1.5
-          });
-        }
-        nodes.push({
-          x: 0.5,
-          y: 0.48,
-          polarity: stageNum % 2 === 0 ? Polarity.NORTH : Polarity.SOUTH,
-          radius: 19,
-          strength: 1.45,
-          effectiveRadius: 210,
-          type: 'ANCHOR'
-        });
-
-        const hazards = stageNum >= 11
-          ? [{ x1: 0.36, y1: 0.64, x2: 0.64, y2: 0.64 }]
-          : [];
-
-        return {
-          name: `Sector ${stageNum}`,
-          flicks: targetCount + 3,
-          puck: { x: 0.5, y: 0.85, polarity: Polarity.NORTH },
-          nodes,
-          hazards
-        };
-      }
-
-      // =========================================================================
-      // 5. DETERMINISTIC ELECTROMAGNETIC SOLVER (SHARED BY SIM & PREVIEW)
-      // =========================================================================
-      function computeMagneticAcceleration(px, py, puckPolarity, nodes, magSensitivity) {
-        let ax = 0;
-        let ay = 0;
-        for (let i = 0; i < nodes.length; i++) {
-          const n = nodes[i];
-          if (n.destroyed) continue;
-          const dx = n.x - px;
-          const dy = n.y - py;
-          const dist = Math.hypot(dx, dy);
-          if (dist < n.effectiveRadius && dist > 0.001) {
-            const clampedDist = Math.max(dist, D_MIN);
-            const forceMag = -(puckPolarity * n.polarity) * ((K_MAG * n.strength * magSensitivity) / (clampedDist * clampedDist));
-            ax += (dx / dist) * forceMag;
-            ay += (dy / dist) * forceMag;
-          }
-        }
-        return { ax, ay };
-      }
-
-      // =========================================================================
-      // 6. MAIN GAME CONTROLLER
-      // =========================================================================
-      class MagniFlickGame {
-        constructor() {
-          this.canvas = document.getElementById('game-canvas');
-          this.ctx = this.canvas.getContext('2d');
-          this.arenaWrap = document.getElementById('arena-wrap');
-          this.sound = new SoundEngine();
-
-          this.width = 390;
-          this.height = 620;
-          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-          this.economy = this.loadEconomy();
-          this.stageIndex = 1;
-          this.state = GameState.AIM_READY;
-          this.score = 0;
-          this.stageFluxEarned = 0;
-          this.combo = 1;
-          this.flicksLeft = 4;
-          this.maxFlicks = 4;
-
-          this.puck = {
-            x: 195,
-            y: 500,
-            vx: 0,
-            vy: 0,
-            radius: 16,
-            polarity: Polarity.NORTH,
-            lastFlipTime: -10,
-            shieldCharges: 0,
-            trail: []
-          };
-
-          this.nodes = [];
-          this.hazards = [];
-          this.particles = [];
-          this.shockwaves = [];
-          this.floatingTexts = [];
-
-          // Pointer & Slingshot State
-          this.activePointerId = null;
-          this.pointerDownPos = { x: 0, y: 0 };
-          this.pointerCurrPos = { x: 0, y: 0 };
-          this.pointerDownTime = 0;
-          this.isDragging = false;
-          this.trajectoryDots = [];
-
-          // Bullet-Time Focus State
-          this.focusEnergy = 100;
-          this.focusLockedUntilRecharge = false;
-          this.isBulletTimeHeld = false;
-          this.holdTimer = null;
-          this.timeScale = 1.0;
-
-          // Simulation Accumulators & Juice
-          this.accumulator = 0;
-          this.lastFrameTime = performance.now();
-          this.simTime = 0;
-          this.hitStopTimer = 0;
-          this.shakeIntensity = 0;
-          this.pendingBundle = null;
-          this.adTimer = null;
-
-          this.cacheDOM();
-          this.applyAdRemovalState();
-          this.bindEvents();
-          this.buildStageGrid();
-          this.resizeCanvas();
-          this.loadStage(1, false);
-          this.updateEconomyHUD();
-
-          requestAnimationFrame((t) => this.loop(t));
-        }
-
-        cacheDOM() {
-          this.ui = {
-            menuOverlay: document.getElementById('menu-overlay'),
-            stageOverlay: document.getElementById('stage-overlay'),
-            resultOverlay: document.getElementById('result-overlay'),
-            shopDrawer: document.getElementById('shop-drawer'),
-            passDrawer: document.getElementById('pass-drawer'),
-            adOverlay: document.getElementById('ad-player-overlay'),
-            checkoutOverlay: document.getElementById('checkout-overlay'),
-            hudFlux: document.getElementById('hud-flux'),
-            hudGems: document.getElementById('hud-gems'),
-            hudStage: document.getElementById('hud-stage'),
-            hudScore: document.getElementById('hud-score'),
-            stateHint: document.getElementById('state-hint'),
-            flickPips: document.getElementById('flick-pips'),
-            polarityBtn: document.getElementById('polarity-btn'),
-            polarityText: document.getElementById('polarity-text'),
-            focusBtn: document.getElementById('focus-btn'),
-            focusFill: document.getElementById('focus-fill'),
-            focusLabel: document.getElementById('focus-label'),
-            vignette: document.getElementById('bullettime-vignette'),
-            adBanner: document.getElementById('ad-banner-slot'),
-            toast: document.getElementById('toast')
-          };
-        }
-
-        loadEconomy() {
-          const fallback = {
-            flux: 250,
-            gems: 20,
-            ownedChassis: ['striker'],
-            equippedChassis: 'striker',
-            ownedTrails: ['plasma'],
-            equippedTrail: 'plasma',
-            removeAds: false,
-            coresDestroyed: 0,
-            claimedPassTiers: []
-          };
-          try {
-            const raw = window.localStorage.getItem(STORAGE_KEY);
-            if (!raw) return fallback;
-            return Object.assign(fallback, JSON.parse(raw));
-          } catch (_) {
-            return fallback;
-          }
-        }
-
-        saveEconomy() {
-          try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.economy));
-          } catch (_) {}
-        }
-
-        getEquippedChassis() {
-          return CHASSIS_CATALOG.find((c) => c.id === this.economy.equippedChassis) || CHASSIS_CATALOG[0];
-        }
-
-        getEquippedTrail() {
-          return TRAIL_CATALOG.find((t) => t.id === this.economy.equippedTrail) || TRAIL_CATALOG[0];
-        }
-
-        showToast(msg) {
-          this.ui.toast.textContent = msg;
-          this.ui.toast.classList.add('show');
-          clearTimeout(this.toastTimeout);
-          this.toastTimeout = setTimeout(() => {
-            this.ui.toast.classList.remove('show');
-          }, 1900);
-        }
-
-        triggerHaptic(ms) {
-          try {
-            if (navigator.vibrate) navigator.vibrate(ms);
-          } catch (_) {}
-        }
-
-        resizeCanvas() {
-          const rect = this.arenaWrap.getBoundingClientRect();
-          const w = Math.max(260, Math.floor(rect.width || window.innerWidth || 390));
-          const h = Math.max(300, Math.floor(rect.height || (window.innerHeight - 180) || 600));
-
-          const prevW = this.width || w;
-          const prevH = this.height || h;
-          this.width = w;
-          this.height = h;
-          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-          this.canvas.width = Math.floor(w * this.dpr);
-          this.canvas.height = Math.floor(h * this.dpr);
-          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-
-          if (prevW > 0 && prevH > 0 && (prevW !== w || prevH !== h)) {
-            const sx = w / prevW;
-            const sy = h / prevH;
-            this.puck.x *= sx;
-            this.puck.y *= sy;
-            for (const n of this.nodes) {
-              n.x *= sx;
-              n.y *= sy;
-            }
-            for (const hz of this.hazards) {
-              hz.x1 *= sx;
-              hz.y1 *= sy;
-              hz.x2 *= sx;
-              hz.y2 *= sy;
-            }
-          }
-        }
-
-        closeAllOverlays() {
-          this.ui.menuOverlay.classList.add('hidden');
-          this.ui.stageOverlay.classList.add('hidden');
-          this.ui.resultOverlay.classList.add('hidden');
-          this.ui.shopDrawer.classList.add('hidden');
-          this.ui.passDrawer.classList.add('hidden');
-          this.ui.checkoutOverlay.classList.add('hidden');
-        }
-
-        startGame(e) {
-          if (e && typeof e.preventDefault === 'function') e.preventDefault();
-          this.sound.init();
-          this.closeAllOverlays();
-          this.resizeCanvas();
-          this.loadStage(this.stageIndex || 1, true);
-          this.showToast(`Stage ${this.stageIndex}: Drag anywhere to slingshot!`);
-        }
-
-        loadStage(stageNum, enterAimState = true) {
-          this.stageIndex = Math.max(1, stageNum);
-          if (enterAimState) window.Playtest?.progress(this.stageIndex, 'stage ' + this.stageIndex);
-          const template = this.stageIndex <= HANDCRAFTED_STAGES.length
-            ? HANDCRAFTED_STAGES[this.stageIndex - 1]
-            : generateProceduralStage(this.stageIndex);
-
-          const chassis = this.getEquippedChassis();
-          this.maxFlicks = template.flicks;
-          this.flicksLeft = template.flicks;
-          this.stageFluxEarned = 0;
-          this.combo = 1;
-          this.isDragging = false;
-          this.activePointerId = null;
-          this.trajectoryDots = [];
-          this.disengageBulletTime();
-
-          this.puck = {
-            x: template.puck.x * this.width,
-            y: template.puck.y * this.height,
-            vx: 0,
-            vy: 0,
-            radius: 16 + (chassis.radiusBonus || 0),
-            polarity: template.puck.polarity,
-            lastFlipTime: -10,
-            shieldCharges: 0,
-            trail: []
-          };
-
-          const scaleFactor = Math.min(this.width / 390, this.height / 640);
-          this.nodes = template.nodes.map((n) => ({
-            ...n,
-            x: n.x * this.width,
-            y: n.y * this.height,
-            radius: n.radius * Math.max(0.85, scaleFactor),
-            effectiveRadius: n.effectiveRadius * Math.max(0.85, scaleFactor),
-            destroyed: false,
-            pulsePhase: Math.random() * Math.PI * 2
-          }));
-
-          this.hazards = template.hazards.map((h) => ({
-            x1: h.x1 * this.width,
-            y1: h.y1 * this.height,
-            x2: h.x2 * this.width,
-            y2: h.y2 * this.height
-          }));
-
-          this.particles = [];
-          this.shockwaves = [];
-          this.floatingTexts = [];
-
-          if (enterAimState) {
-            this.closeAllOverlays();
-            this.setState(GameState.AIM_READY);
-          }
-          this.updateHUD();
-        }
-
-        setState(newState) {
-          this.state = newState;
-          if (newState === GameState.AIM_READY) {
-            this.ui.stateHint.textContent = 'DRAG ANYWHERE TO SLINGSHOT';
-            this.disengageBulletTime();
-          } else if (newState === GameState.PUCK_IN_MOTION) {
-            this.ui.stateHint.textContent = 'TAP: FLIP POLARITY  •  HOLD: FOCUS 0.35x';
-          } else if (newState === GameState.WAVE_CLEAR) {
-            this.ui.stateHint.textContent = 'ARENA CLEARED!';
-            this.disengageBulletTime();
-          } else if (newState === GameState.GAME_OVER) {
-            this.ui.stateHint.textContent = 'OUT OF FLICKS';
-            this.disengageBulletTime();
-          }
-          this.updateHUD();
-        }
-
-        togglePolarity() {
-          if (this.simTime - this.puck.lastFlipTime < POLARITY_COOLDOWN) return;
-          this.puck.polarity = this.puck.polarity === Polarity.NORTH ? Polarity.SOUTH : Polarity.NORTH;
-          this.puck.lastFlipTime = this.simTime;
-
-          if (this.state === GameState.PUCK_IN_MOTION) {
-            this.hitStopTimer = 0.035;
-            this.shakeIntensity = Math.max(this.shakeIntensity, 4);
-            this.spawnShockwave(this.puck.x, this.puck.y, this.puck.polarity, 68);
-          } else if (this.state === GameState.AIM_READY && this.isDragging) {
-            this.computeTrajectoryDots();
-          }
-
-          this.sound.playFlip(this.puck.polarity);
-          this.triggerHaptic(14);
-          this.updateHUD();
-        }
-
-        engageBulletTime() {
-          if (this.state !== GameState.PUCK_IN_MOTION) return;
-          if (this.focusLockedUntilRecharge || this.focusEnergy <= 2) return;
-          if (!this.isBulletTimeHeld) {
-            this.isBulletTimeHeld = true;
-            this.sound.tone(520, 260, 0.14, 'sine', 0.1);
-            this.triggerHaptic(10);
-          }
-          this.timeScale = 0.35;
-          this.ui.focusBtn.classList.add('active');
-          this.ui.vignette.classList.add('active');
-        }
-
-        disengageBulletTime() {
-          if (this.isBulletTimeHeld) {
-            this.isBulletTimeHeld = false;
-            this.sound.tone(260, 480, 0.12, 'sine', 0.08);
-          }
-          this.timeScale = 1.0;
-          this.ui.focusBtn.classList.remove('active');
-          this.ui.vignette.classList.remove('active');
-        }
-
-        // =========================================================================
-        // 7. UNIFIED MOBILE TOUCH & MOUSE INPUT HANDLERS
-        // =========================================================================
-        getCanvasCoords(e) {
-          const rect = this.canvas.getBoundingClientRect();
-          const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
-          return {
-            x: clientX - rect.left,
-            y: clientY - rect.top
-          };
-        }
-
-        bindEvents() {
-          window.addEventListener('resize', () => this.resizeCanvas());
-          if (window.ResizeObserver) {
-            const ro = new ResizeObserver(() => this.resizeCanvas());
-            ro.observe(this.arenaWrap);
-          }
-
-          // Arena Canvas Pointer Down
-          this.canvas.addEventListener('pointerdown', (e) => {
-            if (e.cancelable) e.preventDefault();
-            this.sound.init();
-
-            // Auto-dismiss main menu if user taps directly on the arena!
-            if (!this.ui.menuOverlay.classList.contains('hidden')) {
-              this.closeAllOverlays();
-              this.setState(GameState.AIM_READY);
-            }
-
-            if (this.activePointerId !== null) return;
-            this.activePointerId = e.pointerId;
-            try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
-
-            const pos = this.getCanvasCoords(e);
-            this.pointerDownPos = { ...pos };
-            this.pointerCurrPos = { ...pos };
-            this.pointerDownTime = performance.now();
-
-            if (this.state === GameState.AIM_READY) {
-              this.isDragging = true;
-              this.trajectoryDots = [];
-            } else if (this.state === GameState.PUCK_IN_MOTION) {
-              clearTimeout(this.holdTimer);
-              this.holdTimer = setTimeout(() => {
-                if (this.activePointerId === e.pointerId && this.state === GameState.PUCK_IN_MOTION) {
-                  this.engageBulletTime();
-                }
-              }, 110);
-            }
-          });
-
-          // Arena Canvas Pointer Move
-          this.canvas.addEventListener('pointermove', (e) => {
-            if (e.pointerId !== this.activePointerId) return;
-            if (e.cancelable) e.preventDefault();
-            this.pointerCurrPos = this.getCanvasCoords(e);
-
-            if (this.state === GameState.AIM_READY && this.isDragging) {
-              this.computeTrajectoryDots();
-            }
-          });
-
-          // Arena Canvas Pointer Up / Cancel
-          const handlePointerEnd = (e) => {
-            if (e.pointerId !== this.activePointerId) return;
-            if (e.cancelable) e.preventDefault();
-            clearTimeout(this.holdTimer);
-
-            const elapsed = performance.now() - this.pointerDownTime;
-            const wasHoldingBulletTime = this.isBulletTimeHeld;
-            this.disengageBulletTime();
-
-            if (this.state === GameState.AIM_READY && this.isDragging) {
-              this.launchPuckFromDrag();
-            } else if (this.state === GameState.PUCK_IN_MOTION) {
-              // Quick tap flips polarity cleanly without interfering with Bullet-Time holds
-              if (!wasHoldingBulletTime && elapsed < 220) {
-                this.togglePolarity();
-              }
-            }
-
-            this.isDragging = false;
-            this.trajectoryDots = [];
-            this.activePointerId = null;
-          };
-
-          this.canvas.addEventListener('pointerup', handlePointerEnd);
-          this.canvas.addEventListener('pointercancel', handlePointerEnd);
-
-          // Bottom Polarity Button
-          this.ui.polarityBtn.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            this.sound.init();
-            this.togglePolarity();
-          });
-
-          // Bottom Focus (0.35x) Hold Button
-          this.ui.focusBtn.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            this.sound.init();
-            try { this.ui.focusBtn.setPointerCapture(e.pointerId); } catch (_) {}
-            this.engageBulletTime();
-          });
-
-          const stopFocusBtn = (e) => {
-            if (e) e.preventDefault();
-            this.disengageBulletTime();
-          };
-          this.ui.focusBtn.addEventListener('pointerup', stopFocusBtn);
-          this.ui.focusBtn.addEventListener('pointercancel', stopFocusBtn);
-
-          // Keyboard Support (Desktop testing convenience)
-          window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space') {
-              e.preventDefault();
-              this.togglePolarity();
-            } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-              this.engageBulletTime();
-            }
-          });
-          window.addEventListener('keyup', (e) => {
-            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-              this.disengageBulletTime();
-            }
-          });
-
-          // Navigation & Modal Buttons
-          document.getElementById('btn-restart').addEventListener('click', () => {
-            this.sound.init();
-            this.loadStage(this.stageIndex, true);
-          });
-
-          document.getElementById('btn-mute').addEventListener('click', (e) => {
-            this.sound.init();
-            const muted = this.sound.toggleMute();
-            e.currentTarget.textContent = muted ? '🔇' : '🔊';
-          });
-
-          document.getElementById('btn-stages').addEventListener('click', () => {
-            this.buildStageGrid();
-            this.ui.stageOverlay.classList.remove('hidden');
-          });
-          document.getElementById('btn-close-stages').addEventListener('click', () => {
-            this.ui.stageOverlay.classList.add('hidden');
-          });
-          document.getElementById('btn-endless').addEventListener('click', () => {
-            this.loadStage(Math.max(9, this.stageIndex + 1), true);
-          });
-
-          // Result Modal Buttons
-          document.getElementById('btn-next-stage').addEventListener('click', () => {
-            this.loadStage(this.stageIndex + 1, true);
-          });
-          document.getElementById('btn-result-retry').addEventListener('click', () => {
-            this.loadStage(this.stageIndex, true);
-          });
-          document.getElementById('btn-result-ad').addEventListener('click', () => {
-            if (this.state === GameState.WAVE_CLEAR) {
-              this.playRewardedAd('2x Wave Flux Multiplier', () => {
-                const bonus = Math.max(40, this.stageFluxEarned);
-                this.addFlux(bonus);
-                this.showToast(`2x Bonus! +${bonus}⚡ Flux Claimed!`);
-                document.getElementById('btn-result-ad').style.display = 'none';
-              });
-            } else {
-              this.playRewardedAd('Second Chance Overdrive', () => {
-                this.flicksLeft = 2;
-                this.puck.vx = 0;
-                this.puck.vy = 0;
-                this.puck.shieldCharges = 1;
-                this.closeAllOverlays();
-                this.setState(GameState.AIM_READY);
-                this.showToast('Revived! +2 Flicks & Emergency Shield');
-              });
-            }
-          });
-
-          // Armory & Store Drawer
-          document.getElementById('btn-armory').addEventListener('click', () => {
-            this.renderShopDrawer();
-            this.ui.shopDrawer.classList.remove('hidden');
-          });
-          document.getElementById('btn-close-shop').addEventListener('click', () => {
-            this.ui.shopDrawer.classList.add('hidden');
-          });
-          document.getElementById('btn-banner-remove').addEventListener('click', () => {
-            this.openCheckout(STORE_BUNDLES[0]);
-          });
-
-          // Polarity Pass Drawer
-          document.getElementById('btn-pass').addEventListener('click', () => {
-            this.renderPassDrawer();
-            this.ui.passDrawer.classList.remove('hidden');
-          });
-          document.getElementById('btn-close-pass').addEventListener('click', () => {
-            this.ui.passDrawer.classList.add('hidden');
-          });
-
-          // Menu Free Supply Drop Ad
-          document.getElementById('btn-menu-supply').addEventListener('click', () => {
-            this.playRewardedAd('Daily Quantum Supply Drop', () => {
-              this.addFlux(150);
-              this.addGems(15);
-              this.showToast('Supply Claimed: +150⚡ & +15💎!');
-            });
-          });
-
-          // Checkout Modal
-          document.getElementById('btn-confirm-purchase').addEventListener('click', () => {
-            if (!this.pendingBundle) return;
-            const b = this.pendingBundle;
-            if (b.flux > 0) this.addFlux(b.flux);
-            if (b.gems > 0) this.addGems(b.gems);
-            if (b.removesAds) {
-              this.economy.removeAds = true;
-              this.saveEconomy();
-              this.applyAdRemovalState();
-            }
-            this.ui.checkoutOverlay.classList.add('hidden');
-            this.renderShopDrawer();
-            this.showToast(`Unlocked: ${b.name}!`);
-          });
-          document.getElementById('btn-cancel-purchase').addEventListener('click', () => {
-            this.ui.checkoutOverlay.classList.add('hidden');
-          });
-        }
-
-        getDragVector() {
-          const dx = this.pointerDownPos.x - this.pointerCurrPos.x;
-          const dy = this.pointerDownPos.y - this.pointerCurrPos.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 10) return { vx: 0, vy: 0, power: 0, dist: 0 };
-          const clamped = Math.min(dist, MAX_DRAG_DIST);
-          const power = clamped / MAX_DRAG_DIST;
-          const speed = MIN_LAUNCH_SPEED + power * (MAX_LAUNCH_SPEED - MIN_LAUNCH_SPEED);
-          return {
-            vx: (dx / dist) * speed,
-            vy: (dy / dist) * speed,
-            power,
-            dist: clamped
-          };
-        }
-
-        computeTrajectoryDots() {
-          const drag = this.getDragVector();
-          if (drag.power <= 0.02) {
-            this.trajectoryDots = [];
-            return;
-          }
-          const chassis = this.getEquippedChassis();
-          let sx = this.puck.x;
-          let sy = this.puck.y;
-          let svx = drag.vx;
-          let svy = drag.vy;
-          const dots = [];
-          const simSteps = 48; // ~0.40s lookahead at 120Hz
-
-          for (let i = 0; i < simSteps; i++) {
-            const { ax, ay } = computeMagneticAcceleration(sx, sy, this.puck.polarity, this.nodes, chassis.magMult);
-            svx += ax * FIXED_DT;
-            svy += ay * FIXED_DT;
-            const dragFactor = Math.exp(-LINEAR_DRAG * FIXED_DT);
-            svx *= dragFactor;
-            svy *= dragFactor;
-            sx += svx * FIXED_DT;
-            sy += svy * FIXED_DT;
-
-            if (sx < this.puck.radius) { sx = this.puck.radius; svx = Math.abs(svx) * WALL_BOUNCINESS; }
-            if (sx > this.width - this.puck.radius) { sx = this.width - this.puck.radius; svx = -Math.abs(svx) * WALL_BOUNCINESS; }
-            if (sy < this.puck.radius) { sy = this.puck.radius; svy = Math.abs(svy) * WALL_BOUNCINESS; }
-            if (sy > this.height - this.puck.radius) { sy = this.height - this.puck.radius; svy = -Math.abs(svy) * WALL_BOUNCINESS; }
-
-            if (i % 3 === 0) dots.push({ x: sx, y: sy });
-          }
-          this.trajectoryDots = dots;
-        }
-
-        launchPuckFromDrag() {
-          const drag = this.getDragVector();
-          if (drag.power <= 0.04) return;
-
-          this.puck.vx = drag.vx;
-          this.puck.vy = drag.vy;
-          this.puck.trail = [];
-          this.flicksLeft = Math.max(0, this.flicksLeft - 1);
-          this.combo = 1;
-
-          this.sound.playLaunch(drag.power);
-          this.triggerHaptic(18);
-          this.spawnShockwave(this.puck.x, this.puck.y, this.puck.polarity, 54);
-          this.setState(GameState.PUCK_IN_MOTION);
-        }
-
-        // =========================================================================
-        // 8. 120HZ FIXED-TIMESTEP SIMULATION LOOP
-        // =========================================================================
-        loop(now) {
-          const rawDt = Math.min((now - this.lastFrameTime) / 1000, 0.05);
-          this.lastFrameTime = now;
-
-          this.updateBulletTimeEnergy(rawDt);
-
-          if (this.hitStopTimer > 0) {
-            this.hitStopTimer -= rawDt;
-          } else {
-            const effectiveDt = rawDt * this.timeScale;
-            this.accumulator += effectiveDt;
-            while (this.accumulator >= FIXED_DT) {
-              this.stepPhysics(FIXED_DT);
-              this.accumulator -= FIXED_DT;
-            }
-          }
-
-          this.updateVisualFX(rawDt);
-          this.render();
-          requestAnimationFrame((t) => this.loop(t));
-        }
-
-        updateBulletTimeEnergy(rawDt) {
-          const chassis = this.getEquippedChassis();
-          const focusEfficiency = chassis.focusMult || 1.0;
-
-          if (this.isBulletTimeHeld && this.state === GameState.PUCK_IN_MOTION) {
-            this.focusEnergy -= (28 / focusEfficiency) * rawDt;
-            if (this.focusEnergy <= 0) {
-              this.focusEnergy = 0;
-              this.focusLockedUntilRecharge = true;
-              this.disengageBulletTime();
-              this.showToast('Focus Depleted — Recharging...');
-            }
-          } else {
-            this.focusEnergy = Math.min(100, this.focusEnergy + 20 * rawDt);
-            if (this.focusLockedUntilRecharge && this.focusEnergy >= 18) {
-              this.focusLockedUntilRecharge = false;
-            }
-          }
-
-          this.ui.focusFill.style.width = `${Math.round(this.focusEnergy)}%`;
-          this.ui.focusLabel.textContent = this.isBulletTimeHeld
-            ? `FOCUS ACTIVE (${Math.round(this.focusEnergy)}%)`
-            : `HOLD FOCUS 0.35x`;
-        }
-
-        stepPhysics(dt) {
-          this.simTime += dt;
-
-          // Rotate Shielded Cores
-          for (const n of this.nodes) {
-            if (!n.destroyed && n.type === 'SHIELDED') {
-              n.shieldAngle = (n.shieldAngle || 0) + (n.shieldSpeed || 1.4) * dt;
-            }
-          }
-
-          if (this.state !== GameState.PUCK_IN_MOTION) {
-            this.sound.updateHum(0, this.puck.polarity, false, false);
-            return;
-          }
-
-          const chassis = this.getEquippedChassis();
-          const { ax, ay } = computeMagneticAcceleration(
-            this.puck.x,
-            this.puck.y,
-            this.puck.polarity,
-            this.nodes,
-            chassis.magMult
-          );
-
-          this.puck.vx += ax * dt;
-          this.puck.vy += ay * dt;
-
-          const dragFactor = Math.exp(-LINEAR_DRAG * dt);
-          this.puck.vx *= dragFactor;
-          this.puck.vy *= dragFactor;
-
-          this.puck.x += this.puck.vx * dt;
-          this.puck.y += this.puck.vy * dt;
-
-          // Trail Recording
-          this.puck.trail.push({ x: this.puck.x, y: this.puck.y, polarity: this.puck.polarity });
-          if (this.puck.trail.length > 26) this.puck.trail.shift();
-
-          // Arena Boundary Collisions
-          const r = this.puck.radius;
-          let hitWall = false;
-          if (this.puck.x < r) { this.puck.x = r; this.puck.vx = Math.abs(this.puck.vx) * WALL_BOUNCINESS; hitWall = true; }
-          if (this.puck.x > this.width - r) { this.puck.x = this.width - r; this.puck.vx = -Math.abs(this.puck.vx) * WALL_BOUNCINESS; hitWall = true; }
-          if (this.puck.y < r) { this.puck.y = r; this.puck.vy = Math.abs(this.puck.vy) * WALL_BOUNCINESS; hitWall = true; }
-          if (this.puck.y > this.height - r) { this.puck.y = this.height - r; this.puck.vy = -Math.abs(this.puck.vy) * WALL_BOUNCINESS; hitWall = true; }
-          if (hitWall) {
-            this.sound.tone(180, 110, 0.06, 'sine', 0.07);
-          }
-
-          // Plasma Hazard Wall Collisions
-          for (const h of this.hazards) {
-            const hitInfo = this.circleSegmentCollision(this.puck.x, this.puck.y, r, h.x1, h.y1, h.x2, h.y2);
-            if (hitInfo.hit) {
-              const sinceFlip = this.simTime - this.puck.lastFlipTime;
-              if (sinceFlip <= PARRY_WINDOW || this.puck.shieldCharges > 0) {
-                if (sinceFlip > PARRY_WINDOW && this.puck.shieldCharges > 0) this.puck.shieldCharges--;
-                this.puck.x += hitInfo.nx * (r - hitInfo.dist + 3);
-                this.puck.y += hitInfo.ny * (r - hitInfo.dist + 3);
-                const dot = this.puck.vx * hitInfo.nx + this.puck.vy * hitInfo.ny;
-                this.puck.vx = (this.puck.vx - 2 * dot * hitInfo.nx) * 1.15;
-                this.puck.vy = (this.puck.vy - 2 * dot * hitInfo.ny) * 1.15;
-                this.puck.lastFlipTime = -10;
-
-                const parryBonus = 250 * this.combo;
-                this.score += parryBonus;
-                this.stageFluxEarned += 25;
-                this.addFlux(25);
-                this.combo++;
-                this.hitStopTimer = HIT_STOP_DURATION;
-                this.shakeIntensity = 7;
-                this.sound.playRepel(true);
-                this.spawnShockwave(this.puck.x, this.puck.y, this.puck.polarity, 85);
-                this.addFloatingText(this.puck.x, this.puck.y - 16, `PARRY +${parryBonus}!`, '#f0abfc');
-                this.updateHUD();
-              } else {
-                this.sound.playHazardFail();
-                this.shakeIntensity = 12;
-                this.spawnBurst(this.puck.x, this.puck.y, this.puck.polarity, 24, 240);
-                this.triggerGameOver('PLASMA OVERLOAD', 'Flip polarity within 0.16s of impact to Parry Deflect!');
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return;
+              this.ctx = new AudioCtx();
+              this.humOsc = this.ctx.createOscillator();
+              this.humGain = this.ctx.createGain();
+              this.humOsc.type = 'sawtooth';
+              this.humOsc.frequency.value = 95;
+              this.humGain.gain.value = 0.0001;
+              this.humOsc.connect(this.humGain);
+              this.humGain.connect(this.ctx.destination);
+              this.humOsc.start();
+              this.initialized = true;
+            } catch (e) {}
+          },
+
+          updateHum(speed, polarity, slowMo) {
+            if (!this.initialized || !this.ctx || !this.humOsc || !this.humGain) return;
+            try {
+              const now = this.ctx.currentTime;
+              if (this.muted || speed < 15) {
+                this.humGain.gain.setTargetAtTime(0.0001, now, 0.06);
                 return;
               }
-            }
+              const baseFreq = polarity === Polarity.NORTH ? 92 : 138;
+              const pitchScale = slowMo ? 0.65 : 1.0;
+              const targetFreq = (baseFreq + Math.min(speed * 0.16, 180)) * pitchScale;
+              this.humOsc.type = polarity === Polarity.NORTH ? 'sawtooth' : 'sine';
+              this.humOsc.frequency.setTargetAtTime(targetFreq, now, 0.04);
+              this.humGain.gain.setTargetAtTime(Math.min(0.045, speed * 0.00006), now, 0.05);
+            } catch (e) {}
+          },
+
+          playTone(freqStart, freqEnd, duration, type, volume) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            try {
+              const now = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = type || 'sine';
+              osc.frequency.setValueAtTime(freqStart, now);
+              osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+              gain.gain.setValueAtTime(volume || 0.12, now);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + duration);
+            } catch (e) {}
+          },
+
+          launch() { this.playTone(160, 440, 0.16, 'triangle', 0.14); },
+          flip(pol) { this.playTone(pol === Polarity.NORTH ? 280 : 420, pol === Polarity.NORTH ? 190 : 620, 0.09, 'sine', 0.12); },
+          shatter() {
+            this.playTone(520, 140, 0.22, 'sawtooth', 0.15);
+            this.playTone(780, 320, 0.18, 'triangle', 0.12);
+          },
+          bounce() { this.playTone(210, 130, 0.07, 'sine', 0.08); },
+          parry() { this.playTone(660, 1180, 0.2, 'triangle', 0.16); },
+          coin() { this.playTone(880, 1320, 0.14, 'sine', 0.11); }
+        };
+
+        // =========================================================================
+        // 3. CATALOGS, TUTORIAL DATA & PERSISTENT ECONOMY
+        // =========================================================================
+        const STORAGE_KEY = 'magniflick_economy_v3';
+
+        const TUTORIAL_STEPS = [
+          {
+            title: '1. Slingshot & Curved Aim',
+            desc: 'Drag back anywhere on the arena to charge your shot. Watch the solid curve bend around magnets—and compare the dashed ghost curve for the opposite polarity!',
+            svg: `<svg width="260" height="110" viewBox="0 0 260 110">
+              <circle cx="135" cy="52" r="34" fill="none" stroke="rgba(0,210,255,0.3)" stroke-dasharray="4 4" />
+              <circle cx="135" cy="52" r="14" fill="#00d2ff" />
+              <text x="135" y="56" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">-S</text>
+              <path d="M 55 88 Q 105 32 195 24" fill="none" stroke="#ff3b5c" stroke-width="3" stroke-dasharray="5 5" />
+              <path d="M 55 88 Q 115 86 195 76" fill="none" stroke="#00d2ff" stroke-width="2" stroke-dasharray="3 5" opacity="0.55" />
+              <circle cx="55" cy="88" r="12" fill="#ff3b5c" stroke="#fff" stroke-width="2" />
+              <text x="55" y="92" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">N</text>
+            </svg>`
+          },
+          {
+            title: '2. Mid-Flight Polarity Flip',
+            desc: 'Tap anywhere on the arena (or press the bottom polarity button / Spacebar) while sliding to instantly swap North (+N) ↔ South (-S) and slingshot around corners.',
+            svg: `<svg width="260" height="110" viewBox="0 0 260 110">
+              <circle cx="72" cy="55" r="18" fill="#ff3b5c" stroke="#fff" stroke-width="2" />
+              <text x="72" y="59" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">+N</text>
+              <path d="M 102 48 L 158 48" stroke="#38bdf8" stroke-width="3" />
+              <polygon points="158,43 168,48 158,53" fill="#38bdf8" />
+              <path d="M 158 64 L 102 64" stroke="#38bdf8" stroke-width="3" />
+              <polygon points="102,59 92,64 102,69" fill="#38bdf8" />
+              <circle cx="192" cy="55" r="18" fill="#00d2ff" stroke="#fff" stroke-width="2" />
+              <text x="192" y="59" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">-S</text>
+            </svg>`
+          },
+          {
+            title: '3. Bullet-Time Micro-Focus',
+            desc: 'Press & hold anywhere in flight (or hold the bottom Focus bar / Shift) to engage 0.35x slow-motion for pinpoint polarity flips and Plasma Hazard parries.',
+            svg: `<svg width="260" height="110" viewBox="0 0 260 110">
+              <circle cx="130" cy="55" r="36" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="3" stroke-dasharray="160 50" />
+              <circle cx="130" cy="55" r="15" fill="#00d2ff" stroke="#fff" stroke-width="2" />
+              <text x="130" y="59" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">0.35x</text>
+            </svg>`
+          },
+          {
+            title: '4. Opposite Shatters, Same Repels',
+            desc: 'Strike Target Cores with OPPOSITE polarity (+N hits -S) to shatter them and earn Flux! Matching polarity bounces off—and flipping within 0.16s of red Plasma Walls triggers a Parry!',
+            svg: `<svg width="260" height="110" viewBox="0 0 260 110">
+              <circle cx="78" cy="55" r="14" fill="#ff3b5c" stroke="#fff" stroke-width="2" />
+              <text x="78" y="59" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">+N</text>
+              <path d="M 102 55 L 154 55" stroke="#34d399" stroke-width="3" />
+              <polygon points="154,50 164,55 154,60" fill="#34d399" />
+              <circle cx="188" cy="55" r="17" fill="#00d2ff" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" />
+              <text x="188" y="59" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">-S 💥</text>
+            </svg>`
           }
+        ];
 
-          // Node Collisions
-          for (const node of this.nodes) {
-            if (node.destroyed) continue;
-            const dx = this.puck.x - node.x;
-            const dy = this.puck.y - node.y;
-            const dist = Math.hypot(dx, dy);
-            const minDist = r + node.radius;
+        const CHASSIS_CATALOG = [
+          { id: 'striker', name: 'Standard Striker', desc: 'Balanced magnetic response.', price: 0, currency: 'flux', magMult: 1.0, focusMult: 1.0, radiusBonus: 0, fluxBonus: 1.0 },
+          { id: 'twincoil', name: 'Twin-Coil MK2', desc: '+22% magnetic curve pull.', price: 200, currency: 'flux', magMult: 1.22, focusMult: 1.0, radiusBonus: 0, fluxBonus: 1.05 },
+          { id: 'heavycore', name: 'Heavy Core Titan', desc: '+3px impact radius & +15% Flux.', price: 450, currency: 'flux', magMult: 0.92, focusMult: 1.0, radiusBonus: 3, fluxBonus: 1.15 },
+          { id: 'phasedisc', name: 'Phase Disc Prime', desc: '+35% Bullet-Time capacity.', price: 35, currency: 'gem', magMult: 1.12, focusMult: 1.35, radiusBonus: 1, fluxBonus: 1.25 }
+        ];
 
-            if (dist < minDist && dist > 0.0001) {
-              const nx = dx / dist;
-              const ny = dy / dist;
-              this.puck.x += nx * (minDist - dist);
-              this.puck.y += ny * (minDist - dist);
+        const TRAIL_CATALOG = [
+          { id: 'plasma', name: 'Plasma Stream', desc: 'Classic polarity wake.', price: 0, currency: 'flux', colorMode: 'polarity' },
+          { id: 'solar', name: 'Solar Flare', desc: 'Molten gold ion trail.', price: 180, currency: 'flux', colorMode: '#fbbf24' },
+          { id: 'void', name: 'Void Helix', desc: 'Ultraviolet quantum wake.', price: 320, currency: 'flux', colorMode: '#c084fc' },
+          { id: 'prism', name: 'Prism Arc', desc: 'Spectrum shifting wake.', price: 25, currency: 'gem', colorMode: 'prism' }
+        ];
 
-              if (node.type === 'ANCHOR') {
-                const dot = this.puck.vx * nx + this.puck.vy * ny;
-                const boost = node.polarity === this.puck.polarity ? 1.22 : 0.92;
-                this.puck.vx = (this.puck.vx - 2 * dot * nx) * boost;
-                this.puck.vy = (this.puck.vy - 2 * dot * ny) * boost;
-                this.sound.playRepel(false);
-                this.spawnBurst(this.puck.x, this.puck.y, node.polarity, 8, 120);
-                continue;
-              }
+        const STORE_BUNDLES = [
+          { id: 'starter_pack', name: 'Starter Overdrive', desc: '+600 Flux, +40 Gems & No Ads', priceLabel: '$2.99', flux: 600, gems: 40, removeAds: true },
+          { id: 'remove_ads', name: 'Remove Banner Ads', desc: 'Permanently removes bottom ads.', priceLabel: '$1.99', flux: 100, gems: 0, removeAds: true },
+          { id: 'gems_handful', name: 'Quantum Pouch', desc: '+80 Quantum Gems', priceLabel: '$1.99', flux: 0, gems: 80, removeAds: false },
+          { id: 'gems_vault', name: 'Singularity Vault', desc: '+250 Gems & +1,000 Flux', priceLabel: '$4.99', flux: 1000, gems: 250, removeAds: true }
+        ];
 
-              let blockedByShield = false;
-              if (node.type === 'SHIELDED') {
-                const impactAngle = Math.atan2(ny, nx);
-                const angleDiff = Math.atan2(Math.sin(impactAngle - node.shieldAngle), Math.cos(impactAngle - node.shieldAngle));
-                if (Math.abs(angleDiff) <= Math.PI * 0.52) blockedByShield = true;
-              }
+        const PASS_TIERS = [
+          { tier: 1, target: 3, rewardText: '+150 Flux Coins', flux: 150, gems: 0 },
+          { tier: 2, target: 8, rewardText: '+15 Quantum Gems', flux: 0, gems: 15 },
+          { tier: 3, target: 15, rewardText: '+350 Flux Coins', flux: 350, gems: 0 },
+          { tier: 4, target: 25, rewardText: '+40 Quantum Gems', flux: 0, gems: 40 }
+        ];
 
-              if (!blockedByShield && node.polarity !== this.puck.polarity) {
-                node.destroyed = true;
-                const pts = 100 * this.combo;
-                const fluxGain = Math.round((15 + this.combo * 5) * (chassis.fluxBonusMult || 1.0));
-                this.score += pts;
-                this.stageFluxEarned += fluxGain;
-                this.economy.coresDestroyed++;
-                this.addFlux(fluxGain, false);
-                this.combo++;
-                this.focusEnergy = Math.min(100, this.focusEnergy + 25);
+        const defaultEconomy = {
+          flux: 250,
+          gems: 20,
+          ownedChassis: ['striker'],
+          equippedChassis: 'striker',
+          ownedTrails: ['plasma'],
+          equippedTrail: 'plasma',
+          removeAds: false,
+          coresDestroyed: 0,
+          claimedTiers: [],
+          tutorialSeen: false
+        };
 
-                const dot = this.puck.vx * nx + this.puck.vy * ny;
-                if (dot < 0) {
-                  this.puck.vx -= 1.35 * dot * nx;
-                  this.puck.vy -= 1.35 * dot * ny;
-                }
-                this.hitStopTimer = HIT_STOP_DURATION;
-                this.shakeIntensity = 8;
-                this.sound.playShatter(this.combo);
-                this.triggerHaptic(24);
-                this.spawnShockwave(node.x, node.y, node.polarity, 90);
-                this.spawnBurst(node.x, node.y, node.polarity, 22, 220);
-                this.addFloatingText(node.x, node.y - 14, `+${pts}  +${fluxGain}⚡`, '#fbbf24');
-                this.updateHUD();
-              } else {
-                const dot = this.puck.vx * nx + this.puck.vy * ny;
-                this.puck.vx = (this.puck.vx - 2 * dot * nx) * 1.24;
-                this.puck.vy = (this.puck.vy - 2 * dot * ny) * 1.24;
-                this.sound.playRepel(false);
-                this.spawnBurst(this.puck.x, this.puck.y, node.polarity, 10, 140);
-                this.addFloatingText(
-                  node.x,
-                  node.y - 24,
-                  blockedByShield ? 'SHIELDED!' : 'SAME POLARITY!',
-                  blockedByShield ? '#94a3b8' : (node.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff')
-                );
-              }
-            }
+        let economy = Object.assign({}, defaultEconomy);
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && typeof saved === 'object') {
+            economy = Object.assign({}, defaultEconomy, saved);
           }
+        } catch (e) {}
 
-          // Check Wave Clear
-          const remainingTargets = this.nodes.filter((n) => !n.destroyed && n.type !== 'ANCHOR').length;
-          if (remainingTargets === 0) {
-            this.triggerWaveClear();
-            return;
-          }
-
-          // Check Puck Stop
-          const speed = Math.hypot(this.puck.vx, this.puck.vy);
-          this.sound.updateHum(speed, this.puck.polarity, true, this.isBulletTimeHeld);
-
-          if (speed < STOP_SPEED_THRESHOLD) {
-            this.puck.vx = 0;
-            this.puck.vy = 0;
-            if (this.flicksLeft > 0) {
-              this.setState(GameState.AIM_READY);
-            } else {
-              this.triggerGameOver('OUT OF FLICKS', 'All flick charges spent before clearing remaining cores.');
-            }
-          }
+        function saveEconomy() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(economy));
+          } catch (e) {}
         }
 
-        circleSegmentCollision(cx, cy, r, x1, y1, x2, y2) {
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          const lenSq = dx * dx + dy * dy;
-          let t = lenSq > 0 ? ((cx - x1) * dx + (cy - y1) * dy) / lenSq : 0;
-          t = Math.max(0, Math.min(1, t));
-          const closestX = x1 + t * dx;
-          const closestY = y1 + t * dy;
-          const distX = cx - closestX;
-          const distY = cy - closestY;
-          const dist = Math.hypot(distX, distY);
+        // =========================================================================
+        // 4. HANDCRAFTED STAGES (8 STAGES) + PROCEDURAL ENDLESS
+        // =========================================================================
+        const HANDCRAFTED_STAGES = [
+          {
+            flicks: 4,
+            puck: { x: 0.5, y: 0.82, polarity: Polarity.NORTH },
+            nodes: [
+              { x: 0.34, y: 0.54, polarity: Polarity.SOUTH, strength: 1.25, radius: 145, destructible: false },
+              { x: 0.5, y: 0.24, polarity: Polarity.SOUTH, strength: 1.0, radius: 115, destructible: true }
+            ],
+            hazards: []
+          },
+          {
+            flicks: 4,
+            puck: { x: 0.5, y: 0.84, polarity: Polarity.SOUTH },
+            nodes: [
+              { x: 0.32, y: 0.56, polarity: Polarity.SOUTH, strength: 1.25, radius: 135, destructible: false },
+              { x: 0.68, y: 0.56, polarity: Polarity.NORTH, strength: 1.25, radius: 135, destructible: false },
+              { x: 0.28, y: 0.25, polarity: Polarity.NORTH, strength: 1.0, radius: 110, destructible: true },
+              { x: 0.72, y: 0.25, polarity: Polarity.SOUTH, strength: 1.0, radius: 110, destructible: true }
+            ],
+            hazards: []
+          },
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.84, polarity: Polarity.NORTH },
+            nodes: [
+              { x: 0.5, y: 0.52, polarity: Polarity.SOUTH, strength: 1.4, radius: 160, destructible: false },
+              { x: 0.5, y: 0.22, polarity: Polarity.SOUTH, strength: 1.0, radius: 115, destructible: true, shielded: true, shieldAngle: Math.PI * 0.5, shieldSpeed: 1.2 }
+            ],
+            hazards: []
+          },
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.85, polarity: Polarity.NORTH },
+            nodes: [
+              { x: 0.25, y: 0.58, polarity: Polarity.NORTH, strength: 1.25, radius: 135, destructible: false },
+              { x: 0.28, y: 0.24, polarity: Polarity.SOUTH, strength: 1.0, radius: 110, destructible: true },
+              { x: 0.72, y: 0.24, polarity: Polarity.NORTH, strength: 1.0, radius: 110, destructible: true }
+            ],
+            hazards: [
+              { x1: 0.34, y1: 0.44, x2: 0.66, y2: 0.44 }
+            ]
+          },
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.85, polarity: Polarity.SOUTH },
+            nodes: [
+              { x: 0.36, y: 0.50, polarity: Polarity.NORTH, strength: 1.35, radius: 145, destructible: false },
+              { x: 0.64, y: 0.50, polarity: Polarity.SOUTH, strength: 1.35, radius: 145, destructible: false },
+              { x: 0.5, y: 0.20, polarity: Polarity.NORTH, strength: 1.0, radius: 115, destructible: true, shielded: true, shieldAngle: Math.PI * 0.5, shieldSpeed: -1.6 },
+              { x: 0.22, y: 0.32, polarity: Polarity.SOUTH, strength: 1.0, radius: 105, destructible: true },
+              { x: 0.78, y: 0.32, polarity: Polarity.NORTH, strength: 1.0, radius: 105, destructible: true }
+            ],
+            hazards: []
+          },
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.85, polarity: Polarity.NORTH },
+            nodes: [
+              { x: 0.5, y: 0.55, polarity: Polarity.SOUTH, strength: 1.3, radius: 150, destructible: false },
+              { x: 0.5, y: 0.26, polarity: Polarity.SOUTH, strength: 1.0, radius: 110, destructible: true, patrolAxis: 'x', patrolAmp: 0.26, patrolSpeed: 1.8 },
+              { x: 0.5, y: 0.14, polarity: Polarity.NORTH, strength: 1.0, radius: 110, destructible: true }
+            ],
+            hazards: [
+              { x1: 0.15, y1: 0.42, x2: 0.36, y2: 0.42 },
+              { x1: 0.64, y1: 0.42, x2: 0.85, y2: 0.42 }
+            ]
+          },
+          {
+            flicks: 6,
+            puck: { x: 0.5, y: 0.86, polarity: Polarity.SOUTH },
+            nodes: [
+              { x: 0.30, y: 0.60, polarity: Polarity.SOUTH, strength: 1.3, radius: 140, destructible: false },
+              { x: 0.70, y: 0.60, polarity: Polarity.NORTH, strength: 1.3, radius: 140, destructible: false },
+              { x: 0.5, y: 0.36, polarity: Polarity.NORTH, strength: 1.0, radius: 110, destructible: true, shielded: true, shieldAngle: 0, shieldSpeed: 2.0 },
+              { x: 0.26, y: 0.20, polarity: Polarity.SOUTH, strength: 1.0, radius: 105, destructible: true },
+              { x: 0.74, y: 0.20, polarity: Polarity.NORTH, strength: 1.0, radius: 105, destructible: true }
+            ],
+            hazards: []
+          },
+          {
+            flicks: 6,
+            puck: { x: 0.5, y: 0.86, polarity: Polarity.NORTH },
+            nodes: [
+              { x: 0.5, y: 0.52, polarity: Polarity.SOUTH, strength: 1.5, radius: 170, destructible: false },
+              { x: 0.24, y: 0.22, polarity: Polarity.SOUTH, strength: 1.0, radius: 105, destructible: true, shielded: true, shieldAngle: 0.8, shieldSpeed: 1.9 },
+              { x: 0.76, y: 0.22, polarity: Polarity.NORTH, strength: 1.0, radius: 105, destructible: true, shielded: true, shieldAngle: 2.3, shieldSpeed: -1.9 },
+              { x: 0.5, y: 0.16, polarity: Polarity.SOUTH, strength: 1.0, radius: 105, destructible: true }
+            ],
+            hazards: [
+              { x1: 0.36, y1: 0.36, x2: 0.64, y2: 0.36 }
+            ]
+          }
+        ];
+
+        function generateProceduralStage(stageNum) {
+          const seed = stageNum * 1337;
+          const rand = (n) => {
+            const x = Math.sin(seed + n * 97.13) * 43758.5453;
+            return x - Math.floor(x);
+          };
+          const nodes = [];
+          for (let i = 0; i < 2; i++) {
+            nodes.push({
+              x: 0.28 + i * 0.44,
+              y: 0.48 + (rand(i) - 0.5) * 0.12,
+              polarity: i % 2 === 0 ? Polarity.SOUTH : Polarity.NORTH,
+              strength: 1.35,
+              radius: 150,
+              destructible: false
+            });
+          }
+          const targetCount = Math.min(5, 3 + Math.floor((stageNum - 8) / 2));
+          for (let j = 0; j < targetCount; j++) {
+            const tx = 0.2 + (j / Math.max(1, targetCount - 1)) * 0.6;
+            const ty = 0.18 + (j % 2) * 0.12;
+            nodes.push({
+              x: tx,
+              y: ty,
+              polarity: rand(j + 10) > 0.5 ? Polarity.NORTH : Polarity.SOUTH,
+              strength: 1.0,
+              radius: 110,
+              destructible: true,
+              shielded: stageNum >= 10 && j === 1,
+              shieldAngle: 0,
+              shieldSpeed: 1.8
+            });
+          }
           return {
-            hit: dist <= r + 4,
-            dist,
-            nx: dist > 0.0001 ? distX / dist : 0,
-            ny: dist > 0.0001 ? distY / dist : -1
+            flicks: 6,
+            puck: { x: 0.5, y: 0.85, polarity: Polarity.NORTH },
+            nodes,
+            hazards: stageNum % 2 === 0 ? [{ x1: 0.36, y1: 0.37, x2: 0.64, y2: 0.37 }] : []
           };
         }
 
-        triggerWaveClear() {
-          this.setState(GameState.WAVE_CLEAR);
-          window.Playtest?.progress(this.stageIndex, 'stage ' + this.stageIndex + ' cleared');
-          const clearBonus = 50 + this.flicksLeft * 25;
-          this.stageFluxEarned += clearBonus;
-          this.addFlux(clearBonus);
-
-          document.getElementById('result-badge').textContent = `STAGE ${this.stageIndex} CLEARED`;
-          document.getElementById('result-badge').style.color = '#38bdf8';
-          document.getElementById('result-title').textContent = 'ARENA DOMINATED';
-          document.getElementById('result-desc').textContent = `Total Wave Payout: +${this.stageFluxEarned}⚡ Flux Coins`;
-          document.getElementById('btn-next-stage').style.display = 'block';
-          document.getElementById('btn-result-ad').style.display = 'block';
-          document.getElementById('btn-result-ad').textContent = `📺 Watch Ad: Double Payout (+${this.stageFluxEarned}⚡)`;
-          this.ui.resultOverlay.classList.remove('hidden');
-        }
-
-        triggerGameOver(title, desc) {
-          this.setState(GameState.GAME_OVER);
-          window.Playtest?.progress(this.stageIndex, 'game over');
-          document.getElementById('result-badge').textContent = `STAGE ${this.stageIndex} FAILED`;
-          document.getElementById('result-badge').style.color = '#ff3b5c';
-          document.getElementById('result-title').textContent = title;
-          document.getElementById('result-desc').textContent = desc;
-          document.getElementById('btn-next-stage').style.display = 'none';
-          document.getElementById('btn-result-ad').style.display = 'block';
-          document.getElementById('btn-result-ad').textContent = '📺 Watch Ad: Second Chance (+2 Flicks & Shield)';
-          this.ui.resultOverlay.classList.remove('hidden');
-        }
-
         // =========================================================================
-        // 9. VISUAL EFFECTS & CANVAS 2D RENDERER
+        // 5. DETERMINISTIC ELECTROMAGNETIC SOLVER
         // =========================================================================
-        spawnShockwave(x, y, polarity, maxR) {
-          this.shockwaves.push({
-            x,
-            y,
-            r: 12,
-            maxR,
-            alpha: 0.9,
-            color: polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff'
-          });
-        }
-
-        spawnBurst(x, y, polarity, count, speed) {
-          const color = polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
-          for (let i = 0; i < count; i++) {
-            const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-            const spd = speed * (0.4 + Math.random() * 0.7);
-            this.particles.push({
-              x,
-              y,
-              vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd,
-              life: 0.45 + Math.random() * 0.25,
-              maxLife: 0.7,
-              color,
-              size: 2.5 + Math.random() * 2.5
-            });
-          }
-        }
-
-        addFloatingText(x, y, text, color) {
-          this.floatingTexts.push({ x, y, text, color, life: 0.95 });
-        }
-
-        updateVisualFX(dt) {
-          if (this.shakeIntensity > 0) {
-            this.shakeIntensity = Math.max(0, this.shakeIntensity - 28 * dt);
-          }
-          for (let i = this.shockwaves.length - 1; i >= 0; i--) {
-            const s = this.shockwaves[i];
-            s.r += (s.maxR - s.r) * 9 * dt;
-            s.alpha -= 2.2 * dt;
-            if (s.alpha <= 0) this.shockwaves.splice(i, 1);
-          }
-          for (let i = this.particles.length - 1; i >= 0; i--) {
-            const p = this.particles[i];
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.vx *= 0.94;
-            p.vy *= 0.94;
-            p.life -= dt;
-            if (p.life <= 0) this.particles.splice(i, 1);
-          }
-          for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
-            const ft = this.floatingTexts[i];
-            ft.y -= 28 * dt;
-            ft.life -= dt;
-            if (ft.life <= 0) this.floatingTexts.splice(i, 1);
-          }
-        }
-
-        render() {
-          const ctx = this.ctx;
-          ctx.save();
-          ctx.clearRect(0, 0, this.width, this.height);
-
-          if (this.shakeIntensity > 0.2) {
-            const sx = (Math.random() - 0.5) * this.shakeIntensity;
-            const sy = (Math.random() - 0.5) * this.shakeIntensity;
-            ctx.translate(sx, sy);
-          }
-
-          // Subtle Tactical Grid
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-          ctx.lineWidth = 1;
-          const step = 36;
-          for (let x = step; x < this.width; x += step) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, this.height);
-            ctx.stroke();
-          }
-          for (let y = step; y < this.height; y += step) {
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(this.width, y);
-            ctx.stroke();
-          }
-
-          // Plasma Hazard Walls
-          for (const h of this.hazards) {
-            ctx.save();
-            ctx.strokeStyle = '#f43f5e';
-            ctx.lineWidth = 6;
-            ctx.lineCap = 'round';
-            ctx.shadowColor = '#f43f5e';
-            ctx.shadowBlur = 14;
-            ctx.beginPath();
-            ctx.moveTo(h.x1, h.y1);
-            ctx.lineTo(h.x2, h.y2);
-            ctx.stroke();
-
-            ctx.strokeStyle = '#ffe4e6';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // Magnetic Nodes & Tension Field Lines
-          for (const n of this.nodes) {
+        function computeMagneticAcceleration(px, py, puckPolarity, nodes, magSensitivity) {
+          let ax = 0;
+          let ay = 0;
+          const influences = [];
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
             if (n.destroyed) continue;
-            const isNorth = n.polarity === Polarity.NORTH;
-            const baseColor = isNorth ? '#ff3b5c' : '#00d2ff';
+            const dx = n.x - px;
+            const dy = n.y - py;
+            const dist = Math.hypot(dx, dy);
+            if (dist < n.effectiveRadius && dist > 0.001) {
+              const clampedDist = Math.max(dist, D_MIN);
+              const forceMag = -(puckPolarity * n.polarity) * ((K_MAG * n.strength * magSensitivity) / (clampedDist * clampedDist));
+              ax += (dx / dist) * forceMag;
+              ay += (dy / dist) * forceMag;
+              influences.push({
+                node: n,
+                attract: (puckPolarity * n.polarity) < 0,
+                strengthRatio: Math.max(0, 1 - dist / n.effectiveRadius)
+              });
+            }
+          }
+          return { ax, ay, influences };
+        }
 
-            // Field Radius Ring
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, n.effectiveRadius, 0, Math.PI * 2);
-            ctx.strokeStyle = isNorth ? 'rgba(255, 59, 92, 0.14)' : 'rgba(0, 210, 255, 0.14)';
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([5, 6]);
-            ctx.stroke();
-            ctx.setLineDash([]);
+        // =========================================================================
+        // 6. MAIN GAME ENGINE
+        // =========================================================================
+        const stageEl = document.getElementById('arena-wrap');
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
 
-            // Live Magnetic Tension Arc to Puck
-            const distToPuck = Math.hypot(n.x - this.puck.x, n.y - this.puck.y);
-            if (distToPuck < n.effectiveRadius) {
-              const attract = n.polarity !== this.puck.polarity;
+        const game = {
+          width: 390,
+          height: 600,
+          dpr: 1,
+          state: GameState.AIM_READY,
+          started: false,
+          stageIndex: 0,
+          score: 0,
+          flicksLeft: 4,
+          maxFlicks: 4,
+          simTime: 0,
+          accumulator: 0,
+          lastFrameTime: 0,
+          hitStopTimer: 0,
+          shakeTimer: 0,
+          shakeIntensity: 0,
+          lastFlipTime: -10,
+          lastWaveFluxEarned: 0,
+          adRewardType: null,
+          pendingBundle: null,
+          tutorialStep: 0,
+          hasLaunchedOnce: false,
+          hasFlippedOnce: false,
+
+          isDragging: false,
+          activePointerId: null,
+          pointerDownPos: { x: 0, y: 0 },
+          pointerCurrPos: { x: 0, y: 0 },
+          pointerDownTime: 0,
+          holdTimer: null,
+          trajectoryDots: [],
+          altTrajectoryDots: [],
+          trajectoryInfluences: [],
+
+          focusEnergy: 100,
+          focusLocked: false,
+          bulletTimeActive: false,
+
+          puck: {
+            x: 195,
+            y: 480,
+            vx: 0,
+            vy: 0,
+            radius: 15,
+            polarity: Polarity.NORTH,
+            trail: [],
+            emergencyShield: false
+          },
+          nodes: [],
+          hazards: [],
+          particles: [],
+          shockwaves: [],
+
+          getEquippedChassis() {
+            return CHASSIS_CATALOG.find(c => c.id === economy.equippedChassis) || CHASSIS_CATALOG[0];
+          },
+
+          getEquippedTrail() {
+            return TRAIL_CATALOG.find(t => t.id === economy.equippedTrail) || TRAIL_CATALOG[0];
+          },
+
+          resizeCanvas() {
+            const rect = stageEl.getBoundingClientRect();
+            const w = Math.max(390, Math.floor(rect.width || window.innerWidth || 390));
+            const h = Math.max(600, Math.floor(rect.height || (window.innerHeight - 160) || 600));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const prevW = this.width || w;
+            const prevH = this.height || h;
+
+            this.width = w;
+            this.height = h;
+            this.dpr = dpr;
+
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            if (prevW > 0 && prevH > 0 && (prevW !== w || prevH !== h)) {
+              const sx = w / prevW;
+              const sy = h / prevH;
+              this.puck.x *= sx;
+              this.puck.y *= sy;
+              for (const n of this.nodes) {
+                n.x *= sx;
+                n.y *= sy;
+                if (n.baseX !== undefined) n.baseX *= sx;
+                if (n.baseY !== undefined) n.baseY *= sy;
+              }
+              for (const hz of this.hazards) {
+                hz.x1 *= sx; hz.y1 *= sy;
+                hz.x2 *= sx; hz.y2 *= sy;
+              }
+            }
+          },
+
+          loadStage(idx) {
+            this.stageIndex = Math.max(0, idx);
+            if (this.started) window.Playtest?.progress(this.stageIndex + 1, 'stage ' + (this.stageIndex + 1));
+            const blueprint = this.stageIndex < HANDCRAFTED_STAGES.length
+              ? HANDCRAFTED_STAGES[this.stageIndex]
+              : generateProceduralStage(this.stageIndex + 1);
+
+            const chassis = this.getEquippedChassis();
+            this.maxFlicks = blueprint.flicks;
+            this.flicksLeft = blueprint.flicks;
+            this.state = GameState.AIM_READY;
+            this.isDragging = false;
+            this.activePointerId = null;
+            this.trajectoryDots = [];
+            this.altTrajectoryDots = [];
+            this.trajectoryInfluences = [];
+            this.focusEnergy = 100;
+            this.focusLocked = false;
+            this.disengageBulletTime();
+
+            this.puck = {
+              x: blueprint.puck.x * this.width,
+              y: blueprint.puck.y * this.height,
+              vx: 0,
+              vy: 0,
+              radius: 15 + chassis.radiusBonus,
+              polarity: blueprint.puck.polarity,
+              trail: [],
+              emergencyShield: false
+            };
+
+            const scaleRef = Math.min(this.width, this.height) / 420;
+            this.nodes = blueprint.nodes.map(n => ({
+              x: n.x * this.width,
+              y: n.y * this.height,
+              baseX: n.x * this.width,
+              baseY: n.y * this.height,
+              polarity: n.polarity,
+              strength: n.strength,
+              effectiveRadius: (n.radius || 120) * Math.max(0.85, scaleRef),
+              radius: n.destructible ? 18 : 21,
+              destructible: !!n.destructible,
+              destroyed: false,
+              shielded: !!n.shielded,
+              shieldAngle: n.shieldAngle || 0,
+              shieldSpeed: n.shieldSpeed || 0,
+              patrolAxis: n.patrolAxis || null,
+              patrolAmp: (n.patrolAmp || 0) * this.width,
+              patrolSpeed: n.patrolSpeed || 0
+            }));
+
+            this.hazards = (blueprint.hazards || []).map(hz => ({
+              x1: hz.x1 * this.width,
+              y1: hz.y1 * this.height,
+              x2: hz.x2 * this.width,
+              y2: hz.y2 * this.height
+            }));
+
+            this.particles = [];
+            this.shockwaves = [];
+            this.syncHUD();
+          },
+
+          syncHUD() {
+            document.getElementById('hud-flux').textContent = Math.floor(economy.flux);
+            document.getElementById('hud-gems').textContent = Math.floor(economy.gems);
+            document.getElementById('hud-stage').textContent = this.stageIndex + 1;
+            document.getElementById('hud-score').textContent = Math.floor(this.score);
+
+            const pipsEl = document.getElementById('flick-pips');
+            let pipsHtml = '';
+            for (let i = 0; i < this.maxFlicks; i++) {
+              pipsHtml += `<div class="flick-pip ${i < this.flicksLeft ? 'active' : ''}"></div>`;
+            }
+            pipsEl.innerHTML = pipsHtml;
+
+            const polBtn = document.getElementById('polarity-btn');
+            const polText = document.getElementById('polarity-text');
+            if (this.puck.polarity === Polarity.NORTH) {
+              polBtn.className = 'north';
+              polText.textContent = 'NORTH (+N)';
+            } else {
+              polBtn.className = 'south';
+              polText.textContent = 'SOUTH (-S)';
+            }
+
+            const hint = document.getElementById('state-hint');
+            if (this.state === GameState.AIM_READY) {
+              hint.textContent = 'DRAG TO AIM  •  FLIP CHANGES CURVE';
+            } else if (this.state === GameState.PUCK_IN_MOTION) {
+              hint.textContent = 'TAP TO FLIP  •  HOLD FOR 0.35x FOCUS';
+            }
+
+            const banner = document.getElementById('ad-banner-slot');
+            if (economy.removeAds) {
+              banner.classList.add('removed');
+            } else {
+              banner.classList.remove('removed');
+            }
+          },
+
+          showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(this._toastTimer);
+            this._toastTimer = setTimeout(() => toast.classList.remove('show'), 2100);
+          },
+
+          togglePolarity() {
+            if (this.simTime - this.lastFlipTime < POLARITY_COOLDOWN) return;
+            this.lastFlipTime = this.simTime;
+            this.hasFlippedOnce = true;
+            this.puck.polarity = this.puck.polarity === Polarity.NORTH ? Polarity.SOUTH : Polarity.NORTH;
+            SoundEngine.flip(this.puck.polarity);
+
+            const color = this.puck.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
+            this.shockwaves.push({ x: this.puck.x, y: this.puck.y, radius: this.puck.radius, maxRadius: 72, alpha: 0.9, color });
+
+            if (this.state === GameState.PUCK_IN_MOTION) {
+              this.hitStopTimer = HIT_STOP_DURATION;
+            } else if (this.state === GameState.AIM_READY && this.isDragging) {
+              this.computeTrajectoryDots();
+            }
+            this.syncHUD();
+          },
+
+          engageBulletTime() {
+            if (this.state !== GameState.PUCK_IN_MOTION) return;
+            if (this.focusLocked || this.focusEnergy <= 2) return;
+            this.bulletTimeActive = true;
+            document.getElementById('bullettime-vignette').classList.add('active');
+            document.getElementById('focus-btn').classList.add('active');
+          },
+
+          disengageBulletTime() {
+            this.bulletTimeActive = false;
+            document.getElementById('bullettime-vignette').classList.remove('active');
+            document.getElementById('focus-btn').classList.remove('active');
+          },
+
+          getDragVector() {
+            const dx = this.pointerDownPos.x - this.pointerCurrPos.x;
+            const dy = this.pointerDownPos.y - this.pointerCurrPos.y;
+            const maxDrag = 145;
+            const dist = Math.hypot(dx, dy);
+            const clampedDist = Math.min(dist, maxDrag);
+            const power = clampedDist / maxDrag;
+            if (dist < 4) return { vx: 0, vy: 0, power: 0, dist: 0 };
+            const maxSpeed = 860;
+            const speed = power * maxSpeed;
+            return {
+              vx: (dx / dist) * speed,
+              vy: (dy / dist) * speed,
+              power,
+              dist: clampedDist
+            };
+          },
+
+          simulateTrajectoryPath(polarity, drag) {
+            const chassis = this.getEquippedChassis();
+            let sx = this.puck.x;
+            let sy = this.puck.y;
+            let svx = drag.vx;
+            let svy = drag.vy;
+            const dots = [];
+            const influenceMap = new Map();
+            const simSteps = 78; // 0.65s deterministic lookahead at 120Hz
+
+            for (let i = 0; i < simSteps; i++) {
+              const { ax, ay, influences } = computeMagneticAcceleration(sx, sy, polarity, this.nodes, chassis.magMult);
+              svx += ax * FIXED_DT;
+              svy += ay * FIXED_DT;
+              const dragFactor = Math.exp(-LINEAR_DRAG * FIXED_DT);
+              svx *= dragFactor;
+              svy *= dragFactor;
+              sx += svx * FIXED_DT;
+              sy += svy * FIXED_DT;
+
+              for (const inf of influences) {
+                const prev = influenceMap.get(inf.node);
+                if (!prev || inf.strengthRatio > prev.strengthRatio) {
+                  influenceMap.set(inf.node, {
+                    node: inf.node,
+                    attract: inf.attract,
+                    strengthRatio: inf.strengthRatio,
+                    sampleX: sx,
+                    sampleY: sy
+                  });
+                }
+              }
+
+              if (sx < this.puck.radius) { sx = this.puck.radius; svx = Math.abs(svx) * WALL_BOUNCINESS; }
+              if (sx > this.width - this.puck.radius) { sx = this.width - this.puck.radius; svx = -Math.abs(svx) * WALL_BOUNCINESS; }
+              if (sy < this.puck.radius) { sy = this.puck.radius; svy = Math.abs(svy) * WALL_BOUNCINESS; }
+              if (sy > this.height - this.puck.radius) { sy = this.height - this.puck.radius; svy = -Math.abs(svy) * WALL_BOUNCINESS; }
+
+              if (i % 3 === 0) dots.push({ x: sx, y: sy });
+            }
+            return { dots, influences: Array.from(influenceMap.values()) };
+          },
+
+          computeTrajectoryDots() {
+            const drag = this.getDragVector();
+            if (drag.power <= 0.03) {
+              this.trajectoryDots = [];
+              this.altTrajectoryDots = [];
+              this.trajectoryInfluences = [];
+              return;
+            }
+            const primary = this.simulateTrajectoryPath(this.puck.polarity, drag);
+            const altPolarity = this.puck.polarity === Polarity.NORTH ? Polarity.SOUTH : Polarity.NORTH;
+            const alternate = this.simulateTrajectoryPath(altPolarity, drag);
+
+            this.trajectoryDots = primary.dots;
+            this.trajectoryInfluences = primary.influences;
+            this.altTrajectoryDots = alternate.dots;
+          },
+
+          launchPuckFromDrag() {
+            const drag = this.getDragVector();
+            if (drag.power < 0.06) return;
+            if (this.flicksLeft <= 0) return;
+
+            this.hasLaunchedOnce = true;
+            this.flicksLeft -= 1;
+            this.puck.vx = drag.vx;
+            this.puck.vy = drag.vy;
+            this.puck.trail = [];
+            this.state = GameState.PUCK_IN_MOTION;
+            SoundEngine.launch();
+            this.syncHUD();
+          },
+
+          spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 60 + Math.random() * 240;
+              this.particles.push({
+                x, y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                life: 1.0,
+                decay: 1.8 + Math.random() * 1.4,
+                size: 2.5 + Math.random() * 3.5,
+                color
+              });
+            }
+          },
+
+          circleSegmentCollision(cx, cy, r, x1, y1, x2, y2) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const lenSq = dx * dx + dy * dy;
+            let t = lenSq > 0 ? ((cx - x1) * dx + (cy - y1) * dy) / lenSq : 0;
+            t = Math.max(0, Math.min(1, t));
+            const closestX = x1 + t * dx;
+            const closestY = y1 + t * dy;
+            return Math.hypot(cx - closestX, cy - closestY) <= r;
+          },
+
+          stepPhysics() {
+            this.simTime += FIXED_DT;
+
+            for (const n of this.nodes) {
+              if (n.destroyed) continue;
+              if (n.shielded) n.shieldAngle += n.shieldSpeed * FIXED_DT;
+              if (n.patrolAxis === 'x') {
+                n.x = n.baseX + Math.sin(this.simTime * n.patrolSpeed) * n.patrolAmp;
+              }
+            }
+
+            if (this.state !== GameState.PUCK_IN_MOTION) return;
+
+            const chassis = this.getEquippedChassis();
+            const { ax, ay } = computeMagneticAcceleration(
+              this.puck.x,
+              this.puck.y,
+              this.puck.polarity,
+              this.nodes,
+              chassis.magMult
+            );
+
+            this.puck.vx += ax * FIXED_DT;
+            this.puck.vy += ay * FIXED_DT;
+
+            const dragFactor = Math.exp(-LINEAR_DRAG * FIXED_DT);
+            this.puck.vx *= dragFactor;
+            this.puck.vy *= dragFactor;
+
+            this.puck.x += this.puck.vx * FIXED_DT;
+            this.puck.y += this.puck.vy * FIXED_DT;
+
+            if (this.puck.x < this.puck.radius) {
+              this.puck.x = this.puck.radius;
+              this.puck.vx = Math.abs(this.puck.vx) * WALL_BOUNCINESS;
+              SoundEngine.bounce();
+            } else if (this.puck.x > this.width - this.puck.radius) {
+              this.puck.x = this.width - this.puck.radius;
+              this.puck.vx = -Math.abs(this.puck.vx) * WALL_BOUNCINESS;
+              SoundEngine.bounce();
+            }
+
+            if (this.puck.y < this.puck.radius) {
+              this.puck.y = this.puck.radius;
+              this.puck.vy = Math.abs(this.puck.vy) * WALL_BOUNCINESS;
+              SoundEngine.bounce();
+            } else if (this.puck.y > this.height - this.puck.radius) {
+              this.puck.y = this.height - this.puck.radius;
+              this.puck.vy = -Math.abs(this.puck.vy) * WALL_BOUNCINESS;
+              SoundEngine.bounce();
+            }
+
+            if (Math.random() < 0.65) {
+              this.puck.trail.push({ x: this.puck.x, y: this.puck.y, polarity: this.puck.polarity });
+              if (this.puck.trail.length > 26) this.puck.trail.shift();
+            }
+
+            for (const hz of this.hazards) {
+              if (this.circleSegmentCollision(this.puck.x, this.puck.y, this.puck.radius + 3, hz.x1, hz.y1, hz.x2, hz.y2)) {
+                const isParry = (this.simTime - this.lastFlipTime) <= PARRY_WINDOW;
+                if (isParry || this.puck.emergencyShield) {
+                  this.puck.emergencyShield = false;
+                  this.puck.vy = -this.puck.vy * 1.08;
+                  this.puck.y += (this.puck.vy > 0 ? 10 : -10);
+                  this.score += 150;
+                  this.hitStopTimer = 0.06;
+                  this.shakeTimer = 0.18;
+                  this.shakeIntensity = 6;
+                  SoundEngine.parry();
+                  this.showToast('⚡ PARRY DEFLECT! +150');
+                  this.spawnParticles(this.puck.x, this.puck.y, '#38bdf8', 18);
+                  this.syncHUD();
+                } else {
+                  this.spawnParticles(this.puck.x, this.puck.y, '#ff3b5c', 28);
+                  SoundEngine.shatter();
+                  this.triggerGameOver('PLASMA HAZARD IMPACT');
+                  return;
+                }
+              }
+            }
+
+            for (const n of this.nodes) {
+              if (n.destroyed) continue;
+              const dx = this.puck.x - n.x;
+              const dy = this.puck.y - n.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = this.puck.radius + n.radius;
+
+              if (dist < minDist && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                this.puck.x = n.x + nx * (minDist + 1);
+                this.puck.y = n.y + ny * (minDist + 1);
+
+                let hitShield = false;
+                if (n.shielded) {
+                  const hitAngle = Math.atan2(ny, nx);
+                  const diff = Math.atan2(Math.sin(hitAngle - n.shieldAngle), Math.cos(hitAngle - n.shieldAngle));
+                  if (Math.abs(diff) <= Math.PI * 0.52) {
+                    hitShield = true;
+                  }
+                }
+
+                const oppositePolarity = (this.puck.polarity * n.polarity) < 0;
+
+                if (n.destructible && oppositePolarity && !hitShield) {
+                  n.destroyed = true;
+                  this.puck.vx *= 0.85;
+                  this.puck.vy *= 0.85;
+                  this.hitStopTimer = HIT_STOP_DURATION;
+                  this.shakeTimer = 0.16;
+                  this.shakeIntensity = 7;
+
+                  const fluxGain = Math.round(25 * chassis.fluxBonus);
+                  economy.flux += fluxGain;
+                  economy.coresDestroyed += 1;
+                  saveEconomy();
+
+                  this.score += 250;
+                  SoundEngine.shatter();
+                  const burstColor = n.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
+                  this.spawnParticles(n.x, n.y, burstColor, 26);
+                  this.shockwaves.push({ x: n.x, y: n.y, radius: n.radius, maxRadius: 95, alpha: 1, color: burstColor });
+                  this.syncHUD();
+                } else {
+                  const dot = this.puck.vx * nx + this.puck.vy * ny;
+                  if (dot < 0) {
+                    const boost = (!n.destructible && !oppositePolarity) ? 1.12 : 0.94;
+                    this.puck.vx = (this.puck.vx - 2 * dot * nx) * boost;
+                    this.puck.vy = (this.puck.vy - 2 * dot * ny) * boost;
+                  }
+                  SoundEngine.bounce();
+                  this.spawnParticles(this.puck.x, this.puck.y, hitShield ? '#fbbf24' : '#ffffff', 8);
+                }
+              }
+            }
+
+            const remainingTargets = this.nodes.filter(n => n.destructible && !n.destroyed).length;
+            if (remainingTargets === 0) {
+              this.triggerWaveClear();
+              return;
+            }
+
+            const speed = Math.hypot(this.puck.vx, this.puck.vy);
+            if (speed < 18) {
+              this.puck.vx = 0;
+              this.puck.vy = 0;
+              this.disengageBulletTime();
+              if (this.flicksLeft <= 0) {
+                this.triggerGameOver('OUT OF FLICK CHARGES');
+              } else {
+                this.state = GameState.AIM_READY;
+                this.syncHUD();
+              }
+            }
+          },
+
+          triggerWaveClear() {
+            this.state = GameState.WAVE_CLEAR;
+            window.Playtest?.progress(this.stageIndex + 1, 'stage ' + (this.stageIndex + 1) + ' cleared');
+            this.disengageBulletTime();
+            const chassis = this.getEquippedChassis();
+            const bonus = Math.round((80 + this.flicksLeft * 25) * chassis.fluxBonus);
+            this.lastWaveFluxEarned = bonus;
+            economy.flux += bonus;
+            this.score += bonus * 4;
+            saveEconomy();
+            this.syncHUD();
+
+            document.getElementById('result-badge').textContent = `STAGE ${this.stageIndex + 1} CLEARED`;
+            document.getElementById('result-badge').style.color = '#38bdf8';
+            document.getElementById('result-title').textContent = 'ARENA DOMINATED';
+            document.getElementById('result-desc').textContent = `+${bonus} Flux Coins Earned`;
+            const primaryBtn = document.getElementById('btn-result-primary');
+            primaryBtn.textContent = 'NEXT ARENA';
+            primaryBtn.onclick = () => window.nextWave();
+
+            const adBtn = document.getElementById('btn-result-ad');
+            adBtn.textContent = `📺 Watch Ad: Double Flux (+${bonus}⚡)`;
+            adBtn.onclick = () => window.watchRewardedAd('wave_double');
+
+            window.openModal('result-overlay');
+          },
+
+          triggerGameOver(reason) {
+            this.state = GameState.GAME_OVER;
+            window.Playtest?.progress(this.stageIndex + 1, 'game over');
+            this.disengageBulletTime();
+            this.syncHUD();
+
+            document.getElementById('result-badge').textContent = 'ARENA FAILED';
+            document.getElementById('result-badge').style.color = '#ff3b5c';
+            document.getElementById('result-title').textContent = reason;
+            document.getElementById('result-desc').textContent = 'Use a Second Chance or reset the arena.';
+            const primaryBtn = document.getElementById('btn-result-primary');
+            primaryBtn.textContent = 'RETRY STAGE';
+            primaryBtn.onclick = () => window.restartWave();
+
+            const adBtn = document.getElementById('btn-result-ad');
+            adBtn.textContent = '📺 Watch Ad: Second Chance (+2 Flicks & Shield)';
+            adBtn.onclick = () => window.watchRewardedAd('revive');
+
+            window.openModal('result-overlay');
+          },
+
+          renderStage1GestureHints() {
+            if (!this.started || this.stageIndex !== 0) return;
+
+            if (this.state === GameState.AIM_READY && !this.isDragging && !this.hasLaunchedOnce) {
+              const pulse = (Math.sin(this.simTime * 4) + 1) * 0.5;
+              const pullY = this.puck.y + 34 + pulse * 44;
+
+              ctx.save();
               ctx.beginPath();
-              ctx.moveTo(this.puck.x, this.puck.y);
-              ctx.lineTo(n.x, n.y);
-              ctx.strokeStyle = attract ? 'rgba(52, 211, 153, 0.45)' : 'rgba(251, 191, 36, 0.45)';
+              ctx.moveTo(this.puck.x, this.puck.y + 18);
+              ctx.lineTo(this.puck.x, pullY);
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([4, 4]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.beginPath();
+              ctx.arc(this.puck.x, pullY, 14 + pulse * 4, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+              ctx.fill();
+              ctx.strokeStyle = '#38bdf8';
               ctx.lineWidth = 2;
               ctx.stroke();
+
+              ctx.fillStyle = '#e0f2fe';
+              ctx.font = 'bold 11px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('DRAG DOWN & RELEASE TO FLICK', this.puck.x, pullY + 28);
+              ctx.restore();
+            } else if (this.state === GameState.PUCK_IN_MOTION && !this.hasFlippedOnce) {
+              ctx.save();
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+              ctx.lineWidth = 1;
+              const boxW = 246;
+              const boxH = 26;
+              const bx = (this.width - boxW) * 0.5;
+              const by = 18;
+              ctx.beginPath();
+              ctx.roundRect(bx, by, boxW, boxH, 13);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = '#7dd3fc';
+              ctx.font = 'bold 11px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('TAP TO FLIP POLARITY  •  HOLD FOR 0.35x', this.width * 0.5, by + boxH * 0.5);
+              ctx.restore();
+            }
+          },
+
+          render() {
+            ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+            ctx.clearRect(0, 0, this.width, this.height);
+
+            ctx.save();
+            if (this.shakeTimer > 0) {
+              const sx = (Math.random() - 0.5) * this.shakeIntensity;
+              const sy = (Math.random() - 0.5) * this.shakeIntensity;
+              ctx.translate(sx, sy);
             }
 
-            // Node Core Body
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-            ctx.fillStyle = n.type === 'ANCHOR' ? '#0f172a' : baseColor;
-            ctx.shadowColor = baseColor;
-            ctx.shadowBlur = 18;
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = n.type === 'ANCHOR' ? baseColor : '#ffffff';
-            ctx.stroke();
-
-            // Polarity Label (+N / -S)
-            ctx.fillStyle = n.type === 'ANCHOR' ? baseColor : '#ffffff';
-            ctx.font = '800 11px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(isNorth ? '+N' : '-S', n.x, n.y);
-
-            // Rotating 180° Shield Arc
-            if (n.type === 'SHIELDED') {
+            // Subtle Arena Grid
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+            ctx.lineWidth = 1;
+            const gridStep = 36;
+            for (let gx = gridStep; gx < this.width; gx += gridStep) {
               ctx.beginPath();
-              ctx.arc(n.x, n.y, n.radius + 7, n.shieldAngle - Math.PI * 0.5, n.shieldAngle + Math.PI * 0.5);
-              ctx.strokeStyle = '#e2e8f0';
-              ctx.lineWidth = 4;
-              ctx.lineCap = 'round';
+              ctx.moveTo(gx, 0);
+              ctx.lineTo(gx, this.height);
               ctx.stroke();
             }
-            ctx.restore();
-          }
-
-          // Predictive Trajectory Dots & Virtual Slingshot Ring
-          if (this.state === GameState.AIM_READY && this.isDragging) {
-            const drag = this.getDragVector();
-            const puckColor = this.puck.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
-
-            for (let i = 0; i < this.trajectoryDots.length; i++) {
-              const dot = this.trajectoryDots[i];
-              const alpha = 1 - i / this.trajectoryDots.length;
+            for (let gy = gridStep; gy < this.height; gy += gridStep) {
               ctx.beginPath();
-              ctx.arc(dot.x, dot.y, 3.2 * alpha + 1.2, 0, Math.PI * 2);
-              ctx.fillStyle = puckColor;
-              ctx.globalAlpha = alpha * 0.9;
+              ctx.moveTo(0, gy);
+              ctx.lineTo(this.width, gy);
+              ctx.stroke();
+            }
+
+            // Plasma Hazard Walls
+            for (const hz of this.hazards) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(hz.x1, hz.y1);
+              ctx.lineTo(hz.x2, hz.y2);
+              ctx.strokeStyle = '#ff3b5c';
+              ctx.lineWidth = 6;
+              ctx.lineCap = 'round';
+              ctx.shadowColor = '#ff3b5c';
+              ctx.shadowBlur = 14;
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.moveTo(hz.x1, hz.y1);
+              ctx.lineTo(hz.x2, hz.y2);
+              ctx.strokeStyle = '#fff';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Magnetic Field Rings & Live Tension Lines
+            for (const n of this.nodes) {
+              if (n.destroyed) continue;
+              const isNorth = n.polarity === Polarity.NORTH;
+              const col = isNorth ? '255, 59, 92' : '0, 210, 255';
+
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.effectiveRadius, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(${col}, 0.14)`;
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([4, 6]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              const distToPuck = Math.hypot(this.puck.x - n.x, this.puck.y - n.y);
+              if (distToPuck < n.effectiveRadius) {
+                const attract = (this.puck.polarity * n.polarity) < 0;
+                ctx.beginPath();
+                ctx.moveTo(this.puck.x, this.puck.y);
+                ctx.lineTo(n.x, n.y);
+                ctx.strokeStyle = attract ? 'rgba(52, 211, 153, 0.5)' : 'rgba(251, 191, 36, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+              }
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+              ctx.fillStyle = isNorth ? '#ff3b5c' : '#00d2ff';
+              ctx.shadowColor = isNorth ? '#ff3b5c' : '#00d2ff';
+              ctx.shadowBlur = 16;
+              ctx.fill();
+
+              if (!n.destructible) {
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.radius * 0.48, 0, Math.PI * 2);
+                ctx.fillStyle = '#060913';
+                ctx.fill();
+              } else {
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.radius * 0.65, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+              }
+
+              ctx.fillStyle = '#fff';
+              ctx.font = 'bold 13px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(isNorth ? '+N' : '-S', n.x, n.y);
+
+              if (n.shielded) {
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.radius + 7, n.shieldAngle - Math.PI * 0.5, n.shieldAngle + Math.PI * 0.5);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            // Curved Magnetic Trajectory Preview
+            if (this.state === GameState.AIM_READY && this.isDragging) {
+              const drag = this.getDragVector();
+              const isNorth = this.puck.polarity === Polarity.NORTH;
+              const puckColor = isNorth ? '#ff3b5c' : '#00d2ff';
+              const altColor = isNorth ? '#00d2ff' : '#ff3b5c';
+
+              for (const inf of this.trajectoryInfluences) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(inf.sampleX, inf.sampleY);
+                ctx.lineTo(inf.node.x, inf.node.y);
+                ctx.strokeStyle = inf.attract ? 'rgba(52, 211, 153, 0.55)' : 'rgba(251, 191, 36, 0.55)';
+                ctx.lineWidth = 1.5 + inf.strengthRatio * 2.2;
+                ctx.setLineDash(inf.attract ? [4, 4] : [2, 6]);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(inf.node.x, inf.node.y, inf.node.radius + 6 + Math.sin(this.simTime * 10) * 2, 0, Math.PI * 2);
+                ctx.strokeStyle = inf.attract ? '#34d399' : '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([]);
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              if (this.altTrajectoryDots.length > 1) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(this.puck.x, this.puck.y);
+                for (const d of this.altTrajectoryDots) ctx.lineTo(d.x, d.y);
+                ctx.strokeStyle = altColor;
+                ctx.globalAlpha = 0.24;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 6]);
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              if (this.trajectoryDots.length > 1) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(this.puck.x, this.puck.y);
+                for (const d of this.trajectoryDots) ctx.lineTo(d.x, d.y);
+                ctx.strokeStyle = puckColor;
+                ctx.globalAlpha = 0.45;
+                ctx.lineWidth = 2.6;
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              for (let i = 0; i < this.trajectoryDots.length; i++) {
+                const dot = this.trajectoryDots[i];
+                const alpha = 1 - i / this.trajectoryDots.length;
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, 3.4 * alpha + 1.4, 0, Math.PI * 2);
+                ctx.fillStyle = puckColor;
+                ctx.globalAlpha = alpha * 0.95;
+                ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+
+              if (drag.dist > 5) {
+                ctx.beginPath();
+                ctx.arc(this.puck.x, this.puck.y, drag.dist * 0.55, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+              }
+            }
+
+            // Puck Trail
+            const trailCfg = this.getEquippedTrail();
+            for (let i = 0; i < this.puck.trail.length; i++) {
+              const pt = this.puck.trail[i];
+              const ratio = (i + 1) / this.puck.trail.length;
+              let tCol = pt.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
+              if (trailCfg.colorMode === 'prism') {
+                tCol = `hsl(${(i * 18 + this.simTime * 240) % 360}, 90%, 60%)`;
+              } else if (trailCfg.colorMode !== 'polarity') {
+                tCol = trailCfg.colorMode;
+              }
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, this.puck.radius * ratio * 0.72, 0, Math.PI * 2);
+              ctx.fillStyle = tCol;
+              ctx.globalAlpha = ratio * 0.35;
               ctx.fill();
             }
             ctx.globalAlpha = 1;
 
-            if (drag.dist > 6) {
+            // Player Striker Puck
+            const puckNorth = this.puck.polarity === Polarity.NORTH;
+            const puckMainColor = puckNorth ? '#ff3b5c' : '#00d2ff';
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(this.puck.x, this.puck.y, this.puck.radius, 0, Math.PI * 2);
+            ctx.fillStyle = puckMainColor;
+            ctx.shadowColor = puckMainColor;
+            ctx.shadowBlur = 18;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(this.puck.x, this.puck.y, this.puck.radius - 3.5, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(puckNorth ? 'N' : 'S', this.puck.x, this.puck.y);
+
+            if (this.puck.emergencyShield) {
               ctx.beginPath();
-              ctx.arc(this.puck.x, this.puck.y, drag.dist * 0.55, 0, Math.PI * 2);
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-              ctx.lineWidth = 2;
+              ctx.arc(this.puck.x, this.puck.y, this.puck.radius + 6, 0, Math.PI * 2);
+              ctx.strokeStyle = '#34d399';
+              ctx.lineWidth = 2.5;
               ctx.stroke();
             }
+
+            if (this.bulletTimeActive) {
+              ctx.beginPath();
+              ctx.arc(
+                this.puck.x,
+                this.puck.y,
+                this.puck.radius + 10,
+                -Math.PI / 2,
+                -Math.PI / 2 + (Math.PI * 2 * (this.focusEnergy / 100))
+              );
+              ctx.strokeStyle = '#38bdf8';
+              ctx.lineWidth = 3;
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Shockwaves
+            for (const sw of this.shockwaves) {
+              ctx.beginPath();
+              ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+              ctx.strokeStyle = sw.color;
+              ctx.globalAlpha = Math.max(0, sw.alpha);
+              ctx.lineWidth = 3;
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            // Particles
+            for (const p of this.particles) {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+              ctx.fillStyle = p.color;
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Stage 1 On-Canvas Gesture Hints
+            this.renderStage1GestureHints();
+
+            ctx.restore();
+          },
+
+          loop(now) {
+            if (!this.lastFrameTime) this.lastFrameTime = now;
+            const rawDt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTime) / 1000));
+            this.lastFrameTime = now;
+
+            const chassis = this.getEquippedChassis();
+            if (this.bulletTimeActive && this.state === GameState.PUCK_IN_MOTION) {
+              const drainRate = 28 / chassis.focusMult;
+              this.focusEnergy = Math.max(0, this.focusEnergy - drainRate * rawDt);
+              if (this.focusEnergy <= 0) {
+                this.focusLocked = true;
+                this.disengageBulletTime();
+              }
+            } else {
+              this.focusEnergy = Math.min(100, this.focusEnergy + 18 * rawDt);
+              if (this.focusLocked && this.focusEnergy >= 20) {
+                this.focusLocked = false;
+              }
+            }
+            document.getElementById('focus-fill').style.width = `${this.focusEnergy}%`;
+
+            if (this.hitStopTimer > 0) {
+              this.hitStopTimer -= rawDt;
+            } else {
+              const timeScale = (this.bulletTimeActive && this.state === GameState.PUCK_IN_MOTION) ? 0.35 : 1.0;
+              this.accumulator += rawDt * timeScale;
+              let guard = 0;
+              while (this.accumulator >= FIXED_DT && guard < 12) {
+                this.stepPhysics();
+                this.accumulator -= FIXED_DT;
+                guard++;
+              }
+            }
+
+            if (this.shakeTimer > 0) this.shakeTimer -= rawDt;
+
+            for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+              const sw = this.shockwaves[i];
+              sw.radius += 260 * rawDt;
+              sw.alpha -= 2.8 * rawDt;
+              if (sw.alpha <= 0) this.shockwaves.splice(i, 1);
+            }
+
+            for (let i = this.particles.length - 1; i >= 0; i--) {
+              const p = this.particles[i];
+              p.x += p.vx * rawDt;
+              p.y += p.vy * rawDt;
+              p.life -= p.decay * rawDt;
+              if (p.life <= 0) this.particles.splice(i, 1);
+            }
+
+            const speed = this.state === GameState.PUCK_IN_MOTION ? Math.hypot(this.puck.vx, this.puck.vy) : 0;
+            SoundEngine.updateHum(speed, this.puck.polarity, this.bulletTimeActive);
+
+            this.render();
+            requestAnimationFrame((t) => this.loop(t));
           }
-
-          // Puck Trail
-          const trailCfg = this.getEquippedTrail();
-          for (let i = 1; i < this.puck.trail.length; i++) {
-            const pt0 = this.puck.trail[i - 1];
-            const pt1 = this.puck.trail[i];
-            const ratio = i / this.puck.trail.length;
-            ctx.beginPath();
-            ctx.moveTo(pt0.x, pt0.y);
-            ctx.lineTo(pt1.x, pt1.y);
-            let stroke = pt1.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
-            if (trailCfg.colorMode === 'solar') stroke = '#fbbf24';
-            else if (trailCfg.colorMode === 'void') stroke = '#a855f7';
-            else if (trailCfg.colorMode === 'prism') stroke = `hsl(${(i * 18) % 360}, 90%, 60%)`;
-            ctx.strokeStyle = stroke;
-            ctx.globalAlpha = ratio * 0.55;
-            ctx.lineWidth = this.puck.radius * 1.1 * ratio;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-          }
-          ctx.globalAlpha = 1;
-
-          // Player Striker Puck
-          const pIsNorth = this.puck.polarity === Polarity.NORTH;
-          const pColor = pIsNorth ? '#ff3b5c' : '#00d2ff';
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(this.puck.x, this.puck.y, this.puck.radius, 0, Math.PI * 2);
-          ctx.fillStyle = pColor;
-          ctx.shadowColor = pColor;
-          ctx.shadowBlur = 22;
-          ctx.fill();
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '900 11px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(pIsNorth ? 'N' : 'S', this.puck.x, this.puck.y);
-
-          // Bullet-Time Energy Arc around Puck
-          if (this.isBulletTimeHeld) {
-            ctx.beginPath();
-            ctx.arc(
-              this.puck.x,
-              this.puck.y,
-              this.puck.radius + 8,
-              -Math.PI / 2,
-              -Math.PI / 2 + (Math.PI * 2 * (this.focusEnergy / 100))
-            );
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 3;
-            ctx.stroke();
-          }
-          ctx.restore();
-
-          // Shockwaves & Particles
-          for (const s of this.shockwaves) {
-            ctx.beginPath();
-            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-            ctx.strokeStyle = s.color;
-            ctx.globalAlpha = Math.max(0, s.alpha);
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-          }
-          ctx.globalAlpha = 1;
-
-          for (const p of this.particles) {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fillStyle = p.color;
-            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-            ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-
-          // Floating Score & Flux Popups
-          for (const ft of this.floatingTexts) {
-            ctx.font = '800 13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = ft.color;
-            ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-            ctx.fillText(ft.text, ft.x, ft.y);
-          }
-          ctx.globalAlpha = 1;
-
-          ctx.restore();
-        }
+        };
 
         // =========================================================================
-        // 10. HUD, ARMORY, PASS & MONETIZATION HELPERS
+        // 7. UNIFIED CANVAS POINTER CONTROLS & TUTORIAL SWIPE
         // =========================================================================
-        updateHUD() {
-          this.ui.hudStage.textContent = this.stageIndex;
-          this.ui.hudScore.textContent = this.score;
+        function getCanvasCoords(e) {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+          };
+        }
 
-          // Flick Pips
-          this.ui.flickPips.innerHTML = '';
-          for (let i = 0; i < this.maxFlicks; i++) {
-            const pip = document.createElement('div');
-            pip.className = 'flick-pip' + (i < this.flicksLeft ? ' active' : '');
-            this.ui.flickPips.appendChild(pip);
+        canvas.addEventListener('pointerdown', (e) => {
+          if (!game.started) {
+            window.launchArena(true);
           }
+          SoundEngine.init();
+          if (game.activePointerId !== null) return;
 
-          // Polarity Button State
-          const isNorth = this.puck.polarity === Polarity.NORTH;
-          this.ui.polarityBtn.className = isNorth ? 'north' : 'south';
-          this.ui.polarityText.textContent = isNorth ? 'NORTH (+N)' : 'SOUTH (-S)';
-        }
+          game.activePointerId = e.pointerId;
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 
-        updateEconomyHUD() {
-          this.ui.hudFlux.textContent = this.economy.flux;
-          this.ui.hudGems.textContent = this.economy.gems;
-        }
+          const pt = getCanvasCoords(e);
+          game.pointerDownPos = pt;
+          game.pointerCurrPos = pt;
+          game.pointerDownTime = performance.now();
 
-        addFlux(amount, chime = true) {
-          this.economy.flux += amount;
-          this.saveEconomy();
-          this.updateEconomyHUD();
-          if (chime) this.sound.playCoin();
-        }
-
-        addGems(amount) {
-          this.economy.gems += amount;
-          this.saveEconomy();
-          this.updateEconomyHUD();
-          this.sound.playCoin();
-        }
-
-        applyAdRemovalState() {
-          if (this.economy.removeAds) {
-            this.ui.adBanner.classList.add('removed');
-          } else {
-            this.ui.adBanner.classList.remove('removed');
+          if (game.state === GameState.AIM_READY) {
+            game.isDragging = true;
+            game.computeTrajectoryDots();
+          } else if (game.state === GameState.PUCK_IN_MOTION) {
+            clearTimeout(game.holdTimer);
+            game.holdTimer = setTimeout(() => {
+              if (game.activePointerId === e.pointerId && game.state === GameState.PUCK_IN_MOTION) {
+                game.engageBulletTime();
+              }
+            }, 110);
           }
-          setTimeout(() => this.resizeCanvas(), 320);
-        }
+        });
 
-        buildStageGrid() {
-          const grid = document.getElementById('stage-grid');
-          grid.innerHTML = '';
-          for (let i = 1; i <= HANDCRAFTED_STAGES.length; i++) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'stage-cell' + (i === this.stageIndex ? ' current' : '');
-            btn.textContent = i;
-            btn.addEventListener('click', () => this.loadStage(i, true));
-            grid.appendChild(btn);
+        canvas.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== game.activePointerId) return;
+          game.pointerCurrPos = getCanvasCoords(e);
+          if (game.state === GameState.AIM_READY && game.isDragging) {
+            game.computeTrajectoryDots();
           }
-        }
+        });
 
-        renderShopDrawer() {
-          // Chassis
-          const cGrid = document.getElementById('chassis-grid');
-          cGrid.innerHTML = '';
-          for (const item of CHASSIS_CATALOG) {
-            const owned = this.economy.ownedChassis.includes(item.id);
-            const equipped = this.economy.equippedChassis === item.id;
-            const card = document.createElement('div');
-            card.className = 'item-card' + (equipped ? ' equipped' : '');
-            card.innerHTML = `
-              <div>
-                <div class="item-title">${item.name}</div>
-                <div class="item-desc">${item.desc}</div>
-              </div>
-            `;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            if (equipped) {
-              btn.className = 'item-action active-tag';
-              btn.textContent = 'EQUIPPED';
-            } else if (owned) {
-              btn.className = 'item-action';
-              btn.textContent = 'EQUIP';
-              btn.onclick = () => {
-                this.economy.equippedChassis = item.id;
-                this.saveEconomy();
-                this.renderShopDrawer();
-                this.loadStage(this.stageIndex, this.state === GameState.AIM_READY);
-              };
-            } else {
-              btn.className = item.costType === 'flux' ? 'item-action buy-flux' : 'item-action buy-gem';
-              btn.textContent = item.costType === 'flux' ? `${item.cost}⚡` : `${item.cost}💎`;
-              btn.onclick = () => {
-                if (item.costType === 'flux' && this.economy.flux >= item.cost) {
-                  this.economy.flux -= item.cost;
-                  this.economy.ownedChassis.push(item.id);
-                  this.economy.equippedChassis = item.id;
-                  this.saveEconomy();
-                  this.updateEconomyHUD();
-                  this.renderShopDrawer();
-                  this.sound.playCoin();
-                  this.showToast(`Equipped ${item.name}!`);
-                } else if (item.costType === 'gem' && this.economy.gems >= item.cost) {
-                  this.economy.gems -= item.cost;
-                  this.economy.ownedChassis.push(item.id);
-                  this.economy.equippedChassis = item.id;
-                  this.saveEconomy();
-                  this.updateEconomyHUD();
-                  this.renderShopDrawer();
-                  this.sound.playCoin();
-                  this.showToast(`Equipped ${item.name}!`);
-                } else {
-                  this.showToast('Not enough currency!');
-                }
-              };
+        function handleCanvasPointerEnd(e) {
+          if (e.pointerId !== game.activePointerId) return;
+          clearTimeout(game.holdTimer);
+          const heldMs = performance.now() - game.pointerDownTime;
+
+          if (game.state === GameState.AIM_READY && game.isDragging) {
+            const drag = game.getDragVector();
+            if (drag.power >= 0.06) {
+              game.launchPuckFromDrag();
+            } else if (heldMs < 240) {
+              game.togglePolarity();
             }
-            card.appendChild(btn);
-            cGrid.appendChild(card);
-          }
-
-          // Trails
-          const tGrid = document.getElementById('trail-grid');
-          tGrid.innerHTML = '';
-          for (const item of TRAIL_CATALOG) {
-            const owned = this.economy.ownedTrails.includes(item.id);
-            const equipped = this.economy.equippedTrail === item.id;
-            const card = document.createElement('div');
-            card.className = 'item-card' + (equipped ? ' equipped' : '');
-            card.innerHTML = `
-              <div>
-                <div class="item-title">${item.name}</div>
-                <div class="item-desc">${item.desc}</div>
-              </div>
-            `;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            if (equipped) {
-              btn.className = 'item-action active-tag';
-              btn.textContent = 'EQUIPPED';
-            } else if (owned) {
-              btn.className = 'item-action';
-              btn.textContent = 'EQUIP';
-              btn.onclick = () => {
-                this.economy.equippedTrail = item.id;
-                this.saveEconomy();
-                this.renderShopDrawer();
-              };
-            } else {
-              btn.className = item.costType === 'flux' ? 'item-action buy-flux' : 'item-action buy-gem';
-              btn.textContent = item.costType === 'flux' ? `${item.cost}⚡` : `${item.cost}💎`;
-              btn.onclick = () => {
-                if (item.costType === 'flux' && this.economy.flux >= item.cost) {
-                  this.economy.flux -= item.cost;
-                  this.economy.ownedTrails.push(item.id);
-                  this.economy.equippedTrail = item.id;
-                  this.saveEconomy();
-                  this.updateEconomyHUD();
-                  this.renderShopDrawer();
-                  this.sound.playCoin();
-                } else if (item.costType === 'gem' && this.economy.gems >= item.cost) {
-                  this.economy.gems -= item.cost;
-                  this.economy.ownedTrails.push(item.id);
-                  this.economy.equippedTrail = item.id;
-                  this.saveEconomy();
-                  this.updateEconomyHUD();
-                  this.renderShopDrawer();
-                  this.sound.playCoin();
-                } else {
-                  this.showToast('Not enough currency!');
-                }
-              };
+          } else if (game.state === GameState.PUCK_IN_MOTION) {
+            if (game.bulletTimeActive) {
+              game.disengageBulletTime();
+            } else if (heldMs < 220) {
+              game.togglePolarity();
             }
-            card.appendChild(btn);
-            tGrid.appendChild(card);
           }
 
-          // IAP Bundles
-          const bGrid = document.getElementById('bundle-grid');
-          bGrid.innerHTML = '';
-          for (const bundle of STORE_BUNDLES) {
-            const card = document.createElement('div');
-            card.className = 'item-card';
-            card.innerHTML = `
-              <div>
-                <div class="item-title">${bundle.name}</div>
-                <div class="item-desc">${bundle.desc}</div>
-              </div>
-            `;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'item-action buy-iap';
-            btn.textContent = bundle.removesAds && this.economy.removeAds && bundle.id === 'remove_ads'
-              ? 'OWNED'
-              : bundle.price;
-            btn.onclick = () => this.openCheckout(bundle);
-            card.appendChild(btn);
-            bGrid.appendChild(card);
-          }
+          game.isDragging = false;
+          game.trajectoryDots = [];
+          game.altTrajectoryDots = [];
+          game.trajectoryInfluences = [];
+          game.activePointerId = null;
         }
 
-        renderPassDrawer() {
-          document.getElementById('pass-progress-text').textContent = this.economy.coresDestroyed;
+        canvas.addEventListener('pointerup', handleCanvasPointerEnd);
+        canvas.addEventListener('pointercancel', handleCanvasPointerEnd);
+
+        // Swipe support on Tutorial Card
+        let tutTouchStartX = 0;
+        const tutCard = document.getElementById('tutorial-card');
+        tutCard.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) tutTouchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        tutCard.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - tutTouchStartX;
+          if (dx < -45) window.nextTutorialStep();
+          else if (dx > 45) window.prevTutorialStep();
+        }, { passive: true });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (!game.started) window.launchArena();
+            else window.togglePolarity();
+          } else if (e.key === 'Shift') {
+            window.startFocus();
+          }
+        });
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'Shift') window.endFocus();
+        });
+
+        // =========================================================================
+        // 8. TUTORIAL, DRAWER & STORE RENDERERS
+        // =========================================================================
+        function renderTutorialStep() {
+          const step = TUTORIAL_STEPS[game.tutorialStep] || TUTORIAL_STEPS[0];
+          document.getElementById('tut-step-badge').textContent = `STEP ${game.tutorialStep + 1} OF ${TUTORIAL_STEPS.length}`;
+          document.getElementById('tut-title').textContent = step.title;
+          document.getElementById('tut-visual').innerHTML = step.svg;
+          document.getElementById('tut-desc').textContent = step.desc;
+
+          document.getElementById('tut-dots').innerHTML = TUTORIAL_STEPS.map((_, idx) =>
+            `<div class="tut-dot ${idx === game.tutorialStep ? 'active' : ''}" onclick="window.openTutorial(${idx})"></div>`
+          ).join('');
+
+          const prevBtn = document.getElementById('tut-prev-btn');
+          prevBtn.style.visibility = game.tutorialStep === 0 ? 'hidden' : 'visible';
+
+          const nextBtn = document.getElementById('tut-next-btn');
+          nextBtn.textContent = game.tutorialStep === TUTORIAL_STEPS.length - 1 ? 'PLAY ARENA ⚡' : 'Next →';
+        }
+
+        function renderShopDrawer() {
+          const chassisGrid = document.getElementById('chassis-grid');
+          chassisGrid.innerHTML = CHASSIS_CATALOG.map(c => {
+            const owned = economy.ownedChassis.includes(c.id);
+            const equipped = economy.equippedChassis === c.id;
+            let btnClass = 'item-action';
+            let btnLabel = 'EQUIP';
+            if (equipped) { btnClass += ' active-tag'; btnLabel = 'EQUIPPED'; }
+            else if (!owned) {
+              btnClass += c.currency === 'gem' ? ' buy-gem' : ' buy-flux';
+              btnLabel = c.currency === 'gem' ? `💎 ${c.price}` : `⚡ ${c.price}`;
+            }
+            return `
+              <div class="item-card ${equipped ? 'equipped' : ''}">
+                <div>
+                  <div class="item-title">${c.name}</div>
+                  <div class="item-desc">${c.desc}</div>
+                </div>
+                <button type="button" class="${btnClass}" onclick="window.equipItem('chassis','${c.id}')">${btnLabel}</button>
+              </div>
+            `;
+          }).join('');
+
+          const trailGrid = document.getElementById('trail-grid');
+          trailGrid.innerHTML = TRAIL_CATALOG.map(t => {
+            const owned = economy.ownedTrails.includes(t.id);
+            const equipped = economy.equippedTrail === t.id;
+            let btnClass = 'item-action';
+            let btnLabel = 'EQUIP';
+            if (equipped) { btnClass += ' active-tag'; btnLabel = 'EQUIPPED'; }
+            else if (!owned) {
+              btnClass += t.currency === 'gem' ? ' buy-gem' : ' buy-flux';
+              btnLabel = t.currency === 'gem' ? `💎 ${t.price}` : `⚡ ${t.price}`;
+            }
+            return `
+              <div class="item-card ${equipped ? 'equipped' : ''}">
+                <div>
+                  <div class="item-title">${t.name}</div>
+                  <div class="item-desc">${t.desc}</div>
+                </div>
+                <button type="button" class="${btnClass}" onclick="window.equipItem('trail','${t.id}')">${btnLabel}</button>
+              </div>
+            `;
+          }).join('');
+
+          const bundleGrid = document.getElementById('bundle-grid');
+          bundleGrid.innerHTML = STORE_BUNDLES.map(b => {
+            const alreadyOwned = b.id === 'remove_ads' && economy.removeAds;
+            return `
+              <div class="item-card">
+                <div>
+                  <div class="item-title">${b.name}</div>
+                  <div class="item-desc">${b.desc}</div>
+                </div>
+                <button type="button" class="item-action buy-iap" onclick="window.buyBundle('${b.id}')">
+                  ${alreadyOwned ? 'OWNED' : b.priceLabel}
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+
+        function renderPassDrawer() {
+          document.getElementById('pass-progress-text').textContent = economy.coresDestroyed;
           const list = document.getElementById('pass-tiers-list');
-          list.innerHTML = '';
-          for (const t of PASS_TIERS) {
-            const unlocked = this.economy.coresDestroyed >= t.reqCores;
-            const claimed = this.economy.claimedPassTiers.includes(t.tier);
-            const row = document.createElement('div');
-            row.className = 'pass-tier';
-            row.innerHTML = `
-              <div>
-                <div style="font-weight:800;color:#fff;">Tier ${t.tier} (${t.reqCores} Cores)</div>
-                <div style="color:var(--text-muted);font-size:11px;">${t.rewardText}</div>
+          list.innerHTML = PASS_TIERS.map(t => {
+            const unlocked = economy.coresDestroyed >= t.target;
+            const claimed = economy.claimedTiers.includes(t.tier);
+            let btnHtml = `<span style="color:var(--text-muted);font-weight:700;">${economy.coresDestroyed}/${t.target}</span>`;
+            if (claimed) {
+              btnHtml = `<span style="color:#34d399;font-weight:800;">CLAIMED ✓</span>`;
+            } else if (unlocked) {
+              btnHtml = `<button type="button" class="icon-btn accent-shop" onclick="window.claimPassTier(${t.tier})">CLAIM</button>`;
+            }
+            return `
+              <div class="pass-tier">
+                <div>
+                  <div style="font-weight:800;color:#fff;">Tier ${t.tier} — ${t.rewardText}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">Requires ${t.target} Shattered Cores</div>
+                </div>
+                ${btnHtml}
               </div>
             `;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'icon-btn';
-            if (claimed) {
-              btn.textContent = 'Claimed ✓';
-              btn.disabled = true;
-            } else if (unlocked) {
-              btn.className = 'icon-btn accent-shop';
-              btn.textContent = 'CLAIM';
-              btn.onclick = () => {
-                this.economy.claimedPassTiers.push(t.tier);
-                if (t.flux) this.addFlux(t.flux);
-                if (t.gems) this.addGems(t.gems);
-                this.saveEconomy();
-                this.renderPassDrawer();
-                this.showToast(`Tier ${t.tier} Claimed!`);
-              };
-            } else {
-              btn.textContent = `${this.economy.coresDestroyed}/${t.reqCores}`;
-              btn.disabled = true;
-            }
-            row.appendChild(btn);
-            list.appendChild(row);
+          }).join('');
+        }
+
+        function renderStageGrid() {
+          const grid = document.getElementById('stage-grid');
+          grid.innerHTML = HANDCRAFTED_STAGES.map((_, idx) => `
+            <button type="button" class="stage-cell ${idx === game.stageIndex ? 'current' : ''}" onclick="window.selectStage(${idx})">
+              ${idx + 1}
+            </button>
+          `).join('');
+        }
+
+        // =========================================================================
+        // 9. BULLETPROOF GLOBAL WINDOW API
+        // =========================================================================
+        window.closeAllModals = function () {
+          const ids = ['start-overlay', 'tutorial-overlay', 'stage-overlay', 'result-overlay', 'shop-drawer', 'pass-drawer', 'ad-player-overlay', 'checkout-overlay'];
+          ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+          });
+        };
+
+        window.openModal = function (id) {
+          window.closeAllModals();
+          if (id === 'shop-drawer') renderShopDrawer();
+          if (id === 'pass-drawer') renderPassDrawer();
+          if (id === 'stage-overlay') renderStageGrid();
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('hidden');
+        };
+
+        window.openTutorial = function (stepIdx) {
+          game.tutorialStep = typeof stepIdx === 'number' ? stepIdx : 0;
+          renderTutorialStep();
+          window.openModal('tutorial-overlay');
+        };
+
+        window.nextTutorialStep = function () {
+          if (game.tutorialStep < TUTORIAL_STEPS.length - 1) {
+            game.tutorialStep += 1;
+            renderTutorialStep();
+          } else {
+            window.finishTutorial();
           }
-        }
+        };
 
-        openCheckout(bundle) {
-          this.pendingBundle = bundle;
-          document.getElementById('checkout-title').textContent = `${bundle.name} (${bundle.price})`;
+        window.prevTutorialStep = function () {
+          if (game.tutorialStep > 0) {
+            game.tutorialStep -= 1;
+            renderTutorialStep();
+          }
+        };
+
+        window.finishTutorial = function () {
+          economy.tutorialSeen = true;
+          saveEconomy();
+          window.launchArena(true);
+        };
+
+        window.launchArena = function (skipFirstTutorial) {
+          const startOverlay = document.getElementById('start-overlay');
+          if (startOverlay) {
+            startOverlay.style.display = 'none';
+            startOverlay.style.pointerEvents = 'none';
+            startOverlay.style.visibility = 'hidden';
+            startOverlay.classList.add('hidden');
+          }
+          window.closeAllModals();
+          SoundEngine.init();
+          SoundEngine.launch();
+          game.resizeCanvas();
+          if (!game.started) {
+            game.started = true;
+            game.loadStage(game.stageIndex);
+          }
+          game.state = GameState.AIM_READY;
+          game.shockwaves.push({
+            x: game.puck.x,
+            y: game.puck.y,
+            radius: game.puck.radius,
+            maxRadius: 90,
+            alpha: 0.95,
+            color: '#38bdf8'
+          });
+          game.syncHUD();
+
+          if (!skipFirstTutorial && !economy.tutorialSeen) {
+            window.openTutorial(0);
+          }
+        };
+
+        window.togglePolarity = function () {
+          if (!game.started) window.launchArena(true);
+          SoundEngine.init();
+          game.togglePolarity();
+        };
+
+        window.startFocus = function (e) {
+          if (e && e.preventDefault) e.preventDefault();
+          SoundEngine.init();
+          game.engageBulletTime();
+        };
+
+        window.endFocus = function (e) {
+          if (e && e.preventDefault) e.preventDefault();
+          game.disengageBulletTime();
+        };
+
+        window.restartWave = function () {
+          window.closeAllModals();
+          game.started = true;
+          game.resizeCanvas();
+          game.loadStage(game.stageIndex);
+          game.showToast(`Stage ${game.stageIndex + 1} Ready`);
+        };
+
+        window.nextWave = function () {
+          window.closeAllModals();
+          game.started = true;
+          game.resizeCanvas();
+          game.loadStage(game.stageIndex + 1);
+          game.showToast(`Stage ${game.stageIndex + 1} Launched`);
+        };
+
+        window.selectStage = function (idx) {
+          window.closeAllModals();
+          game.started = true;
+          game.resizeCanvas();
+          game.loadStage(idx);
+          game.showToast(`Arena ${idx + 1} Loaded`);
+        };
+
+        window.toggleMute = function () {
+          SoundEngine.muted = !SoundEngine.muted;
+          document.getElementById('btn-mute').textContent = SoundEngine.muted ? '🔇' : '🔊';
+        };
+
+        window.equipItem = function (type, id) {
+          if (type === 'chassis') {
+            const item = CHASSIS_CATALOG.find(c => c.id === id);
+            if (!item) return;
+            if (!economy.ownedChassis.includes(id)) {
+              const bal = item.currency === 'gem' ? economy.gems : economy.flux;
+              if (bal < item.price) {
+                game.showToast(`Not enough ${item.currency === 'gem' ? 'Gems' : 'Flux'}!`);
+                return;
+              }
+              if (item.currency === 'gem') economy.gems -= item.price;
+              else economy.flux -= item.price;
+              economy.ownedChassis.push(id);
+              SoundEngine.coin();
+            }
+            economy.equippedChassis = id;
+            saveEconomy();
+            game.puck.radius = 15 + item.radiusBonus;
+            game.syncHUD();
+            renderShopDrawer();
+            game.showToast(`${item.name} Equipped!`);
+          } else if (type === 'trail') {
+            const item = TRAIL_CATALOG.find(t => t.id === id);
+            if (!item) return;
+            if (!economy.ownedTrails.includes(id)) {
+              const bal = item.currency === 'gem' ? economy.gems : economy.flux;
+              if (bal < item.price) {
+                game.showToast(`Not enough ${item.currency === 'gem' ? 'Gems' : 'Flux'}!`);
+                return;
+              }
+              if (item.currency === 'gem') economy.gems -= item.price;
+              else economy.flux -= item.price;
+              economy.ownedTrails.push(id);
+              SoundEngine.coin();
+            }
+            economy.equippedTrail = id;
+            saveEconomy();
+            game.syncHUD();
+            renderShopDrawer();
+            game.showToast(`${item.name} Equipped!`);
+          }
+        };
+
+        window.claimPassTier = function (tierNum) {
+          const tier = PASS_TIERS.find(t => t.tier === tierNum);
+          if (!tier || economy.claimedTiers.includes(tierNum)) return;
+          if (economy.coresDestroyed < tier.target) return;
+          economy.claimedTiers.push(tierNum);
+          economy.flux += tier.flux;
+          economy.gems += tier.gems;
+          saveEconomy();
+          SoundEngine.coin();
+          game.syncHUD();
+          renderPassDrawer();
+          game.showToast(`Claimed ${tier.rewardText}!`);
+        };
+
+        window.buyBundle = function (bundleId) {
+          const bundle = STORE_BUNDLES.find(b => b.id === bundleId);
+          if (!bundle) return;
+          if (bundle.id === 'remove_ads' && economy.removeAds) {
+            game.showToast('Banner Ads already removed!');
+            return;
+          }
+          game.pendingBundle = bundle;
+          document.getElementById('checkout-title').textContent = `${bundle.name} (${bundle.priceLabel})`;
           document.getElementById('checkout-desc').textContent = bundle.desc;
-          this.ui.checkoutOverlay.classList.remove('hidden');
-        }
+          window.openModal('checkout-overlay');
+        };
 
-        playRewardedAd(title, onComplete) {
-          document.getElementById('ad-sim-title').textContent = title;
+        window.confirmPurchase = function () {
+          const b = game.pendingBundle;
+          if (!b) return;
+          economy.flux += b.flux;
+          economy.gems += b.gems;
+          if (b.removeAds) economy.removeAds = true;
+          saveEconomy();
+          SoundEngine.coin();
+          game.syncHUD();
+          window.closeAllModals();
+          game.showToast(`Unlocked ${b.name}!`);
+        };
+
+        window.watchRewardedAd = function (type) {
+          game.adRewardType = type;
+          const titleMap = {
+            supply_drop: 'Daily Quantum Supply Drop',
+            wave_double: '2x Arena Flux Multiplier',
+            revive: 'Emergency Shield & +2 Flicks'
+          };
+          document.getElementById('ad-sim-title').textContent = titleMap[type] || 'Sponsored Boost';
           const bar = document.getElementById('ad-progress-bar');
           const txt = document.getElementById('ad-countdown-text');
           bar.style.width = '0%';
-          this.ui.adOverlay.classList.remove('hidden');
+          txt.textContent = '4.0s';
+          window.openModal('ad-player-overlay');
 
-          const totalMs = 2600;
+          const totalMs = 4000;
           const start = performance.now();
-          clearInterval(this.adTimer);
-          this.adTimer = setInterval(() => {
+          const timer = setInterval(() => {
             const elapsed = performance.now() - start;
             const pct = Math.min(100, (elapsed / totalMs) * 100);
             bar.style.width = `${pct}%`;
-            txt.textContent = `${Math.max(0, ((totalMs - elapsed) / 1000)).toFixed(1)}s`;
+            txt.textContent = `${Math.max(0, (totalMs - elapsed) / 1000).toFixed(1)}s`;
+
             if (elapsed >= totalMs) {
-              clearInterval(this.adTimer);
-              this.ui.adOverlay.classList.add('hidden');
-              if (typeof onComplete === 'function') onComplete();
+              clearInterval(timer);
+              window.closeAllModals();
+              SoundEngine.coin();
+
+              if (type === 'supply_drop') {
+                economy.flux += 150;
+                economy.gems += 15;
+                saveEconomy();
+                game.syncHUD();
+                game.showToast('Received +150⚡ & +15💎!');
+              } else if (type === 'wave_double') {
+                const extra = game.lastWaveFluxEarned || 100;
+                economy.flux += extra;
+                saveEconomy();
+                game.syncHUD();
+                game.showToast(`2x Bonus! +${extra}⚡ Flux!`);
+              } else if (type === 'revive') {
+                game.flicksLeft = 2;
+                game.puck.emergencyShield = true;
+                game.puck.vx = 0;
+                game.puck.vy = 0;
+                game.state = GameState.AIM_READY;
+                game.syncHUD();
+                game.showToast('Second Chance! +2 Flicks & Shield!');
+              }
             }
-          }, 50);
-        }
-      }
-
-      // =========================================================================
-      // 11. IMMEDIATE BOOT & GLOBAL START HANDLER
-      // =========================================================================
-      function boot() {
-        const game = new MagniFlickGame();
-        window.magniflick = game;
-        window.startGame = function (e) {
-          game.startGame(e);
+          }, 80);
         };
-      }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
-      } else {
-        boot();
+        // =========================================================================
+        // 10. INITIAL BOOT & RESIZE OBSERVER
+        // =========================================================================
+        game.resizeCanvas();
+        game.loadStage(0);
+
+        window.addEventListener('resize', () => game.resizeCanvas());
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => game.resizeCanvas()).observe(stageEl);
+        }
+
+        requestAnimationFrame((t) => game.loop(t));
+      })();
+    } catch (err) {
+      const banner = document.getElementById('error-banner');
+      if (banner) {
+        banner.style.display = 'block';
+        banner.textContent = 'MagniFlick Diagnostic Error: ' + (err && err.message ? err.message : String(err));
       }
-    })();
+      console.error(err);
+    }
   </script>
 </body>
 </html>
