@@ -1,0 +1,219 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest';
+// These are the very same unbundled ES modules served to the iframe. The
+// app excludes public/ and has allowJs disabled.
+// @ts-expect-error Static game module without declarations.
+import { advantage, compareOrder, createBattle, critChance, damageFor, lastStandTicks, planningView, quote, resolveRound, turnOrder } from '../public/games/vanguardduel/engine.js';
+// @ts-expect-error Static game module without declarations.
+import { BY_ID, CARDS, HEROES, canEquip, starterDeck, validDeck } from '../public/games/vanguardduel/cards.js';
+// @ts-expect-error Static game module without declarations.
+import { choosePlan } from '../public/games/vanguardduel/ai.js';
+// @ts-expect-error Static game module without declarations.
+import * as meta from '../public/games/vanguardduel/meta.js';
+
+type Card = { id: string; pool: string; attack: number; rarity: string; cost: number; shield: number };
+type Copy = { key: number; id: string; owner: number };
+type Action = { type: string; attackerId: number; targetId: number; cardId: string; isCrit: boolean; damage: number; label: string };
+const cards: Card[] = CARDS;
+const heroes = Object.keys(HEROES);
+const pools: Record<string, string[]> = {
+  Melee: ['swd', 'tnk', 'spr', 'asn'], Ranged: ['arc', 'xbow', 'due', 'snp', 'mag'],
+  Vanguard: ['swd', 'tnk', 'spr'], Skirmisher: ['due', 'asn'], 'Marksman & Arcane': ['arc', 'xbow', 'snp', 'mag'],
+  Universal: heroes,
+};
+
+// Deal specific legal copies without bypassing deck validation, costs or turn order.
+function duel(hero: string, keys: string[], other = 'tnk', replies: string[] = [], seed = 31) {
+  const deck = (h: string, ids: string[]) => ({ hero: h, cards: [...new Set([...ids, ...starterDeck(h)])].slice(0, 4) });
+  const battle = createBattle({ seed, squads: [[deck(hero, keys)], [deck(other, replies)]], opening: [keys, replies] });
+  const plans = [keys, replies].map((ids, side) => battle.teams[side].hand.slice(0, ids.length).map((c: Copy) => c.key));
+  return { battle, plans };
+}
+
+describe('Vanguard Duel • catalog and effects', () => {
+  it('preserves the 120 table entries, their rarities and every legal equip pool', () => {
+    expect(heroes).toHaveLength(9);
+    expect(cards).toHaveLength(120);
+    expect(new Set(cards.map(c => c.id)).size).toBe(120);
+    expect(['Common', 'Unique', 'Rare', 'Majestic'].map(r => cards.filter(c => c.rarity === r).length)).toEqual([30, 32, 31, 27]);
+    for (const hero of heroes) {
+      expect(cards.filter(c => c.pool === hero)).toHaveLength(8);
+      expect(validDeck(hero, starterDeck(hero))).toBe(true);
+    }
+    for (const c of cards) {
+      const allowed = pools[c.pool] || [c.pool];
+      expect(heroes.filter(h => canEquip(h, c)).sort(), c.id).toEqual([...allowed].sort());
+    }
+  });
+
+  it.each(cards)('resolves $id in a real queue', c => {
+    const h = heroes.find(id => canEquip(id, c))!;
+    const follow = starterDeck(h).find((id: string) => id !== c.id && BY_ID[id].cost === 0) ?? 'card_uni_tactical_brace';
+    const { battle, plans } = duel(h, [c.id, follow], 'tnk', ['card_tnk_bulwark_slam']);
+    const { events, battle: after } = resolveRound(battle, plans);
+    const own = events.filter((e: Action) => e.cardId === c.id && e.attackerId === 0);
+    expect(own.some((e: Action) => e.type === (c.attack ? 'hit' : 'cast'))).toBe(true);
+    expect(after.fighters[0].hp).toBeGreaterThanOrEqual(0);
+    expect(after.fighters[1].hp).toBeGreaterThanOrEqual(0);
+    expect(events.every((e: Action) => Number.isFinite(e.damage))).toBe(true);
+  });
+});
+
+describe('Vanguard Duel • resolution', () => {
+  it('frontloads shields, charges energy, emits actions in order and clears shields', () => {
+    const { battle, plans } = duel('swd', ['card_swd_pommel_bash', 'card_swd_blade_flurry'], 'tnk', ['card_tnk_bulwark_slam']);
+    const { battle: next, events } = resolveRound(battle, plans);
+    expect(events.slice(0, 3).map((e: { amount: number }) => e.amount)).toEqual([44, 17, 94]);
+    expect(events[3].cardId).toBe('card_swd_pommel_bash');
+    expect(events[4].cardId).toBe('card_swd_blade_flurry');
+    expect(events[5].cardId).toBe('card_swd_blade_flurry');
+    expect(events[3].absorbed).toBe(94);
+    expect(next.fighters[1].shield).toBe(0);
+    expect(next.teams[0].energy).toBe(4);
+    expect(battle.fighters[1].hp).toBe(540);
+    expect(battle.teams[0].energy).toBe(3);
+  });
+
+  it('adds Skill after advantage, signature, Attack Up, Vulnerable and crit', () => {
+    const { battle } = duel('swd', [], 'asn');
+    const [a, b] = battle.fighters;
+    a.status.push({ kind: 'Attack Up', value: 20 });
+    b.status.push({ kind: 'Vulnerable', value: 25 });
+    // 100 × 1.15 × 1.10 × 1.2 × 1.25 × 2 + (100 × 40 / 500) = 387.5
+    expect(damageFor(100, a, b, true, 2, true)).toBe(388);
+    expect(advantage('Skirmisher', 'Vanguard')).toBe(.85);
+    expect(advantage('Arcane', 'Marksman')).toBe(1);
+    expect(advantage('Arcane', 'Vanguard')).toBe(1.15);
+  });
+
+  it('clamps crit chance to 2–65% except explicit guarantees', () => {
+    expect(critChance(43, 56)).toBeCloseTo(10.95);
+    expect(critChance(10, 90)).toBe(2);
+    expect(critChance(55, 28, 60)).toBe(65);
+    const { battle, plans } = duel('arc', ['card_rng_deadeye_proto'], 'tnk', ['card_tnk_bulwark_slam']);
+    expect(resolveRound(battle, plans).events.find((e: Action) => e.type === 'hit')).toMatchObject({ isCrit: true, damage: 311, absorbed: 0 });
+  });
+
+  it('orders Speed, lower HP, Skill, Morale, front slot, then player; Stasis overrides speed for one turn', () => {
+    const a = { status: [], speed: 42, hp: 400, skill: 40, morale: 43, slot: 0, side: 0 };
+    const b = { ...a, side: 1 };
+    expect(compareOrder(a, b)).toBeLessThan(0);
+    expect(compareOrder({ ...a, slot: 1 }, b)).toBeGreaterThan(0);
+    expect(compareOrder({ ...a, morale: 42 }, b)).toBeGreaterThan(0);
+    expect(compareOrder({ ...a, skill: 39, morale: 55 }, b)).toBeGreaterThan(0);
+    expect(compareOrder({ ...a, hp: 401, skill: 50 }, b)).toBeGreaterThan(0);
+    expect(compareOrder({ ...a, speed: 41, hp: 1 }, b)).toBeGreaterThan(0);
+    const { battle, plans } = duel('mag', ['card_mag_temporal_stasis'], 'asn');
+    expect(turnOrder(battle)[0].hero).toBe('asn');
+    const next = resolveRound(battle, plans).battle;
+    expect(turnOrder(next)[0].hero).toBe('mag');
+    expect(turnOrder(resolveRound(next, [[], []]).battle)[0].hero).toBe('asn');
+  });
+
+  it('uses strict excess, 1 HP and floor(morale/20) Last Stand ticks, then consumes one at cleanup and two per hit', () => {
+    expect(lastStandTicks(40, 60)).toBe(0);
+    expect(lastStandTicks(40, 59)).toBe(2);
+    const { battle, plans } = duel('swd', ['card_swd_pommel_bash', 'card_swd_pommel_bash']);
+    battle.fighters[1].hp = 100;
+    const { events } = resolveRound(battle, plans);
+    const hits = events.filter((e: Action) => e.type === 'hit');
+    expect(hits[0].units[1]).toMatchObject({ hp: 1, ticks: 2 });
+    expect(hits[1].isKilled).toBe(true);
+    const single = resolveRound(battle, [plans[0].slice(0, 1), []]);
+    expect(single.battle.fighters[1]).toMatchObject({ hp: 1, ticks: 1 });
+  });
+
+  it('charges a tick for playing a card and honors Phoenix once at cleanup', () => {
+    const { battle, plans } = duel('swd', ['card_uni_phoenix_rebirth']);
+    Object.assign(battle.fighters[0], { ticks: 1, hp: 1 });
+    const next = resolveRound(battle, plans).battle;
+    expect(next.fighters[0]).toMatchObject({ hp: 151, reborn: true, ticks: 0 });
+  });
+
+  it('starts Sudden Death after round 9 at 20, 40, 60 true damage; carries resources with hard caps', () => {
+    let b = createBattle(meta.encounter(meta.newProfile(), 4, 11, true));
+    expect(b.teams[0].hand).toHaveLength(6);
+    expect(b.teams[0].pile).toHaveLength(18);
+    for (let i = 0; i < 9; i++) b = resolveRound(b, [[], []]).battle;
+    expect(b.fighters[0].hp).toBe(540);
+    expect(b.teams[0].hand).toHaveLength(12);
+    expect(b.teams[0].energy).toBe(10);
+    for (const hp of [520, 480, 420]) {
+      b.fighters[0].shield = b.fighters[0].carry = 200;
+      b = resolveRound(b, [[], []]).battle;
+      expect(b.fighters[0].hp).toBe(hp);
+    }
+  });
+
+  it('rejects duplicate keys, a fifth card and overspend; reshuffles spent copies', () => {
+    const { battle } = duel('swd', ['card_uni_phoenix_rebirth', 'card_uni_phoenix_rebirth']);
+    const keys = planningView(battle, 0).hand.map((c: Copy) => c.key);
+    expect(quote(battle, 0, [keys[0], keys[0]]).valid).toBe(false);
+    expect(quote(battle, 0, keys.slice(0, 2)).valid).toBe(false);
+    battle.teams[0].energy = 10;
+    expect(quote(battle, 0, keys.slice(0, 5)).valid).toBe(false);
+    const next = resolveRound(battle, [keys.slice(0, 3), []]).battle;
+    expect(next.teams[0].hand).toHaveLength(6);
+    expect(next.teams[0].pile).toHaveLength(2);
+    expect(next.teams[0].hand.some((c: Copy) => keys.slice(0, 3).includes(c.key))).toBe(true);
+  });
+});
+
+function simulate(seed: number, level: number) {
+  const p = meta.newProfile();
+  const match = meta.encounter(p, level, seed, true);
+  let b = createBattle(match);
+  const log = [];
+  while (b.winner === null) {
+    if (b.round > 40) throw new Error(`Stalled seed ${seed} at ${level}`);
+    const out = resolveRound(b, [choosePlan(b, 0, seed % 2 ? 2 : 4), choosePlan(b, 1, match.stage)]);
+    for (const event of out.events) {
+      for (const f of event.units) {
+        if (![f.hp, f.shield, f.ticks, event.damage].every(n => Number.isFinite(n) && n >= 0)) {
+          throw new Error(`Invalid state: ${level}/${seed} on ${event.cardId}`);
+        }
+      }
+    }
+    log.push(out.events);
+    b = out.battle;
+  }
+  return { log, winner: b.winner };
+}
+
+describe('Vanguard Duel • campaign and AI', () => {
+  it('gates stages, grants tutorial loot once and applies chapter and boss math', () => {
+    const p = meta.newProfile();
+    expect(() => meta.encounter(p, 2, 99)).toThrow();
+    for (let i = 1; i <= 3; i++) {
+      const m = meta.encounter(p, i, i);
+      expect(m.guide).toBe(true);
+      expect(m.squads[0].length).toBe(i === 1 ? 2 : 3);
+      meta.reward(p, m, true);
+    }
+    expect(meta.equip(p, 'swd', 2, 'card_mel_vanguard_rush')).toBe(true);
+    expect(meta.equip(p, 'swd', 1, 'card_mel_vanguard_rush')).toBe(false);
+    expect(meta.equip(p, 'arc', 2, 'card_mel_vanguard_rush')).toBe(false);
+    expect(meta.reward(p, meta.encounter(p, 3, 9), true).welcome).toBe(false);
+    const m = meta.encounter(p, 15, 3, true);
+    expect(m.enemies[0].mult).toBeCloseTo(1.75);
+    expect(m.enemies[0].level).toBe(15);
+    expect(m.enemies[0].cards.filter((id: string) => BY_ID[id].rarity === 'Majestic').length).toBeGreaterThanOrEqual(2);
+    const b = createBattle(m);
+    expect(b.teams[1].energy).toBe(4);
+    expect(b.fighters[3].hp).toBe(Math.round((HEROES[m.enemies[0].hero].hp + 252) * 1.75 * 1.5));
+    expect(new Set([5, 10, 15].map(n => meta.stageInfo(n).hazard)).size).toBe(3);
+  });
+
+  it('replays the same seed with an identical combat event log', () => {
+    const run = simulate(2026, 5);
+    expect(simulate(2026, 5)).toEqual(run);
+    expect(simulate(2027, 5)).not.toEqual(run);
+  });
+
+  it('finishes 300 seeded AI duels covering all 50 stages of chapters 1–10', () => {
+    const outcomes = [0, 0];
+    for (let i = 0; i < 300; i++) outcomes[simulate(7937 * (i + 1), i % 50 + 1).winner]++;
+    expect(outcomes[0] + outcomes[1]).toBe(300);
+    expect(Math.min(...outcomes)).toBeGreaterThan(0);
+  }, 60_000);
+});
