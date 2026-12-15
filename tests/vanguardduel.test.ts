@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 // These are the very same unbundled ES modules served to the iframe. The
 // app excludes public/ and has allowJs disabled.
 // @ts-expect-error Static game module without declarations.
-import { advantage, compareOrder, createBattle, critChance, damageFor, lastStandTicks, planningView, quote, resolveRound, secondChance, turnOrder } from '../public/games/vanguardduel/engine.js';
+import { advantage, compareOrder, createBattle, critChance, damageFor, focusPart, lastStandTicks, planningView, quote, resolveRound, secondChance, turnOrder } from '../public/games/vanguardduel/engine.js';
 // @ts-expect-error Static game module without declarations.
 import { BY_ID, CARDS, HEROES, canEquip, starterDeck, validDeck } from '../public/games/vanguardduel/cards.js';
 // @ts-expect-error Static game module without declarations.
@@ -330,5 +330,33 @@ describe('Vanguard Duel • progression', () => {
     expect(back.winner).toBeNull();
     expect(back.fighters.slice(0, 3).map((f: {hp: number}) => f.hp)).toEqual([162, 129, 99]);
     expect(secondChance({ ...back, winner: 1 })).toBeNull();
+  });
+
+  it('targets the two Grand Raid parts separately every fifth chapter', () => {
+    const m = meta.encounter(meta.newProfile(), 25, 13, true);
+    expect([20, 24, 25, 30, 50].map(n => meta.stageInfo(n).raid)).toEqual([false, false, true, false, true]);
+    const b = createBattle({ ...m, opening: [['card_swd_pommel_bash']] });
+    const key = b.teams[0].hand[0].key;
+    const hit = (part: string) => resolveRound(focusPart(b, part), [[key], []]).events.find((e: Action) => e.type === 'hit');
+    expect(hit('core').targetId).toBe(3);
+    expect(hit('turret').targetId).toBe(4);
+    expect(hit('turret').units[3].hp).toBe(b.fighters[3].hp);
+    expect(b.focus).toBe('core');
+  });
+
+  it('locks reserves on patrol and grants the saved loot exactly once across an offline interval', () => {
+    const p = meta.newProfile();
+    meta.recruit(p, 'asn');
+    expect(meta.dispatch(p, 'tnk', 0, noon)).toBe(false);
+    expect(meta.dispatch(p, 'asn', 0, noon)).toBe(true);
+    expect(meta.deploy(p, 'asn', 1)).toBe(false);
+    expect(meta.collectPatrol(p, 'asn', noon + 899999)).toBeNull();
+    const saved = JSON.parse(JSON.stringify(p));
+    const prize = meta.collectPatrol(saved, 'asn', noon + 900000);
+    expect(prize.card).toBe(p.patrols.asn.card);
+    expect(['Common', 'Unique']).toContain(BY_ID[prize.card].rarity);
+    expect(saved.gold).toBe(75);
+    expect(meta.collectPatrol(saved, 'asn', noon + day)).toBeNull();
+    expect(meta.deploy(saved, 'asn', 1)).toBe(true);
   });
 });

@@ -84,8 +84,8 @@ function draw(state, team, count) {
   }
 }
 
-export function createBattle({ seed, squads, boss = false, hazard = '', opening = [] }) {
-  const b = { seed, rng: seed >>> 0, round: 1, winner: null, fighters: [], teams: [], hazard, boss };
+export function createBattle({ seed, squads, boss = false, hazard = '', opening = [], raid = false }) {
+  const b = { seed, rng: seed >>> 0, round: 1, winner: null, fighters: [], teams: [], hazard, boss, focus: raid ? 'core' : null };
   squads.forEach((squad, side) => {
     const team = { energy: side && boss ? 4 : 3, hand: [], pile: [], discard: [], next: 0 };
     b.teams.push(team);
@@ -144,6 +144,10 @@ export function quote(b, side, keys) {
 }
 
 const living = (b, side) => b.fighters.filter(f => f.hp && f.side === side).sort((a, b) => a.slot - b.slot);
+export function focusPart(b, part) {
+  if (!b.focus || !part || !living(b, 1).some(f => f.part === part)) return b;
+  return { ...b, focus: part };
+}
 const area = new Set(['line', 'bounce', 'all', 'pair', 'random']);
 function targets(b, user, card, preview = false) {
   let list = living(b, 1 - user.side);
@@ -173,6 +177,10 @@ function targets(b, user, card, preview = false) {
     case 'attack': list.sort((a, b) => b.attack - a.attack); break;
     case 'back': list.reverse(); break;
     default:
+      if (!user.side && !card.direct && b.focus) {
+        const part = list.find(f => f.part === b.focus);
+        if (part) return [part];
+      }
       if (!card.direct && has(list[0], 'Retreat')) {
         const other = list.find(f => f.hp > list[0].hp);
         if (other) return [other];

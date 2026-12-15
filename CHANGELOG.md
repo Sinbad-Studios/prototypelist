@@ -2,8 +2,8 @@
 
 ## 2026-12-15 - Add Vanguard Duel
 
-- Add Vanguard Duel, a tactical card battler with nine fighters, 120 cards, a guided opening and five-stage chapters. Fight in 3D with a 2D fallback and build a deck for each fighter.
-- Recruit in the Barracks, buy and upgrade cards, and earn daily bounty and season rewards. Purchases and ads are simulated. Settings → Debug starts untracked trials, including AI vs AI at 4×.
+- Add Vanguard Duel, a tactical card battler with nine fighters, 120 cards, four 3D arenas, a 2D fallback and a guided opening. Five-stage chapters lead to a two-part Grand Raid every fifth chapter.
+- Recruit in the Barracks, send reserves on expeditions, upgrade cards and earn daily bounty and season rewards. Purchases and ads are simulated. Settings → Debug starts untracked trials, including AI vs AI at 4×.
 - Load the playtest shim and Sinbad splash, report each campaign stage start, win and loss, and add the icon and public.games migration.
 
 ## 2026-12-15 - Update GlassBalance and MagniFlick

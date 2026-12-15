@@ -152,6 +152,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 #scene { background: linear-gradient(#365d94, #f99766 34%, #ffe0a6 56%, #34465c); }
 #scene[data-arena='Ashen Foundry'] { background: radial-gradient(ellipse at center, #ffaf5b, #8d2f31 50%, #31192f); }
 #scene[data-arena='Eclipse Courtyard'] { background: radial-gradient(ellipse at center, #ca8cff, #31185e 50%, #100827); }
+#scene[data-arena='Rain-Slicked Docks'] { background: linear-gradient(#142a46, #78a5b4 63%, #14405d); }
+#scene[data-arena='Imperial Sanctum'] { background: linear-gradient(#331f41, #ff9e61 68%, #753842); }
+#raid:not(:empty) { display: flex; gap: 7px; position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); align-items: center; background: #071122ce; border-radius: 6px; padding-left: 10px; }
+#raid button { font-size: 13px; }
 #scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#050c1f76, transparent 24%, transparent 77%, #08112363); box-shadow: inset 0 0 34px #10132452; pointer-events: none; }
 #match, #call { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; }
 #match { top: 0; color: #ffe3ae; font-size: clamp(12px, 1.85vh, 17px); font-family: var(--display); font-weight: 700; background: #081021d9; padding: 4px 21px 7px; width: max-content; max-width: 98%; border: solid #cf9e4e; border-width: 0 1px 1px; border-radius: 0 0 13px 13px; }

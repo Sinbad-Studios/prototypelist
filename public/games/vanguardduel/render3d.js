@@ -198,7 +198,7 @@ export class Stage {
       // lanes, retaining the perspective pitch, scale and actual lane depth.
       const x = lane - (lane - this.focus) * z * Math.cos(pitch) / d;
       const y = Math.sin(dash * Math.PI) * .32;
-      const scale = (this.match.boss && f.side && !f.home ? 1.16 : 1) * (f.hero === 'tnk' ? 1.045 : 1);
+      const scale = f.part ? 1.08 : (this.match.boss && f.side && !f.home ? 1.16 : 1) * (f.hero === 'tnk' ? 1.045 : 1);
       actor.location.set(x, y + .1, z).project(camera);
       actor.px = (.5 + actor.location.x * .5) * w;
       actor.py = (.5 - actor.location.y * .5) * h;
@@ -210,7 +210,7 @@ export class Stage {
         root.scale.set(direction * scale, scale, scale);
         root.position.set(x, y, z);
         root.rotation.z = direction * fall * 1.47;
-        root.rotation.y = -direction * .34;
+        root.rotation.y = -direction * (f.part ? .16 : .34);
         shade.visible = !fall;
         body.position.y = .83 + bob - .15 * brace - kneel;
         body.rotation.z = -.08 - dash * .25 + stagger * .42 - brace * .13 - kneel * .4;
@@ -257,6 +257,15 @@ export class Stage {
   }
   motes() {
     const { w, h, clock, ctx: g } = this;
+    if (this.match.arena === 'Rain-Slicked Docks') {
+      g.strokeStyle = '#c0ebff75'; g.lineWidth = 1;
+      g.beginPath();
+      for (let i = 0; i < 105; i++) {
+        const x = ((i * 107 - clock * 58) % w + w) % w, y = (i * 31 + clock * 332) % h;
+        g.moveTo(x, y); g.lineTo(x - 2, y + 9);
+      }
+      g.stroke(); return;
+    }
     for (let i = 0; i < 44; i++) {
       const k = (clock * .17 + i * .377) % 1;
       g.fillStyle = `rgba(255,212,131,${Math.sin(k * Math.PI) * .8})`;
@@ -266,7 +275,7 @@ export class Stage {
   bars(a, f) {
     const { px, py, size } = a, { ctx: g } = this;
     const w = Math.min(size * 1.64, 69), left = px - w / 2;
-    const top = py - size * (f.ticks ? 2.42 : 3.04);
+    const top = py - size * (f.ticks ? 2.42 : f.part ? 3.62 : 3.04);
     const tint = f.side ? rival : player;
     g.fillStyle = '#091023db';
     g.fillRect(left - 2, top - 2, w + 4, 8);

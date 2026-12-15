@@ -39,9 +39,9 @@ export function camp(p, { button, unit, wallet, cardLine, panel, toast, persist,
     const h = HEROES[hero], f = p.roster[hero], slot = p.squad.indexOf(hero);
     const lv = f?.level || 1;
     const recruits = Object.values(HEROES).map(r => button(`fighter:${r.id}`,
-      `${badge(r.id)}<span>${r.name}<small>${p.roster[r.id] ? (lanes[p.squad.indexOf(r.id)] || 'Reserve') : 'Locked'}</small></span>`,
+      `${badge(r.id)}<span>${r.name}<small>${p.patrols[r.id] ? 'Away' : p.roster[r.id] ? (lanes[p.squad.indexOf(r.id)] || 'Reserve') : 'Locked'}</small></span>`,
       r.id === hero ? 'chosen' : '')).join('');
-    const actions = f ? `<div class="row"><b>Level ${lv}</b><span class="muted">${f.xp} / ${90 + lv * 10} XP</span>
+    const actions = p.patrols[hero] ? button('patrol', `${HEROES[hero].name} is on patrol`) : f ? `<div class="row"><b>Level ${lv}</b><span class="muted">${f.xp} / ${90 + lv * 10} XP</span>
       ${button('train', `+1 Lv ${price('gold', meta.trainingCost(f))}`, '', p.gold < meta.trainingCost(f))}</div>
       <h3>Deploy to a lane</h3><div class="split">${p.squad.map((id, i) => button(`deploy:${i}`, `<small>${lanes[i]}</small>${HEROES[id].name}`, `column ${i === slot ? 'chosen' : ''}`, slot === i)).join('')}</div>
       ${button('loadout', `${icon('deck')} Edit ${h.name} deck`)}`
@@ -49,10 +49,29 @@ export function camp(p, { button, unit, wallet, cardLine, panel, toast, persist,
         const cost = meta.unlockCost(hero, currency);
         return button(`hire:${currency}`, `Unlock ${price(currency, cost)}`, '', p[currency] < cost);
       }).join('')}</div>`;
-    showScreen('barracks', 'Barracks', `<div class="recruits">${recruits}</div>
+    showScreen('barracks', 'Barracks', `${button('patrol', icon('patrol') + 'Expeditions')}
+      <div class="recruits">${recruits}</div>
       <div class="bio">${portrait(hero)}<div><h3>${h.name}</h3><p>${h.role} · ${h.range}</p>
       <p>${unit('heart', h.hp + (lv - 1) * 18)} · ${h.speed} Speed</p><p>${h.skill} Skill · ${h.morale} Morale</p></div></div>${actions}`,
     `${Object.keys(p.roster).length} of 9 recruited`, true);
+  }
+
+  function patrol() {
+    const reserves = Object.keys(p.roster).filter(h => !p.squad.includes(h));
+    const list = reserves.map(h => {
+      const away = p.patrols[h];
+      if (!away) return button(`scout:${h}`, `${badge(h)} ${HEROES[h].name} · Choose route`);
+      const ready = Date.now() >= away.until;
+      return `<div class="box"><div class="row"><b>${HEROES[h].name}</b>${meta.EXPEDITIONS[away.route].name}</div>
+        ${ready ? button(`collect:${h}`, 'Collect rewards', 'primary') : `<p>Returns in ${timer(away.until)}</p>`}</div>`;
+    }).join('');
+    showScreen('patrol', 'Expeditions', `<p>Send reserves to scout for gold and a Common or Unique card. Time away from the game counts.</p>
+      ${list || '<p class="muted">Recruit a fourth fighter to start a patrol.</p>'}${button('barracks', 'Barracks')}`, 'Reserve missions');
+  }
+  function scout(h) {
+    const routes = meta.EXPEDITIONS.map((r, i) => button(`send:${h}:${i}`, `<span><b>${r.name} · ${r.duration} min</b>
+      <span>${Math.round(r.unique * 100)}% Unique chance</span></span>${unit('coin', r.gold)}`, 'sale')).join('');
+    panel('Choose a route', `<div class="stack"><p>${HEROES[h].name} will be unavailable until you collect the rewards.</p>${routes}</div>`, 'patrol');
   }
 
   function tabs(active) {
@@ -152,14 +171,17 @@ export function camp(p, { button, unit, wallet, cardLine, panel, toast, persist,
       <div class="row">${s.wins} wins · ${Math.ceil((s.until - Date.now()) / 86400000)} days left</div>${sale('season')}${rows}`,
     s.premium ? 'Premium active' : 'Free track · 30 days');
   }
-  const screens = { market, packs, store, season, forge, barracks, bounties };
+  const screens = { market, packs, store, season, forge, barracks, bounties, patrol };
   function tick() {
     const changed = meta.clock(p);
     if (changed) {
       persist();
       if (screen && $('sheet').open && $('sheet').dataset.camp === screen) screens[screen]();
     }
-    for (const timer of document.querySelectorAll('dialog[open] time')) timer.textContent = remaining(+timer.dataset.until);
+    for (const timer of document.querySelectorAll('dialog[open] time')) {
+      if (screen === 'patrol' && +timer.dataset.until <= Date.now()) return patrol();
+      timer.textContent = remaining(+timer.dataset.until);
+    }
   }
   function act(key, value, more) {
     if (!meta.builderOpen(p)) return;
@@ -171,6 +193,13 @@ export function camp(p, { button, unit, wallet, cardLine, panel, toast, persist,
     }
     switch (key) {
       case 'fighter': barracks(value); break;
+      case 'scout': scout(value); break;
+      case 'send': update(meta.dispatch(p, value, +more), patrol, 'Patrol started'); break;
+      case 'collect': {
+        const reward = meta.collectPatrol(p, value);
+        if (reward) receipts(`+${reward.gold} gold`, [reward.card], 'patrol');
+        break;
+      }
       case 'hire': update(meta.unlock(p, currentHero, value), barracks, 'Fighter recruited'); break;
       case 'train': update(meta.train(p, currentHero), barracks, '+18 max HP'); break;
       case 'deploy': update(meta.deploy(p, currentHero, +value), barracks); break;

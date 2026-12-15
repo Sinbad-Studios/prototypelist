@@ -1,5 +1,5 @@
 import { BY_ID, CARDS, HEROES, canEquip, poolName } from './cards.js';
-import { advantage, createBattle, effectiveSpeed, levelOf, planningView, quote, resolveRound, secondChance, starMult, suddenDeath, turnOrder } from './engine.js';
+import { advantage, createBattle, effectiveSpeed, focusPart, levelOf, planningView, quote, resolveRound, secondChance, starMult, suddenDeath, turnOrder } from './engine.js';
 import { choosePlan } from './ai.js';
 import { Stage, actionLabel } from './render3d.js';
 import { banner, icon, portrait } from './art.js';
@@ -89,7 +89,7 @@ function home(level = profile.frontier) {
     <div class="wordmark"><h1>Vanguard</h1><div><i></i>Duel<i></i></div></div>
     ${banner(intro ? ['tnk', 'swd', 'arc'] : profile.squad)}
     <section class="map">
-      <div class="eyebrow">Chapter ${chapter}<i></i>${arena}</div>
+      <div class="eyebrow">${data.raid ? 'Grand Raid · ' : ''}Chapter ${chapter}<i></i>${profile.skins.arena ? 'Eclipse Courtyard' : arena}</div>
       <h2>${title}</h2>
       ${boss ? `<small class="hazard">${hazard} · ${hazardText[hazard]}</small>` : ''}
       <div class="nodes">${tool(`level:${levelOf(chapter - 1, 5)}`, 'left', 'Previous chapter', chapter === 1)}
@@ -183,7 +183,7 @@ function start(level, debug = false, auto = false) {
   planning();
 }
 
-function planning() {
+function planBoss() {
   planner?.terminate();
   cpuPlan = null;
   if (match.boss && window.Worker) {
@@ -194,13 +194,17 @@ function planning() {
       planner.postMessage(battle);
     });
   }
+}
+
+function planning() {
+  planBoss();
   plan = [];
   playing = false;
   focus = null;
   stage.units = battle.fighters;
   view = planningView(battle, 0);
   $('call').textContent = '';
-  $('match').innerHTML = `<span>${match.debug ? 'Trial · ' : ''}${stageNumber(match)} · ${match.title}</span>
+  $('match').innerHTML = `<span>${match.debug ? 'Trial · ' : ''}${stageNumber(match)} · ${match.raid ? 'Grand Raid · ' : ''}${match.title}</span>
     ${match.hazard ? `<small>${match.hazard} · ${hazardText[match.hazard]}</small>` : ''}
     ${battle.round >= 9 ? `<small class="hazard">Sudden Death · ${battle.round === 9 ? 'next round' : `−${suddenDeath(battle.round)} HP`}</small>` : ''}`;
   renderPlan();
@@ -226,8 +230,9 @@ function vitals(units) {
     const states = f.ticks ? `<b class="stand">${icon('burn', 14)}${f.ticks}</b>` : stacks.slice(0, 3).map(kind =>
       `<i class="${f.status.find(s => s.kind === kind).bad ? 'bad' : ''}">${icon(marks[kind] || 'starburst', 13)}</i>`).join('');
     const queued = playing ? 0 : plan.filter(key => view.hand.find(c => c.key === key).owner === f.id).length;
+    const title = f.part === 'core' ? 'Core' : f.part === 'turret' ? 'Turret' : f.name;
     return `<button data-do="unit:${f.id}" data-owner="${f.id}" aria-label="${f.name}, ${f.hp} HP, ${f.shield} shield" class="vital ${f.side ? 'enemy' : ''} ${f.hp ? '' : 'fallen'}" ${playing ? 'disabled' : ''}>
-      <b>${f.name}</b><span class="hp"><i style="width:${f.hp / f.maxHp * 100}%"></i></span>
+      <b>${title}</b><span class="hp"><i style="width:${f.hp / f.maxHp * 100}%"></i></span>
       <span class="numbers">${f.hp}${unit('shield', f.shield)}</span><span class="conditions">${states}${queued ? `<strong>${queued > 1 ? `×${queued}` : '✓'}</strong>` : ''}</span></button>`;
   }).join('');
 }
@@ -275,6 +280,9 @@ function renderPlan() {
   const ready = lesson();
   const scroll = hand.scrollLeft;
   order(battle.fighters);
+  const parts = view.enemies.filter(f => f.part);
+  $('raid').innerHTML = !playing && parts.length === 2 ? `<small>Focus</small>${parts.map(f =>
+    button(`aim:${f.part}`, f.part === 'core' ? 'Core' : 'Turret', f.part === battle.focus ? 'chosen' : '')).join('')}` : '';
   vitals(battle.fighters);
   battery();
   const guide = match.guide && battle.round === 1;
@@ -407,6 +415,10 @@ function act(action) {
       break;
     case 'start': start(selected); break;
     case 'card': toggle(+value); break;
+    case 'aim':
+      battle = focusPart(battle, value);
+      view = planningView(battle, 0);
+      planBoss(); renderPlan(); break;
     case 'undo': if (plan.length) toggle(plan.at(-1)); break;
     case 'prev': case 'next': hand.scrollBy({ left: (key === 'prev' ? -1 : 1) * hand.clientWidth * .7, behavior: 'smooth' }); break;
     case 'unit': inspect(+value); break;

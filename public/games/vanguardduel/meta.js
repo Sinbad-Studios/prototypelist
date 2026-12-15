@@ -21,7 +21,7 @@ export function recruit(p, hero) {
 export function newProfile() {
   const p = { frontier: 1, guide: true, gold: 0, gems: 0, roster: {}, squad: [...starters],
     stock: {}, stars: {}, wins: 0, rate: 1, tokens: 0, streak: 0,
-    purchases: {}, skins: {}, cosmetics: {}, achievements: [] };
+    purchases: {}, skins: {}, cosmetics: {}, achievements: [], patrols: {} };
   for (const hero of starters) recruit(p, hero);
   return p;
 }
@@ -106,24 +106,27 @@ function loadout(hero, chapter, captain, dice) {
 
 export function stageInfo(level) {
   const { chapter, stage } = chapterOf(level), boss = stage === 5;
+  const raid = boss && chapter % 5 === 0;
   const authoredRow = authored[level - 1];
   const dice = { rng: Math.imul(level, 97813) };
   const rivals = authoredRow?.[1] || shuffle(dice, ids.slice()).slice(0, 3);
-  const title = authoredRow?.[0] || (boss ? `${HEROES[rivals[0]].name} Ascendant` :
+  if (raid) rivals.splice(0, 3, 'tnk', 'xbow', rivals.find(h => h !== 'tnk' && h !== 'xbow'));
+  const title = raid ? 'Siege Colossus' : authoredRow?.[0] || (boss ? `${HEROES[rivals[0]].name} Ascendant` :
     ['The Crossing', 'Broken Banners', 'The Rearguard', 'Last Watch'][stage - 1]);
   const mult = chapter > 2 ? statMultiplier(chapter, stage) : 1;
   const enemies = rivals.map((hero, i) => {
     const captain = boss && i === 0;
-    const name = captain ? title : level === 1 ? 'Bandit' : HEROES[hero].name;
+    const part = raid ? ['core', 'turret'][i] : undefined;
+    const name = captain ? title : part === 'turret' ? 'Artillery Turret' : level === 1 ? 'Bandit' : HEROES[hero].name;
     let cards = starterDeck(hero);
     if (captain && captains[level]) cards = captains[level];
     else if (chapter === 2) cards = garrison[hero].map(key => `card_${key}`);
     else if (chapter > 2) cards = loadout(hero, chapter, captain, dice);
-    return { hero, name, mult, cards, level: level <= 3 ? 1 : level,
+    return { hero, name, mult, cards, part, level: level <= 3 ? 1 : level,
       hpMult: (captain ? 1.5 : 1) * (authoredRow?.[2][i] ?? 1) };
   });
-  const arena = chapter % 2 ? 'Stone Bastion Courtyard' : 'Ashen Foundry';
-  return { chapter, stage, title, level, enemies, arena, boss, hazard: boss ? HAZARDS[(chapter - 1) % 3] : '' };
+  const arena = ['Stone Bastion Courtyard', 'Ashen Foundry', 'Rain-Slicked Docks', 'Imperial Sanctum'][(chapter - 1) % 4];
+  return { chapter, stage, title, level, enemies, arena, boss, raid, hazard: boss ? HAZARDS[(chapter - 1) % 3] : '' };
 }
 
 export function encounter(p, level, seed, debug = false) {
@@ -212,11 +215,34 @@ export function train(p, hero) {
   return true;
 }
 export function deploy(p, hero, slot) {
-  if (!p.roster[hero] || !p.squad[slot]) return false;
+  if (!p.roster[hero] || !p.squad[slot] || p.patrols[hero]) return false;
   const occupied = p.squad.indexOf(hero);
   if (occupied >= 0) p.squad[occupied] = p.squad[slot];
   p.squad[slot] = hero;
   return true;
+}
+
+// Pre-roll loot at departure. Reloading cannot reroll a mission and a closed
+// tab needs no background timer: readiness is an absolute clock comparison.
+export const EXPEDITIONS = [
+  { name: 'Gate patrol', duration: 15, gold: 75, unique: .1 },
+  { name: 'River watch', duration: 120, gold: 350, unique: .35 },
+  { name: 'High pass', duration: 480, gold: 900, unique: .7 },
+];
+export function dispatch(p, hero, route, now = Date.now()) {
+  const trip = EXPEDITIONS[route];
+  if (!trip || !p.roster[hero] || p.squad.includes(hero) || p.patrols[hero]) return false;
+  p.patrols[hero] = { route, until: now + trip.duration * 60000, card: randomCard(Math.random() < trip.unique ? 1 : 0) };
+  return true;
+}
+export function collectPatrol(p, hero, now = Date.now()) {
+  const trip = p.patrols[hero];
+  if (!trip || trip.until > now) return null;
+  const gold = EXPEDITIONS[trip.route].gold;
+  delete p.patrols[hero];
+  grant(p, trip.card);
+  p.gold += gold;
+  return { gold, card: trip.card };
 }
 
 function stock(period) {

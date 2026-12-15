@@ -96,6 +96,7 @@ function insignia(parent, id, team, glow) {
 }
 
 export function makeFighter(scene, f, skin) {
+  if (f.part) return colossus(scene, f.part);
   const id = f.hero, tank = id === 'tnk', cloak = ['arc', 'mag', 'asn', 'snp'].includes(id);
   const team = f.side ? 0xdd3145 : skin ? 0xa058e2 : 0x1674d8;
   const glow = f.side ? 0xff8551 : skin ? 0xffa1ed : 0x78faff;
@@ -192,7 +193,136 @@ export function makeFighter(scene, f, skin) {
   return { root, head, arm, hand: prop, rear, body, legs, dir, glow, shade };
 }
 
+// A single walking citadel, with two independently animated HP zones. The
+// overlapping skirts join across the two lanes. Either half can fall first.
+function colossus(scene, part) {
+  const core = part === 'core';
+  const root = joint(scene), body = joint(root, 0, .83), head = joint(body, 0, 1.49);
+  const arm = joint(body, .64, .77, .45), hand = joint(arm), rear = joint(body, 0, .72, -.47), legs = [];
+  const shade = new T.Mesh(disc, shadow);
+  shade.scale.set(2.65, 1, 1.52);
+  shade.position.y = .028;
+  root.add(shade);
+  const alloy = 0x42405b, ember = 0xff512f, trim = 0xd67b34;
+  build(body, 'steel', (p, box) => {
+    box(black, core ? -.37 : .45, .03, 0, 2.14, .54, 1.1);
+    box(trim, core ? -.37 : .45, .17, .57, 2.15, .09, .08);
+    p('flare', alloy, 0, .58, 0, core ? 1.85 : 1.28, 1.32, 1.46);
+    p('round', trim, 0, 1.25, 0, core ? 1.98 : 1.52, .18, 1.57);
+    for (const s of [-1, 1]) {
+      p('gem', trim, s * .54, .6, .55, .5, 1.07, .46);
+      p('gem', ember, s * .54, .63, .71, .22, .69, .14, 0, 'light');
+    }
+    if (core) {
+      p('gem', gold, 0, .61, .78, .94, 1.18, .49);
+      p('gem', ember, 0, .64, .98, .61, .89, .33, 0, 'light');
+      p('gem', 0xffed8b, 0, .66, 1.13, .22, .53, .15, 0, 'light');
+    }
+  });
+  build(head, 'steel', (p, box) => {
+    if (core) {
+      p('ball', alloy, 0, .24, 0, 1.55, 1.16, 1.55);
+      box(black, .47, .1, 0, .61, .42, 1.03);
+      box(ember, .61, .17, 0, .45, .13, 1.1, 0, 'light');
+      box(gold, .36, .38, .1, .91, .15, 1.24);
+      for (const s of [-1, 1]) p('cone', gold, -.21, .68, .41 * s, .45, .94, .34, .42);
+    } else {
+      p('ball', black, 0, .18, 0, 1.43, .89, 1.2);
+      for (const s of [-1, 1]) {
+        p('gem', trim, .19, .36, s * .36, 1.67, .71, .41, .21);
+        p('gem', ember, .61, .45, s * .36, 1.09, .27, .48, .21, 'light');
+      }
+      p('gem', 0xffb63b, 0, .84, 0, .35, .71, .32, 0, 'light');
+    }
+  });
+  for (const s of [-1, 1]) {
+    const leg = joint(root, .36 * s, .8, .27 * s);
+    legs.push(leg);
+    build(leg, 'steel', (p, box) => {
+      box(black, 0, -.24, 0, .48, .76, .5);
+      box(alloy, .06, -.56, 0, .7, .57, .76);
+      box(trim, .09, -.55, 0, .74, .12, .8);
+    });
+  }
+  if (core) build(hand, 'steel', (p, box) => {
+    p('ball', trim, .21, .17, 0, .9, .96, .89);
+    box(alloy, .4, -.41, 0, .67, .91, .76);
+    box(ember, .42, -.32, 0, .71, .12, .83, 0, 'light');
+  });
+  return { root, head, arm, hand, rear, body, legs, shade };
+}
+
+function docks(scene) {
+  scene.fog = new T.Fog(0x6f9eb1, 10, 34);
+  scene.add(new T.HemisphereLight(0xc3eaff, 0x546783, 1.65));
+  const moon = new T.DirectionalLight(0xd7fcff, 3.4), glow = new T.DirectionalLight(0xffb979, 2);
+  moon.position.set(5, 8, -6); glow.position.set(-6, 2, 7);
+  scene.add(moon, glow);
+  build(scene, 'hide', (p, box) => {
+    box(0x265e7d, 0, -.67, -5, 68, .3, 46, 0, 'steel');
+    for (let i = -45; i <= 45; i++) {
+      box(i % 2 ? 0x4a4855 : 0x605867, i * .53, -.12, 0, .51, .24, 7.4, 0, 'steel');
+      box(0x97d4ec, i * .53 + .22, .002, (i * 11 % 7) * .46, .02, .002, .82);
+      box(0xa0d0e0, i * .52, -.51, -6 - Math.abs(i * 7 % 12), .8, .03, .09, 0, 'light');
+    }
+    for (let i = -6; i <= 6; i++) {
+      const x = i * 3.75;
+      p('round', 0x3e2932, x, .18, -3.34, .52, 2.4, .52);
+      for (const y of [.82, .98, 1.16]) p('round', 0xcea579, x, y, -3.34, .56, .1, .56);
+      if (!(i % 2)) {
+        box(0xffba48, x, 1.68, -3.3, .41, .56, .41, 0, 'light');
+        p('cone', 0x1a2d4b, x, 2.12, -3.3, .84, .37, .82);
+      }
+      for (const s of [-1, 1]) box(0xa5947c, x + s * .92, .66, -3.3, 1.94, .08, .08, -.21 * s);
+    }
+    for (const s of [-1, 1]) {
+      // Faceted hulls, triangular storm sails and pennants.
+      const x = s * 6;
+      p('flare', 0x3c303a, x, .75, -10, 8, 2.45, 2.7);
+      box(0x725648, x, 4.3, -10, .26, 9.6, .26);
+      for (const side of [-1, 1]) p('cone', side === s ? 0x2b526c : 0xadc2bc, x + side * 1.42, 4.8, -10, 3.25, 5.37, .24, side * .36, 'cloth');
+      box(0xbc4752, x + .86, 8.7, -10, 1.81, .52, .1, -.03, 'cloth');
+      for (let i = 0; i < 8; i++) p('cone', 0x244161, s * (2 + 4 * i), 2, -17, 12, 6 + i % 3 * 3, 8);
+    }
+  });
+}
+
+function sanctum(scene) {
+  scene.fog = new T.Fog(0xe8c191, 11, 29);
+  scene.add(new T.HemisphereLight(0xfff4e2, 0x836c81, 1.6));
+  const goldLight = new T.DirectionalLight(0xffdfaf, 3.1), light = new T.DirectionalLight(0xa3c3ff, 2.1);
+  goldLight.position.set(-2, 8, 5); light.position.set(-4, 2, -7);
+  scene.add(goldLight, light);
+  build(scene, 'stone', (p, box) => {
+    box(0x968376, 0, -.16, 0, 58, .26, 22);
+    for (let i = -15; i < 16; i++) for (let j = -5; j < 6; j++) {
+      box((i + j) % 2 ? 0xa69992 : 0x8a8091, i * 1.48, -.04, j * 1.48, 1.45, .08, 1.45);
+    }
+    box(0x8f1d35, 0, .008, 0, 4.45, .01, 16, 0, 'cloth');
+    for (const w of [3.2, 3.6]) p('ring', gold, 0, .018, 0, w, 1, w, 0, 'light');
+    for (let j = 0; j < 8; j++) box(0xb6a184, 0, j * .22, -4.3 - j * .63, 28, .26, .7);
+    box(0x272943, 0, 5, -12, 65, 13, 1.1);
+    for (const s of [-1, 1]) {
+      box(gold, s * 2, .018, 0, .08, .01, 15, 0, 'light');
+      for (let i = 0; i < 5; i++) {
+        const x = (3.6 + i * 4.7) * s;
+        p('round', 0xddd1bd, x, 4.6, -5.77, 1.25, 9, 1.25);
+        for (const y of [.5, 1.1, 6.8, 7.4]) p('round', gold, x, y, -5.77, 1.58, .42, 1.58, 0, 'steel');
+        box(0x9e1a42, x, 5.3, -5.15, 1.69, 4.52, .12, 0, 'cloth');
+        p('gem', gold, x, 4.4, -5.06, .81, 1.46, .12, 0, 'light');
+        p('gem', 0x78f1ed, x + 2 * s, 4.53, -11.3, 2.64, 6.44, .31, 0, 'light');
+      }
+      p('cone', gold, 1.55 * s, 2.12, -8.21, .89, 4, .86, 0, 'steel');
+    }
+    p('gem', 0xffde84, 0, 4.22, -10, 4.8, 6.7, .56, 0, 'light');
+    p('gem', 0xf1a24c, 0, 4.22, -9.75, 3.7, 5.6, .34, 0, 'light');
+    p('gem', 0xfff8ce, 0, 4.22, -9.5, 2.4, 4, .26, 0, 'light');
+  });
+}
+
 export function makeArena(scene, name) {
+  if (name === 'Rain-Slicked Docks') return docks(scene);
+  if (name === 'Imperial Sanctum') return sanctum(scene);
   const forge = name === 'Ashen Foundry';
   const eclipse = name === 'Eclipse Courtyard';
   const brick = forge ? 0x513436 : eclipse ? 0x312354 : 0x667797;
