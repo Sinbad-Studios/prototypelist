@@ -11,8 +11,8 @@
  * - Iron Discipline blocks Fear (like Stun, lose the next attack; no card
  *   currently inflicts Fear). Frost Nova's Chill is a separate -15% speed.
  *   Armor Break reduces future shield gain, not HP resistance: Armor Reaver
- *   permanently takes 15% off; Sunder takes 30% off the next two grants'
- *   rounds. Both can stack, floored at zero. A Showdown pair shares one
+ *   permanently takes 15% off (even through cleanse); Sunder takes 30% off
+ *   for the next two rounds. Both stack, floored at zero. Showdown grants
  *   non-stacking +40% / half-shield pact, ending at either fighter's KO.
  * - Count the play round for ordinary durations. Initiative changes also get
  *   their stated number of future order checks. Stasis, Silence, Throat Slit

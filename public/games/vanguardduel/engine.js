@@ -246,7 +246,7 @@ class Round {
     f.status.push({ kind, turns, value, next, bad: conditions.has(kind) });
     if (this.events) this.applied.push({ targetId: f.id, kind, value, turns });
   }
-  cleanse() { this.user.status = this.user.status.filter(s => !s.bad); }
+  cleanse() { this.user.status = this.user.status.filter(s => !s.bad || (s.kind === 'Armor Break' && s.turns === Infinity)); }
   dispel(steal) {
     const a = this.target.status;
     const i = a.findIndex(s => !s.bad && s.kind !== 'Showdown');

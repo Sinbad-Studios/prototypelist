@@ -72,6 +72,19 @@ const captains = {
   5: ['card_tnk_earthshatter', 'card_tnk_unyielding_fort', 'card_tnk_bulwark_slam', 'card_tnk_anvil_crush'],
   10: ['card_asn_phantom_guil', 'card_asn_nightfall_mass', 'card_asn_venom_edge', 'card_asn_serrated_flick'],
 };
+// The second garrison introduces one signature combo per opponent. These
+// fixed loadouts make the chapter learnable on a rematch.
+const garrison = {
+  swd: ['swd_pommel_bash', 'swd_blade_flurry', 'swd_riposte_stance', 'mel_second_wind'],
+  arc: ['arc_quick_nock', 'arc_hamstring_shot', 'arc_wind_step', 'rng_elevated_perch'],
+  tnk: ['tnk_brace_impact', 'tnk_bulwark_slam', 'tnk_shield_wall_aura', 'mel_shoulder_check'],
+  spr: ['spr_phalanx_thrust', 'spr_sweeping_haft', 'spr_pike_wall', 'mel_iron_guard'],
+  xbow: ['xbow_heavy_bolt', 'xbow_caltrop_toss', 'xbow_reload_brace', 'xbow_incendiary'],
+  due: ['due_hair_trigger', 'due_fan_hammer', 'due_twin_tap', 'cls_shadow_ambush'],
+  asn: ['asn_venom_edge', 'asn_serrated_flick', 'asn_shadow_step', 'mel_pommel_feint'],
+  snp: ['snp_laser_sight', 'snp_ghillie_camo', 'snp_chambered_rnd', 'rng_suppress_fire'],
+  mag: ['mag_arcane_spark', 'mag_mana_shield', 'mag_chain_lightning', 'mag_mana_siphon'],
+};
 
 function loadout(hero, chapter, captain, dice) {
   const pool = shuffle(dice, CARDS.filter(c => canEquip(hero, c)));
@@ -103,7 +116,8 @@ export function stageInfo(level) {
     const name = captain ? title : level === 1 ? 'Bandit' : HEROES[hero].name;
     let cards = starterDeck(hero);
     if (captain && captains[level]) cards = captains[level];
-    else if (chapter >= 2) cards = loadout(hero, chapter, captain, dice);
+    else if (chapter === 2) cards = garrison[hero].map(key => `card_${key}`);
+    else if (chapter > 2) cards = loadout(hero, chapter, captain, dice);
     return { hero, name, mult, cards, level: level <= 3 ? 1 : level,
       hpMult: (captain ? 1.5 : 1) * (authoredRow?.[2][i] ?? 1) };
   });

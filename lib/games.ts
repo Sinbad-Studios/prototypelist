@@ -365,6 +365,15 @@ export const GAMES: Game[] = [
     reference: game.hideStudioBranding ? { ...game.reference, modified: game.reference.modified.map(text => text.replaceAll('Arkforge', 'studio')) } : game.reference,
   })),
   ...NEW01_TEST_GAMES.map(game => ({ ...game, progressTracking: 'session-only' as const })),
+  {
+    "slug": "vanguardduel",
+    "title": "Vanguard Duel",
+    "author": "Joshua Paylaga (Deployer), Dave Dueñas",
+    "category": "Strategy",
+    "description": "Build a four-card deck for each fighter and share energy across your squad. Queue shields and combos, then watch both sides clash in speed order. Beat the boss at the end of each chapter to open the next.",
+    "src": "/games/vanguardduel/index.html",
+    "external": false
+  },
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);
