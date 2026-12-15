@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 // These are the very same unbundled ES modules served to the iframe. The
 // app excludes public/ and has allowJs disabled.
 // @ts-expect-error Static game module without declarations.
-import { advantage, compareOrder, createBattle, critChance, damageFor, lastStandTicks, planningView, quote, resolveRound, turnOrder } from '../public/games/vanguardduel/engine.js';
+import { advantage, compareOrder, createBattle, critChance, damageFor, lastStandTicks, planningView, quote, resolveRound, secondChance, turnOrder } from '../public/games/vanguardduel/engine.js';
 // @ts-expect-error Static game module without declarations.
 import { BY_ID, CARDS, HEROES, canEquip, starterDeck, validDeck } from '../public/games/vanguardduel/cards.js';
 // @ts-expect-error Static game module without declarations.
@@ -216,4 +216,119 @@ describe('Vanguard Duel • campaign and AI', () => {
     expect(outcomes[0] + outcomes[1]).toBe(300);
     expect(Math.min(...outcomes)).toBeGreaterThan(0);
   }, 60_000);
+});
+
+describe('Vanguard Duel • progression', () => {
+  const noon = Date.UTC(2026, 11, 15, 12);
+  const day = 86_400_000;
+  it('rolls six distinct slots at the 12-hour boundary and caps the daily ad even after a paid refresh', () => {
+    const p = meta.newProfile();
+    meta.clock(p, noon - 20);
+    p.gold = 10000;
+    const { market } = p;
+    const ids = market.offers.map((o: { id: string }) => o.id);
+    expect(new Set(ids).size).toBe(6);
+    expect(ids.slice(3).map((id: string) => BY_ID[id].rarity)).toEqual(['Rare', 'Rare', 'Majestic']);
+    expect(meta.purchaseCard(p, ids[0], 'gold', noon - 15)).toBe(true);
+    expect(meta.purchaseCard(p, ids[0], 'gold', noon - 10)).toBe(false);
+    expect(p.gold).toBe(9850);
+    expect(meta.clock(p, noon - 1)).toBe(false);
+    expect(meta.clock(p, noon)).toBe(true);
+    expect(p.market).not.toBe(market);
+    expect(meta.refresh(p, 'ad', noon)).toBe(true);
+    expect(meta.refresh(p, 'gold', noon)).toBe(true);
+    expect(meta.refresh(p, 'ad', noon)).toBe(false);
+    expect(meta.refresh(p, 'ad', noon + day)).toBe(true);
+  });
+
+  it('protects the last copy, rejects mixed rarities, fuses 3:1 and applies star stats in play', () => {
+    const p = meta.newProfile(), id = 'card_swd_pommel_bash';
+    meta.grant(p, id, 7);
+    expect(meta.fuse(p, [id, id, 'card_swd_riposte_stance'])).toBeNull();
+    const unique = meta.fuse(p, [id, id, id]);
+    expect(BY_ID[unique].rarity).toBe('Unique');
+    expect(p.stock[id]).toBe(5);
+    for (let i = 0; i < 4; i++) expect(meta.starUp(p, id)).toBe(true);
+    expect(meta.starUp(p, id)).toBe(false);
+    expect(meta.salvage(p, id)).toBe(false);
+    expect(p.stars[id]).toBe(5);
+    const view = planningView(createBattle(meta.encounter(p, 1, 21)), 0);
+    expect(view.hand[0]).toMatchObject({ attack: 125, shield: 53, star: 5 });
+  });
+
+  it('charges once, swaps team lanes and enforces the pack guarantees', () => {
+    const p = meta.newProfile();
+    expect(meta.unlock(p, 'mag', 'gold')).toBe(false);
+    p.gold = 4000;
+    expect(meta.unlock(p, 'mag', 'gold')).toBe(true);
+    expect(meta.unlock(p, 'mag', 'gold')).toBe(false);
+    expect(meta.deploy(p, 'mag', 2)).toBe(true);
+    meta.deploy(p, 'mag', 1);
+    expect(p.squad).toEqual(['tnk', 'mag', 'swd']);
+    p.gems = 650;
+    const pack = (type: string) => meta.openPack(p, type).map((id: string) => BY_ID[id].rarity);
+    expect(pack('recruit')).toContain('Unique');
+    expect(pack('tactician')).toContain('Rare');
+    expect(pack('arsenal').slice(0, 3)).toEqual(['Majestic', 'Rare', 'Rare']);
+    expect(p.gold + p.gems).toBe(0);
+    expect(meta.openPack(p, 'arsenal')).toBeNull();
+  });
+
+  it('keeps the welcome grant, first top-up bonus, season rewards and daily tasks single-use', () => {
+    const p = meta.newProfile();
+    expect(meta.simulatePurchase(p, 'bundle', noon)).toBe(true);
+    expect(meta.simulatePurchase(p, 'bundle', noon)).toBe(false);
+    expect(p.stock.card_uni_purify_elixir).toBe(1);
+    expect(p.roster.due).toBeTruthy();
+    meta.simulatePurchase(p, 'pouch', noon);
+    meta.simulatePurchase(p, 'pouch', noon);
+    expect(p.gems).toBe(600);
+    p.season.wins = 1;
+    expect(meta.claimTier(p, 0, 'premium', noon)).toBe(false);
+    meta.simulatePurchase(p, 'season', noon);
+    expect(meta.claimTier(p, 0, 'premium', noon)).toBe(true);
+    expect(meta.claimTier(p, 0, 'premium', noon)).toBe(false);
+    expect(p.skins.swd).toBe('ronin');
+    expect(p.daily.tasks).toHaveLength(3);
+    expect(meta.claimBounty(p, 'crit', noon)).toBe(false);
+    p.daily.tasks[1].count = 5;
+    expect(meta.claimBounty(p, 'crit', noon)).toBe(true);
+    expect(meta.claimBounty(p, 'crit', noon)).toBe(false);
+    expect(p.tokens).toBe(1);
+    meta.clock(p, noon + 30 * day);
+    expect(p.season.premium).toBe(false);
+    expect(p.daily.tasks[1].count).toBe(0);
+  });
+
+  it('gives the boss crate only on first clear, caps double gold and keeps trials out of rewards', () => {
+    const p = meta.newProfile();
+    p.frontier = 5;
+    const m = meta.encounter(p, 5, 100);
+    m.stats = { crit: 5 };
+    const first = meta.reward(p, m, true);
+    expect(first.crate).toBe(true);
+    expect(first.gems).toBeGreaterThan(0);
+    expect(['Rare', 'Majestic']).toContain(BY_ID[first.cards[1]].rarity);
+    expect(p.daily.tasks[1].count).toBe(5);
+    expect(meta.doubleGold(p, first)).toBe(true);
+    expect(meta.doubleGold(p, first)).toBe(false);
+    for (let i = 1; i <= 5; i++) {
+      const repeat = meta.reward(p, m, true);
+      expect(repeat.crate).toBe(false);
+      expect(meta.doubleGold(p, repeat)).toBe(i < 5);
+    }
+    const before = structuredClone(p);
+    expect(meta.reward(p, meta.encounter(p, 50, 111, true), true)).toBeNull();
+    expect(p).toEqual(before);
+  });
+
+  it('revives all three at 30% only once in a lost boss battle', () => {
+    const p = meta.newProfile();
+    let b = createBattle(meta.encounter(p, 10, 34, true));
+    while (b.winner === null && b.round < 25) b = resolveRound(b, [[], choosePlan(b, 1, 5)]).battle;
+    const back = secondChance(b);
+    expect(back.winner).toBeNull();
+    expect(back.fighters.slice(0, 3).map((f: {hp: number}) => f.hp)).toEqual([162, 129, 99]);
+    expect(secondChance({ ...back, winner: 1 })).toBeNull();
+  });
 });

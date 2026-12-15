@@ -20,7 +20,8 @@ export function recruit(p, hero) {
 
 export function newProfile() {
   const p = { frontier: 1, guide: true, gold: 0, gems: 0, roster: {}, squad: [...starters],
-    stock: {}, stars: {}, wins: 0, rate: 1, settings: {} };
+    stock: {}, stars: {}, wins: 0, rate: 1, tokens: 0, streak: 0,
+    purchases: {}, skins: {}, cosmetics: {}, achievements: [] };
   for (const hero of starters) recruit(p, hero);
   return p;
 }
@@ -29,7 +30,7 @@ export function load() {
   try {
     const p = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (Number.isSafeInteger(p?.frontier) && p.frontier >= 1 && p.squad.length === 3 && new Set(p.squad).size === 3 &&
-      p.squad.every(h => validDeck(h, p.roster[h].cards))) return p;
+      p.squad.every(h => validDeck(h, p.roster[h].cards))) return { ...newProfile(), ...p };
   } catch { /* Corrupt or unavailable storage: start a playable session. */ }
   return newProfile();
 }
@@ -144,6 +145,7 @@ function rollDrop(chapter, boss) {
 
 export function reward(p, match, won) {
   if (match.debug) return null;
+  clock(p);
   const { level, chapter, boss } = match;
   const first = won && level === p.frontier, crate = first && boss;
   const gold = won ? 90 + level * 15 + (boss ? 150 : 0) : 15;
@@ -152,6 +154,7 @@ export function reward(p, match, won) {
   const cards = [], trained = [];
   if (won) {
     p.wins++;
+    p.season.wins++;
     cards.push(randomCard(rollDrop(chapter, boss)));
     if (crate) cards.push(randomCard(Math.random() < .25 ? 3 : 2));
     if (first) p.frontier = level + 1;
@@ -170,5 +173,236 @@ export function reward(p, match, won) {
   }
   p.gold += gold + (welcome ? 500 : 0);
   p.gems += gems;
-  return { gold, gems, xp, cards, trained, crate, welcome };
+  for (const task of p.daily.tasks) {
+    const amount = task.hero ? Number(won && match.squads[0].some(f => f.hero === task.hero))
+      : task.id === 'boss' ? Number(boss && won) : match.stats?.[task.id] || 0;
+    task.count = Math.min(task.goal, task.count + amount);
+  }
+  return { gold, gems, xp, cards, trained, crate, welcome, won };
+}
+
+// Progression is local to this profile. A copy unlocks a card for all legal
+// decks. Only additional copies can be spent in the Forge.
+const DAY = 86_400_000;
+export const PRICES = [150, 400, 1000, 2500];
+export const REFRESH = { gold: 200, gems: 20, tokens: 1 };
+export const PACKS = {
+  recruit: { name: 'Recruit Pack', currency: 'gold', cost: 500, description: '3 cards · 1+ Unique' },
+  tactician: { name: 'Vanguard Tactician Pack', currency: 'gems', cost: 150, description: '5 cards · 1+ Rare · 15% chance of a Majestic' },
+  arsenal: { name: 'Majestic Arsenal Chest', currency: 'gems', cost: 500, description: '5 cards · 1 Majestic and 2 Rare guaranteed' },
+};
+export const trainingCost = fighter => 75 + fighter.level * 25;
+export const unlockCost = (hero, currency) => HEROES[hero].gold / (currency === 'gems' ? 10 : 1);
+
+function spend(p, currency, amount) {
+  if (!['gold', 'gems', 'tokens'].includes(currency) || !Number.isFinite(amount) || amount < 0 || p[currency] < amount) return false;
+  p[currency] -= amount;
+  return true;
+}
+export function unlock(p, hero, currency) {
+  if (p.roster[hero] || !HEROES[hero] || !['gold', 'gems'].includes(currency)) return false;
+  if (!spend(p, currency, unlockCost(hero, currency))) return false;
+  recruit(p, hero);
+  return true;
+}
+export function train(p, hero) {
+  const fighter = p.roster[hero];
+  if (!fighter || !spend(p, 'gold', trainingCost(fighter))) return false;
+  fighter.level++;
+  return true;
+}
+export function deploy(p, hero, slot) {
+  if (!p.roster[hero] || !p.squad[slot]) return false;
+  const occupied = p.squad.indexOf(hero);
+  if (occupied >= 0) p.squad[occupied] = p.squad[slot];
+  p.squad[slot] = hero;
+  return true;
+}
+
+function stock(period) {
+  const offers = [];
+  for (const rarity of [0, 1, Math.random() < .5 ? 0 : 1, 2, 2, 3]) {
+    const pool = CARDS.filter(c => c.rarity === RARITIES[rarity] && !offers.some(o => o.id === c.id));
+    offers.push({ id: pick(pool).id, gold: PRICES[rarity], gems: rarity === 3 ? 100 : 0, sold: false });
+  }
+  return { period, until: (period + 1) * DAY / 2, offers };
+}
+function bounties(p, day) {
+  const roster = Object.keys(p.roster), hero = roster[day % roster.length];
+  const choices = [
+    { id: 'combo', text: 'Play 6 fighter combos', goal: 6 },
+    { id: 'shield', text: 'Raise 1,000 shield', goal: 1000 },
+    { id: 'ko', text: 'Knock out 6 enemies', goal: 6 },
+  ];
+  const tasks = [
+    { id: 'wins', text: `Win 3 duels with ${HEROES[hero].name}`, hero, goal: 3 },
+    { id: 'crit', text: 'Land 5 critical hits', goal: 5 },
+    p.frontier >= 5 && day % 2 ? { id: 'boss', text: 'Defeat a chapter boss', goal: 1 } : choices[day % 3],
+  ].map(t => ({ ...t, count: 0, claimed: false }));
+  return { day, until: (day + 1) * DAY, tasks, doubled: 0, usedAd: false };
+}
+
+// Fixed UTC half-day windows. Paid rerolls never push the next free window
+// out. Check before purchases as well as on open, return and timer ticks.
+export function clock(p, now = Date.now()) {
+  const day = Math.floor(now / DAY), period = Math.floor(2 * now / DAY);
+  let changed = false;
+  if (!p.daily || p.daily.day !== day) {
+    p.streak = p.daily?.day === day - 1 ? Math.min(7, p.streak + 1) : 1;
+    p.daily = bounties(p, day);
+    changed = true;
+  }
+  if (!p.market || p.market.period !== period) { p.market = stock(period); changed = true; }
+  if (!p.season || p.season.until <= now) {
+    p.season = { until: now + DAY * 30, wins: 0, premium: false, claimed: [] };
+    changed = true;
+  }
+  return changed;
+}
+
+export function purchaseCard(p, id, currency, now) {
+  clock(p, now);
+  const offer = p.market.offers.find(o => o.id === id);
+  if (!offer || offer.sold || !['gold', 'gems'].includes(currency) || !offer[currency] || !spend(p, currency, offer[currency])) return false;
+  offer.sold = true;
+  grant(p, id);
+  return true;
+}
+export function refresh(p, currency, now) {
+  clock(p, now);
+  if (currency === 'ad') {
+    if (p.daily.usedAd) return false;
+    p.daily.usedAd = true;
+  } else if (!spend(p, currency, REFRESH[currency])) return false;
+  p.market = stock(p.market.period);
+  return true;
+}
+export function openPack(p, type) {
+  const pack = PACKS[type];
+  if (!pack || !spend(p, pack.currency, pack.cost)) return null;
+  const rarities = type === 'arsenal' ? [3, 2, 2, 1, 1] : type === 'tactician' ? [2, 1, 1, 0, Math.random() < .15 ? 3 : 0] : [1, 0, 0];
+  const result = rarities.map(randomCard);
+  for (const id of result) grant(p, id);
+  return result;
+}
+
+export const equipped = (p, id) => Object.values(p.roster).some(f => f.cards.includes(id));
+export function starUp(p, id) {
+  if (!equipped(p, id) || !(p.stock[id] > 1) || p.stars[id] >= 5) return false;
+  p.stock[id]--;
+  p.stars[id] = (p.stars[id] || 1) + 1;
+  return true;
+}
+export function salvage(p, id) {
+  if (!(p.stock[id] > 1)) return false;
+  p.stock[id]--;
+  p.gold += PRICES[RARITIES.indexOf(BY_ID[id].rarity)] / 5;
+  return true;
+}
+export function fuse(p, copies) {
+  if (copies.length !== 3 || !BY_ID[copies[0]]) return null;
+  const tier = RARITIES.indexOf(BY_ID[copies[0]].rarity);
+  if (tier === 3 || copies.some(id => BY_ID[id]?.rarity !== RARITIES[tier])) return null;
+  const balances = { ...p.stock };
+  for (const id of copies) {
+    if (!(balances[id] > 1)) return null;
+    balances[id]--;
+  }
+  p.stock = balances;
+  const id = randomCard(tier + 1);
+  grant(p, id);
+  return id;
+}
+
+export const bountyGems = p => 10 + (p.streak - 1) * 2;
+export function claimBounty(p, id, now) {
+  clock(p, now);
+  const task = p.daily.tasks.find(t => t.id === id);
+  if (!task || task.claimed || task.count < task.goal) return false;
+  task.claimed = true;
+  p.gems += bountyGems(p);
+  p.tokens++;
+  return true;
+}
+export const MILESTONES = [
+  { title: 'Clear Chapter 1', done: p => p.frontier >= 6 },
+  { title: 'Collect 40 different cards', done: p => Object.keys(p.stock).length >= 40 },
+  { title: 'Recruit every fighter', done: p => Object.keys(p.roster).length === 9 },
+];
+export function claimMilestone(p, index) {
+  if (p.achievements.includes(index) || !MILESTONES[index]?.done(p)) return false;
+  p.achievements.push(index);
+  p.gems += 30;
+  return true;
+}
+export function doubleGold(p, loot, now) {
+  clock(p, now);
+  if (!loot?.won || loot.doubled || p.daily.doubled >= 5) return false;
+  p.gold += loot.gold;
+  p.daily.doubled++;
+  loot.doubled = true;
+  return true;
+}
+
+export const STYLES = {
+  ronin: { name: 'Cyber-Ronin Swordsman', slot: 'swd' },
+  royal: { name: 'Royal Guard Tank', slot: 'tnk' },
+  starlit: { name: 'Starlit Archer', slot: 'arc' },
+  comet: { name: 'Comet trails', slot: 'trail' },
+  eclipse: { name: 'Eclipse courtyard', slot: 'arena' },
+};
+export const TRACK = [
+  { wins: 1, free: { gold: 250 }, premium: { skin: 'ronin' } },
+  { wins: 3, free: { gems: 30 }, premium: { gems: 150 } },
+  { wins: 5, free: { gold: 500 }, premium: { skin: 'royal' } },
+  { wins: 8, free: { gems: 50 }, premium: { gold: 2500 } },
+  { wins: 12, free: { card: 'card_uni_grand_gambit' }, premium: { card: 'card_uni_phoenix_rebirth' } },
+];
+export const STORE = {
+  bundle: { name: 'Starter Welcome Bundle', price: '1.99', hero: 'due', gold: 2000, gems: 300, card: 'card_uni_purify_elixir' },
+  season: { name: 'Tactician’s Season Track', price: '9.99' },
+  pouch: { name: 'Gem Pouch', price: '0.99', gems: 100 },
+  box: { name: 'Gem Box', price: '4.99', gems: 550 },
+  chest: { name: 'Gem Chest', price: '9.99', gems: 1200 },
+  vault: { name: 'Gem Vault', price: '24.99', gems: 3200 },
+  treasury: { name: 'Gem Treasury', price: '49.99', gems: 7000 },
+  starlit: { name: STYLES.starlit.name, price: '4.99', skin: 'starlit' },
+  comet: { name: STYLES.comet.name, price: '2.99', skin: 'comet' },
+  eclipse: { name: STYLES.eclipse.name, price: '7.99', skin: 'eclipse' },
+};
+export function toggleStyle(p, id) {
+  if (!p.cosmetics[id]) return;
+  const key = STYLES[id].slot;
+  p.skins[key] = p.skins[key] === id ? null : id;
+}
+function giveItems(p, item) {
+  if (item.hero) recruit(p, item.hero);
+  if (item.skin) { p.cosmetics[item.skin] = true; p.skins[STYLES[item.skin].slot] = item.skin; }
+  if (item.card) grant(p, item.card);
+  p.gold += item.gold || 0;
+  p.gems += item.gems || 0;
+}
+export function offerFor(p, id) {
+  if (!STORE[id]) return null;
+  const offer = { ...STORE[id] };
+  if (offer.skin && p.cosmetics[id] || id === 'season' && p.season.premium || id === 'bundle' && p.purchases[id]) return null;
+  if (offer.gems && id !== 'bundle' && !p.purchases[id]) { offer.gems *= 2; offer.double = true; }
+  return offer;
+}
+export function simulatePurchase(p, id, now) {
+  clock(p, now);
+  const item = offerFor(p, id);
+  if (!item) return false;
+  if (id === 'season') p.season.premium = true;
+  giveItems(p, item);
+  p.purchases[id] = true;
+  return true;
+}
+export function claimTier(p, index, lane, now) {
+  clock(p, now);
+  const tier = TRACK[index], s = p.season, key = `${index}-${lane}`;
+  if (!tier || s.wins < tier.wins || s.claimed.includes(key) || !(lane === 'free' || lane === 'premium' && s.premium)) return false;
+  giveItems(p, tier[lane]);
+  s.claimed.push(key);
+  return true;
 }

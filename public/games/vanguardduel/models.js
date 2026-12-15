@@ -100,7 +100,7 @@ export function makeFighter(scene, f, skin) {
   const team = f.side ? 0xdd3145 : skin ? 0xa058e2 : 0x1674d8;
   const glow = f.side ? 0xff8551 : skin ? 0xffa1ed : 0x78faff;
   const trim = f.side ? 0x672238 : 0x153b7c;
-  const plate = skin ? 0xffc055 : f.side ? 0x956a7e : 0x7b9dc5;
+  const plate = skin === 'ronin' ? 0x4b3da3 : skin ? 0xffc055 : f.side ? 0x956a7e : 0x7b9dc5;
   const coat = ({ arc: 0x268d75, asn: 0x4f265d, snp: 0x486437, mag: 0x7036b4, xbow: 0xa34e29 })[id] || team;
   const root = joint(scene), body = joint(root, 0, .83), head = joint(body, 0, 1.07);
   const arm = joint(body, 0, .66, .36), hand = joint(arm, .48, -.27, 0);
@@ -132,6 +132,13 @@ export function makeFighter(scene, f, skin) {
     box(glow, .34, .166, 0, .26, .06, w * .93, .04, 'light');
     box(cloak ? trim : silver, .29, -.038, 0, .37, .24, w * .91, .07, cloak ? 'cloth' : 'steel');
     box(gold, .27, .29, 0, .51, .087, w, -.08);
+    if (skin === 'ronin') {
+      for (let j = 0; j < 3; j++) box(glow, -.18, .08 + j * .14, .36, .52, .035, .1, -.28, 'light');
+    } else if (skin === 'royal') {
+      for (const x of [-.3, 0, .3]) p('gem', gold, x, .65, 0, .32, .61, .23);
+    } else if (skin === 'starlit') {
+      for (const s of [-1, 1]) p('gem', glow, -.08, .51, .28 * s, .21, .74, .22, .72, 'light');
+    }
     if (!cloak) {
       for (let j = 0; j < 3; j++) box(black, .45, -.018, -.19 + j * .19, .08, .18, .05, 0, 'hide');
     }
@@ -187,11 +194,12 @@ export function makeFighter(scene, f, skin) {
 
 export function makeArena(scene, name) {
   const forge = name === 'Ashen Foundry';
-  const brick = forge ? 0x513436 : 0x667797;
-  const floor = forge ? [0x583936, 0x493137, 0x49333b] : [0x8793af, 0x7686a1, 0x8690a3];
+  const eclipse = name === 'Eclipse Courtyard';
+  const brick = forge ? 0x513436 : eclipse ? 0x312354 : 0x667797;
+  const floor = forge ? [0x583936, 0x493137, 0x49333b] : eclipse ? [0x4b3767, 0x473155, 0x322344] : [0x8793af, 0x7686a1, 0x8690a3];
   const trim = forge ? 0xa65434 : 0x93a6c4;
-  const light = forge ? 0xff6216 : 0xffca62;
-  const haze = forge ? 0xd8562a : 0xffc58b;
+  const light = forge ? 0xff6216 : eclipse ? 0xe988ff : 0xffca62;
+  const haze = forge ? 0xd8562a : eclipse ? 0x7952b3 : 0xffc58b;
   scene.add(new T.HemisphereLight(forge ? 0xffced6 : 0xe0eaff, 0x83717f, 1.73));
   const key = new T.DirectionalLight(0xffecd6, 2.75), rim = new T.DirectionalLight(forge ? 0xff592f : 0xffc584, 3.5);
   key.position.set(-6, 9, 5);

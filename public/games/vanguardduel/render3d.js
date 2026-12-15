@@ -79,6 +79,7 @@ export class Stage {
   show(match, units, skins = {}) {
     this.units = units;
     this.match = match;
+    this.skins = skins;
     this.host.dataset.arena = match.arena;
     this.host.dataset.phase = 'idle';
     this.zoom = 1;
@@ -103,7 +104,13 @@ export class Stage {
     cancelAnimationFrame(this.raf);
     if (!this.hidden && !document.hidden && !this.paused && this.actors) this.raf = requestAnimationFrame(this.run);
   }
-  hide() { this.hidden = true; this.schedule(); }
+  hide() {
+    this.hidden = true;
+    this.sequence = [];
+    this.done?.();
+    this.done = null;
+    this.schedule();
+  }
   play(events, impact) {
     this.sequence = clips(events);
     this.impact = impact;
@@ -288,7 +295,16 @@ export class Stage {
   }
   trail(a, t, actor, c, p, contact) {
     const { ctx: g } = this;
-    const color = actor.side ? '#ffab56' : '#79efff', direction = actor.side ? -1 : 1;
+    const comet = !actor.side && this.skins.trail;
+    const color = actor.side ? '#ffab56' : comet ? '#ff98ff' : '#79efff', direction = actor.side ? -1 : 1;
+    if (comet && p > .2 && p < .8) {
+      g.save(); g.fillStyle = '#ffdefc'; g.shadowColor = color; g.shadowBlur = 9;
+      for (let i = 0; i < 18; i++) {
+        const t = (p * 2 + i * .36) % 1;
+        g.fillRect(a.px - t * a.size * 2, a.py - a.size * (1.3 + Math.sin(i) * .6), 5 * (1 - t), 3);
+      }
+      g.restore();
+    }
     const x = t.px, y = t.py - 1.32 * t.size;
     if (actor.range === 'Ranged' && p > .19 && p < .52) {
       const travel = clamp((p - .19) / .31), start = a.px + a.size * direction * .98, top = a.py - 1.54 * a.size;

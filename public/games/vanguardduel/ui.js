@@ -1,8 +1,9 @@
 import { BY_ID, CARDS, HEROES, canEquip, poolName } from './cards.js';
-import { advantage, createBattle, effectiveSpeed, levelOf, planningView, quote, resolveRound, suddenDeath, turnOrder } from './engine.js';
+import { advantage, createBattle, effectiveSpeed, levelOf, planningView, quote, resolveRound, secondChance, starMult, suddenDeath, turnOrder } from './engine.js';
 import { choosePlan } from './ai.js';
 import { Stage, actionLabel } from './render3d.js';
 import { banner, icon, portrait } from './art.js';
+import { camp } from './camp.js';
 import * as meta from './meta.js';
 
 const $ = id => document.getElementById(id);
@@ -24,7 +25,7 @@ const marks = { Poison: 'skull', Burn: 'burn', Bleed: 'drop', 'Speed Up': 'speed
 
 let profile, selected, report, stage, match, battle, plan, playing, settled, view, log, notice, focus, loot;
 let deckHero, deckSlot, showLibrary = false;
-let planner, cpuPlan;
+let planner, cpuPlan, menus;
 
 function persist() {
   if (!meta.save(profile)) toast('Storage unavailable · session only');
@@ -39,6 +40,7 @@ function toast(text) {
 
 function panel(title, html, back = 'close', label = '', wide = false) {
   stage?.pause(true);
+  delete sheet.dataset.camp;
   $('game').append($('toast'));
   $('toast').textContent = '';
   sheet.className = wide ? 'wide' : '';
@@ -52,6 +54,20 @@ function close() {
   sheet.close();
   if (match && !settled) stage.pause(false);
   else if (!match) home(selected);
+}
+
+function ad(reward, grant) {
+  panel('Placeholder ad', `<div class="stack ad"><p>Prototype · ${reward}</p><div class="countdown"></div></div>`, '');
+  setTimeout(grant, 2400);
+}
+
+function initProfile(data) {
+  profile = data;
+  menus = camp(profile, { button, unit, wallet, cardLine, panel, toast, persist, badge, ad, decks });
+  menus.tick();
+  deckHero = null;
+  showLibrary = false;
+  home();
 }
 
 function home(level = profile.frontier) {
@@ -79,7 +95,10 @@ function home(level = profile.frontier) {
       <div class="nodes">${tool(`level:${levelOf(chapter - 1, 5)}`, 'left', 'Previous chapter', chapter === 1)}
         <div class="route">${nodes}</div>${tool(`level:${levelOf(chapter + 1, 1)}`, 'right', 'Next chapter', levelOf(chapter + 1, 1) > profile.frontier)}</div>
       ${button('start', `${icon('fight', 25)}${selected < profile.frontier ? 'Replay' : 'Start'} duel <span>${stageNumber(data)}</span>`, 'primary large')}
-      ${intro ? button('skip', 'Skip tutorial', 'link') : `<nav class="hub">${button('decks', icon('deck') + 'Decks')}</nav>`}
+      ${intro ? button('skip', 'Skip tutorial', 'link') : `<nav class="hub">
+        ${button('decks', icon('deck') + 'Decks')}${button('barracks', icon('squad') + 'Barracks')}
+        ${button('market', icon('market') + 'Market')}${button('forge', icon('star') + 'Forge')}
+        ${button('bounties', icon('bounty') + 'Bounties')}</nav>`}
     </section>`;
 }
 
@@ -89,7 +108,26 @@ function settings() {
     ${button('rules', `${icon('info')} How to play`)}
     ${!meta.builderOpen(profile) ? button('skip', 'Skip tutorial') : ''}
     ${match ? button('leave', match.debug ? 'Exit trial' : 'Concede battle', 'danger') : ''}
-    <p class="muted">Progress saves on this device.</p></div>`);
+    <div class="row"><p class="muted">Progress saves on this device.</p>${match ? '' : button('debug', 'Debug', 'link')}</div></div>`);
+}
+
+function debug() {
+  const { chapter, stage } = meta.stageInfo(selected);
+  panel('Debug', `<div class="stack">${wallet()}<h3>Trial battle</h3>
+    <p class="muted">Jump to any encounter without changing campaign progress.</p>
+    <div class="split"><label>Chapter<input id="chapter" type="number" inputmode="numeric" min="1" value="${chapter}"></label>
+    <label>Stage<select id="stage">${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${n === stage ? 'selected' : ''}>${n}${n === 5 ? ' · Boss' : ''}</option>`).join('')}</select></label></div>
+    ${button('jump', 'Jump to battle', 'primary')}${button('auto', 'AI vs AI · 4×')}
+    <h3>Local save</h3><div class="split">${button('add-gold', '+10,000 gold')}${button('add-gems', '+1,000 gems')}</div>
+    ${button('unlock', 'Unlock all cards')}${button('reset', 'Reset save', 'danger')}</div>`, 'settings', 'Tester tools');
+}
+function debugStart(auto) {
+  const chapter = +$('chapter').value, stage = +$('stage').value;
+  if (!Number.isSafeInteger(chapter) || chapter <= 0 || !Number.isSafeInteger(levelOf(chapter, stage))) {
+    toast('Enter a positive whole chapter');
+    return;
+  }
+  start(levelOf(chapter, stage), true, auto);
 }
 function rules() {
   panel('Field manual', `<div class="stack prose">
@@ -106,7 +144,7 @@ function cardLine(c, action, disabled, selected = false) {
   const count = profile.stock[c.id] || 0, stars = profile.stars[c.id] || 1;
   return button(action, `<span class="cost">${c.cost}</span><span class="desc"><b>${c.name}</b>
     <small class="rarity">${c.rarity} · ${poolName(c.pool)}${count ? ` · ★${stars} · ×${count}` : ''}</small>${c.text}</span>
-    <span class="values">${unit('atk', c.attack)}${unit('shield', c.shield)}</span>`,
+    <span class="values">${unit('atk', Math.round(c.attack * starMult(stars)))}${unit('shield', Math.round(c.shield * starMult(stars)))}</span>`,
   `cardline ${c.rarity} ${selected ? 'chosen' : ''}`, disabled);
 }
 
@@ -127,15 +165,18 @@ function decks(hero = deckHero || profile.squad[0], slot = 0) {
     ${button('close', 'Done', 'primary')}</div>`, 'close', '4 distinct cards · 2 copies each', true);
 }
 
-function start(level, debug = false) {
+function start(level, debug = false, auto = false) {
   sheet.close();
   $('home').hidden = true;
   $('duel').hidden = false;
   match = meta.encounter(profile, level, Math.floor(Math.random() * 4294967296), debug);
+  match.auto = auto;
+  match.stats = { crit: 0, shield: 0, ko: 0, combo: 0 };
+  if (profile.skins.arena === 'eclipse') match.arena = 'Eclipse Courtyard';
   battle = createBattle(match);
   stage ||= new Stage($('scene'));
-  stage.rate = profile.rate;
-  stage.show(match, battle.fighters);
+  stage.rate = auto ? 4 : profile.rate;
+  stage.show(match, battle.fighters, profile.skins);
   settled = false;
   log = [];
   if (!debug) report(match.chapter, match.stage);
@@ -164,14 +205,18 @@ function planning() {
     ${battle.round >= 9 ? `<small class="hazard">Sudden Death · ${battle.round === 9 ? 'next round' : `−${suddenDeath(battle.round)} HP`}</small>` : ''}`;
   renderPlan();
   hand.scrollLeft = 0;
+  if (match.auto) {
+    plan = choosePlan(battle, 0, 4);
+    fight();
+  }
 }
 
 function order(units) {
   const sorted = turnOrder({ fighters: units });
-  $('order').innerHTML = `${tool('settings', 'settings', 'Settings', playing)}
+  $('order').innerHTML = `${match.auto ? tool('home', 'close', 'Exit trial') : tool('settings', 'settings', 'Settings', playing)}
     <div class="initiative">${sorted.map(f => `<button data-do="unit:${f.id}" aria-label="${f.name}, speed ${Math.round(effectiveSpeed(f))}" ${playing ? 'disabled' : ''}>
       ${badge(f.hero, f.side)}<b>${Math.round(effectiveSpeed(f))}</b></button>`).join('')}</div>
-    ${button('rate', `${stage.rate}×`, 'tool pace')}`;
+    ${button('rate', `${stage.rate}×`, 'tool pace', match.auto)}`;
 }
 
 function vitals(units) {
@@ -271,12 +316,20 @@ async function fight() {
   playing = true;
   focus = null;
   renderPlan();
+  const active = match;
   const cpu = await cpuPlan ?? choosePlan(battle, 1, match.stage);
+  if (match !== active) return;
   const { battle: next, events } = resolveRound(battle, [plan, cpu]);
   const round = battle.round;
   log.push(`<b>Round ${round}</b>`);
+  for (const ally of view.allies) {
+    if (view.hand.filter(c => c.owner === ally.id && plan.includes(c.key)).length >= 2) match.stats.combo++;
+  }
   for (const e of events) {
     const actor = e.units[e.attackerId], target = e.units[e.targetId];
+    if (!actor.side && e.isCrit) match.stats.crit++;
+    if (!actor.side && e.type === 'shield') match.stats.shield += e.amount;
+    if (target.side && e.isKilled) match.stats.ko++;
     const text = e.type === 'shield' ? `+${e.amount} shield` : e.healed ? `+${e.healed} HP` : e.type === 'miss' ? 'Miss'
       : `${e.isCrit ? 'Critical! ' : ''}${e.damage ? `${e.damage} → ${target.name}` : ''}${e.enteredLastStand ? ' · Last Stand' : e.isKilled ? ' · KO' : ''}`;
     log.push(`<b class="${actor.side ? 'bad' : ''}">${actor.name}</b> · ${actionLabel(e)} ${text}`);
@@ -285,14 +338,19 @@ async function fight() {
     vitals(c.units);
     $('call').textContent = c.enteredLastStand ? 'Last Stand' : `${c.isCrit ? 'Critical · ' : ''}${actionLabel(c)}`;
   });
+  if (match !== active) return;
   battle = next;
-  if (battle.winner !== null) finish(battle.winner === 0);
+  if (battle.winner === 1 && !match.debug && secondChance(battle)) {
+    panel('Tactical second chance', `<div class="stack"><p>Once per boss fight, revive your squad at 30% HP for the next round.</p>
+      ${button('revive', 'Revive · mock ad', 'primary')}${button('concede', 'Accept defeat')}</div>`, '');
+  } else if (battle.winner !== null) finish(battle.winner === 0);
   else planning();
 }
 
 function finish(won) {
   if (settled) return;
   settled = true;
+  planner?.terminate();
   playing = false;
   if (!match.debug) {
     report(match.chapter, match.stage, won ? 'won' : 'game over');
@@ -305,20 +363,31 @@ function result(won) {
   const caption = `${match.debug ? 'Trial · ' : ''}${stageNumber(match)} · ${match.title} · ${battle.round} rounds`;
   panel(won ? 'Victory' : 'Defeat', `<div class="stack result">
     <div class="trophy ${won ? '' : 'bad'}">${icon(won ? 'crown' : 'shield', 56)}</div>
-    ${loot ? `<div class="payout">${unit('coin', loot.gold)} ${loot.gems ? unit('gem', loot.gems) : ''}<b>+${loot.xp} XP each</b></div>
+    ${loot ? `<div class="payout">${unit('coin', loot.gold * (loot.doubled ? 2 : 1))} ${loot.gems ? unit('gem', loot.gems) : ''}<b>+${loot.xp} XP each</b></div>
       ${loot.trained.length ? `<small>Level up · ${loot.trained.join(', ')}</small>` : ''}
       ${loot.crate ? '<h3>First clear · Boss crate</h3>' : ''}
       ${loot.welcome ? '<h3>+500 gold · Deck builder & Market open</h3><p>Try Vanguard Rush in your Tank’s front slot.</p>' : ''}
       ${loot.cards.map(id => `<div class="drop ${BY_ID[id].rarity}">${icon('deck')}<b>${BY_ID[id].name}</b><small>${BY_ID[id].rarity}</small></div>`).join('')}` : '<p>Trial complete</p>'}
     ${!match.debug ? button('next-stage', won ? `Next duel · ${stageNumber(meta.stageInfo(match.level + 1))}` : 'Retry duel', 'primary') : ''}
     ${loot?.welcome ? button('edit-reward', 'Edit deck') : ''}
+    ${loot?.won && !loot.doubled && profile.daily.doubled < 5 ? button('double', `${icon('play')} 2× gold · mock ad (${5 - profile.daily.doubled} left)`) : ''}
     ${button('home', 'Campaign')}</div>`, '', caption);
 }
 
 function act(action) {
-  const [key, value] = action.split(':');
+  const [key, value, more] = action.split(':');
   switch (key) {
     case 'settings': settings(); break;
+    case 'debug': debug(); break;
+    case 'jump': case 'auto': debugStart(key === 'auto'); break;
+    case 'add-gold': profile.gold += 10000; persist(); debug(); break;
+    case 'add-gems': profile.gems += 1000; persist(); debug(); break;
+    case 'unlock':
+      for (const c of CARDS) meta.grant(profile, c.id, 5);
+      persist(); toast('120 cards unlocked · 5 copies each'); break;
+    case 'reset': panel('Reset local save?', `<div class="stack"><p>Erase your Vanguard Duel collection and campaign on this device?</p>
+      ${button('wipe', 'Reset save', 'danger')}${button('debug', 'Cancel')}</div>`, 'debug'); break;
+    case 'wipe': initProfile(meta.newProfile()); persist(); break;
     case 'rules': rules(); break;
     case 'close': close(); break;
     case 'level': home(+value); break;
@@ -348,6 +417,13 @@ function act(action) {
       else panel('Concede duel?', `<div class="stack"><p>This counts as a loss.</p>${button('concede', 'Concede', 'danger')}${button('close', 'Keep fighting')}</div>`);
       break;
     case 'concede': battle.winner = 1; finish(false); break;
+    case 'double': ad('Double battle gold', () => { meta.doubleGold(profile, loot); persist(); result(true); }); break;
+    case 'revive': ad('Tactical second chance', () => {
+      battle = secondChance(battle);
+      sheet.close();
+      stage.pause(false);
+      planning();
+    }); break;
     case 'next-stage': start(match.level + (battle.winner === 0 ? 1 : 0)); break;
     case 'edit-reward': home(); decks('tnk', 2); break;
     case 'decks': decks(); break;
@@ -357,13 +433,15 @@ function act(action) {
     case 'equip':
       if (meta.equip(profile, deckHero, deckSlot, value)) { persist(); decks(deckHero, deckSlot); toast('Deck saved'); }
       break;
+    default: menus.act(key, value, more);
   }
 }
 
 export function mount(progress) {
   report = progress;
-  profile = meta.load();
-  home();
+  initProfile(meta.load());
+  setInterval(() => { if (!document.hidden && sheet.open) menus.tick(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) menus.tick(); });
   let drag = null, swallow = false;
   document.addEventListener('click', e => {
     if (swallow) { swallow = false; return; }
