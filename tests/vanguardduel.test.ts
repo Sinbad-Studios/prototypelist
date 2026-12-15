@@ -157,6 +157,78 @@ describe('Vanguard Duel • resolution', () => {
     expect(next.teams[0].pile).toHaveLength(2);
     expect(next.teams[0].hand.some((c: Copy) => keys.slice(0, 3).includes(c.key))).toBe(true);
   });
+
+  it('applies a late Stun to the next attacking card; Discipline clears it and Fear on lock-in', () => {
+    const slam = 'card_tnk_earthshatter', flurry = 'card_swd_blade_flurry';
+    const { battle, plans } = duel('tnk', [slam], 'swd', [flurry, flurry, 'card_mel_iron_discipline']);
+    const b = resolveRound(battle, [plans[0], [plans[1][0]]]).battle;
+    expect(b.fighters[1].status).toContainEqual(expect.objectContaining({ kind: 'Stun', next: false }));
+    const missed = resolveRound(b, [[], [plans[1][1]]]);
+    expect(missed.events.some((e: Action) => e.type === 'miss')).toBe(true);
+    expect(missed.events.some((e: Action) => e.type === 'hit')).toBe(false);
+    b.fighters[1].status.push({ kind: 'Fear', value: 1, turns: 1 });
+    const immune = resolveRound(b, [[], plans[1].slice(1)]);
+    expect(immune.events.filter((e: Action) => e.type === 'hit')).toHaveLength(3);
+  });
+
+  it('retains Chill for the next order and permanently reduces future shields with Armor Reaver', () => {
+    const { battle, plans } = duel('mag', ['card_mag_frost_nova'], 'spr', ['card_spr_armor_reaver']);
+    const b = resolveRound(battle, plans).battle;
+    expect(b.fighters[1].status).toContainEqual(expect.objectContaining({ kind: 'Chill', value: 15, turns: 1 }));
+    const copy = b.teams[0].hand.find((c: Copy) => c.id === 'card_mag_mana_shield');
+    const result = resolveRound(b, [[copy.key], []]);
+    // 95 × 1.1 signature × .85 permanent reduction = 88.825
+    expect(result.events[0].amount).toBe(89);
+    expect(result.battle.fighters[1].status).toHaveLength(0);
+  });
+
+  it('damages per card with Bleed, ticks Poison through shield and blocks healing under Burn', () => {
+    const { battle, plans } = duel('asn', ['card_asn_venom_edge', 'card_asn_serrated_flick'], 'tnk', ['card_tnk_brace_impact', 'card_uni_tactical_brace']);
+    const dots = resolveRound(battle, plans).events.filter((e: Action) => e.type === 'dot');
+    expect(dots.map((e: Action) => [e.label, e.damage])).toEqual([['Bleed', 25], ['Bleed', 25], ['Poison', 30]]);
+    const fire = duel('xbow', ['card_xbow_incendiary'], 'tnk', ['card_uni_combat_ration']);
+    fire.battle.fighters[1].hp = 400;
+    const burning = resolveRound(fire.battle, fire.plans);
+    expect(burning.events.some((e: Action) => e.type === 'heal')).toBe(false);
+    expect(burning.events.at(-1)).toMatchObject({ label: 'Burn', damage: 30 });
+  });
+
+  it('honors Taunt over Backline, ignores it for area and shields the entire squad before speed order', () => {
+    const attack = 'card_asn_shadow_step', defense = 'card_tnk_iron_provocation';
+    const deck = (hero: string, id: string) => ({ hero, cards: [id, ...starterDeck(hero).slice(0, 3)] });
+    const b = createBattle({ seed: 22, squads: [[deck('asn', attack), deck('mag', 'card_mag_frost_nova')],
+      [deck('tnk', defense), { hero: 'arc' }, { hero: 'snp' }]], opening: [[attack, 'card_mag_frost_nova'], [defense]] });
+    expect(planningView(b, 0).hand[0].targets[0].hero).toBe('snp');
+    const events = resolveRound(b, [b.teams[0].hand.slice(0, 2).map((c: Copy) => c.key), [b.teams[1].hand[0].key]]).events;
+    const hits = events.filter((e: Action) => e.type === 'hit');
+    expect(hits[0].targetId).toBe(2);
+    expect(hits[0].absorbed).toBeGreaterThan(0);
+    expect(hits.slice(1, 4).map((e: Action) => e.targetId)).toEqual([2, 3, 4]);
+  });
+
+  it('carries only Fortress shield for one round and resolves each arena hazard', () => {
+    const { battle, plans } = duel('tnk', ['card_tnk_unyielding_fort', 'card_tnk_brace_impact']);
+    const fog = resolveRound({ ...battle, hazard: 'Iron Fog' }, plans).battle;
+    expect(fog.fighters[0].shield).toBe(198);
+    expect(resolveRound(fog, [[], []]).battle.fighters[0].shield).toBe(0);
+    const fire = resolveRound({ ...battle, hazard: 'Scorching Floor' }, plans).battle;
+    expect(fire.fighters[0].hp).toBe(525);
+    const surge = resolveRound({ ...battle, hazard: 'Arcane Surge' }, plans);
+    const hit = surge.events.find((e: Action) => e.type === 'hit');
+    // (20 × 1.10) + 20 × 30/500; crit doubles only the first term.
+    expect(hit.damage).toBe(hit.isCrit ? 45 : 23);
+  });
+
+  it('credits and exhausts just one Conduit, then forbids silenced Buff cards for exactly one round', () => {
+    const { battle, plans } = duel('arc', ['card_uni_energy_conduit', 'card_arc_wind_step'], 'snp', ['card_snp_suppressor_shot']);
+    const q = [plans[0][0]];
+    expect(quote(battle, 0, q).energy).toBe(4);
+    const b = resolveRound(battle, [q, plans[1]]).battle;
+    expect(quote(b, 0, [plans[0][1]]).valid).toBe(false);
+    const t = b.teams[0];
+    expect([...t.hand, ...t.pile, ...t.discard].filter(c => c.id === 'card_uni_energy_conduit')).toHaveLength(1);
+    expect(quote(resolveRound(b, [[], []]).battle, 0, [plans[0][1]]).valid).toBe(true);
+  });
 });
 
 function simulate(seed: number, level: number) {

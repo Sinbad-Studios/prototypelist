@@ -167,10 +167,20 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 #lesson .link { padding: 2px; }
 [data-lesson='1'] .orb, [data-lesson='2'] #order, .glow { box-shadow: 0 0 22px #ffb43bbb, inset 0 0 0 2px #ffe086; }
 #vitals { max-width: 1060px; width: 100%; margin: auto; padding: 0 4px; gap: 2px; }
-.vital { position: relative; min-width: 0; display: flex; flex: 1; background: #1b405659; border: 1px solid #72bef92e; border-radius: 5px; flex-direction: column; padding: 4px 3px 1px; gap: 2px; font-size: clamp(10px, 2.75vw, 14px); overflow: hidden; color: var(--ally); }
+.vital { position: relative; min-width: 0; display: flex; flex: 1; container-type: inline-size; background: #1b405659; border: 1px solid #72bef92e; border-radius: 5px; flex-direction: column; padding: 4px 3px 1px; gap: 2px; font-size: clamp(10px, 2.75vw, 14px); overflow: hidden; color: var(--ally); }
 .vital.enemy { background: #49233570; color: var(--enemy); border-color: #ee88922b; }
 .vital.enemy:nth-child(4), .vital:not(.enemy) + .enemy { margin-left: clamp(4px, 1.25vw, 22px); }
 .vital > b { color: var(--ivory); text-overflow: ellipsis; white-space: nowrap; width: 100%; overflow: hidden; }
+.vital > .short-name { display: none; }
+@container (max-width: 155px) {
+  .vital > .long-name { display: none; }
+  .vital > .short-name { display: block; }
+}
+@container (max-width: 89px) {
+  .vital > .short-name { width: 132%; transform: scaleX(.76); }
+  .vital > .condensed { width: 160%; transform: scaleX(.625); }
+  .vital .numbers { font-size: clamp(9px, 17cqi, 12px); }
+}
 .hp { width: 97%; height: 4px; background: #050e20; }
 .hp i { display: block; height: 100%; background: currentColor; transition: width .2s; }
 .numbers { display: flex; align-items: center; width: 100%; justify-content: space-evenly; gap: 3px; }
@@ -304,7 +314,8 @@ time { color: var(--gold); font-weight: 750; letter-spacing: .06em; }
   .recruits .medal { width: 32px; }
   .offers { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .offer { min-height: 99px; font-size: 13px; }
-  #command { padding-left: 38px; }
+  #command { padding-left: 50px; }
+  .hub { padding-left: 38px; }
 }
 @media (max-height: 680px) {
   .wordmark { margin-top: .7vh; font-size: min(13.6vw, 9.9vh); }
@@ -355,4 +366,6 @@ time { color: var(--gold); font-weight: 750; letter-spacing: .06em; }
   #match { padding: 2px 12px 4px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.paused .hint, .paused .embers { animation-play-state: paused; }
+@media (max-width: 379px) { #order { padding-inline: 3px; } }
 @media (min-width: 660px) and (min-height: 681px) { .company { top: 49%; width: min(112vw, 98vh, 1000px); } }

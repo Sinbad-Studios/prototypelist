@@ -8,6 +8,8 @@
  *   Crit bonuses are percentage points before the 2–65 clamp; guarantees
  *   bypass it. Flat attack changes precede class/signature/crit. Stars above
  *   one scale printed ATK/SHD, not fixed healing, counter or ally grants.
+ *   Arcane Surge adds 20 per hit; even free non-attacks get a base hit.
+ *   Scorching Floor is a 15 HP tick, not the 30 HP anti-heal Burn status.
  * - Iron Discipline blocks Fear (like Stun, lose the next attack; no card
  *   currently inflicts Fear). Frost Nova's Chill is a separate -15% speed.
  *   Armor Break reduces future shield gain, not HP resistance: Armor Reaver
@@ -18,7 +20,8 @@
  *   their stated number of future order checks. Stasis, Silence, Throat Slit
  *   (all cards of a Ranged owner) and Quiver start next round. Poison lasts
  *   until cleansed. Bleed defaults to 25 per play for two rounds; Barbed is
- *   two stacks of 20. Burn refreshes. Stun eats a whole attacking card.
+ *   two stacks of 20. Burn refreshes. Stun eats a whole attacking card; if
+ *   the enemy already acted or queued no attack, its window is next round.
  *   Last Stand can't heal; each landed hit (even shielded or DoT) costs two
  *   ticks. The entering blow doesn't consume ticks. Phoenix checks after
  *   Sudden Death; simultaneous squad wipes count as a loss for the player.
@@ -26,6 +29,7 @@
  *   for slow units. Counters are fixed damage, respect shields and cannot
  *   recurse. Mana Shield banks half its own grant if the pool breaks.
  *   Fortress is spent last and carries its own remainder just one round.
+ *   Reload and Camouflage last for a whole attack, Feint for one card.
  *   Shatter pays one ATK per two shield, rounding remaining damage down.
  * - Combo sizes include this card, per owner; Pommel Bash and Arcane Spark
  *   require another signature. 'First card' means first for its owner;
@@ -43,6 +47,7 @@
  *   the next living lane. Concussive swaps through cleanup. Bandage includes
  *   self in lowest absolute HP. Buff theft/removal takes the oldest buff.
  *   Fallen owners' cards leave circulation; locked cards discard at cleanup.
+ *   In a raid Focus replaces default lane aim, not explicit target rules.
  */
 
 export const HEROES = {};

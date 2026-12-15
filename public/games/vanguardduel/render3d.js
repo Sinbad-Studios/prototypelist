@@ -275,7 +275,7 @@ export class Stage {
   bars(a, f) {
     const { px, py, size } = a, { ctx: g } = this;
     const w = Math.min(size * 1.64, 69), left = px - w / 2;
-    const top = py - size * (f.ticks ? 2.42 : f.part ? 3.62 : 3.04);
+    const top = Math.max(this.match.boss ? 51 : 33, py - size * (f.ticks ? 2.42 : f.part ? 3.62 : 3.04));
     const tint = f.side ? rival : player;
     g.fillStyle = '#091023db';
     g.fillRect(left - 2, top - 2, w + 4, 8);

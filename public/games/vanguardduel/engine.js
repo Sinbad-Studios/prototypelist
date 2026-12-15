@@ -46,9 +46,10 @@ function consume(f, kind) {
 }
 
 export const effectiveSpeed = f => Math.max(0, f.speed * (100 + sum(f, 'Speed Up') - sum(f, 'Speed Down') - sum(f, 'Chill')) / 100);
+export const effectiveSkill = f => f.skill * Math.max(0, 100 + sum(f, 'Skill Up') - sum(f, 'Skill Down')) / 100;
 export function compareOrder(a, b) {
   return Number(has(a, 'Stasis')) - Number(has(b, 'Stasis')) || effectiveSpeed(b) - effectiveSpeed(a)
-    || a.hp - b.hp || b.skill - a.skill || b.morale - a.morale || a.slot - b.slot || a.side - b.side;
+    || a.hp - b.hp || effectiveSkill(b) - effectiveSkill(a) || b.morale - a.morale || a.slot - b.slot || a.side - b.side;
 }
 export const turnOrder = state => state.fighters.filter(f => f.hp).sort(compareOrder);
 
@@ -62,8 +63,7 @@ export const critChance = (morale, speed, bonus = 0) => clamp(morale * .45 - spe
 export const lastStandTicks = (morale, excess, bonus = 0) => excess < morale * 1.5 ? Math.floor(morale / 20) + bonus : 0;
 
 export function damageFor(attack, actor, target, signature, combo, crit, factor = 1) {
-  const skill = actor.skill * Math.max(0, 100 + sum(actor, 'Skill Up') - sum(actor, 'Skill Down')) / 100;
-  const bonus = combo >= 2 ? attack * skill / 500 : 0;
+  const bonus = combo >= 2 ? attack * effectiveSkill(actor) / 500 : 0;
   const atk = Math.max(0, 100 + sum(actor, 'Attack Up') - sum(actor, 'Weak') + (has(actor, 'Showdown') ? 40 : 0)) / 100;
   const taken = has(target, 'Vulnerable') ? 1.25 : 1;
   const base = attack * advantage(actor.role, target.role) * (signature ? 1.1 : 1);
@@ -125,6 +125,8 @@ function copy(b) {
 function blocked(f, c) {
   return !f.hp || (has(f, 'Silence') && BY_ID[c.id].type === 'Buff') || (has(f, 'Disarm') && f.range === 'Ranged');
 }
+const surge = (b, c) => b.hazard === 'Arcane Surge' && c.cost === 0 ? 20 : 0;
+const permanent = s => s.kind === 'Armor Break' && s.turns === Infinity;
 
 // Plans contain physical card keys (never IDs). Removing/reordering a card
 // reruns the quote so duplicate copies and conditional discounts stay correct.
@@ -198,7 +200,8 @@ export function planningView(b, side) {
       const user = b.fighters[c.owner], card = BY_ID[c.id];
       const factor = user.mult * starMult(c.star) * (card.pool === user.hero ? 1.1 : 1);
       return { ...c, user, card, disabled: blocked(user, c), targets: targets(b, user, card, true),
-        attack: rounded(card.attack * factor), shield: rounded(card.shield * factor) };
+        attack: rounded(card.attack * factor + surge(b, c) * (card.pool === user.hero ? 1.1 : 1)),
+        shield: rounded(card.shield * factor) };
     }),
   };
 }
@@ -251,10 +254,11 @@ class Round {
       ((kind === 'Stun' || kind === 'Fear') && has(f, 'Discipline'))) return;
     if (kind === 'Burn' || kind === 'Chill') remove(f, kind);
     if (initiative.has(kind)) turns++;
+    if (kind === 'Stun') next = !this.before() || !this.queues[f.id].some(c => BY_ID[c.id].attack || surge(this.state, c));
     f.status.push({ kind, turns, value, next, bad: conditions.has(kind) });
     if (this.events) this.applied.push({ targetId: f.id, kind, value, turns });
   }
-  cleanse() { this.user.status = this.user.status.filter(s => !s.bad || (s.kind === 'Armor Break' && s.turns === Infinity)); }
+  cleanse() { this.user.status = this.user.status.filter(s => !s.bad || permanent(s)); }
   dispel(steal) {
     const a = this.target.status;
     const i = a.findIndex(s => !s.bad && s.kind !== 'Showdown');
@@ -322,10 +326,10 @@ class Round {
     }
   }
   // All HP loss, including DoTs and reactions, goes through the same transition.
-  wound(f, amount, hit = true) {
+  wound(f, amount) {
     if (amount > 0) f.hurt = true;
     if (f.ticks) {
-      if (hit && (f.ticks -= 2) <= 0) this.knockout(f);
+      if ((f.ticks -= 2) <= 0) this.knockout(f);
     } else if (amount >= f.hp) {
       f.ticks = lastStandTicks(f.morale, amount - f.hp, has(f, 'Resolve') ? 2 : 0);
       if (f.ticks) { f.hp = 1; return true; }
@@ -391,16 +395,17 @@ class Round {
     this.scale = a.mult * starMult(c.star);
     this.lowBefore = a.hp * 2 < a.maxHp;
     const standing = a.ticks > 0;
+    const boost = surge(this.state, c), attacking = card.attack > 0 || boost > 0;
     this.fixed(a, sum(a, 'Bleed'), 'Bleed');
-    if (card.attack && a.range === 'Melee') this.fixed(a, sum(a, 'Caltrops'), 'Caltrops');
+    if (attacking && a.range === 'Melee') this.fixed(a, sum(a, 'Caltrops'), 'Caltrops');
     if (card.sacrifice) this.fixed(a, card.sacrifice, 'Sacrifice');
     if (!a.hp) return;
     this.precision = consume(a, 'Feint');
-    if (card.attack) {
+    if (attacking) {
       this.precision += consume(a, 'Camouflage');
       this.reload = 1 + consume(a, 'Reload') / 100;
       this.quiver = c.cost <= 1 && has(a, 'Quiver');
-      this.flat = consume(a, 'Mana') + (this.quiver ? 30 : 0) + (this.state.hazard === 'Arcane Surge' && !c.cost ? 20 : 0);
+      this.flat = consume(a, 'Mana') + (this.quiver ? 30 : 0) + boost;
       const list = targets(this.state, a, card);
       const aoe = area.has(card.aim);
       const miss = consume(a, 'Stun') || consume(a, 'Fear') || (!aoe && !card.tracer && !card.accurate &&
@@ -422,7 +427,7 @@ class Round {
     }
     if (a.hp) {
       card.finish?.(this);
-      if (!card.attack || this.applied.length) this.emit('cast', a, a);
+      if (!attacking || this.applied.length) this.emit('cast', a, a);
       if (standing) this.tick(a);
     }
   }
@@ -465,7 +470,7 @@ class Round {
       if (!f.hp && !f.reborn && has(f, 'Phoenix')) {
         f.reborn = true;
         f.hp = Math.round(f.maxHp * .35);
-        f.status = [];
+        f.status = f.status.filter(permanent);
         this.emit('revive', f, f, { healed: f.hp });
       }
       f.hurtLast = f.hurt;
@@ -512,7 +517,7 @@ export function secondChance(b) {
   for (const f of next.fighters) if (!f.side) {
     f.hp = Math.round(f.maxHp * .3);
     f.ticks = f.shield = 0;
-    f.status = [];
+    f.status = f.status.filter(permanent);
   }
   const existing = new Set([...t.hand, ...t.pile, ...t.discard].map(c => c.key));
   t.discard.push(...t.deck.filter(c => !existing.has(c.key) && !BY_ID[c.id].exhaust));

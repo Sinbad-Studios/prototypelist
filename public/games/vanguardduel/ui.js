@@ -1,5 +1,5 @@
 import { BY_ID, CARDS, HEROES, canEquip, poolName } from './cards.js';
-import { advantage, createBattle, effectiveSpeed, focusPart, levelOf, planningView, quote, resolveRound, secondChance, starMult, suddenDeath, turnOrder } from './engine.js';
+import { advantage, createBattle, effectiveSkill, effectiveSpeed, focusPart, levelOf, planningView, quote, resolveRound, secondChance, starMult, suddenDeath, turnOrder } from './engine.js';
 import { choosePlan } from './ai.js';
 import { Stage, actionLabel } from './render3d.js';
 import { banner, icon, portrait } from './art.js';
@@ -19,7 +19,7 @@ const badge = (hero, enemy = false) => `<span class="medal ${enemy ? 'enemy' : '
 const heroName = hero => HEROES[hero].name;
 const wallet = () => `<div class="wallet">${unit('coin', profile.gold)}${unit('gem', profile.gems)}</div>`;
 const stageNumber = m => `${m.chapter}-${m.stage}`;
-const hazardText = { 'Iron Fog': 'All shield gains +20%', 'Scorching Floor': 'All fighters lose 15 HP per round', 'Arcane Surge': 'Free attacks gain 20 damage' };
+const hazardText = { 'Iron Fog': 'All shield gains +20%', 'Scorching Floor': 'All fighters lose 15 HP per round', 'Arcane Surge': 'Free cards gain 20 damage' };
 const marks = { Poison: 'skull', Burn: 'burn', Bleed: 'drop', 'Speed Up': 'speed', 'Speed Down': 'speed',
   'Attack Up': 'atk', Weak: 'atk', 'Target Lock': 'eye', Stealth: 'eye', Stun: 'starburst', Evade: 'eye' };
 
@@ -231,8 +231,10 @@ function vitals(units) {
       `<i class="${f.status.find(s => s.kind === kind).bad ? 'bad' : ''}">${icon(marks[kind] || 'starburst', 13)}</i>`).join('');
     const queued = playing ? 0 : plan.filter(key => view.hand.find(c => c.key === key).owner === f.id).length;
     const title = f.part === 'core' ? 'Core' : f.part === 'turret' ? 'Turret' : f.name;
+    const short = title.endsWith(' Ascendant') ? heroName(f.hero) : title.split(' ').at(-1);
     return `<button data-do="unit:${f.id}" data-owner="${f.id}" aria-label="${f.name}, ${f.hp} HP, ${f.shield} shield" class="vital ${f.side ? 'enemy' : ''} ${f.hp ? '' : 'fallen'}" ${playing ? 'disabled' : ''}>
-      <b>${title}</b><span class="hp"><i style="width:${f.hp / f.maxHp * 100}%"></i></span>
+      <b class="long-name">${title}</b><b class="short-name ${short.length > 10 ? 'condensed' : ''}">${short}</b>
+      <span class="hp"><i style="width:${f.hp / f.maxHp * 100}%"></i></span>
       <span class="numbers">${f.hp}${unit('shield', f.shield)}</span><span class="conditions">${states}${queued ? `<strong>${queued > 1 ? `×${queued}` : '✓'}</strong>` : ''}</span></button>`;
   }).join('');
 }
@@ -241,7 +243,7 @@ function inspect(id) {
   const f = battle.fighters[id];
   panel(f.name, `<div class="stack"><div class="bio">${portrait(f.hero, !!f.side)}<div><h3>${heroName(f.hero)} · Lv ${f.level}</h3>
     <p>${f.role} · ${f.range}</p><p>${unit('heart', f.hp)} / ${f.maxHp} &nbsp; ${unit('shield', f.shield)}</p></div></div>
-    <div class="row">Speed ${Math.round(effectiveSpeed(f))}<b>Skill ${f.skill}</b>Morale ${f.morale}</div>
+    <div class="row">Speed ${Math.round(effectiveSpeed(f))}<b>Skill ${Math.round(effectiveSkill(f))}</b>Morale ${f.morale}</div>
     ${f.ticks ? `<h3>Last Stand · ${f.ticks} ticks</h3>` : ''}
     ${f.status.map(s => `<div class="row"><b class="${s.bad ? 'bad' : ''}">${s.kind} ${s.value > 1 && s.kind !== 'Showdown' ? s.value : ''}</b>${s.next ? 'Next round' : s.turns === Infinity ? 'Ongoing' : `${s.turns} round(s)`}</div>`).join('') || '<p class="muted">No active effects</p>'}
     <h3>Equipped</h3>${match.squads[f.side][f.home].cards.map(key => `<p><b>${BY_ID[key].name}</b> · ${BY_ID[key].text}</p>`).join('')}</div>`, 'close', `${f.side ? 'Enemy' : 'Ally'} · ${lanes[f.slot]} lane`);
@@ -249,7 +251,7 @@ function inspect(id) {
 
 function journal() {
   panel('Battle log', `<div class="stack"><p>${battle.teams[0].pile.length} to draw · ${battle.teams[0].discard.length} discarded</p>
-    ${log.slice().reverse().map(line => `<p class="entry">${line}</p>`).join('') || '<p class="muted">Press Fight to resolve both queues.</p>'}</div>`);
+    ${log.slice().reverse().map(line => `<p class="entry">${line}</p>`).join('') || '<p class="muted">Press Fight to resolve both queues.</p>'}</div>`, 'close', `Seed ${match.seed}`);
 }
 
 function lesson() {
@@ -379,7 +381,7 @@ function result(won) {
     ${!match.debug ? button('next-stage', won ? `Next duel · ${stageNumber(meta.stageInfo(match.level + 1))}` : 'Retry duel', 'primary') : ''}
     ${loot?.welcome ? button('edit-reward', 'Edit deck') : ''}
     ${loot?.won && !loot.doubled && profile.daily.doubled < 5 ? button('double', `${icon('play')} 2× gold · mock ad (${5 - profile.daily.doubled} left)`) : ''}
-    ${button('home', 'Campaign')}</div>`, '', caption);
+    <div class="split">${button('log', 'Battle log')}${button('home', 'Campaign')}</div></div>`, '', caption);
 }
 
 function act(action) {
@@ -397,7 +399,7 @@ function act(action) {
       ${button('wipe', 'Reset save', 'danger')}${button('debug', 'Cancel')}</div>`, 'debug'); break;
     case 'wipe': initProfile(meta.newProfile()); persist(); break;
     case 'rules': rules(); break;
-    case 'close': close(); break;
+    case 'close': if (match && settled) result(battle.winner === 0); else close(); break;
     case 'level': home(+value); break;
     case 'home': home(); break;
     case 'rate':
@@ -453,14 +455,17 @@ export function mount(progress) {
   report = progress;
   initProfile(meta.load());
   setInterval(() => { if (!document.hidden && sheet.open) menus.tick(); }, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) menus.tick(); });
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('paused', document.hidden);
+    if (!document.hidden) menus.tick();
+  });
   let drag = null, swallow = false;
   document.addEventListener('click', e => {
     if (swallow) { swallow = false; return; }
     const target = e.target.closest('[data-do]');
     if (target && !target.disabled) act(target.dataset.do);
   });
-  sheet.addEventListener('cancel', e => { e.preventDefault(); if (sheet.querySelector('[data-do="close"]')) close(); });
+  sheet.addEventListener('cancel', e => { e.preventDefault(); if (sheet.querySelector('[data-do="close"]')) act('close'); });
   hand.addEventListener('scroll', arrows, { passive: true });
   new ResizeObserver(arrows).observe(hand);
   for (const b of document.querySelectorAll('.page')) b.innerHTML = icon(b.classList.contains('prev') ? 'left' : 'right', 23);
