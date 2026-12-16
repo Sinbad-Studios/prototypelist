@@ -1,4 +1,9 @@
 # Change log
+## 2026-12-16 - Add Vanguard Duel
+- Add Vanguard Duel, a squad card battler: ten heroes and 180 cards, ten-stage chapters with a branching path, an elite and a boss, star ratings and stage replays, and four 3D arenas with anime-style heroes (three.js r170, vendored) and a 2D fallback.
+- Both squads share energy across a queued hand. Drag a card onto its hero to see arrows and an HP forecast, then both sides resolve in speed order with class matchups (×1.38 strong, ×0.68 weak). Music and effects are synthesized in the browser.
+- Between battles heroes regenerate 50 HP a minute or heal for gold, level up to 30 (rarer cards need higher levels) and pick from a four-slot loot draft of new cards and gold pouches. Purchases and ads are simulations; Settings → Debug starts untracked trials.
+- Load the playtest shim and Sinbad splash, report each campaign stage start, win and loss, and add the icon and public.games migration. This replaces the earlier build reverted in d3998df.
 
 ## 2026-12-15 - Draw-a-Bridge: boost, menus, marketplace and music
 

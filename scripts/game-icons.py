@@ -512,6 +512,17 @@ ICONS['fusebox'] = (('#1d979c', '#122953'), f'''
 <path d="M83 49L65 72H76L71 92 94 62H82Z" fill="#ffcf30" {S}/>
 {sparkle(17, 14, 7, '#fff4af')}{sparkle(15, 72, 4, '#fff4af')}''')
 
+ICONS['vanguardduel'] = (('#23559d', '#0d1635'), f'''
+<g transform="rotate(-15 40 54)"><rect x="12" y="22" width="46" height="63" rx="6" fill="#e45451" {S}/></g>
+<g transform="rotate(15 60 54)"><rect x="42" y="22" width="46" height="63" rx="6" fill="#47c6ff" {S}/></g>
+<path d="M50 8L83 25 78 67 50 91 22 67 17 25Z" fill="#ffcb58" {S}/>
+<path d="M50 17L75 30 71 63 50 80 29 63 25 30Z" fill="#192e58" {S}/>
+<path d="M50 17L75 30 71 63 50 80Z" fill="#0b1939"/>
+<path d="M30 32L50 45 70 32 50 71Z" fill="#ffd362" {S}/>
+<path d="M30 32L50 45V58Z" fill="#fff4bb"/>
+<path d="M50 20L58 31 50 41 42 31Z" fill="#ff5356" {S}/>
+{sparkle(82, 15, 7, '#fff2b7')}{sparkle(16, 74, 5, '#fff2b7')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'
