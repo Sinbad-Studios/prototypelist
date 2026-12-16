@@ -9,6 +9,7 @@ import { STAR_POP, banner, icon, portrait, starRow } from './art.js';
 import { camp } from './camp.js';
 import { atlas, panTo } from './map.js';
 import { loadout, prize, tag } from './collection.js';
+import { HOLD, holdStep, inspectorBox, inspectorHtml } from './inspect.js';
 import { healLabel, heroStatus, remainingHpTime, squadHealLabel } from './roster.js';
 import { SoundtrackManager, MENU, TAVERN, COMBAT, BOSS } from './sound.js';
 import * as meta from './meta.js';
@@ -70,6 +71,9 @@ function close() {
 // with no reward at any time; Claim unlocks when the countdown ends. cancel
 // restores the screen the ad was opened from.
 let sponsor = null;
+// v9 tap-to-select: the hand key of the card armed by a first tap, and the
+// input behind the latest click (touch and pen arm; mouse and keys queue).
+let armed = null, clickKind = 'mouse', lastPointer = 'mouse';
 function ad(reward, grant, seconds = 2.4, cancel = () => close()) {
   if (audio.ducked) return;
   audio.duck(true);
@@ -288,7 +292,7 @@ function debugStart(auto) {
 }
 function rules() {
   panel('Field manual', `<div class="stack prose">
-    <h3>Build a queue</h3><p>Tap cards, or drag each one onto the hero who holds it, in the order you want them played. Over the hero, arrows show every target: green for a strong matchup, red for weak, gold for neutral, with the HP it would leave or LETHAL!. The forecast ignores enemy cards and crits. Tap a queued card to withdraw it. A fighter can play up to four. Tap a portrait to inspect a fighter.</p>
+    <h3>Build a queue</h3><p>Tap a card, then the hero who holds it (or tap the card twice), or drag it onto that hero, in the order you want them played. Hold a card to read it in full. Over the hero, arrows show every target: green for a strong matchup, red for weak, gold for neutral, with the HP it would leave or LETHAL!. The forecast ignores enemy cards and crits. Tap a queued card to withdraw it. A fighter can play up to four. Tap a portrait to inspect a fighter.</p>
     <h3>Share your energy</h3><p>Start with 3. Keep what you don’t spend. Each new round adds 2 energy (max 10) and 3 cards (max 12). With an empty queue, press Hold to bank the round.</p>
     <h3>Target tags</h3><p>Middle prefers the rear if the middle is empty. Lowest HP checks the actual number for enemies and the percentage for allies. Taunt, Stealth and Target Lock can redirect a single hit.</p>
     <h3>Campaign</h3><p>Tap a blue stage, check your squad, then Fight Stage. Pick a path after stage 3. Defeat the boss at stage 10 to open the next chapter.</p>
@@ -324,6 +328,7 @@ function start(level, debug = false, auto = false) {
   if (profile.skins.arena === 'eclipse') match.arena = 'Eclipse Courtyard';
   battle = createBattle(match);
   stage ||= new Stage($('scene'));
+  stage.cue = (c, kind) => audio.strike(c, kind);
   stage.banner = $('match');
   stage.rate = auto ? 4 : profile.rate;
   stage.show(match, battle.fighters, profile.skins);
@@ -351,6 +356,7 @@ function planBoss() {
 
 function planning() {
   planBoss();
+  disarm();
   plan = [];
   playing = false;
   focus = null;
@@ -389,7 +395,8 @@ function vitals(units) {
     const queued = playing ? 0 : plan.filter(key => view.hand.find(c => c.key === key).owner === f.id).length;
     const title = f.part === 'core' ? 'Core' : f.part === 'turret' ? 'Turret' : f.name;
     const short = title.endsWith(' Ascendant') ? heroName(f.hero) : title.split(' ').at(-1);
-    return `<button data-do="unit:${f.id}" data-owner="${f.id}" aria-label="${f.name}, ${f.hp} of ${f.maxHp} HP, ${f.shield} shield" class="vital ${f.side ? 'enemy' : ''} ${f.hp ? '' : 'fallen'}" ${playing ? 'disabled' : ''}>
+    const armedOwner = armed != null && view.hand.find(c => c.key === armed)?.owner === f.id;
+    return `<button data-do="unit:${f.id}" data-owner="${f.id}" aria-label="${f.name}, ${f.hp} of ${f.maxHp} HP, ${f.shield} shield" class="vital ${f.side ? 'enemy' : ''} ${f.hp ? '' : 'fallen'} ${armedOwner ? 'chosen' : ''}" ${playing ? 'disabled' : ''}>
       <b class="long-name">${title}</b><b class="short-name">${short}</b>
       <span class="conditions">${states}${queued ? `<strong>${queued > 1 ? `×${queued}` : '✓'}</strong>` : ''}</span></button>`;
   }).join('');
@@ -418,7 +425,9 @@ function lesson() {
   const ready = guide === 1 ? ['card_swd_pommel_bash', 'card_arc_quick_nock'].every(id => queued.some(c => c.id === id))
     : guide === 2 ? queued.some(c => c.id === 'card_tnk_bulwark_slam')
     : queued.some(a => queued.some(b => b !== a && b.owner === a.owner));
-  const prompt = [null, 'Tap or drag <b>Pommel Bash</b> (1 energy) and <b>Quick Nock</b> (0).',
+  const prompt = [null, matchMedia('(pointer: coarse)').matches
+    ? 'Tap <b>Pommel Bash</b> (1 energy), then its hero, or drag it there. Then <b>Quick Nock</b> (0).'
+    : 'Click or drag <b>Pommel Bash</b> (1 energy) and <b>Quick Nock</b> (0).',
     `Assassin acts first at ${view.enemies[0].speed} Speed. Queue <b>Bulwark Slam</b>: Tank’s shield goes up before any hit lands.`,
     'Queue <b>2 cards on one fighter</b> for a Skill combo. A green <em>▲38%</em> means a strong class matchup.'][guide];
   $('lesson').innerHTML = `<div><small>Training ${guide} / 3</small><div>${ready ? 'Ready! Press <b>Fight</b>. Shields go up before attacks.' : prompt}</div></div>${button('skip', 'Skip', 'link')}`;
@@ -428,13 +437,18 @@ function lesson() {
 function battery() {
   const q = quote(battle, 0, plan), picked = focus && view.hand.find(c => c.key === focus.key);
   const desc = picked ? `<b>${picked.card.name}</b> · ${explain(picked.card, { atk: picked.attack, shd: picked.shield, who: picked.user.name })}` : playing ? 'Resolving both squads’ cards…'
-    : plan.length ? `${plan.length} queued · Tap a card again to refund it.` : 'Queue cards or hold to bank your energy and hand.';
+    : plan.length ? `${plan.length} queued · Tap a queued card to refund it.` : 'Tap a card, then its hero (hold a card to read it), or Hold to bank energy and hand.';
   const carry = view.round > 1 && view.carried && !playing ? `<span class="banked">Carried Over: +${view.carried}</span>` : '';
   const pips = Array.from({ length: EnergyManager.max }, (_, i) => `<i class="${i < q.energy ? 'charged' : ''}"></i>`).join('');
-  $('battery').innerHTML = `<div class="orb" aria-label="${q.energy} of 10 energy"><b>${q.energy}</b><small>/10</small></div>
-    <div class="tips"><div class="energy-line"><span class="pips" aria-hidden="true">${pips}</span><small>Round ${battle.round}</small>${carry}</div><div>${desc}</div></div>
+  $('battery').innerHTML = `<div class="tips"><div class="energy-line"><span class="pips" aria-hidden="true">${pips}</span><small>Round ${battle.round}</small>${carry}</div><div>${desc}</div></div>
     <button data-do="log" class="draw-pile" title="Draw pile · battle log" aria-label="Draw pile, ${battle.teams[0].pile.length} cards. Open the battle log" ${playing ? 'disabled' : ''}>
-      ${cardBack()}${cardBack()}${cardBack()}<b>${battle.teams[0].pile.length}</b></button>`;
+      ${cardBack()}${cardBack()}${cardBack()}<b>${battle.teams[0].pile.length}</b></button>
+    <div class="hand-count">${icon('deck')} ${view.hand.length}/12</div>`;
+}
+// v9 thumb reach: the energy orb lives in the bottom row, left of Undo.
+function orb() {
+  const q = quote(battle, 0, plan);
+  return `<div class="orb" aria-label="${q.energy} of 10 energy"><b>${q.energy}</b><small>/10</small></div>`;
 }
 
 // v7 CardDealAnimator: each new card leaves the draw pile face down at 35%
@@ -507,29 +521,97 @@ function renderPlan() {
     const hint = guide && !ready && !picked && i < (match.level === 2 ? 1 : 2);
     return cardVisual(card, { action: `card:${c.key}`, atk: c.attack, shd: c.shield, cost: price, who: user.name, hero: user.hero, tagline: user.name, chip,
       pressed: picked, disabled: playing || c.disabled || !ok, attrs: `data-owner="${user.id}" data-key="${c.key}"`,
-      cls: `card ${ok ? '' : 'dim'} ${hint ? 'hint' : ''} ${dealing.has(c.key) ? 'dealing' : ''}`,
+      cls: `card ${ok ? '' : 'dim'} ${hint ? 'hint' : ''} ${dealing.has(c.key) ? 'dealing' : ''} ${armed === c.key ? 'armed' : ''}`,
       label: `${card.name}, ${price} energy, ${user.name}, ${targetLabels[card.targetRule][1]}${m === 'neutral' ? '' : `, ${m} matchup`}` });
   }).join('');
   stage.queued = playing ? null : plan.map(key => view.hand.find(c => c.key === key)).filter(Boolean)
     .map(c => ({ owner: c.owner, cost: c.cost, rarity: c.card.rarity }));
   hand.scrollLeft = scroll;
-  $('command').innerHTML = `${button('undo', `${icon('undo')} Undo`, 'undo', !plan.length || playing)}
+  fitHand();
+  $('command').innerHTML = `${orb()}${button('undo', `${icon('undo')} Undo`, 'undo', !plan.length || playing)}
     ${button('fight', playing ? 'Resolving…' : plan.length || !ready ? `${icon('fight', 22)} Fight ${plan.length ? `<span>${plan.length}</span>` : ''}` : `${icon('energy', 20)} Hold`, `primary ${guide && ready ? 'glow' : ''}`, !ready || playing)}
-    ${guide && !plan.length && !playing ? button('hold', icon('energy', 17) + 'Hold', 'undo') : `<div class="hand-count">${icon('deck')} ${view.hand.length}/12</div>`}`;
+    ${guide && !plan.length && !playing ? button('hold', icon('energy', 17) + 'Hold', 'undo') : ''}`;
   arrows();
 }
 
+// v9: under 900 px the hand shows a whole number of cards, sized and spaced
+// so a snapped page never cuts a card at either edge (style.css #hand.fitted).
+function fitHand() {
+  const cards = hand.querySelectorAll('.bcard'), fitted = innerWidth < 900 && cards.length > 0;
+  hand.classList.toggle('fitted', fitted);
+  if (!fitted) return;
+  const width = hand.clientWidth, natural = Math.max(64, (hand.clientHeight - 16) * .7), min = 6;
+  const n = Math.max(1, Math.min(cards.length, Math.round((width + min) / (natural + min))));
+  const w = Math.min(natural, (width - n * min) / n);
+  hand.style.setProperty('--card-w', w.toFixed(2) + 'px');
+  hand.style.setProperty('--hand-gap', ((width - n * w) / n).toFixed(2) + 'px');
+}
 function arrows() {
   const pages = document.querySelectorAll('#tray .page');
   pages[0].hidden = hand.scrollLeft <= 2;
   pages[1].hidden = hand.scrollLeft + hand.clientWidth >= hand.scrollWidth - 2;
+}
+// v9 tap-to-select: a first tap arms a card (gold lift, the owner ringed with
+// forecast arcs and "Tap an Ally Hero to Equip"); tapping that hero on the
+// stage or in the strip, or the card again, queues it. Tapping a queued card
+// still refunds it, and tapping empty arena cancels.
+function tapCard(key) {
+  if (playing) return;
+  if (plan.includes(key) || armed === key || (clickKind !== 'touch' && clickKind !== 'pen')) {
+    disarm();
+    return toggle(key);
+  }
+  arm(key);
+}
+function arm(key) {
+  const entry = view.hand.find(c => c.key === key);
+  if (!entry) return;
+  armed = key;
+  focus = entry;
+  const forecast = forecastPlay(key);
+  renderPlan();
+  stage.preview(entry.owner, forecast);
+  $('arena').dataset.drop = forecast?.invalid || `Tap an Ally Hero to Equip · ${entry.user.name}`;
+  $('arena').classList.add('drop-ready', 'tap-armed');
+}
+function disarm() {
+  if (armed == null) return;
+  armed = null;
+  stage?.preview(null);
+  $('arena').classList.remove('drop-ready', 'drop-hot', 'tap-armed');
+  delete $('arena').dataset.drop;
+  for (const el of document.querySelectorAll('.vital.chosen, #hand .armed')) el.classList.remove('chosen', 'armed');
+}
+function tapHero(id) {
+  const entry = view.hand.find(c => c.key === armed), unit = battle.fighters[id];
+  if (!entry) return disarm();
+  if (id === entry.owner) {
+    const key = armed;
+    disarm();
+    return toggle(key);
+  }
+  toast(unit && unit.side === entry.user.side ? `${entry.card.name} belongs to the ${entry.user.name}` : 'Tap an Ally Hero to Equip');
+}
+// The living fighter under a viewport point (the nearest box centre wins).
+function heroAt(x, y) {
+  let best = null, gap = Infinity;
+  for (const f of battle.fighters) {
+    const b = stage.hitBox(f.id);
+    if (!b || x < b.left || x > b.right || y < b.top || y > b.bottom) continue;
+    const d = Math.abs(x - (b.left + b.right) / 2);
+    if (d < gap) { gap = d; best = f.id; }
+  }
+  return best;
 }
 function toggle(key) {
   if (playing) return;
   focus = view.hand.find(c => c.key === key);
   const proposed = plan.includes(key) ? plan.filter(k => k !== key) : [...plan, key];
   const q = quote(battle, 0, proposed);
-  if (q.valid) plan = proposed;
+  if (q.valid) {
+    audio.play(proposed.length > plan.length ? 'snap' : 'unsnap');
+    plan = proposed;
+  }
   else if (plan.includes(key)) {
     // Removing a credit can make a later play unaffordable. Refund it too.
     plan = [];
@@ -542,6 +624,7 @@ function toggle(key) {
 
 async function fight(hold = false) {
   if (playing || settled || (hold ? plan.length : !lesson())) return;
+  disarm();
   playing = true;
   focus = null;
   renderPlan();
@@ -800,14 +883,14 @@ function route(action) {
       stagePanel(level, path);
       break;
     }
-    case 'card': toggle(+value); break;
+    case 'card': tapCard(+value); break;
     case 'aim':
       battle = focusPart(battle, value);
       view = planningView(battle, 0);
       planBoss(); renderPlan(); break;
     case 'undo': if (plan.length) toggle(plan.at(-1)); break;
-    case 'prev': case 'next': hand.scrollBy({ left: (key === 'prev' ? -1 : 1) * hand.clientWidth * .7, behavior: 'smooth' }); break;
-    case 'unit': inspect(+value); break;
+    case 'prev': case 'next': hand.scrollBy({ left: (key === 'prev' ? -1 : 1) * hand.clientWidth * (hand.classList.contains('fitted') ? 1 : .7), behavior: 'smooth' }); break;
+    case 'unit': if (armed != null && !playing) tapHero(+value); else inspect(+value); break;
     case 'log': journal(); break;
     case 'fight': fight(); break;
     case 'hold': fight(true); break;
@@ -883,14 +966,16 @@ export function mount(progress) {
     if (!document.hidden) heartbeat();
   });
   let drag = null, swallow = false;
+  document.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; }, true);
   document.addEventListener('click', e => {
     if (swallow) { swallow = false; return; }
+    clickKind = e.detail === 0 ? 'keyboard' : lastPointer;
     const target = e.target.closest('[data-do]');
     if (target && !target.disabled) { audio.play('select'); act(target.dataset.do); }
   });
   sheet.addEventListener('cancel', e => { e.preventDefault(); if (sheet.querySelector('[data-do="close"]')) act('close'); });
   hand.addEventListener('scroll', arrows, { passive: true });
-  new ResizeObserver(arrows).observe(hand);
+  new ResizeObserver(() => { fitHand(); arrows(); }).observe(hand);
   for (const b of document.querySelectorAll('.page')) b.innerHTML = icon(b.classList.contains('prev') ? 'left' : 'right', 23);
   // Horizontal movement belongs to native scrolling; vertical drags queue the
   // card on its owner, with a tap/keyboard path for every action.
@@ -911,16 +996,33 @@ export function mount(progress) {
   // pointer; the arena lights up, the owner and its predicted targets are
   // marked, and releasing over the arena queues it. Sideways swipes keep
   // scrolling the hand natively; tap and keyboard still toggle.
+  // v9 hold-to-inspect: a 220 ms press that stays within 10 px opens the
+  // card inspector; releasing closes it without playing, sliding up 18 px
+  // turns it into the drag. Unaffordable cards can be inspected, not dragged.
+  let holdTimer = 0;
   hand.addEventListener('pointerdown', e => {
     const card = e.target.closest('.card');
-    if (!card || card.disabled || playing || e.button > 0) return;
-    drag = { card, id: e.pointerId, x: e.clientX, y: e.clientY, key: +card.dataset.do.split(':')[1] };
+    if (!card || playing || e.button > 0) return;
+    drag = { card, id: e.pointerId, x: e.clientX, y: e.clientY, key: +card.dataset.key, locked: card.disabled };
+    clearTimeout(holdTimer);
+    const d = drag;
+    holdTimer = setTimeout(() => { if (drag === d && !d.ghost && !d.moved) openInspector(d); }, HOLD.delay);
   });
   hand.addEventListener('pointermove', e => {
     if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (drag.inspecting) {
+      if (drag.locked || holdStep({ inspecting: true, dx, dy }) !== 'drag') return;
+      closeInspector(drag);
+      lift(drag, e);
+      follow(drag, e);
+      return;
+    }
     if (!drag.ghost) {
-      const up = drag.y - e.clientY, side = Math.abs(e.clientX - drag.x);
+      if (holdStep({ dx, dy }) === 'move') { drag.moved = true; clearTimeout(holdTimer); }
+      const up = -dy, side = Math.abs(dx);
       if (up < 12 || up < side) { if (side > 14) drag = null; return; }
+      if (drag.locked) return;
       lift(drag, e);
     }
     follow(drag, e);
@@ -929,12 +1031,51 @@ export function mount(progress) {
     if (!drag || drag.id !== e.pointerId) return;
     const d = drag;
     drag = null;
+    clearTimeout(holdTimer);
+    if (d.inspecting) {
+      closeInspector(d);
+      swallow = true;
+      return;
+    }
     if (!d.ghost) return;
     swallow = true;
     drop(d, e.type === 'pointerup' && overOwner(d, e));
   };
   hand.addEventListener('pointerup', release);
   hand.addEventListener('pointercancel', release);
+  // v9: with a card armed, tapping its hero on the stage queues it; tapping
+  // empty arena cancels.
+  $('arena').addEventListener('click', e => {
+    if (armed == null || playing || e.target.closest('button, a')) return;
+    const id = heroAt(e.clientX, e.clientY);
+    if (id == null) return disarm();
+    tapHero(id);
+  });
+  // A long press must not open the browser's own menu or select text.
+  hand.addEventListener('contextmenu', e => { if (e.target.closest('.card')) e.preventDefault(); });
+}
+
+function openInspector(d) {
+  const entry = view.hand.find(c => c.key === d.key), box = $('inspector');
+  if (!entry || !box) return;
+  d.inspecting = true;
+  // Keep the release on this card even if the pointer leaves the hand.
+  try { d.card.setPointerCapture(d.id); } catch { /* pointer already gone */ }
+  box.innerHTML = inspectorHtml(entry, { queued: view.hand.filter(c => plan.includes(c.key)), enemies: view.enemies });
+  box.style.width = Math.min(380, innerWidth - 16) + 'px';
+  box.hidden = false;
+  const pos = inspectorBox($('tray').getBoundingClientRect(), { width: Math.min(380, innerWidth - 16), height: box.offsetHeight },
+    { width: innerWidth, height: innerHeight });
+  Object.assign(box.style, { left: pos.left + 'px', top: pos.top + 'px', width: pos.width + 'px' });
+  box.dataset.place = pos.place;
+  d.card.classList.add('inspected');
+  audio.play('hover');
+}
+function closeInspector(d) {
+  d.inspecting = false;
+  d.card?.classList.remove('inspected');
+  const box = $('inspector');
+  if (box) box.hidden = true;
 }
 
 // v7: a card is dropped on the hero who holds it. Each copy in the squad
@@ -968,6 +1109,7 @@ function forecastPlay(key) {
   return { lines: [...lines.values()].filter(l => l.hit || l.healed || l.shield), random: RANDOM_RULES.has(entry.card.targetRule) || Boolean(entry.card.aim === 'random') };
 }
 function lift(d, e) {
+  disarm();
   const rect = d.card.getBoundingClientRect(), ghost = d.card.cloneNode(true);
   d.card.setPointerCapture(d.id);
   ghost.removeAttribute('data-do');

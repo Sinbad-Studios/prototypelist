@@ -154,3 +154,31 @@
 .loot-grid .bcard:not(:disabled):is(:hover,:focus-visible) { transform:translateY(-3px); box-shadow:0 0 22px var(--rarity); }
 .loot-grid .bcard:disabled { opacity:.55; }
 @media (max-width:700px) { .loot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } }
+/* v9 hold-to-inspect: a large, high-contrast read-out of the held card, above
+   the hand (or beside it on short landscape screens) so the thumb never
+   covers it. */
+#inspector { position: fixed; z-index: 70; pointer-events: none; }
+#inspector[hidden] { display: none; }
+.insp-card { padding: 12px 14px 10px; border-radius: 14px; border: 2px solid var(--rarity); color: #fff6e6;
+  background: linear-gradient(165deg, #142a48, #070e1c 70%); font-size: 15px; line-height: 1.35;
+  box-shadow: 0 16px 40px #000c, 0 0 22px color-mix(in srgb, var(--rarity) 55%, transparent); animation: insp-in .12s ease-out; }
+.insp-card header { display: flex; align-items: center; gap: 10px; }
+.insp-card .cost { width: 38px; height: 38px; font-size: 20px; }
+.insp-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.insp-title b { font: 800 19px var(--display); color: #fff; line-height: 1.15; }
+.insp-rarity { color: var(--rarity); font: 800 11px system-ui; letter-spacing: .12em; text-transform: uppercase; }
+.insp-equip { font: 700 11px system-ui; padding: 4px 8px; border-radius: 99px; border: 1px solid #ffffff38; color: #d8e6ff; background: #0b1a33; white-space: nowrap; }
+.insp-action { margin: 10px 0 8px; font-size: 16px; color: #fff; }
+.insp-action b { color: var(--gold); }
+.insp-stats { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 14px; }
+.insp-stats > div { display: contents; }
+.insp-stats dt { color: #9fb6d6; font-weight: 700; white-space: nowrap; }
+.insp-stats dd { margin: 0; color: #fff; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.insp-strong dd { color: #6dff9e; }
+.insp-weak dd { color: #ff9aa2; }
+.insp-hint { display: block; margin-top: 8px; color: #9fb6d6; font-size: 11px; text-align: center; }
+@keyframes insp-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+#hand .bcard { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#hand .bcard.inspected { outline: 3px solid #ffd76a; outline-offset: 2px; box-shadow: 0 0 18px #ffc94a; translate: 0 -6px; }
+/* v9 tap-to-select: the armed card lifts with a gold glow until its hero is tapped. */
+#hand .bcard.armed { outline: 3px solid #ffd76a; outline-offset: 2px; translate: 0 -8px; box-shadow: 0 0 24px #ffc94a, 0 10px 22px #000a; z-index: 2; }

@@ -201,11 +201,14 @@ export const STINGERS = {
 };
 
 // Synthesis primitives. Each voice wires short-lived nodes into `out`.
+// v9: s.cents shifts the pitch of every oscillator, noise source and filter
+// in one call (detune works on top of frequency sweeps), for the ±6% hit
+// variation.
 function osc(s, type, f, t, end, detune = 0) {
   const o = s.ctx.createOscillator();
   o.type = type;
   o.frequency.setValueAtTime(f, t);
-  if (detune) o.detune.setValueAtTime(detune, t);
+  if (detune || s.cents) o.detune.setValueAtTime(detune + (s.cents || 0), t);
   o.start(t);
   o.stop(end + .05);
   return o;
@@ -214,6 +217,7 @@ function noise(s, t, end) {
   const n = s.ctx.createBufferSource();
   n.buffer = s.noise;
   n.loop = true;
+  if (s.cents) n.detune?.setValueAtTime(s.cents, t);
   n.start(t, Math.random() * .5);
   n.stop(end + .05);
   return n;
@@ -223,6 +227,7 @@ function filter(s, type, f, q = .7) {
   b.type = type;
   b.frequency.value = f;
   b.Q.value = q;
+  if (s.cents && b.detune) b.detune.value = s.cents;
   return b;
 }
 // Plucked or struck: fast attack, exponential decay.
@@ -399,10 +404,6 @@ export const EFFECTS = {
   select(s, t, out) { blip(s, t, 1250, .05, .08, out); blip(s, t + .012, 2500, .03, .03, out); },
   hover(s, t, out) { blip(s, t, 2600, .03, .025, out); },
   energy(s, t, out) { blip(s, t, hz(88), .6, .09, out); blip(s, t + .07, hz(95), .7, .07, out); },
-  shield(s, t, out) {
-    for (const [f, v] of [[523, .07], [1307, .05], [2149, .04], [3177, .03]]) blip(s, t, f, .32, v, out);
-    wire(s, noise(s, t, t + .1), [filter(s, 'bandpass', 3000, 3), hit(s, t, .002, .12, t + .1)], out);
-  },
   slash(s, t, out) {
     const bp = filter(s, 'bandpass', 3500, 1.4);
     sweep(bp.frequency, 3500, 700, t, .16);
@@ -436,7 +437,6 @@ export const EFFECTS = {
     wire(s, o, [hit(s, t, .003, .55, t + .5)], out);
     wire(s, noise(s, t, t + .16), [filter(s, 'lowpass', 300), hit(s, t, .002, .3, t + .16)], out);
   },
-  heal(s, t, out) { ['C6', 'E6', 'G6', 'C7'].forEach((n, i) => blip(s, t + i * .045, hz(midi(n)), .5, .06, out)); },
   shatter(s, t, out) {
     wire(s, noise(s, t, t + .26), [filter(s, 'highpass', 4000), hit(s, t, .002, .2, t + .26)], out);
     blip(s, t, 2900, .2, .04, out); blip(s, t + .02, 4100, .18, .03, out);
@@ -445,6 +445,168 @@ export const EFFECTS = {
     const bp = filter(s, 'bandpass', 900, 1.5);
     sweep(bp.frequency, 900, 2400, t, .2);
     wire(s, noise(s, t, t + .22), [bp, hit(s, t, .05, .14, t + .22)], out);
+  },
+  // v9 layered combat effects. Melee: a steel whoosh as the swing starts,
+  // then on contact a sub-bass thump (80 → 35 Hz) and a 2.4 kHz blade ring.
+  swing(s, t, out) {
+    const bp = filter(s, 'bandpass', 900, 1.1);
+    sweep(bp.frequency, 900, 3800, t, .14);
+    wire(s, noise(s, t, t + .17), [bp, hit(s, t, .04, .2, t + .17)], out);
+  },
+  cleave(s, t, out) {
+    const sub = osc(s, 'sine', 80, t, t + .32);
+    sweep(sub.frequency, 80, 35, t, .28);
+    wire(s, sub, [hit(s, t, .003, .5, t + .32)], out);
+    wire(s, noise(s, t, t + .09), [filter(s, 'lowpass', 1400), hit(s, t, .001, .32, t + .09)], out);
+    for (const [k, v, d] of [[1, .07, .45], [2.71, .03, .25], [4.1, .015, .16]]) blip(s, t + .004, 2400 * k, d, v, out);
+  },
+  // Warhammer, tower shield and cleavers: more thump, a duller ring.
+  heavy(s, t, out) {
+    const sub = osc(s, 'sine', 70, t, t + .45);
+    sweep(sub.frequency, 70, 30, t, .4);
+    wire(s, sub, [hit(s, t, .003, .62, t + .45)], out);
+    wire(s, noise(s, t, t + .2), [filter(s, 'lowpass', 600), hit(s, t, .002, .45, t + .2)], out);
+    blip(s, t + .01, 1150, .3, .04, out, 'triangle');
+    blip(s, t + .01, 1730, .22, .025, out);
+  },
+  // Spear: a short rising hiss, a thump and the ring.
+  thrust(s, t, out) {
+    const bp = filter(s, 'bandpass', 2600, 2.2);
+    sweep(bp.frequency, 1600, 4200, t, .06);
+    wire(s, noise(s, t, t + .08), [bp, hit(s, t, .002, .28, t + .08)], out);
+    const sub = osc(s, 'sine', 95, t, t + .22);
+    sweep(sub.frequency, 95, 40, t, .2);
+    wire(s, sub, [hit(s, t, .002, .38, t + .22)], out);
+    blip(s, t + .006, 2400, .3, .05, out);
+    blip(s, t + .006, 3550, .18, .02, out);
+  },
+  // Daggers: two quick slices.
+  stab(s, t, out) {
+    for (const d of [0, .055]) {
+      const bp = filter(s, 'bandpass', 4200, 2);
+      sweep(bp.frequency, 5200, 2200, t + d, .05);
+      wire(s, noise(s, t + d, t + d + .06), [bp, hit(s, t + d, .001, .24, t + d + .06)], out);
+      blip(s, t + d + .004, 3100, .12, .025, out);
+    }
+    const sub = osc(s, 'sine', 110, t, t + .16);
+    sweep(sub.frequency, 110, 50, t, .14);
+    wire(s, sub, [hit(s, t, .002, .25, t + .16)], out);
+  },
+  // Bow: a taut string twang, then a high air whistle while the arrow flies.
+  twang(s, t, out) {
+    const o = osc(s, 'triangle', 196, t, t + .22);
+    sweep(o.frequency, 240, 150, t, .2);
+    wire(s, o, [filter(s, 'lowpass', 2200), hit(s, t, .001, .26, t + .22)], out);
+    wire(s, noise(s, t, t + .05), [filter(s, 'highpass', 2500), hit(s, t, .001, .12, t + .05)], out);
+    EFFECTS.whistle(s, t + .02, out);
+  },
+  whistle(s, t, out) {
+    const bp = filter(s, 'bandpass', 3200, 6);
+    sweep(bp.frequency, 4800, 2400, t, .24);
+    wire(s, noise(s, t, t + .25), [bp, held(s, t, .12, .04, .09, .12)], out);
+  },
+  // Crossbow: a mechanical trigger click and a heavier string.
+  trigger(s, t, out) {
+    wire(s, noise(s, t, t + .025), [filter(s, 'highpass', 3000), hit(s, t, .0005, .3, t + .025)], out);
+    blip(s, t, 2900, .03, .05, out, 'square');
+    const o = osc(s, 'triangle', 130, t + .015, t + .2);
+    sweep(o.frequency, 170, 95, t + .015, .18);
+    wire(s, o, [filter(s, 'lowpass', 1600), hit(s, t + .015, .001, .3, t + .2)], out);
+    EFFECTS.whistle(s, t + .03, out);
+  },
+  // An arrow or bolt landing: a fletching thud.
+  thud(s, t, out) {
+    wire(s, noise(s, t, t + .07), [filter(s, 'bandpass', 900, 1.2), hit(s, t, .001, .34, t + .07)], out);
+    const o = osc(s, 'sine', 160, t, t + .14);
+    sweep(o.frequency, 160, 70, t, .12);
+    wire(s, o, [hit(s, t, .001, .32, t + .14)], out);
+    blip(s, t + .01, 520, .08, .03, out, 'triangle');
+  },
+  // Pistol: a punchy crack with a short echo tail. `pan` places the shooter.
+  pistol(s, t, out, pan = 0) {
+    wire(s, noise(s, t, t + .09), [filter(s, 'highpass', 900), hit(s, t, .0005, .55, t + .09)], out, pan, .32);
+    const o = osc(s, 'sine', 180, t, t + .12);
+    sweep(o.frequency, 180, 55, t, .1);
+    wire(s, o, [hit(s, t, .001, .42, t + .12)], out, pan);
+    blip(s, t, 1900, .04, .04, out, 'square');
+  },
+  // Sniper: a supersonic crack over a heavy boom.
+  rifle(s, t, out) {
+    wire(s, noise(s, t, t + .05), [filter(s, 'highpass', 2500), hit(s, t, .0003, .6, t + .05)], out, 0, .38);
+    wire(s, noise(s, t, t + .32), [filter(s, 'lowpass', 900), hit(s, t + .004, .002, .45, t + .32)], out);
+    const o = osc(s, 'sine', 120, t, t + .4);
+    sweep(o.frequency, 120, 32, t, .36);
+    wire(s, o, [hit(s, t, .002, .55, t + .4)], out);
+  },
+  // A round landing.
+  bullet(s, t, out) {
+    wire(s, noise(s, t, t + .05), [filter(s, 'bandpass', 1800, 1.5), hit(s, t, .0005, .3, t + .05)], out);
+    const o = osc(s, 'sine', 140, t, t + .1);
+    sweep(o.frequency, 140, 60, t, .09);
+    wire(s, o, [hit(s, t, .001, .28, t + .1)], out);
+  },
+  // Holy light: a bell stack and a high shimmer.
+  holy(s, t, out) {
+    for (const [f, v, d] of [[1047, .06, .7], [1568, .035, .55], [2637, .02, .4]]) blip(s, t, f, d, v, out);
+    wire(s, noise(s, t, t + .4), [filter(s, 'bandpass', 7000, 5), held(s, t, .15, .05, .05, .2)], out);
+  },
+  // Shields: a resonant crystal chime as they rise, a heavy clang when one
+  // soaks a hit.
+  shield(s, t, out) {
+    for (const [f, v, d] of [[523, .07, .9], [784, .04, .7], [1307, .045, .6], [2149, .035, .45], [3177, .025, .3]]) blip(s, t, f, d, v, out);
+    wire(s, noise(s, t, t + .45), [filter(s, 'bandpass', 6000, 4), held(s, t, .2, .05, .05, .25)], out);
+    wire(s, noise(s, t, t + .1), [filter(s, 'bandpass', 3000, 3), hit(s, t, .002, .12, t + .1)], out);
+  },
+  clang(s, t, out) {
+    for (const [f, v, d] of [[311, .14, .55], [741, .09, .42], [1187, .07, .34], [1834, .05, .26], [2771, .035, .18]]) blip(s, t, f, d, v, out, 'triangle');
+    wire(s, noise(s, t, t + .06), [filter(s, 'bandpass', 2400, 1.5), hit(s, t, .0005, .4, t + .06)], out);
+    const o = osc(s, 'sine', 90, t, t + .25);
+    sweep(o.frequency, 90, 45, t, .22);
+    wire(s, o, [hit(s, t, .002, .35, t + .25)], out);
+  },
+  // Heals and buffs: a harp/bell arpeggio C5–E5–G5–B5 over a warm pad swell.
+  heal(s, t, out) {
+    ['C5', 'E5', 'G5', 'B5', 'C6'].forEach((n, i) => {
+      const f = hz(midi(n));
+      blip(s, t + i * .06, f, .9, .06, out, 'triangle');
+      blip(s, t + i * .06, f * 2, .5, .025, out);
+    });
+    for (const [n, detune] of [['C4', -6], ['G4', 6], ['E5', -4]]) {
+      wire(s, osc(s, 'sawtooth', hz(midi(n)), t, t + 1.1, detune), [filter(s, 'lowpass', 900, .5), held(s, t, .5, .35, .018, .5)], out);
+    }
+  },
+  // Crits and super-effective hits: a bass drop and a glassy, electric crackle.
+  boom(s, t, out) {
+    const o = osc(s, 'sine', 95, t, t + .9);
+    sweep(o.frequency, 95, 26, t, .8);
+    wire(s, o, [hit(s, t, .004, .7, t + .9)], out);
+    wire(s, noise(s, t, t + .35), [filter(s, 'lowpass', 220), hit(s, t, .003, .45, t + .35)], out);
+    for (let i = 0; i < 7; i++) {
+      const at = t + .02 + i * .028 + Math.random() * .015;
+      wire(s, noise(s, at, at + .03), [filter(s, 'highpass', 5000 + i * 700), hit(s, at, .0005, .16, at + .03)], out);
+    }
+    blip(s, t + .01, 3700, .3, .03, out);
+    blip(s, t + .03, 5300, .22, .02, out);
+  },
+  // Card interactions: a magnetic snap-lock when a card is queued, a soft
+  // reverse whoosh when one is undone.
+  snap(s, t, out) {
+    wire(s, noise(s, t, t + .03), [filter(s, 'highpass', 2600), hit(s, t, .0005, .28, t + .03)], out);
+    const o = osc(s, 'sine', 640, t, t + .12);
+    sweep(o.frequency, 260, 880, t, .05);
+    wire(s, o, [hit(s, t, .001, .12, t + .12)], out);
+    const low = osc(s, 'sine', 120, t + .01, t + .12);
+    sweep(low.frequency, 120, 70, t + .01, .1);
+    wire(s, low, [hit(s, t + .01, .001, .22, t + .12)], out);
+  },
+  unsnap(s, t, out) {
+    const bp = filter(s, 'bandpass', 2400, 1.4);
+    sweep(bp.frequency, 2400, 700, t, .2);
+    const g = s.ctx.createGain(), p = g.gain;
+    p.setValueAtTime(.0001, t);
+    p.exponentialRampToValueAtTime(.16, t + .17);
+    p.exponentialRampToValueAtTime(.0001, t + .21);
+    wire(s, noise(s, t, t + .22), [bp, g], out);
   },
   // v7 card deal: a short papery flick per card.
   flick(s, t, out) {
@@ -489,6 +651,11 @@ class Player {
   }
 }
 
+// v9: what lands on contact and what leaves the weapon, by hero.
+export const VARIATION = .06;
+export const LANDING = { swd: 'cleave', spr: 'thrust', asn: 'stab', tnk: 'heavy', arc: 'thud', xbow: 'thud', due: 'bullet', snp: 'bullet', mag: 'burst', char_healer: 'holy' };
+export const RELEASE = { arc: 'twang', xbow: 'trigger', due: 'pistol', snp: 'rifle', mag: 'magic', char_healer: 'holy' };
+
 export class SoundtrackManager {
   constructor(save) {
     this.save = save;
@@ -524,12 +691,25 @@ export class SoundtrackManager {
       this.limiter.ratio.value = 6;
       this.limiter.connect(this.master);
       this.music = ctx.createGain();
-      this.music.connect(this.limiter);
+      // v9: crits briefly pull the music down through this gain.
+      this.dipper = ctx.createGain();
+      this.music.connect(this.dipper);
+      this.dipper.connect(this.limiter);
       this.fx = ctx.createGain();
       this.fx.connect(this.master);
+      // v9: a short slap-back echo for gunshots, on the effects bus.
+      const slap = ctx.createDelay(.5), back = ctx.createGain(), wet = ctx.createGain();
+      slap.delayTime.value = .11;
+      back.gain.value = .25;
+      wet.gain.value = .35;
+      slap.connect(back);
+      back.connect(slap);
+      slap.connect(wet);
+      wet.connect(this.fx);
       const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
       this.synth = { ctx, noise };
+      this.sfx = { ctx, noise, echo: slap };
       this.space();
       this.mix();
       this.timer = setInterval(() => this.tick(), 25);
@@ -676,14 +856,27 @@ export class SoundtrackManager {
     fade(this.fx.gain, s.isSfxMuted || this.ducked ? 0 : s.sfxVolume);
   }
   duck(on) { this.ducked = on; this.mix(); this.paint(); }
-  play(key) {
+  // vary: ±6% pitch and gain, so repeated hits never sound identical.
+  play(key, { vary = false, arg } = {}) {
     if (!this.ctx || this.settings.isSfxMuted || document.hidden || this.ducked || !EFFECTS[key]) return;
     const now = this.ctx.currentTime;
     if (key === 'hover') {
       if (now - this.lastHover < .09) return;
       this.lastHover = now;
     }
-    EFFECTS[key](this.synth, now, this.fx);
+    if (!vary) return EFFECTS[key](this.sfx, now, this.fx, arg);
+    const out = this.ctx.createGain();
+    out.gain.value = 1 + (Math.random() * 2 - 1) * VARIATION;
+    out.connect(this.fx);
+    EFFECTS[key]({ ...this.sfx, cents: 1200 * Math.log2(1 + (Math.random() * 2 - 1) * VARIATION) }, now, out, arg);
+  }
+  // Hit-stop audio dip: the music drops to 30% and comes back over 0.45 s.
+  dip() {
+    if (!this.ctx || !this.dipper) return;
+    const g = this.dipper.gain, now = this.ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(.3, now);
+    g.linearRampToValueAtTime(1, now + .45);
   }
   // Chimes timed to the victory stars as they pop in (see STAR_POP in art.js).
   stars(count, start = .45, gap = .32) {
@@ -693,15 +886,30 @@ export class SoundtrackManager {
     if (count === 3) EFFECTS.fanfare(this.synth, t + 3 * gap - .06, this.fx);
     return count;
   }
-  // One landed beat of combat playback.
+  // One landed beat of combat playback (v9: layered and varied per weapon).
+  // The swing or shot that led to it was cued earlier (cue below).
   action(c) {
-    const hero = c.units[c.attackerId]?.hero;
     if (c.braced) return this.play('shield');
-    if (c.healed) return this.play('heal');
-    if (c.type === 'miss') return this.play('whoosh');
-    if (c.shatter) this.play('shatter');
-    if (c.isCrit || c.isKilled || c.cinematic) this.play('impact');
-    if (c.type === 'hit') this.play(({ mag: 'magic', char_healer: 'magic', arc: 'release', xbow: 'release', due: 'burst', snp: 'burst' })[hero] || 'slash');
+    if (c.healed) return this.play('heal', { vary: true });
+    if (c.type === 'miss') return this.play('whoosh', { vary: true });
+    if (c.shatter) this.play('shatter', { vary: true });
+    else if (c.absorbed > 0) this.play('clang', { vary: true });
+    if (c.isCrit || c.matchup === 'strong') {
+      this.play('boom', { vary: true });
+      this.dip();
+    } else if (c.isKilled || c.cinematic) this.play('impact');
+    if (c.type === 'hit' || c.type === 'counter') this.play(LANDING[c.units[c.attackerId]?.hero] || 'cleave', { vary: true });
+  }
+  // A melee swing starting (kind 'swing') or a shot leaving the weapon
+  // ('fire'). A Duelist card with one hit fires both pistols: bang-bang.
+  strike(c, kind) {
+    const unit = c.units?.[c.attackerId], hero = unit?.hero, pan = unit ? (unit.side ? .22 : -.22) : 0;
+    const key = kind === 'swing' ? 'swing' : RELEASE[hero];
+    if (!key) return;
+    this.play(key, { vary: true, arg: pan });
+    if (hero === 'due' && kind === 'fire' && c.stage === 'lead' && c.last && this.ctx) {
+      setTimeout(() => this.play('pistol', { vary: true, arg: -pan }), 70);
+    }
   }
   label() {
     const s = this.settings;

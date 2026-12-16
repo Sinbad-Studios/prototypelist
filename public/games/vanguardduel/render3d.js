@@ -6,7 +6,8 @@ import { pose } from './pose.js';
 import { setShaderTime } from './rig.js';
 import { Fx3D, Ribbon, projectileMesh } from './vfx3d.js';
 import { portrait } from './art.js';
-import { EXEC_ZOOM, PACE, SLOW_MO, flightOf, meleeMotion, popup, rangedMotion, recoilCurve, timeAt, timeline } from './animator.js';
+import { EXEC_ZOOM, MAJESTIC_ZOOM, PACE, SLOW_MO, flightOf, meleeMotion, popup, rangedMotion, recoilCurve, timeAt, timeline } from './animator.js';
+import { bodyAt, signatureOf } from './signature.js';
 import { effectiveSpeed } from './engine.js';
 
 // v7 overhead plates: combat class badge colours and matchup arc colours.
@@ -159,6 +160,9 @@ export class Stage {
       }
     }
     if (this.host.dataset.phase !== phase) this.host.dataset.phase = phase;
+    // The playing card, for QA scripts (as data-phase is).
+    const playing = c?.card ? `${c.card}:${c.stage}` : '';
+    if (this.host.dataset.card !== playing) this.host.dataset.card = playing;
     this.clock += step;
     this.draw(c, time, step, phase, dt * this.rate);
     if (c && time >= c.length) {
@@ -204,6 +208,139 @@ export class Stage {
       }
     }
     if (c.ring) this.rings.push({ id: c.targetId, color: c.ring === 'crimson' ? '#ff3b4e' : '#ffd25c', age: 0 });
+    // v9: the first beat of a signature play sets off its impact effects;
+    // a counter strikes with parry sparks.
+    if (c.card && (c.stage === 'lead' || c.stage === 'cast')) this.impactFx(c, signatureOf(c.card));
+    if (c.type === 'counter' && this.vfx && this.actors[c.attackerId]?.mesh) {
+      this.vfx.burst(world(this.actors[c.attackerId].mesh.chest).clone(), 0xfff3c4, 26, { speed: 4, life: .3, size: .08 });
+    }
+  }
+  // v9 signature wind-up: one-time rune circles, light pillars and smoke at
+  // the start of the play, then particles every frame until the impact.
+  signatureFx(c, sig, time) {
+    const rig = sig && this.actors[c.actor ?? c.attackerId]?.mesh;
+    let laser = false;
+    if (rig) {
+      const span = Math.max(.01, c.impact - c.reveal), k = (time - c.reveal) / span;
+      if (c.stage !== 'follow' && !c.sigStart && time >= c.reveal) {
+        c.sigStart = true;
+        const feet = rig.root.position.clone().setY(.03), life = span + .35;
+        if (sig.windup.includes('runes')) {
+          this.vfx.ring(feet, sig.color, { radius: 1.35, life, width: .06 });
+          this.vfx.ring(feet, sig.color, { radius: .95, life, width: .1, delay: .08 });
+        }
+        if (sig.windup.includes('beamSelf')) this.vfx.beam(feet, sig.color, { height: 6, radius: .55, life });
+        if (sig.windup.includes('smoke')) this.vfx.burst(world(rig.chest), 0x2a1a3a, 26, { speed: 1.6, life: .7, size: .28, drag: 3 });
+      }
+      if (k >= 0 && k <= 1) {
+        const chest = world(rig.chest).clone(), jitter = (x, y, z) => new T.Vector3((Math.random() - .5) * x, (Math.random() - .5) * y, (Math.random() - .5) * z);
+        for (const fx of sig.windup) {
+          if (fx === 'aura' && Math.random() < .85) this.vfx.burst(chest.clone().add(jitter(.7, 1, .45)), sig.color, 1, { speed: .3, up: 1.3, life: .5, size: .11 });
+          else if (fx === 'charge' && Math.random() < .7) {
+            const at = world(rig.muzzles[0] || rig.chest).clone(), off = jitter(1.5, 1.5, .8);
+            this.vfx.burst(at.clone().add(off), sig.color, 1, { speed: 0, life: .3, size: .08, vel: off.multiplyScalar(-3.2) });
+          } else if (fx === 'wind' && Math.random() < .85) {
+            const a = this.clock * 9 + Math.random();
+            this.vfx.burst(chest.clone().add(new T.Vector3(Math.cos(a) * .75, (Math.random() - .5) * 1.3, Math.sin(a) * .45)), sig.color, 1,
+              { speed: .2, life: .35, size: .07, vel: new T.Vector3(-Math.sin(a) * 2.6, .4, Math.cos(a) * 1.5) });
+          } else if (fx === 'smoke' && Math.random() < .5) this.vfx.burst(chest, 0x3a2050, 1, { speed: .6, life: .6, size: .32, drag: 3 });
+          else if (fx === 'runes' && Math.random() < .6) {
+            const a = this.clock * 4 + Math.random() * 6.28;
+            this.vfx.burst(rig.root.position.clone().add(new T.Vector3(Math.cos(a) * 1.25, .1, Math.sin(a) * .7)), sig.color, 1, { speed: .1, up: .9, life: .5, size: .09 });
+          } else if (fx === 'laser' && k < .97) {
+            const foe = this.actors[c.targetId]?.mesh;
+            if (foe) {
+              laser = true;
+              this.vfx.laser('sig', world(rig.muzzles.at(-1) || rig.chest).clone(), world(foe.chest).clone(), sig.color, Math.min(1, k * 1.6));
+            }
+          }
+        }
+      }
+    }
+    if (!laser) this.vfx.laser('sig', tmp, tmp, 0xff2a3a, 0);
+  }
+  // v9 release: a sky arrow and its rain, muzzle flashes, tracers, shock rings.
+  releaseFx(c, sig) {
+    const rig = this.vfx && this.actors[c.actor ?? c.attackerId]?.mesh;
+    if (!rig) return;
+    const muzzle = world(rig.muzzles[(c.shot || 0) % Math.max(1, rig.muzzles.length)] || rig.chest).clone();
+    const foe = this.actors[c.targetId]?.mesh, to = foe ? world(foe.chest).clone() : muzzle.clone();
+    for (const fx of sig.release) {
+      if (fx === 'skyArrow' && c.stage === 'lead') {
+        this.vfx.shoot({ kind: 'arrow', from: muzzle, to: muzzle.clone().add(new T.Vector3(0, 8, 0)), dur: .22, color: sig.color, trail: sig.color, spiral: 0xffffff, big: 2 });
+        // It splits into light-arrows that fall on every target, landing on the impact frame.
+        const flight = flightOf(c);
+        for (const id of c.targets?.length ? c.targets : [c.targetId]) {
+          const t = this.actors[id]?.mesh;
+          if (!t) continue;
+          const at = world(t.chest).clone();
+          for (let i = 0; i < 7; i++) {
+            const drop = at.clone().add(new T.Vector3((Math.random() - .5) * .9, 0, (Math.random() - .5) * .6));
+            this.vfx.shoot({ kind: 'arrow', from: drop.clone().add(new T.Vector3(-.6, 6, 0)), to: drop, dur: .16, elapsed: -(flight - .16) + i * .03,
+              color: sig.color, trail: sig.color, big: 1.2 });
+          }
+        }
+      }
+      if (fx === 'muzzle') this.vfx.burst(muzzle, sig.color, 26, { speed: 3.2, life: .2, size: .12 });
+      if (fx === 'tracer' && foe) this.vfx.bolt([muzzle, to], sig.color, { life: .24, jitter: 0 });
+      if (fx === 'shockRing') this.vfx.ring(muzzle, sig.color, { radius: 1.1, life: .35, width: .2, upright: true });
+      if (fx === 'flame') this.vfx.burst(muzzle, 0xff7a2a, 18, { speed: 2, life: .35, size: .14, up: .5 });
+    }
+  }
+  // v9 impact: the move's finishing effects on its targets and allies.
+  impactFx(c, sig) {
+    if (!sig || !this.vfx) return;
+    const me = this.units[c.actor ?? c.attackerId], a = this.actors[c.actor ?? c.attackerId]?.mesh;
+    const has = id => this.actors[id]?.mesh, chest = id => world(this.actors[id].mesh.chest).clone();
+    const feet = id => this.actors[id].mesh.root.position.clone().setY(.04);
+    const ids = (c.targets?.length ? c.targets : [c.targetId]).filter(has);
+    const main = has(c.targetId) ? c.targetId : ids[0];
+    const allies = this.units.filter(u => me && u.side === me.side && u.hp && has(u.id)).map(u => u.id);
+    const mirror = me?.side ? -1 : 1;
+    for (const fx of sig.impact) {
+      if (main == null && !['dome', 'motes', 'mist', 'beamSelf', 'smoke'].includes(fx)) continue;
+      switch (fx) {
+        case 'crescent': this.vfx.crescent(chest(main), sig.color, { radius: 1.7, flip: mirror }); break;
+        case 'shockwave': this.vfx.ring(feet(main), sig.color, { radius: 2.7, life: .6, width: .16 }); break;
+        case 'spark': for (const id of ids) this.vfx.burst(chest(id), 0xfff3c4, 24, { speed: 4.5, life: .35, size: .08 }); break;
+        case 'rain': for (const id of ids) this.vfx.burst(chest(id), sig.color, 18, { speed: 2.4, life: .45, size: .09, up: 1 }); break;
+        case 'vortex': for (const id of ids) this.vfx.ring(feet(id), sig.color, { radius: 1.3, life: .6, width: .3 }); break;
+        case 'spikes': this.vfx.spikes(feet(main), sig.color, { radius: 1.05, height: 1.25 }); break;
+        case 'dome': for (const id of allies) this.vfx.dome(feet(id).setY(0), sig.color, { radius: 1.25 }); break;
+        case 'lightning': { const p = chest(main); this.vfx.bolt([p.clone().add(new T.Vector3(-mirror * 2.2, 6.5, 0)), p], 0xd8f2ff, { life: .35, jitter: .32 }); break; }
+        case 'chain': { const pts = ids.map(chest); if (a) pts.unshift(world(a.muzzles[0] || a.chest).clone()); if (pts.length > 1) this.vfx.bolt(pts, sig.color, { life: .5, jitter: .28 }); break; }
+        case 'meteor': case 'explosion':
+          for (const id of fx === 'meteor' ? [main] : ids.slice(0, 3)) {
+            this.vfx.sphere(chest(id), sig.color, { radius: fx === 'meteor' ? 1.5 : 1.05, life: .45, grow: 1.6 });
+            this.vfx.burst(chest(id), 0xff8a3a, 36, { speed: 5, life: .5, size: .12, gravity: 2 });
+          }
+          break;
+        case 'singularity': {
+          const mid = ids.map(chest).reduce((s, p) => s.add(p), new T.Vector3()).multiplyScalar(1 / ids.length);
+          this.vfx.sphere(mid, 0x000000, { radius: 1, life: .75, grow: .15, dark: true });
+          this.vfx.ring(mid, sig.color, { radius: 2.2, life: .6, upright: true });
+          for (const id of ids) this.vfx.burst(chest(id), sig.color, 14, { speed: .4, life: .5, size: .1, vel: mid.clone().sub(chest(id)).multiplyScalar(2) });
+          break;
+        }
+        case 'beamDown': for (const id of ids) this.vfx.beam(feet(id), sig.color, { height: 7.5, radius: .5, life: .75 }); break;
+        case 'beamSelf': if (a) this.vfx.beam(a.root.position.clone(), sig.color, { height: 6, radius: .5, life: .7 }); break;
+        case 'motes': for (const id of allies) this.vfx.burst(chest(id), sig.color, 14, { speed: .6, up: 1.6, life: .9, size: .1 }); break;
+        case 'ignite': this.vfx.burst(chest(main), 0xff6a2a, 28, { speed: 1.2, up: 1.8, life: .7, size: .13 }); break;
+        case 'afterimages':
+          for (let i = 0; i < 3; i++) this.vfx.crescent(chest(main), sig.color, { radius: 1.35, life: .28 + i * .09, tilt: -1.3 + i * 1.15, flip: i % 2 ? -mirror : mirror });
+          break;
+        case 'ring': this.vfx.ring(feet(main), sig.color, { radius: 1.6, life: .5 }); break;
+        case 'shatterRing':
+          this.vfx.ring(chest(main), 0x9fdcff, { radius: 1.5, life: .45, upright: true });
+          this.vfx.burst(chest(main), 0xd8f4ff, 22, { speed: 3.5, life: .5, size: .1, gravity: 4 });
+          break;
+        case 'drain': if (a) this.vfx.burst(chest(main), sig.color, 22, { speed: .3, life: .6, size: .1, vel: world(a.chest).clone().sub(chest(main)).multiplyScalar(1.6) }); break;
+        case 'mist': for (const id of allies) this.vfx.burst(feet(id).setY(.45), sig.color, 18, { speed: 1.3, life: 1.1, size: .32, drag: 2 }); break;
+        case 'bleed': this.vfx.burst(chest(main), 0xff2a3a, 18, { speed: 2.2, life: .5, size: .08, gravity: 6 }); break;
+        case 'poison': this.vfx.burst(chest(main), 0x9dff6a, 20, { speed: .8, up: 1.2, life: .8, size: .1 }); break;
+        case 'smoke': this.vfx.burst(a ? world(a.chest).clone() : chest(main), 0x6a6a80, 32, { speed: 1.4, life: 1.1, size: .36, drag: 2.5 }); break;
+      }
+    }
   }
   draw(c, time, dt, phase, wall = dt) {
     const { ctx, w, h, camera, units, actors, distance } = this;
@@ -212,14 +349,27 @@ export class Stage {
     const anchor = c?.melee ? units[c.anchor] : null;
     const mel = meleeMotion(c, time), rng = rangedMotion(c, time);
     const contact = c?.landed ? clamp((time - c.impact) / IMPACT_FX) : 0;
+    // v9 signature move of the playing hero, for every beat of its play.
+    const sig = c?.card && (c.stage === 'lead' || c.stage === 'cast' || c.stage === 'follow') ? signatureOf(c.card) : null;
+    const body = sig ? bodyAt(sig, c, time) : null;
+    // v9 audio cue and release effects: the swing starting or the shot
+    // leaving the weapon.
+    if (strike && !c.cued && time >= c.impact - (c.melee ? PACE.swing * PACE.contact : flightOf(c))) {
+      c.cued = true;
+      this.cue?.(c, c.melee ? 'swing' : 'fire');
+      if (sig) this.releaseFx(c, sig);
+    }
     // Slow motion: a smooth 1.22× dolly between attacker and target, plus a vignette.
     const cinematic = phase === 'slow' || phase === 'hitstop';
     this.slow = mix(this.slow, cinematic ? 1 : 0, clamp(wall * (cinematic ? 14 : 6)));
     const busy = strike && time >= c.reveal && time < c.impact + PACE.recoil + .15;
     const between = c && (strike || c.type === 'counter') ? (laneX(units[c.attackerId]) + laneX(target)) * .5 : 0;
-    const zoom = cinematic ? SLOW_MO.zoom : busy ? EXEC_ZOOM : 1;
+    // v9: a Majestic move zooms to 1.35× (casts included, on the caster).
+    const majestic = sig && c.rarity === 'Majestic' && time >= c.reveal && time < c.impact + PACE.recoil + .15;
+    const zoom = cinematic ? SLOW_MO.zoom : majestic ? MAJESTIC_ZOOM : busy ? EXEC_ZOOM : 1;
+    const centre = busy || !majestic ? between : laneX(units[c.actor ?? c.attackerId]);
     this.zoom = mix(this.zoom, zoom, clamp(wall * 8));
-    this.focus = mix(this.focus, busy || cinematic ? between : 0, clamp(wall * 8));
+    this.focus = mix(this.focus, busy || cinematic || majestic ? centre : 0, clamp(wall * 8));
     const shake = c?.landed && (c.isCrit || c.isKilled) ? .145 * (1 - contact) : 0;
     const d = distance / this.zoom;
     const lift = distance * (camera.aspect > 1.6 ? .019 : .052);
@@ -233,8 +383,9 @@ export class Stage {
     }
     ctx.clearRect(0, 0, w, h);
     if (!this.gpu) this.flatArena();
-    for (const f of units) this.fighter(f, c, time, dt, d, owner, anchor, mel, rng);
+    for (const f of units) this.fighter(f, c, time, dt, d, owner, anchor, mel, rng, body);
     if (this.gpu) {
+      this.signatureFx(c, sig, time);
       this.vfx.update(dt);
       this.gpu.render(this.scene, camera);
     }
@@ -258,8 +409,12 @@ export class Stage {
   }
   // One fighter per frame: lane, eased dash, backflip arc and hit recoil,
   // then the pose, afterimages, ribbons, shots, props and shader flash.
-  fighter(f, c, time, dt, d, owner, anchor, mel, rng) {
+  fighter(f, c, time, dt, d, owner, anchor, mel, rng, body = null) {
     const actor = this.actors[f.id], direction = f.side ? -1 : 1, own = owner?.id === f.id, rig = actor.mesh;
+    // v9: the playing hero's signature body move, and a parrying hero's
+    // counter-lunge at the fighter who struck them.
+    const sig = own && body ? body : null;
+    const counter = c?.type === 'counter' && c.attackerId === f.id ? Math.sin(Math.PI * clamp(time / Math.max(.01, c.length))) : 0;
     const melee = own && c.melee ? mel : null, ranged = own && !c.melee ? rng : null, casting = own && c.stage === 'cast';
     const step = melee ? melee.travel : 0;
     const brace = c?.braced?.has(f.id) ? Math.sin(clamp(time / c.length) * Math.PI) : 0;
@@ -269,15 +424,17 @@ export class Stage {
     const fall = smooth(actor.fallen);
     actor.x = mix(actor.x, laneX(f), clamp(dt * 12));
     actor.z = mix(actor.z, laneZ(f), clamp(dt * 12));
-    const goal = step && anchor ? laneX(anchor) - direction * (f.part ? 1.7 : 1.25) : actor.x;
-    const lane = mix(actor.x, goal, step) - direction * recoil * (actor.hitPower ? .2 : .11);
+    const front = step && anchor ? laneX(anchor) - direction * (f.part ? 1.7 : 1.25) : actor.x;
+    // A vanish move reappears behind the target to strike from the far side.
+    const goal = sig?.behind && anchor ? mix(front, laneX(anchor) + direction * 1.15, sig.behind) : front;
+    const lane = mix(actor.x, goal, step) - direction * recoil * (actor.hitPower ? .2 : .11) + direction * .45 * counter;
     const z = mix(actor.z, step && anchor ? laneZ(anchor) + .55 : actor.z, step);
     // Orthographic assist on X: cancel depth parallax between staggered
     // lanes, retaining the perspective pitch, scale and actual lane depth.
     const x = lane - (lane - this.focus) * z * Math.cos(pitch) / d;
-    const hop = melee && melee.flip >= 0 ? Math.sin(Math.PI * melee.flip) * (rig?.recipe.acrobat ? .85 : .28) : 0;
+    const hop = (melee && melee.flip >= 0 ? Math.sin(Math.PI * melee.flip) * (rig?.recipe.acrobat ? .85 : .28) : 0) + (sig?.hop || 0);
     const scale = f.part ? 1.08 : (this.match.boss && f.side && !f.origin ? 1.16 : 1) * (f.hero === 'tnk' ? 1.04 : 1);
-    actor.location.set(x, hop * .6 + .1, z).project(this.camera);
+    actor.location.set(x, hop * .6 + .1 + (sig?.lift || 0), z).project(this.camera);
     actor.px = (.5 + actor.location.x * .5) * this.w;
     actor.py = (.5 - actor.location.y * .5) * this.h;
     actor.size = this.h / (span * (d - z)) * scale;
@@ -293,12 +450,20 @@ export class Stage {
     rig.root.position.set(x, 0, z);
     rig.root.scale.set(direction * scale * MODEL, scale * MODEL, scale * MODEL);
     rig.root.rotation.set(0, -direction * (f.part ? .16 : TURN), direction * fall * 1.47);
-    rig.mesh.visible = rig.outline.visible = fall < 1;
-    rig.shade.visible = rig.ring.visible = !fall;
+    if (sig) {
+      rig.root.position.y += sig.lift;
+      rig.root.position.z += sig.strafe;
+      rig.root.rotation.y += sig.spin + Math.PI * sig.behind;
+      rig.root.rotation.z -= direction * sig.tilt;
+    }
+    if (counter) rig.root.rotation.z -= direction * .3 * counter;
+    const hidden = Boolean(sig && sig.hide > .5);
+    rig.mesh.visible = rig.outline.visible = fall < 1 && !hidden;
+    rig.shade.visible = rig.ring.visible = !fall && !hidden;
     const aim = ranged && strikes.has(c.type) ? ranged : null;
-    pose(rig, { t: this.clock, seed: f.id * 1.7, crouch: melee?.crouch || 0, run, stride: step * Math.abs(goal - actor.x) * 2.4,
-      swing: melee ? melee.swing : -1, flip: melee ? melee.flip : -1, hop, draw: aim?.draw || 0, fire: aim ? aim.fire : -1, shot: c?.shot || 0,
-      cast: casting ? rng.draw : 0, recoil, heavyHit: actor.hitPower, brace, kneel: actor.kneel, fall, speed }, dt);
+    pose(rig, { t: this.clock, seed: f.id * 1.7, crouch: Math.max(melee?.crouch || 0, sig?.crouch || 0), run, stride: step * Math.abs(goal - actor.x) * 2.4,
+      swing: melee ? melee.swing : -1, flip: sig && sig.flip >= 0 ? sig.flip : melee ? melee.flip : -1, hop, draw: aim?.draw || 0, fire: aim ? aim.fire : -1, shot: c?.shot || 0,
+      cast: casting ? rng.draw : 0, recoil, heavyHit: actor.hitPower, brace: Math.max(brace, sig?.brace || 0), kneel: Math.max(actor.kneel, sig?.kneel || 0), fall, speed }, dt);
     this.trails(actor, rig, melee, run);
     if (aim) this.shots(actor, rig, f, c, aim);
     this.props(actor, rig, f, c, aim, casting);
@@ -329,10 +494,22 @@ export class Stage {
     const [kind, arc] = f.part ? ['shell', .3] : SHOTS[f.hero] || ['orb', .2];
     const muzzle = rig.muzzles[(c.shot || 0) % rig.muzzles.length];
     if (!muzzle) return;
-    const from = world(muzzle).clone(), foe = this.actors[c.targetId]?.mesh;
+    const sig = c.card && signatureOf(c.card);
+    // v9: a sky arrow goes up instead (releaseFx); its rain does the hitting.
+    if (sig?.release.includes('skyArrow') && c.stage === 'lead') return;
+    let from = world(muzzle).clone();
+    const foe = this.actors[c.targetId]?.mesh;
     const to = foe ? world(foe.chest).clone() : from.clone().add(new T.Vector3(f.side ? -4 : 4, 0, 0));
     if (c.type === 'miss') to.y += .75;
-    this.vfx.shoot({ kind, from, to, dur: flightOf(c), elapsed: aim.fire, arc, color: actor.trail, trail: actor.trail });
+    const shot = { kind, from, to, dur: flightOf(c), elapsed: aim.fire, arc, color: actor.trail, trail: actor.trail };
+    if (sig?.release.includes('spiral')) Object.assign(shot, { color: sig.color, trail: sig.color, spiral: 0xffffff, big: 1.3 });
+    if (sig?.release.includes('flame')) Object.assign(shot, { color: 0xffa04a, trail: 0xff5a1a, big: 1.5 });
+    // A meteor falls from the sky onto the target instead of leaving the staff.
+    if (sig?.impact.includes('meteor') && c.stage === 'lead') {
+      from = to.clone().add(new T.Vector3(f.side ? 2.5 : -2.5, 8, 0));
+      Object.assign(shot, { kind: 'orb', from, arc: 0, color: 0xffb04a, trail: 0xff5a1a, big: 3.2 });
+    }
+    this.vfx.shoot(shot);
     if (kind === 'bullet' || kind === 'shell') this.vfx.burst(from, 0xfff1b0, 12, { speed: 2.6, life: .14, size: .1 });
     else this.vfx.burst(from, actor.trail, 7, { speed: 1.4, life: .22, size: .08 });
   }
