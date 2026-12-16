@@ -144,9 +144,10 @@ export const GAMES: Game[] = [
     "title": "Flip Happens",
     "author": "jameroluke",
     "category": "Match-3",
-    "description": "Flip one tile or drag through touching tiles of the same type to flip them together. Line up three or more to trigger cascades and complete level goals before you run out of moves. Spend stars from your best level ratings to restore arcade rooms.",
+    "description": "Flip tiles to match three or more and trigger cascades. Take on Flip Challenges and spend stars to restore arcade rooms, unlock board frames, and reveal new story chapters.",
     "src": "/games/fliphappens/index.html",
-    "external": false
+    "external": false,
+    "icon": "/icons/fliphappens.png"
   },
   {
     "slug": "mutiny",
