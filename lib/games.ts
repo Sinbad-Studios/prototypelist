@@ -375,6 +375,15 @@ export const GAMES: Game[] = [
     "src": "/games/fusebox/index.html",
     "external": false
   },
+  {
+    "slug": "vanguardduel",
+    "title": "Vanguard Duel",
+    "author": "Joshua Paylaga (Deployer), Dave Dueñas",
+    "category": "Strategy",
+    "description": "Build a four-card deck for each hero and share energy across your squad. Drag cards onto your heroes to queue shields, combos and class counters, then watch both sides clash in speed order. Earn loot and XP and beat each chapter's boss to open the next.",
+    "src": "/games/vanguardduel/index.html",
+    "external": false
+  },
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);

@@ -1,0 +1,156 @@
+/* v7 BattleCardVisual. One face everywhere; sizes come from the slot. */
+.Common { --rarity: #a8b8ca; --accent: #66717f; } .Unique { --rarity: #54daa4; --accent: #c98b4a; }
+.Rare { --rarity: #5b9cff; --accent: #f2c35a; } .Majestic { --rarity: #ff6672; --accent: #ffd36a; }
+.bcard {
+  container-type: inline-size; position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  gap: 0; min-width: 0; padding: 0 0 2.5cqw; overflow: hidden; text-align: center; font-weight: 600; line-height: 1.2; border-radius: 9px;
+  border: 2px solid var(--rarity); background: linear-gradient(170deg, #1b2f4c, #0b1426 72%);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 5px 10px #04091599; transition: transform .14s, filter .14s, box-shadow .14s;
+  --lines: 4;
+}
+/* Parts keep their size; a tight slot clips at the bottom instead of
+   squeezing the clamped text into a half line. */
+.bcard > * { flex-shrink: 0; }
+.bcard.Majestic::before { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--spin, 0deg), #ffe08a, #ff8fb4, #ff6672, #ffd36a, #8ee7ff, #ffe08a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: prism 6s linear infinite; }
+@property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes prism { to { --spin: 360deg; } }
+.bc-art { position: relative; flex: none; height: 42cqw; overflow: hidden; border-bottom: 1px solid var(--rarity);
+  background: radial-gradient(ellipse 88% 96% at 50% 99%, #ffc368, #90343b 69%, #301d37); }
+.bcard:is(.arc,.snp) .bc-art { background: radial-gradient(ellipse at bottom, #90f2ce, #18575d 76%, #113043); }
+.bcard:is(.tnk,.due) .bc-art { background: radial-gradient(ellipse at bottom, #85dafa, #284a86 76%, #16253f); }
+.bcard:is(.mag,.asn) .bc-art { background: radial-gradient(ellipse at bottom, #b87ffa, #4d2d77 76%, #152544); }
+.bcard.char_healer .bc-art { background: radial-gradient(#ffc75b, #159e81, #173f4d); }
+.bcard.xbow .bc-art { background: radial-gradient(ellipse at bottom, #ffc98e, #9a4f2a 72%, #3a1f22); }
+.bc-art .portrait { position: absolute; width: 86%; height: auto; left: 50%; top: 54%; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 5px #050e22a8); }
+.bc-art .cost { position: absolute; left: 3cqw; top: 3cqw; width: 20cqw; height: 20cqw; font-size: 11cqw; border-width: 1px; z-index: 1; }
+.bc-rarity { position: absolute; right: 0; top: 4cqw; padding: .8cqw 2.6cqw; background: var(--rarity); color: #0b1020; font: 900 5.4cqw/1.1 system-ui;
+  letter-spacing: .06em; text-transform: uppercase; border-radius: 4px 0 0 4px; box-shadow: inset 0 -2px 0 var(--accent); }
+.bc-chip { position: absolute; right: 3cqw; bottom: 3cqw; z-index: 1; display: grid; place-items: center; min-width: 17cqw; height: 17cqw; padding: 0 2cqw;
+  border-radius: 5px; font: 900 9cqw/1 system-ui; background: var(--gold); color: #1c1d2d; box-shadow: 0 2px 4px #0008; }
+.bc-chip.strong { background: #1f7a4b; color: #b9ffd9; font-size: 6.8cqw; } .bc-chip.weak { background: #7a2333; color: #ffc2c8; font-size: 6.8cqw; }
+.bc-tag { margin: 2.2cqw 4cqw 0; color: var(--rarity); font: 800 6cqw/1.15 system-ui; letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bc-name { margin: .8cqw 3cqw 0; font: 800 min(9.4cqw, 19px)/1.1 system-ui; color: var(--ivory); display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; }
+.bc-stats { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; margin: 2cqw 3.5cqw 0; font: 850 min(7.6cqw, 15px)/1 system-ui; }
+.bc-stats svg { width: 1.05em; height: 1.05em; }
+.bc-atk, .bc-shd { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; }
+.bc-atk { color: var(--enemy); } .bc-shd { color: #82cdff; } .bc-atk svg { color: var(--enemy); } .bc-shd svg { fill: #225f9e; }
+.bc-stats .target-tag { font-size: min(5.9cqw, 12px); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bc-stats .target-tag svg { width: 1.1em; height: 1.1em; }
+.bc-text { margin: 2.2cqw 4cqw 0; font: 500 min(6.5cqw, 13px)/1.3 system-ui; color: #d3dfec; text-align: left; text-wrap: pretty;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
+.bc-text b { color: #fff3d9; font-weight: 850; }
+.bc-cap { margin: auto 0 -2.5cqw; padding: 2cqw 2cqw; background: var(--rarity); color: #0a1120; font: 850 6.4cqw/1.1 system-ui;
+  letter-spacing: .04em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.bc-cap svg { width: 1.2em; height: 1.2em; }
+.bcard:is([aria-pressed=true], .chosen, .taken) { border-color: #ffdf8c; box-shadow: 0 0 0 1px #fee083, 0 0 14px #ffb5459e, inset 0 0 0 1px #ffe9a8; }
+.bcard:disabled { cursor: default; opacity: .5; filter: saturate(.4); }
+@media (hover: hover) { .bcard:not(:disabled):hover { filter: brightness(1.12); } }
+/* Tiny slots (the four-slot loadout bars on phones) keep cost, art, name and numbers. */
+@container (max-width: 112px) {
+  .bc-text, .bc-tag, .bc-rarity { display: none; }
+  .bc-name { font-size: 10.5cqw; margin-top: 2cqw; }
+  .bc-stats .target-tag { display: none; }
+}
+
+/* Battle hand: the tray sets the height, the face keeps a 5:7 shape. */
+#hand .bcard { flex: none; height: 100%; width: auto; aspect-ratio: .7; scroll-snap-align: center; touch-action: pan-x; }
+/* Seven lines fill the 5:7 face at every hand size from 390×844 to 1920×1080. */
+:is(#hand, .deal-face, .card-ghost-host) .bcard, .bcard.card-ghost { --lines: 7; }
+:is(#hand, .deal-face) .bcard .bc-art, .bcard.card-ghost .bc-art { height: 36cqw; }
+.draw-pile:disabled { opacity: 1; }
+#hand .bcard[aria-pressed=true], #hand .bcard.dragging { transform: translateY(-6px); }
+#hand .bcard.dim { opacity: .45; filter: saturate(.24); }
+#hand .bcard.hint { border-color: #ffe092; animation: hint 1.2s alternate infinite; }
+#hand .bcard.dealing, #hand .bcard.lifted.dealing { visibility: hidden; }
+/* A tiny hand card (short phones) drops its text, so the art fills that room. */
+@container (max-width: 112px) {
+  :is(#hand, .deal-face) .bcard .bc-art, .bcard.card-ghost .bc-art { flex: 1 1 auto; height: auto; min-height: 36cqw; }
+}
+
+/* Card back: the draw pile and the face-down half of the deal flip. */
+.card-back { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 9px; border: 2px solid #c99a52;
+  background: repeating-linear-gradient(45deg, #ffffff08 0 6px, transparent 6px 12px), radial-gradient(circle at 50% 45%, #2a4a7c, #0d1830 70%);
+  box-shadow: inset 0 0 0 3px #0d1830, inset 0 0 0 4px #e9c47a88; color: #f6cf7c; }
+.card-back > span { display: grid; place-items: center; width: 46%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #e9c47a; background: #10203d; }
+.card-back svg { width: 62%; height: auto; }
+.draw-pile { position: relative; flex: none; width: 50px; height: 58px; padding: 0; background: none; border: 0; }
+.draw-pile .card-back { width: 36px; height: 50px; inset: auto; left: 3px; top: 2px; border-width: 1.5px; }
+.draw-pile .card-back:nth-child(2) { left: 7px; top: 5px; } .draw-pile .card-back:nth-child(3) { left: 11px; top: 8px; }
+.draw-pile b { position: absolute; right: -2px; bottom: -2px; z-index: 1; min-width: 22px; padding: 1px 4px; border-radius: 8px; background: #08111f; border: 1px solid #c99a52;
+  color: var(--ivory); font: 800 11px/1.3 system-ui; }
+.deal-flyer { position: fixed; left: 0; top: 0; z-index: 55; pointer-events: none; perspective: 900px; }
+.deal-flyer .deal-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.deal-flyer .deal-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.deal-flyer .deal-face > .bcard { width: 100%; height: 100%; }
+.deal-flyer .deal-back { transform: rotateY(180deg); }
+
+/* Grids of cards outside battle. */
+.prizes { display: flex; gap: 14px; width: 100%; overflow-x: auto; padding: 4px 6px 12px; scroll-snap-type: x mandatory; scrollbar-width: thin; perspective: 1000px; }
+.prizes .bcard { flex: 0 0 clamp(150px, 30%, 200px); scroll-snap-align: center; --lines: 5; transform-style: preserve-3d; }
+.prizes .bcard:not(:disabled):is(:hover,:focus-visible,:active) { transform: translateY(-3px) rotateX(var(--tilt-x,4deg)) rotateY(var(--tilt-y,-4deg)); box-shadow: 0 0 22px var(--rarity); }
+.prizes .bcard:disabled { opacity: .55; }
+.offers .bcard, .receipt .bcard { --lines: 4; }
+.draft.wide .prizes { grid-template-columns: repeat(5, minmax(170px, 1fr)); align-items: stretch; }
+.prep-inventory .bcard, .inventory .bcard { touch-action: pan-y; cursor: grab; }
+.bcard.drop-here { border-color: #76fbc9; box-shadow: 0 0 0 2px #76fbc9, 0 0 18px #68fada99; }
+.gear-slots .bcard, .loadout-bar .bcard { --lines: 3; }
+.receipt { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.card-inspect { width: min(240px, 70%); margin: 0 auto; --lines: 6; }
+@media (prefers-reduced-motion: reduce) { .bcard.Majestic::before { animation: none; } }
+
+/* v8.2 level gate: REQ: LV X on cards the selected hero cannot equip yet. */
+.bc-lock { position:absolute; left:50%; bottom:3cqw; translate:-50% 0; z-index:1; display:inline-flex; align-items:center; gap:2px; padding:.6cqw 2.4cqw;
+  border-radius:4px; background:#2a0f16f0; border:1px solid #ff8a8f; color:#ffd0d3; font:900 5.6cqw/1.2 system-ui; letter-spacing:.05em; white-space:nowrap; }
+.bc-lock svg { width:1.15em; height:1.15em; }
+.bcard.locked .bc-art .portrait { filter:grayscale(.8) brightness(.6) drop-shadow(0 2px 5px #050e22a8); }
+.bcard.locked:not(:disabled) { cursor:not-allowed; }
+@container (max-width: 112px) { .bc-lock { font-size:8.5cqw; } }
+.bcard.shake { animation:shake .42s ease-in-out; }
+@keyframes shake { 20% { translate:-6px 0; } 40% { translate:5px 0; } 60% { translate:-4px 0; } 80% { translate:2px 0; } }
+
+/* v8.2 loadout drag-and-drop: every slot pulses while a card is lifted and
+   the hovered slot says what a drop there does. */
+#sheet.drag-armed [data-slot] { animation:slot-pulse 1s ease-in-out infinite; }
+@keyframes slot-pulse { 50% { box-shadow:0 0 0 2px #ffe08a, 0 0 16px #ffc46d99; } }
+#sheet [data-slot].drop-here { animation:none; border-color:#6dffb6; box-shadow:0 0 0 3px #6dffb6, 0 0 22px #4dffa688; }
+#sheet [data-slot].drop-refused { animation:none; border-color:#ff7a82; box-shadow:0 0 0 3px #ff7a82, 0 0 18px #ff5a6488; }
+#sheet [data-slot][data-drop]::after { content:attr(data-drop); position:absolute; inset:0; z-index:3; display:grid; place-items:center; padding:6px;
+  background:#06231ad1; color:#c9ffe4; font:900 clamp(9px,9cqw,13px)/1.2 system-ui; letter-spacing:.06em; text-transform:uppercase; text-align:center; }
+#sheet [data-slot].drop-refused[data-drop]::after { background:#2a0b12de; color:#ffd0d3; }
+.bcard.loadout-ghost { position:absolute; left:0; top:0; z-index:40; margin:0; pointer-events:none; scale:var(--ghost-scale,1); rotate:-3deg; opacity:.96;
+  box-shadow:0 16px 30px #000b, 0 0 20px color-mix(in srgb, var(--rarity) 70%, transparent); transition:none; }
+.bcard.lifted { opacity:.35; filter:saturate(.4); }
+.prep-inventory .bcard, .inventory .bcard, .loadout-bar .bcard, .gear-slots .bcard { -webkit-touch-callout:none; }
+.loadout-bar .bcard, .gear-slots .bcard { touch-action:pan-y; cursor:grab; }
+.synergy.previewing { border-color:#6dffb6; color:#b9ffd9; background:#123a2e; }
+
+/* v8.2 gold pouch loot in an ornate gold frame. */
+.bcard.gold-pouch { --rarity:#ffd36a; --accent:#a8641f; border-color:#ffd36a; background:linear-gradient(170deg,#4a3410,#1c1406 72%);
+  box-shadow:inset 0 0 0 1px #a8641f, inset 0 0 0 4px #2b1d08, inset 0 0 0 5px #ffd36a55, 0 5px 10px #04091599; }
+.bcard.gold-pouch .pouch-art { display:grid; place-items:center; color:#7a4a12; background:radial-gradient(ellipse 80% 90% at 50% 70%,#ffe7a0,#c88a2c 45%,#4a2c0c 80%); }
+.pouch-art svg { width:42%; height:auto; fill:#ffd36a; filter:drop-shadow(0 3px 6px #3a1f0099); }
+.gold-pouch .bc-name { color:#ffe39a; font-size:min(11cqw,22px); }
+
+/* v8.2 victory loot: the chest deals four slots face-down, then each flips. */
+.loot-table { position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; width:100%; }
+.loot-chest { position:relative; display:grid; place-items:center; width:64px; height:50px; color:#ffd36a; filter:drop-shadow(0 0 10px #ffb43b99); }
+.loot-chest i { position:absolute; inset:auto 6px -5px; height:8px; border-radius:50%; background:radial-gradient(#ffd36a99,transparent 70%); }
+.loot-chest.opening svg { animation:chest-open .9s ease-out; }
+@keyframes chest-open { 30% { scale:1.22; filter:drop-shadow(0 0 22px #ffe08a); } }
+.loot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; width:100%; perspective:1100px; }
+.loot-grid.dealing { pointer-events:none; }
+.loot-grid.waiting .loot-slot { visibility:hidden; }
+.loot-slot { position:relative; min-width:0; transform-style:preserve-3d; }
+.loot-inner { position:relative; height:100%; transform-style:preserve-3d; }
+.loot-inner > .bcard { width:100%; height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; --lines:5; }
+.loot-inner > .loot-back { backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:rotateY(180deg); }
+.loot-slot.revealed .bcard { animation:loot-glow .8s ease-out; }
+@keyframes loot-glow { 30% { box-shadow:0 0 0 3px var(--rarity), 0 0 34px var(--rarity); } }
+.loot-grid .bcard:not(:disabled):is(:hover,:focus-visible) { transform:translateY(-3px); box-shadow:0 0 22px var(--rarity); }
+.loot-grid .bcard:disabled { opacity:.55; }
+@media (max-width:700px) { .loot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; } }
