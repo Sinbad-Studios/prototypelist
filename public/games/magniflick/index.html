@@ -899,7 +899,11 @@
         };
 
         const FIXED_DT = 1 / 120;
-        const K_MAG = 22500.0;
+        const K_MAG = 22500.0; // Target cores' faint inverse-square field (unchanged).
+        // -S / +N obstacle poles: acceleration = POLE_K × strength / distance
+        // (px/s²), fading to zero at the dashed ring. Strong enough to curve
+        // a full-power flick about 8° and a medium one 20–40° on a near pass.
+        const POLE_K = 40000.0;
         const D_MIN = 30.0;
         const LINEAR_DRAG = 0.85;
         const WALL_BOUNCINESS = 0.88;
@@ -1240,6 +1244,24 @@
         // =========================================================================
         // 5. DETERMINISTIC ELECTROMAGNETIC SOLVER
         // =========================================================================
+        // One solver for live flight (stepPhysics) and the aim preview
+        // (simulateTrajectoryPath), so both curves bend the same way.
+        // Opposite poles attract and matching poles repel: puck polarity ×
+        // node polarity is -1 for a pull toward the node's centre, +1 for a
+        // push away from it. Only polarized nodes emit a field; walls and
+        // plasma hazards never do.
+        // The -S / +N obstacles (non-destructible magnets) are real poles:
+        // a 1/r pull that fades to zero at the dashed ring, so a pass visibly
+        // curves the puck. Target cores keep their old faint field.
+        function poleAcceleration(n, dist, magSensitivity) {
+          if (!n.destructible) {
+            const q = dist / n.effectiveRadius;
+            return (POLE_K * n.strength * magSensitivity) / Math.max(dist, D_MIN) * (1 - q * q);
+          }
+          const clampedDist = Math.max(dist, D_MIN);
+          return (K_MAG * n.strength * magSensitivity) / (clampedDist * clampedDist);
+        }
+
         function computeMagneticAcceleration(px, py, puckPolarity, nodes, magSensitivity) {
           let ax = 0;
           let ay = 0;
@@ -1251,19 +1273,66 @@
             const dy = n.y - py;
             const dist = Math.hypot(dx, dy);
             if (dist < n.effectiveRadius && dist > 0.001) {
-              const clampedDist = Math.max(dist, D_MIN);
-              const forceMag = -(puckPolarity * n.polarity) * ((K_MAG * n.strength * magSensitivity) / (clampedDist * clampedDist));
+              const attract = (puckPolarity * n.polarity) < 0;
+              const accel = poleAcceleration(n, dist, magSensitivity);
+              const forceMag = attract ? accel : -accel;
               ax += (dx / dist) * forceMag;
               ay += (dy / dist) * forceMag;
               influences.push({
                 node: n,
-                attract: (puckPolarity * n.polarity) < 0,
+                attract,
+                accel,
                 strengthRatio: Math.max(0, 1 - dist / n.effectiveRadius)
               });
             }
           }
           return { ax, ay, influences };
         }
+
+        // An obstacle pole pulling the puck in: opposite polarity, solid magnet.
+        const pullsIn = (n, puckPolarity) => !n.destructible && (puckPolarity * n.polarity) < 0;
+        // Push a puck state b ({ x, y, vx, vy }) out of a node it overlaps.
+        // Returns the outward normal, or null when they don't touch. Against
+        // an attracting pole the puck goes back to exact contact: the usual
+        // 1 px gap would let the strong pull re-accelerate it into the magnet
+        // on every step, adding energy so it never settles.
+        function nodeContact(b, n, radius, puckPolarity) {
+          const dx = b.x - n.x;
+          const dy = b.y - n.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = radius + n.radius;
+          if (!(dist < minDist && dist > 0.001)) return null;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const gap = pullsIn(n, puckPolarity) ? 0 : 1;
+          b.x = n.x + nx * (minDist + gap);
+          b.y = n.y + ny * (minDist + gap);
+          return { nx, ny };
+        }
+        // Reflect an inbound puck off a node: ×1.12 off a matching obstacle
+        // pole, ×0.94 otherwise. Live flight and the aim preview share it.
+        // A slow arrival on an attracting pole clings instead: the inward
+        // speed is dropped, so the puck rests or slides against the magnet.
+        const STICK_SPEED = 90;
+        function reflectOffNode(b, n, nx, ny, puckPolarity) {
+          const dot = b.vx * nx + b.vy * ny;
+          if (dot >= 0) return;
+          if (pullsIn(n, puckPolarity) && -dot < STICK_SPEED) {
+            b.vx -= dot * nx;
+            b.vy -= dot * ny;
+            return;
+          }
+          const boost = (!n.destructible && (puckPolarity * n.polarity) > 0) ? 1.12 : 0.94;
+          b.vx = (b.vx - 2 * dot * nx) * boost;
+          b.vy = (b.vy - 2 * dot * ny) * boost;
+        }
+
+        // A flick ends once the puck has stayed under STOP_SPEED (px/s) for
+        // STOP_DWELL seconds. A matching pole stops a slow puck only for an
+        // instant before pushing it back, so it no longer freezes mid-field;
+        // a puck held against a wall or an attracting magnet still settles.
+        const STOP_SPEED = 18;
+        const STOP_DWELL = 0.25;
 
         // =========================================================================
         // 6. MAIN GAME ENGINE
@@ -1527,45 +1596,52 @@
             };
           },
 
+          // The same fixed-step integration as stepPhysics: magnetic pull or
+          // push, drag, walls, then bounces off the -S / +N obstacles (cores
+          // are left out, as before, so the preview doesn't spoil hits).
           simulateTrajectoryPath(polarity, drag) {
             const chassis = this.getEquippedChassis();
-            let sx = this.puck.x;
-            let sy = this.puck.y;
-            let svx = drag.vx;
-            let svy = drag.vy;
+            const s = { x: this.puck.x, y: this.puck.y, vx: drag.vx, vy: drag.vy };
             const dots = [];
             const influenceMap = new Map();
             const simSteps = 78; // 0.65s deterministic lookahead at 120Hz
 
             for (let i = 0; i < simSteps; i++) {
-              const { ax, ay, influences } = computeMagneticAcceleration(sx, sy, polarity, this.nodes, chassis.magMult);
-              svx += ax * FIXED_DT;
-              svy += ay * FIXED_DT;
+              const { ax, ay, influences } = computeMagneticAcceleration(s.x, s.y, polarity, this.nodes, chassis.magMult);
+              s.vx += ax * FIXED_DT;
+              s.vy += ay * FIXED_DT;
               const dragFactor = Math.exp(-LINEAR_DRAG * FIXED_DT);
-              svx *= dragFactor;
-              svy *= dragFactor;
-              sx += svx * FIXED_DT;
-              sy += svy * FIXED_DT;
+              s.vx *= dragFactor;
+              s.vy *= dragFactor;
+              s.x += s.vx * FIXED_DT;
+              s.y += s.vy * FIXED_DT;
 
               for (const inf of influences) {
                 const prev = influenceMap.get(inf.node);
-                if (!prev || inf.strengthRatio > prev.strengthRatio) {
+                if (!prev || inf.accel > prev.accel) {
                   influenceMap.set(inf.node, {
                     node: inf.node,
                     attract: inf.attract,
+                    accel: inf.accel,
                     strengthRatio: inf.strengthRatio,
-                    sampleX: sx,
-                    sampleY: sy
+                    sampleX: s.x,
+                    sampleY: s.y
                   });
                 }
               }
 
-              if (sx < this.puck.radius) { sx = this.puck.radius; svx = Math.abs(svx) * WALL_BOUNCINESS; }
-              if (sx > this.width - this.puck.radius) { sx = this.width - this.puck.radius; svx = -Math.abs(svx) * WALL_BOUNCINESS; }
-              if (sy < this.puck.radius) { sy = this.puck.radius; svy = Math.abs(svy) * WALL_BOUNCINESS; }
-              if (sy > this.height - this.puck.radius) { sy = this.height - this.puck.radius; svy = -Math.abs(svy) * WALL_BOUNCINESS; }
+              if (s.x < this.puck.radius) { s.x = this.puck.radius; s.vx = Math.abs(s.vx) * WALL_BOUNCINESS; }
+              if (s.x > this.width - this.puck.radius) { s.x = this.width - this.puck.radius; s.vx = -Math.abs(s.vx) * WALL_BOUNCINESS; }
+              if (s.y < this.puck.radius) { s.y = this.puck.radius; s.vy = Math.abs(s.vy) * WALL_BOUNCINESS; }
+              if (s.y > this.height - this.puck.radius) { s.y = this.height - this.puck.radius; s.vy = -Math.abs(s.vy) * WALL_BOUNCINESS; }
 
-              if (i % 3 === 0) dots.push({ x: sx, y: sy });
+              for (const n of this.nodes) {
+                if (n.destroyed || n.destructible) continue;
+                const contact = nodeContact(s, n, this.puck.radius, polarity);
+                if (contact) reflectOffNode(s, n, contact.nx, contact.ny, polarity);
+              }
+
+              if (i % 3 === 0) dots.push({ x: s.x, y: s.y });
             }
             return { dots, influences: Array.from(influenceMap.values()) };
           },
@@ -1597,6 +1673,7 @@
             this.puck.vx = drag.vx;
             this.puck.vy = drag.vy;
             this.puck.trail = [];
+            this.slowTime = 0;
             this.state = GameState.PUCK_IN_MOTION;
             SoundEngine.launch();
             this.syncHUD();
@@ -1712,16 +1789,10 @@
 
             for (const n of this.nodes) {
               if (n.destroyed) continue;
-              const dx = this.puck.x - n.x;
-              const dy = this.puck.y - n.y;
-              const dist = Math.hypot(dx, dy);
-              const minDist = this.puck.radius + n.radius;
+              const contact = nodeContact(this.puck, n, this.puck.radius, this.puck.polarity);
 
-              if (dist < minDist && dist > 0.001) {
-                const nx = dx / dist;
-                const ny = dy / dist;
-                this.puck.x = n.x + nx * (minDist + 1);
-                this.puck.y = n.y + ny * (minDist + 1);
+              if (contact) {
+                const { nx, ny } = contact;
 
                 let hitShield = false;
                 if (n.shielded) {
@@ -1754,12 +1825,7 @@
                   this.shockwaves.push({ x: n.x, y: n.y, radius: n.radius, maxRadius: 95, alpha: 1, color: burstColor });
                   this.syncHUD();
                 } else {
-                  const dot = this.puck.vx * nx + this.puck.vy * ny;
-                  if (dot < 0) {
-                    const boost = (!n.destructible && !oppositePolarity) ? 1.12 : 0.94;
-                    this.puck.vx = (this.puck.vx - 2 * dot * nx) * boost;
-                    this.puck.vy = (this.puck.vy - 2 * dot * ny) * boost;
-                  }
+                  reflectOffNode(this.puck, n, nx, ny, this.puck.polarity);
                   SoundEngine.bounce();
                   this.spawnParticles(this.puck.x, this.puck.y, hitShield ? '#fbbf24' : '#ffffff', 8);
                 }
@@ -1773,7 +1839,9 @@
             }
 
             const speed = Math.hypot(this.puck.vx, this.puck.vy);
-            if (speed < 18) {
+            this.slowTime = speed < STOP_SPEED ? (this.slowTime || 0) + FIXED_DT : 0;
+            if (this.slowTime >= STOP_DWELL) {
+              this.slowTime = 0;
               this.puck.vx = 0;
               this.puck.vy = 0;
               this.disengageBulletTime();
@@ -1943,10 +2011,21 @@
               const isNorth = n.polarity === Polarity.NORTH;
               const col = isNorth ? '255, 59, 92' : '0, 210, 255';
 
+              // -S / +N obstacles: a tinted field disc and a brighter ring so
+              // their reach is unmistakable. Target cores keep the faint ring.
+              if (!n.destructible) {
+                const glow = ctx.createRadialGradient(n.x, n.y, n.radius, n.x, n.y, n.effectiveRadius);
+                glow.addColorStop(0, `rgba(${col}, 0.14)`);
+                glow.addColorStop(1, `rgba(${col}, 0)`);
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.effectiveRadius, 0, Math.PI * 2);
+                ctx.fillStyle = glow;
+                ctx.fill();
+              }
               ctx.beginPath();
               ctx.arc(n.x, n.y, n.effectiveRadius, 0, Math.PI * 2);
-              ctx.strokeStyle = `rgba(${col}, 0.14)`;
-              ctx.lineWidth = 1.5;
+              ctx.strokeStyle = `rgba(${col}, ${n.destructible ? 0.14 : 0.36})`;
+              ctx.lineWidth = n.destructible ? 1.5 : 2;
               ctx.setLineDash([4, 6]);
               ctx.stroke();
               ctx.setLineDash([]);
@@ -1954,12 +2033,40 @@
               const distToPuck = Math.hypot(this.puck.x - n.x, this.puck.y - n.y);
               if (distToPuck < n.effectiveRadius) {
                 const attract = (this.puck.polarity * n.polarity) < 0;
+                const tint = attract ? '52, 211, 153' : '251, 191, 36';
                 ctx.beginPath();
                 ctx.moveTo(this.puck.x, this.puck.y);
                 ctx.lineTo(n.x, n.y);
-                ctx.strokeStyle = attract ? 'rgba(52, 211, 153, 0.5)' : 'rgba(251, 191, 36, 0.5)';
+                ctx.strokeStyle = `rgba(${tint}, 0.5)`;
                 ctx.lineWidth = 2;
                 ctx.stroke();
+                // Force arrow on the puck: toward an opposite pole, away from
+                // a matching one, longer as the pull or push grows.
+                if (!n.destructible && distToPuck > 0.001) {
+                  const accel = poleAcceleration(n, distToPuck, this.getEquippedChassis().magMult);
+                  const len = Math.min(44, Math.max(10, accel / 25));
+                  const sign = attract ? 1 : -1;
+                  const ux = ((n.x - this.puck.x) / distToPuck) * sign;
+                  const uy = ((n.y - this.puck.y) / distToPuck) * sign;
+                  const sx = this.puck.x + ux * (this.puck.radius + 3);
+                  const sy = this.puck.y + uy * (this.puck.radius + 3);
+                  const ex = sx + ux * len;
+                  const ey = sy + uy * len;
+                  ctx.beginPath();
+                  ctx.moveTo(sx, sy);
+                  ctx.lineTo(ex, ey);
+                  ctx.strokeStyle = `rgba(${tint}, 0.95)`;
+                  ctx.lineWidth = 3;
+                  ctx.lineCap = 'round';
+                  ctx.stroke();
+                  ctx.beginPath();
+                  ctx.moveTo(ex + ux * 7, ey + uy * 7);
+                  ctx.lineTo(ex - uy * 6, ey + ux * 6);
+                  ctx.lineTo(ex + uy * 6, ey - ux * 6);
+                  ctx.closePath();
+                  ctx.fillStyle = `rgba(${tint}, 0.95)`;
+                  ctx.fill();
+                }
               }
 
               ctx.save();
