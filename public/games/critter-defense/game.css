@@ -231,6 +231,8 @@ button:active {
 .journey-stop > .small {
   grid-column: 2;
 }
+.journey-map-button { grid-column: 2; justify-self: start; max-width: 100%; }
+.journey-scenery { object-position: center 10%; }
 .journey-icon {
   width: 30px;
   height: 30px;
