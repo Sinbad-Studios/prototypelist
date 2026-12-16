@@ -4458,8 +4458,8 @@
           "id": "light",
           "label": "Woodland Beacon",
           "position": {
-            "x": 1,
-            "z": 8
+            "x": 4.5,
+            "z": -0.8
           },
           "radius": 2.4,
           "seconds": 35
@@ -4844,8 +4844,8 @@
           "id": "lookout-1",
           "label": "Lookout 1",
           "position": {
-            "x": -7,
-            "z": 4
+            "x": -10.3,
+            "z": -1.4
           },
           "cost": 12
         },
@@ -4853,8 +4853,8 @@
           "id": "lookout-2",
           "label": "Lookout 2",
           "position": {
-            "x": 8,
-            "z": 7
+            "x": 9.7,
+            "z": -1
           },
           "cost": 12
         }
@@ -5325,23 +5325,23 @@
       "enemyDamage": 30,
       "region": "bubblebrook",
       "depot": {
-        "x": 1.8,
-        "z": -2.7
+        "x": 2.3,
+        "z": 1
       },
       "supplies": [
         {
           "id": "parcel-1",
           "position": {
-            "x": -7,
-            "z": -1
+            "x": -10,
+            "z": -2.2
           },
           "coins": 8
         },
         {
           "id": "parcel-2",
           "position": {
-            "x": 8,
-            "z": 7
+            "x": 9.5,
+            "z": -0.2
           },
           "coins": 8
         }
@@ -5351,8 +5351,8 @@
           "id": "light",
           "label": "Woodland Beacon",
           "position": {
-            "x": 1,
-            "z": 8
+            "x": -4.8,
+            "z": -1.8
           },
           "radius": 2.4,
           "seconds": 30
@@ -6078,8 +6078,8 @@
           "id": "light",
           "label": "Woodland Beacon",
           "position": {
-            "x": 1,
-            "z": 8
+            "x": 0,
+            "z": 15.4
           },
           "radius": 2.4,
           "seconds": 45
@@ -6305,39 +6305,39 @@
       "enemyDamage": 25,
       "region": "starfall-grove",
       "depot": {
-        "x": 1.8,
-        "z": -2.7
+        "x": -3.6,
+        "z": -0.6
       },
       "supplies": [
         {
           "id": "parcel-1",
           "position": {
-            "x": -7,
-            "z": -1
+            "x": -10,
+            "z": -2
           },
           "coins": 8
         },
         {
           "id": "parcel-2",
           "position": {
-            "x": 8,
-            "z": 7
+            "x": 9.4,
+            "z": -0.6
           },
           "coins": 8
         },
         {
           "id": "parcel-3",
           "position": {
-            "x": -7,
-            "z": 9
+            "x": -3.2,
+            "z": 9.2
           },
           "coins": 8
         },
         {
           "id": "parcel-4",
           "position": {
-            "x": 10,
-            "z": -6
+            "x": 9.3,
+            "z": -5.4
           },
           "coins": 8
         }
@@ -6815,8 +6815,8 @@
           "id": "lookout-1",
           "label": "Lookout 1",
           "position": {
-            "x": -7,
-            "z": 4
+            "x": -10.3,
+            "z": -1.2
           },
           "cost": 12
         },
@@ -6824,8 +6824,8 @@
           "id": "lookout-2",
           "label": "Lookout 2",
           "position": {
-            "x": 8,
-            "z": 7
+            "x": 9.7,
+            "z": -0.8
           },
           "cost": 12
         },
@@ -6833,8 +6833,8 @@
           "id": "lookout-3",
           "label": "Lookout 3",
           "position": {
-            "x": -1,
-            "z": 10
+            "x": 0.3,
+            "z": 14.8
           },
           "cost": 12
         }
@@ -7286,8 +7286,8 @@
           "id": "lookout-1",
           "label": "Lookout 1",
           "position": {
-            "x": -7,
-            "z": 4
+            "x": -4.6,
+            "z": -0.8
           },
           "cost": 12
         },
@@ -7295,8 +7295,8 @@
           "id": "lookout-2",
           "label": "Lookout 2",
           "position": {
-            "x": 8,
-            "z": 7
+            "x": 9.5,
+            "z": -0.7
           },
           "cost": 12
         }
@@ -7862,31 +7862,31 @@
       "enemyDamage": 35,
       "region": "starfall-grove",
       "depot": {
-        "x": 1.8,
-        "z": -2.7
+        "x": 3,
+        "z": -0.4
       },
       "supplies": [
         {
           "id": "parcel-1",
           "position": {
-            "x": -7,
-            "z": -1
+            "x": -5.5,
+            "z": -2.1
           },
           "coins": 8
         },
         {
           "id": "parcel-2",
           "position": {
-            "x": 8.2,
-            "z": 7.25
+            "x": 4.3,
+            "z": 14.8
           },
           "coins": 8
         },
         {
           "id": "parcel-3",
           "position": {
-            "x": -7,
-            "z": 9
+            "x": -4.1,
+            "z": 14.9
           },
           "coins": 8
         }
@@ -7896,8 +7896,8 @@
           "id": "lookout-1",
           "label": "Lookout 1",
           "position": {
-            "x": -7,
-            "z": 4
+            "x": -10,
+            "z": -1.4
           },
           "cost": 12
         },
@@ -7905,8 +7905,8 @@
           "id": "lookout-2",
           "label": "Lookout 2",
           "position": {
-            "x": 8.2,
-            "z": 7.25
+            "x": 9.4,
+            "z": -0.6
           },
           "cost": 12
         }
@@ -7916,8 +7916,8 @@
           "id": "light",
           "label": "Woodland Beacon",
           "position": {
-            "x": 1,
-            "z": 8
+            "x": 0.2,
+            "z": 8.6
           },
           "radius": 2.4,
           "seconds": 50
@@ -8266,8 +8266,8 @@
           "id": "light",
           "label": "Heart Beacon",
           "position": {
-            "x": 1,
-            "z": 8
+            "x": -0.3,
+            "z": 8.7
           },
           "radius": 2.4,
           "seconds": 45

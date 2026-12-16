@@ -16,7 +16,7 @@
   };
 
   // projects/supermarket-tycoon/node_modules/@capacitor/core/dist/index.js
-  var ExceptionCode, CapacitorException, getPlatformId, createCapacitor, initCapacitorGlobal, Capacitor, registerPlugin, WebPlugin, encode, decode, CapacitorCookiesPluginWeb, CapacitorCookies, readBlobAsBase64, normalizeHttpHeaders, buildUrlParams, buildRequestInit, CapacitorHttpPluginWeb, CapacitorHttp;
+  var ExceptionCode, CapacitorException, getPlatformId, createCapacitor, initCapacitorGlobal, Capacitor, registerPlugin, WebPlugin, encode, decode2, CapacitorCookiesPluginWeb, CapacitorCookies, readBlobAsBase64, normalizeHttpHeaders, buildUrlParams, buildRequestInit, CapacitorHttpPluginWeb, CapacitorHttp;
   var init_dist = __esm({
     "projects/supermarket-tycoon/node_modules/@capacitor/core/dist/index.js"() {
       (function(ExceptionCode2) {
@@ -287,7 +287,7 @@
         }
       };
       encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
-      decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+      decode2 = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
       CapacitorCookiesPluginWeb = class extends WebPlugin {
         async getCookies() {
           const cookies = document.cookie;
@@ -296,8 +296,8 @@
             if (cookie.length <= 0)
               return;
             let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
-            key = decode(key).trim();
-            value = decode(value).trim();
+            key = decode2(key).trim();
+            value = decode2(value).trim();
             cookieMap[key] = value;
           });
           return cookieMap;
@@ -1898,8 +1898,8 @@
     await water.decode();
     if (glossy)
       Object.assign(sprites, {
-        panel: base + "images/glossy-panel-v1.png",
-        pill: base + "images/glossy-button-v1.png",
+        panel: base + "images/premium-surface-v1.png",
+        pill: base + "images/premium-surface-v1.png",
         arrow: base + "images/glossy-arrow-v1.png"
       });
     return sprites;
@@ -1933,14 +1933,28 @@
     observer.observe(frame);
     layout();
   }
+  var sliceSources = /* @__PURE__ */ new Map();
   function sample(atlas, x, y, width, height) {
+    const source2 = atlas.currentSrc || atlas.src;
+    let regions = sliceSources.get(source2);
+    if (!regions) {
+      regions = /* @__PURE__ */ new Map();
+      sliceSources.set(source2, regions);
+    }
+    const key = `${x},${y},${width},${height}`;
+    const image = document.createElement("img");
+    image.alt = "";
+    const cached = regions.get(key);
+    if (cached) {
+      image.src = cached;
+      return image;
+    }
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     canvas.getContext("2d").drawImage(atlas, x, y, width, height, 0, 0, width, height);
-    const image = document.createElement("img");
-    image.alt = "";
     image.src = canvas.toDataURL("image/png");
+    regions.set(key, image.src);
     return image;
   }
   function panelFrame(source2, cornerPixels = 32) {
@@ -1973,36 +1987,12 @@
     atlas.src = source2;
     return frame;
   }
-  function pillFrame(source2, height) {
-    const frame = document.createElement("div");
-    frame.className = "campaign-pill";
-    frame.setAttribute("aria-hidden", "true");
-    const atlas = new Image();
-    atlas.onload = () => {
-      const cut = Math.floor(atlas.naturalHeight / 2), x = [0, cut, atlas.naturalWidth - cut, atlas.naturalWidth], images = [];
-      for (let column = 0; column < 3; column++) {
-        const image = sample(
-          atlas,
-          x[column],
-          0,
-          x[column + 1] - x[column],
-          atlas.naturalHeight
-        );
-        images.push(image);
-        frame.append(image);
-      }
-      place(frame, images, () => {
-        const rect = frame.getBoundingClientRect(), actualHeight = rect.height || height, cap = actualHeight * cut / atlas.naturalHeight;
-        return {
-          x: [0, cap, rect.width - cap, rect.width],
-          y: [0, actualHeight]
-        };
-      });
-    };
-    atlas.src = source2;
-    return frame;
-  }
   function buttonFrame(source2, height) {
+    if (source2.endsWith("/premium-surface-v1.png")) {
+      const frame2 = panelFrame(source2, Math.min(12, height / 2));
+      frame2.classList.add("campaign-pill");
+      return frame2;
+    }
     const frame = document.createElement("div");
     frame.className = "campaign-pill";
     frame.setAttribute("aria-hidden", "true");
@@ -2041,7 +2031,7 @@
   // projects/supermarket-tycoon/src/game/content/Catalog.ts
   var WORKER_ROLE_HELP = {
     collector: "Carries useful incoming supplies to storage.",
-    operator: "Carries recipe ingredients to machines and finished output to storage.",
+    operator: "Feeds machines and collects output. Delivers finished toys to the counter when no runner is available; preserves shipping cargo.",
     runner: "Stocks local designs from storage at this counter.",
     cashier: "Serves waiting customers while you work elsewhere. Collect payment yourself."
   };
@@ -2499,6 +2489,29 @@
     };
   }
 
+  // projects/supermarket-tycoon/src/game/model/Types.ts
+  var countItems = (inventory2) => Object.values(inventory2).reduce((n, value) => n + (value ?? 0), 0);
+  var count = (inventory2, product3) => inventory2[product3] ?? 0;
+  function add(inventory2, product3, amount) {
+    const next = count(inventory2, product3) + amount;
+    if (!Number.isSafeInteger(next) || next < 0)
+      throw Error("Invalid inventory transaction");
+    if (next === 0) delete inventory2[product3];
+    else inventory2[product3] = next;
+  }
+  var emptyMetrics = () => ({
+    collected: 0,
+    crafted: 0,
+    stocked: 0,
+    served: 0,
+    paid: 0,
+    purchased: 0,
+    assigned: 0,
+    delivered: 0,
+    shipped: 0,
+    configured: 0
+  });
+
   // projects/supermarket-tycoon/src/game/model/Conveyor.ts
   var paths = /* @__PURE__ */ new Map();
   var emptyPath = [];
@@ -2614,6 +2627,12 @@
   function interactionPoint(state, station, areaId = state.activeArea) {
     return { ...approachPoints(areaId)[station] };
   }
+  function cashierPosition(state, areaId, workerId) {
+    const shop = areaDefinition(areaId).stations.shop;
+    const index = Math.max(0, state.areas[areaId].workers.filter((worker) => worker.role === "cashier").findIndex((worker) => worker.id === workerId));
+    const offset = [0, -0.7, 0.7, -1.4, 1.4][index] ?? 0;
+    return { x: shop.x + offset, z: shop.z - 1.5 };
+  }
   function availableInteractionPoint(state, station) {
     if (station !== "intake" && !stationAvailable(state, station)) return;
     const center = station === "intake" ? INTAKE : areaDefinition(state.activeArea).stations[station];
@@ -2691,28 +2710,201 @@
     return [];
   }
 
-  // projects/supermarket-tycoon/src/game/model/Types.ts
-  var countItems = (inventory2) => Object.values(inventory2).reduce((n, value) => n + (value ?? 0), 0);
-  var count = (inventory2, product3) => inventory2[product3] ?? 0;
-  function add(inventory2, product3, amount) {
-    const next = count(inventory2, product3) + amount;
-    if (!Number.isSafeInteger(next) || next < 0)
-      throw Error("Invalid inventory transaction");
-    if (next === 0) delete inventory2[product3];
-    else inventory2[product3] = next;
+  // projects/supermarket-tycoon/src/game/content/FinaleRules.ts
+  function finaleCargo(mission2) {
+    if (mission2 === 20) return { clockwork_fish: 5, toy_boat: 5 };
+    if (mission2 === 40) return { toy_train: 5, toy_wagon: 5 };
   }
-  var emptyMetrics = () => ({
-    collected: 0,
-    crafted: 0,
-    stocked: 0,
-    served: 0,
-    paid: 0,
-    purchased: 0,
-    assigned: 0,
-    delivered: 0,
-    shipped: 0,
-    configured: 0
-  });
+
+  // projects/supermarket-tycoon/src/game/model/ServiceChallenge.ts
+  function serviceTargets(mission2, rulesVersion = 2, finaleRules = true) {
+    if (mission2 > 50 && rulesVersion === 2 && finaleRules)
+      return {
+        quota: 4,
+        two: 6,
+        three: 8,
+        seconds: 180,
+        twoSeconds: 0,
+        threeSeconds: 0,
+        untimed: false,
+        finishOnQuota: false,
+        paired: false,
+        orderKind: "customers"
+      };
+    if (rulesVersion === 2 && mission2 <= 50) {
+      const local2 = Math.max(0, (mission2 - 1) % 10);
+      const chapter2 = Math.min(4, Math.floor((mission2 - 1) / 10));
+      const quotas = [
+        [2, 3, 4, 5, 6, 5, 7, 8, 9, 10],
+        [3, 4, 5, 6, 6, 5, 7, 8, 9, 10],
+        [3, 4, 5, 5, 6, 5, 7, 8, 9, 10],
+        [3, 4, 5, 6, 7, 5, 7, 8, 9, 10],
+        [2, 3, 3, 4, 4, 4, 5, 5, 6, 6]
+      ];
+      const seconds = chapter2 === 4 && finaleRules ? [120, 135, 135, 150, 150, 165, 210, 180, 195, 210][local2] : [180, 150, 150, 165, 165, 180, 180, 180, 210, 210][local2] + (chapter2 ? 45 + chapter2 * 15 : 0);
+      const quota2 = finaleRules && mission2 === 30 ? 5 : quotas[chapter2][local2];
+      const bands = finaleRules ? { 5: [120, 145], 37: [240, 270], 40: [210, 270], 47: [170, 190] }[mission2] : void 0;
+      return {
+        quota: quota2,
+        two: quota2,
+        three: quota2,
+        seconds,
+        twoSeconds: bands?.[1] ?? Math.round(seconds * 0.8),
+        threeSeconds: bands?.[0] ?? Math.round(seconds * 0.64),
+        untimed: mission2 === 1,
+        finishOnQuota: true,
+        paired: finaleRules && mission2 === 30,
+        orderKind: [17, 27, 37, ...finaleRules ? [20, 40] : []].includes(mission2) ? "delivery" : "customers"
+      };
+    }
+    const chapter = Math.floor((Math.min(50, mission2) - 1) / 10);
+    const local = (mission2 - 1) % 10;
+    const quota = chapter === 4 ? 3 + Math.floor(local * 0.6) : 3 + chapter * 2 + Math.floor(local * 0.8);
+    return {
+      quota,
+      two: Math.ceil(quota * 1.35),
+      three: Math.ceil(quota * 1.75),
+      seconds: [240, 270, 300, 360, 420, 480, 540, 600, 660, 900][local] + chapter * 60,
+      twoSeconds: 0,
+      threeSeconds: 0,
+      untimed: false,
+      finishOnQuota: false,
+      paired: false,
+      orderKind: "customers"
+    };
+  }
+  function beginServiceChallenge(state, attempt = 1, resetArrivals = false) {
+    state.serviceChallenge = {
+      rulesVersion: 2,
+      finaleRules: true,
+      mission: state.mission,
+      attempt,
+      elapsed: 0,
+      ...state.mission >= 41 && state.mission <= 50 ? { preparingImports: true } : {},
+      baseline: state.missionMetrics.served,
+      deliveredBaseline: state.missionMetrics.delivered,
+      status: "ready"
+    };
+    const area2 = state.areas[state.activeArea];
+    if (resetArrivals) {
+      area2.customers = [];
+      area2.customerTimer = 0;
+      area2.demandIndex = 0;
+    }
+    const starter = "starter-workbench-v1";
+    if (state.mission === 1 && state.activeArea === "canal" && !state.tutorialSeen.includes(starter) && state.missionMetrics.collected === 0 && state.missionMetrics.served === 0 && !countItems(area2.machines.craft.input) && !countItems(area2.machines.craft.output) && !area2.machines.craft.job) {
+      area2.machines.craft.input = { wood_parts: 1, paint: 1 };
+      state.tutorialSeen.push(starter);
+    }
+    for (const workshop of Object.values(state.areas)) {
+      for (const worker of workshop.workers)
+        if (worker.trialMission !== void 0 && worker.trialMission !== state.mission) worker.enabled = false;
+      workshop.workers = workshop.workers.filter((worker) => worker.trialMission === void 0 || worker.trialMission === state.mission || countItems(worker.carry) > 0);
+    }
+    const trialRole = { 5: "collector", 7: "cashier", 8: "runner", 9: "operator" }[state.mission];
+    if (trialRole && state.activeArea === "canal" && !area2.workers.some((worker) => worker.role === trialRole)) {
+      const position = interactionPoint(state, "storage");
+      area2.workers.push({
+        id: state.nextId++,
+        trialMission: state.mission,
+        role: trialRole,
+        enabled: true,
+        position: { ...position },
+        target: { ...position },
+        path: [],
+        carry: {},
+        destination: null,
+        mode: "idle",
+        timer: 0
+      });
+    }
+  }
+  function serviceScore(state) {
+    const challenge = state.serviceChallenge;
+    const targets = serviceTargets(state.mission, challenge?.rulesVersion ?? 1, challenge?.finaleRules ?? false);
+    const cargo = challenge?.finaleRules ? finaleCargo(state.mission) : void 0;
+    const served = cargo ? Object.entries(cargo).reduce((total, [id, quantity]) => total + Math.min(quantity, state.productMetrics[id]?.delivered ?? 0), 0) : targets.orderKind === "delivery" ? Math.max(0, state.missionMetrics.delivered - (challenge?.deliveredBaseline ?? 0)) : Math.max(0, state.missionMetrics.served - (challenge?.baseline ?? 0));
+    const elapsed = challenge?.elapsed ?? 0;
+    const stars = targets.finishOnQuota ? served < targets.quota ? 0 : targets.untimed || elapsed <= targets.threeSeconds ? 3 : elapsed <= targets.twoSeconds ? 2 : 1 : served >= targets.three ? 3 : served >= targets.two ? 2 : served >= targets.quota ? 1 : 0;
+    const firstDepartureDeadline = challenge?.finaleRules && state.mission === 20 ? 170 : void 0;
+    const windowMissed = firstDepartureDeadline !== void 0 && (challenge?.firstDepartureAt !== void 0 && challenge.firstDepartureAt > firstDepartureDeadline || challenge?.firstDepartureAt === void 0 && elapsed >= firstDepartureDeadline);
+    return {
+      ...targets,
+      cargo,
+      firstDepartureDeadline,
+      windowMissed,
+      served,
+      remaining: Math.max(0, targets.seconds - elapsed),
+      stars
+    };
+  }
+
+  // projects/supermarket-tycoon/src/game/content/ShiftOrders.ts
+  var waves = [
+    ["00", "000", "0000", "00000", "000000", "00110", "0001110", "01100110", "001101011", "0001110101"],
+    ["000", "0000", "00000", "000000", "000000", "01001", "0011100", "11000110", "001110101", "0000111101"],
+    ["000", "0000", "00000", "00000", "000000", "01100", "0110010", "00111100", "010110010", "0011001101"],
+    ["000", "0000", "00000", "000000", "0000000", "00101", "0001101", "11100010", "001011100", "0001110011"],
+    ["00", "000", "000", "0000", "0000", "0101", "00110", "11001", "001101", "010110"]
+  ];
+  function shiftOrder(mission2, arrival) {
+    const bounded = Math.max(1, Math.min(50, mission2));
+    const wave = waves[Math.floor((bounded - 1) / 10)][(bounded - 1) % 10];
+    return wave[Math.max(0, arrival) % wave.length] === "1" ? 1 : 0;
+  }
+
+  // projects/supermarket-tycoon/src/game/model/FestivalPreparation.ts
+  function festivalPreparationTargets(state, quota) {
+    const area2 = state.areas.festival, products = areaDefinition("festival").products;
+    const ready2 = {};
+    for (const id of products) ready2[id] = count(area2.shop, id) + count(area2.warehouse, id) + count(area2.machines.craft.output, id) + (state.activeArea === "festival" ? count(state.player.inventory, id) : 0) + area2.workers.reduce((sum, worker) => sum + count(worker.carry, id), 0) + (area2.machines.craft.job?.recipe === id ? recipe(id).amount : 0);
+    const result = {};
+    for (let arrival = 0; arrival < quota; arrival++) {
+      const id = products[shiftOrder(state.mission, arrival)];
+      if ((ready2[id] ?? 0) > 0) {
+        ready2[id]--;
+        continue;
+      }
+      for (const [input, amount] of Object.entries(recipe(id).inputs))
+        result[input] = (result[input] ?? 0) + amount;
+    }
+    return result;
+  }
+  function festivalAvailable(state, id, incoming = false) {
+    const area2 = state.areas.festival;
+    return count(area2.warehouse, id) + count(area2.machines.craft.input, id) + (state.activeArea === "festival" ? count(state.player.inventory, id) : 0) + area2.workers.reduce((sum, worker) => sum + count(worker.carry, id), 0) + (incoming ? state.transfers.filter((cargo) => cargo.to === "festival" && cargo.product === id && cargo.orderMission === void 0).reduce((sum, cargo) => sum + cargo.amount, 0) : 0);
+  }
+  function festivalPrepared(state, quota) {
+    return Object.entries(festivalPreparationTargets(state, quota)).every(([id, amount]) => festivalAvailable(state, id) >= amount);
+  }
+
+  // projects/supermarket-tycoon/src/game/model/RetailDemand.ts
+  function requestedQuantity(area2, product3) {
+    return area2.customers.filter((customer) => customer.product === product3 && customer.remaining > 0).reduce((sum, customer) => sum + Math.max(0, customer.amount - customer.received), 0);
+  }
+  function retailNeed(area2, product3) {
+    return Math.max(0, requestedQuantity(area2, product3) - count(area2.shop, product3) - area2.workers.reduce((sum, worker) => sum + (worker.destination === "shop" ? count(worker.carry, product3) : 0), 0));
+  }
+  function retailLoadLimit(area2, product3) {
+    return Math.max(retailNeed(area2, product3), Math.max(0, 4 - count(area2.shop, product3)));
+  }
+  function coveredRetailQuantity(state, areaId, product3) {
+    const area2 = state.areas[areaId], machine2 = area2.machines.craft;
+    const batch = machine2.job?.recipe === product3 ? recipe(product3).amount : 0;
+    return count(area2.shop, product3) + count(machine2.output, product3) + batch + (state.activeArea === areaId ? count(state.player.inventory, product3) : 0) + area2.workers.reduce((sum, worker) => sum + (worker.destination === "shop" ? count(worker.carry, product3) : 0), 0);
+  }
+  function neededRetailDesign(state, areaId = state.activeArea) {
+    const target = state.mission <= 50 ? mission(state.mission).area : state.contractArea;
+    if (!state.serviceChallenge) return;
+    if (target === "festival" && areaId !== "festival" && state.serviceChallenge.preparingImports) {
+      return Object.entries(festivalPreparationTargets(state, serviceScore(state).quota)).find(([id, quantity]) => areaDefinition(areaId).products.includes(id) && festivalAvailable(state, id, true) < quantity)?.[0];
+    }
+    if (target !== areaId) return;
+    const area2 = state.areas[areaId];
+    const craft = area2.machines.craft, current = craft.recipe;
+    if (Object.entries(recipe(current).inputs).some(([id]) => count(craft.input, id) > 0) && requestedQuantity(area2, current) > coveredRetailQuantity(state, areaId, current)) return current;
+    return area2.customers.find((customer) => customer.remaining > 0 && areaDefinition(areaId).products.includes(customer.product) && requestedQuantity(area2, customer.product) > coveredRetailQuantity(state, areaId, customer.product))?.product;
+  }
 
   // projects/supermarket-tycoon/src/game/model/GameEngine.ts
   var distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -2764,7 +2956,23 @@
       return this.state.areas[this.state.activeArea];
     }
     get objective() {
-      return this.state.mission <= 50 ? mission(this.state.mission) : contract(this.state.endgameRuns, this.state.contractArea);
+      const objective = this.state.mission <= 50 ? mission(this.state.mission) : contract(this.state.endgameRuns, this.state.contractArea);
+      if (!this.state.serviceChallenge) return objective;
+      const score = serviceScore(this.state), target = score.three;
+      return {
+        ...objective,
+        goals: [
+          ...objective.goals.filter((goal2) => goal2.kind === "assigned"),
+          ...score.cargo ? Object.entries(score.cargo).flatMap(([id, target2]) => [
+            { kind: "shipped", target: target2, product: id, label: "Ship " + target2 + " " + product(id).name },
+            { kind: "delivered", target: target2, product: id, label: "Deliver " + target2 + " " + product(id).name }
+          ]) : score.orderKind === "delivery" ? [
+            { kind: "shipped", target, label: "Ship " + target + " toys" },
+            { kind: "delivered", target, label: "Deliver " + target + " toys" }
+          ] : [{ kind: "served", target, label: "Serve " + target + " customers" }]
+        ],
+        orders: objective.orders.length ? objective.orders.map((order) => ({ ...order, amount: Math.max(order.amount, Math.ceil(target / objective.orders.length)) })) : [{ product: areaDefinition(objective.area).products[0], amount: target }]
+      };
     }
     near(point2) {
       return distance(this.state.player.position, point2) <= 2.1;
@@ -2792,6 +3000,8 @@
       if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 0.25) return;
       const length = Math.hypot(direction.x, direction.z);
       if (!Number.isFinite(length) || length === 0) return;
+      if (this.state.serviceChallenge?.status === "ready" && this.state.phase === "playing")
+        this.state.serviceChallenge.status = "running";
       const speed = (3.2 + this.state.player.speedLevel * 0.3) * seconds / Math.max(1, length);
       const point2 = this.state.player.position;
       const next = {
@@ -2811,6 +3021,37 @@
       const state = this.state, area2 = this.area;
       let result;
       switch (command.type) {
+        case "replay-mission": {
+          if (state.replayReturn || state.phase === "playing")
+            return fail("Finish this shift or return from the current replay first.");
+          if (!Number.isSafeInteger(command.mission) || command.mission < 1 || command.mission > 50 || !state.completions.some((receipt) => receipt.mission === command.mission))
+            return fail("Complete a shift before replaying it.");
+          state.replayReturn = structuredClone({
+            mission: state.mission,
+            activeArea: state.activeArea,
+            phase: state.phase,
+            pendingCompletion: state.pendingCompletion,
+            missionMetrics: state.missionMetrics,
+            productMetrics: state.productMetrics,
+            missionStartedAt: state.missionStartedAt,
+            serviceChallenge: state.serviceChallenge,
+            playerPosition: state.player.position
+          });
+          state.mission = command.mission;
+          state.activeArea = mission(command.mission).area;
+          state.phase = "playing";
+          state.pendingCompletion = null;
+          state.missionMetrics = emptyMetrics();
+          state.productMetrics = {};
+          state.missionStartedAt = state.activeSeconds;
+          state.player.position = { x: 0, z: 4 };
+          beginServiceChallenge(state, 1, true);
+          result = success;
+          break;
+        }
+        case "return-from-replay":
+          result = this.restoreReplay();
+          break;
         case "catch": {
           if (!this.near(INTAKE)) return fail("Stand at the supply intake.");
           if (countItems(state.player.inventory) >= carryCapacity(state))
@@ -2926,6 +3167,7 @@
             (value) => value.id === command.worker
           );
           if (!worker) return fail("That helper is not employed here.");
+          if (worker.trialMission !== void 0) return fail("Keep this trial helper before changing their role.");
           if (countItems(worker.carry))
             return fail("Let this helper deliver their current cargo first.");
           if (!this.roleUnlocked(command.role))
@@ -2942,9 +3184,23 @@
           const worker = area2.workers.find(
             (value) => value.id === command.worker
           );
-          if (!worker || typeof command.enabled !== "boolean")
+          if (!worker || worker.trialMission !== void 0 && worker.trialMission !== state.mission || typeof command.enabled !== "boolean")
             return fail("Choose an employed helper.");
           worker.enabled = command.enabled;
+          result = success;
+          break;
+        }
+        case "swap-dispatch":
+        case "swap-storage": {
+          if (command.type === "swap-dispatch" && (!area2.truck || !product(command.give).finished))
+            return fail("Load finished toys at a built dispatch station.");
+          const buffer = command.type === "swap-dispatch" ? area2.dispatch : area2.warehouse;
+          if (!this.near(this.station(command.type === "swap-dispatch" ? "dispatch" : "storage"))) return fail("Exchange items beside their station.");
+          if (command.give === command.take || count(state.player.inventory, command.give) < 1 || count(buffer, command.take) < 1) return fail("Choose two different available items.");
+          add(state.player.inventory, command.give, -1);
+          add(buffer, command.take, -1);
+          add(state.player.inventory, command.take, 1);
+          add(buffer, command.give, 1);
           result = success;
           break;
         }
@@ -3000,12 +3256,15 @@
             return fail("Choose another unlocked workshop.");
           if (!Number.isSafeInteger(command.amount) || command.amount <= 0)
             return fail("Choose a positive whole cargo amount.");
+          if (state.serviceChallenge?.finaleRules && state.mission === 20 && command.amount > 5)
+            return fail("Each Harbor departure carries at most five toys.");
           if (!product(command.product).finished || count(area2.dispatch, command.product) < command.amount)
             return fail("Load enough finished toys into dispatch first.");
           if (state.transfers.length >= 8)
             return fail("All delivery slots are busy.");
           add(area2.dispatch, command.product, -command.amount);
           state.transfers.push({
+            ...state.serviceChallenge?.finaleRules && serviceScore(state).orderKind === "delivery" && state.activeArea === this.objective.area ? { orderMission: state.mission } : {},
             id: state.nextId++,
             from: state.activeArea,
             to: command.to,
@@ -3014,13 +3273,33 @@
             remaining: 15
           });
           this.metric("shipped", command.amount, command.product);
+          if (state.serviceChallenge?.finaleRules && state.mission === 20 && state.serviceChallenge.firstDepartureAt === void 0 && state.missionMetrics.shipped >= 5)
+            state.serviceChallenge.firstDepartureAt = state.serviceChallenge.elapsed;
           result = success;
           break;
         }
         case "choose-contract":
         case "next-mission": {
+          const previousArea = state.activeArea;
           if (state.phase === "playing")
             return fail("Complete the current order first.");
+          if (state.replayReturn && command.type === "choose-contract")
+            return fail("Return from the replay before choosing a contract.");
+          if (state.replayReturn && state.phase !== "stage-failed") {
+            result = this.restoreReplay();
+            break;
+          }
+          if (state.phase === "stage-failed") {
+            const attempt = (state.serviceChallenge?.attempt ?? 1) + 1;
+            state.phase = "playing";
+            state.pendingCompletion = null;
+            state.missionStartedAt = state.activeSeconds;
+            state.missionMetrics = emptyMetrics();
+            state.productMetrics = {};
+            beginServiceChallenge(state, attempt, true);
+            result = success;
+            break;
+          }
           if (command.type === "choose-contract" && (state.mission < 50 || !state.areas[command.area]?.unlocked))
             return fail(
               "Complete the festival before choosing an unlocked contract workshop."
@@ -3041,16 +3320,35 @@
           state.missionStartedAt = state.activeSeconds;
           state.missionMetrics = emptyMetrics();
           state.productMetrics = {};
-          state.player.position = { x: 0, z: 4 };
+          if (state.serviceChallenge) beginServiceChallenge(state, 1, true);
+          if (!(command.type === "next-mission" && command.keepPosition && previousArea === state.activeArea))
+            state.player.position = { x: 0, z: 4 };
           result = success;
           break;
         }
       }
       if (result.ok) {
+        if (state.serviceChallenge?.status === "ready" && state.phase === "playing" && ["catch", "take", "put", "collect-payment"].includes(command.type)) state.serviceChallenge.status = "running";
         state.revision++;
         this.checkCompletion();
       }
       return result;
+    }
+    restoreReplay() {
+      const home = this.state.replayReturn;
+      if (!home) return fail("There is no replay to return from.");
+      this.area.customers = [];
+      const { playerPosition, ...saved } = structuredClone(home);
+      Object.assign(this.state, saved);
+      this.state.serviceChallenge = saved.serviceChallenge;
+      this.state.player.position = playerPosition;
+      delete this.state.replayReturn;
+      for (const area2 of Object.values(this.state.areas)) {
+        for (const worker of area2.workers)
+          if (worker.trialMission !== void 0 && worker.trialMission !== this.state.mission) worker.enabled = false;
+        area2.workers = area2.workers.filter((worker) => worker.trialMission === void 0 || worker.trialMission === this.state.mission || countItems(worker.carry) > 0);
+      }
+      return success;
     }
     transfer(from, to, id, requested, cap) {
       if (requested !== void 0 && (!Number.isSafeInteger(requested) || requested <= 0))
@@ -3094,7 +3392,7 @@
         press: area2.machines.press.level,
         press2: area2.machines.press2.level,
         craft: area2.machines.craft.level,
-        worker: area2.workers.length,
+        worker: area2.workers.filter((worker) => worker.trialMission === void 0).length,
         truck: 0,
         belt: 0
       };
@@ -3111,15 +3409,15 @@
       }[upgrade] * (levels[upgrade] + 1);
     }
     /** Shared, side-effect-free eligibility for the command and its visible UI. */
-    recipeAvailability(station, id) {
-      const machine2 = this.area.machines[station], choice = RECIPES.find((value) => value.id === id);
-      if (!choice || !machine2.level || !choice.areas.includes(this.state.activeArea) || choice.station !== (station === "craft" ? "craft" : "press"))
+    recipeAvailability(station, id, areaId = this.state.activeArea) {
+      const area2 = this.state.areas[areaId], machine2 = area2.machines[station], choice = RECIPES.find((value) => value.id === id);
+      if (!choice || !machine2.level || !choice.areas.includes(areaId) || choice.station !== (station === "craft" ? "craft" : "press"))
         return fail("Recipe unavailable at this station.");
-      if (station === "craft" && id === areaDefinition(this.state.activeArea).products[1] && this.state.mission < (areaDefinition(this.state.activeArea).number - 1) * 10 + 6)
+      if (station === "craft" && id === areaDefinition(areaId).products[1] && this.state.mission < (areaDefinition(areaId).number - 1) * 10 + 6)
         return fail("The second design unlocks in the recipe lesson.");
       if (machine2.job)
         return fail("Finish the current batch before changing recipes.");
-      if (countItems(machine2.input) + countItems(this.area.warehouse) > warehouseCapacity(this.area))
+      if (countItems(machine2.input) + countItems(area2.warehouse) > warehouseCapacity(area2))
         return fail("Make storage room for unused ingredients.");
       return success;
     }
@@ -3135,7 +3433,7 @@
         return fail("The second press is a railway station.");
       if (upgrade === "press" && state.activeArea === "festival")
         return fail("The festival uses imported components, not a cutter.");
-      const level = upgrade === "carry" ? state.player.carryLevel : upgrade === "speed" ? state.player.speedLevel : upgrade === "warehouse" ? area2.warehouseLevel : upgrade === "worker" ? area2.workers.length : machineIds.includes(upgrade) ? area2.machines[upgrade].level : 0;
+      const level = upgrade === "carry" ? state.player.carryLevel : upgrade === "speed" ? state.player.speedLevel : upgrade === "warehouse" ? area2.warehouseLevel : upgrade === "worker" ? area2.workers.filter((worker) => worker.trialMission === void 0).length : machineIds.includes(upgrade) ? area2.machines[upgrade].level : 0;
       if (level >= 5) return fail("Maximum improvement reached.");
       const cost = this.upgradeCost(upgrade);
       if (state.coins < cost)
@@ -3158,6 +3456,12 @@
           area2.warehouseLevel++;
           break;
         case "worker":
+          const trial = area2.workers.find((worker) => worker.role === role && worker.trialMission === state.mission);
+          if (trial) {
+            delete trial.trialMission;
+            this.metric("assigned", 1);
+            break;
+          }
           area2.workers.push({
             id: state.nextId++,
             role,
@@ -3208,11 +3512,21 @@
     }
     tick(dt, active) {
       const state = this.state;
+      if (active && state.serviceChallenge?.status === "ready") {
+        const atWork = [INTAKE, ...Object.entries(areaDefinition(state.activeArea).stations).filter(([id]) => stationAvailable(state, id)).map(([, point2]) => point2)].some((point2) => distance(state.player.position, point2) <= 2.1);
+        if (atWork) state.serviceChallenge.status = "running";
+      }
+      if (active && state.serviceChallenge && state.serviceChallenge.status !== "running") return;
       state.simulationSeconds += dt;
       if (active && state.phase === "playing") state.activeSeconds += dt;
+      if (state.serviceChallenge?.preparingImports && state.activeArea === "festival" && festivalPrepared(state, serviceScore(state).quota))
+        state.serviceChallenge.preparingImports = false;
+      if (active && state.phase === "playing" && state.serviceChallenge?.status === "running" && !state.serviceChallenge.preparingImports)
+        state.serviceChallenge.elapsed += dt;
       for (const definition of AREAS) {
         const area2 = state.areas[definition.id];
         if (!area2.unlocked) continue;
+        area2.workers = area2.workers.filter((worker) => worker.trialMission === void 0 || worker.trialMission === state.mission || countItems(worker.carry) > 0);
         for (const crate of area2.crates) crate.remaining -= dt;
         area2.crates = area2.crates.filter((crate) => crate.remaining > 0);
         area2.supplyTimer -= dt;
@@ -3277,12 +3591,17 @@
           (customer) => customer.remaining > 0
         );
         const secondUnlocked = state.mission >= (definition.number - 1) * 10 + 6;
-        if (area2.customerTimer <= 0 && area2.customers.length < 5) {
-          const id = definition.products[area2.demandIndex++ % (secondUnlocked ? 2 : 1)];
+        const authoredShift = state.serviceChallenge?.rulesVersion === 2 && state.mission <= 50 && this.objective.area === definition.id;
+        const deliveryShift = authoredShift && serviceScore(state).orderKind === "delivery";
+        const preparingFestival = definition.id === "festival" && state.serviceChallenge?.preparingImports;
+        if (!deliveryShift && !preparingFestival && (area2.customerTimer <= 0 || authoredShift && area2.customerTimer <= 5 && area2.customers.length < 2) && area2.customers.length < 5) {
+          const arrival = area2.demandIndex++;
+          const design = authoredShift ? shiftOrder(state.mission, arrival) : arrival % (secondUnlocked ? 2 : 1);
+          const id = definition.products[design];
           area2.customers.push({
             id: state.nextId++,
             product: id,
-            amount: 1,
+            amount: authoredShift && state.serviceChallenge?.finaleRules && state.mission === 30 ? 2 : 1,
             received: 0,
             remaining: 90
           });
@@ -3291,10 +3610,10 @@
         const cashier = area2.workers.some(
           (worker) => worker.enabled && worker.role === "cashier" && distance(
             worker.position,
-            interactionPoint(state, "shop", definition.id)
+            cashierPosition(state, definition.id, worker.id)
           ) < 0.2
         );
-        if (cashier || active && state.activeArea === definition.id && this.near(definition.stations.shop)) {
+        if (!preparingFestival && (cashier || active && state.activeArea === definition.id && this.near(definition.stations.shop))) {
           area2.serviceTimer += dt;
           if (area2.serviceTimer >= 1) {
             area2.serviceTimer = 0;
@@ -3304,8 +3623,11 @@
             if (customer) {
               add(area2.shop, customer.product, -1);
               area2.cash += product(customer.product).price;
-              area2.customers.splice(area2.customers.indexOf(customer), 1);
-              this.metric("served", 1, customer.product, definition.id);
+              customer.received++;
+              if (customer.received >= customer.amount) {
+                area2.customers.splice(area2.customers.indexOf(customer), 1);
+                this.metric("served", 1, customer.product, definition.id);
+              }
               this.emit({
                 type: "sale",
                 text: "Customer served",
@@ -3320,13 +3642,14 @@
         const cargo = state.transfers[index];
         cargo.remaining = Math.max(0, cargo.remaining - dt);
         const target = state.areas[cargo.to];
-        if (cargo.remaining === 0 && countItems(target.warehouse) + cargo.amount <= warehouseCapacity(target)) {
-          add(target.warehouse, cargo.product, cargo.amount);
+        if (cargo.remaining === 0 && (cargo.orderMission !== void 0 || countItems(target.warehouse) + cargo.amount <= warehouseCapacity(target))) {
+          if (cargo.orderMission === void 0) add(target.warehouse, cargo.product, cargo.amount);
           state.transfers.splice(index, 1);
-          this.metric("delivered", cargo.amount, cargo.product, cargo.from);
+          if (cargo.orderMission === void 0 || cargo.orderMission === state.mission)
+            this.metric("delivered", cargo.amount, cargo.product, cargo.from);
           this.emit({
             type: "delivery",
-            text: "Cargo arrived",
+            text: cargo.orderMission === void 0 ? "Cargo arrived" : "Customer delivery received",
             product: cargo.product,
             amount: cargo.amount,
             area: cargo.to
@@ -3337,6 +3660,8 @@
     }
     workerTick(worker, area2, id, dt) {
       const points = approachPoints(id);
+      const operatorCanDeliver = worker.role === "operator" && !area2.workers.some((helper) => helper.enabled && helper.role === "runner") && (this.objective.area !== "festival" || id === "festival") && !this.objective.goals.some((goal2) => goal2.kind === "shipped" || goal2.kind === "delivered");
+      const retailLimit = (product3) => this.state.serviceChallenge && this.objective.area === id ? retailLoadLimit(area2, product3) : 40;
       if (worker.destination && machineIds.includes(worker.destination) && entries(worker.carry).some(
         ([product3]) => !count(
           recipe(
@@ -3355,18 +3680,45 @@
         worker.mode = "idle";
         return;
       }
+      if (worker.enabled && worker.role === "cashier" && !countItems(worker.carry)) {
+        const staff = cashierPosition(this.state, id, worker.id);
+        if (distance(worker.target, staff) > 0.01) {
+          worker.target = staff;
+          worker.path = [];
+        }
+      }
+      const requestedDesign = neededRetailDesign(this.state, id);
+      if (worker.enabled && worker.role === "operator" && !countItems(worker.carry) && requestedDesign && requestedDesign !== area2.machines.craft.recipe && this.recipeAvailability("craft", requestedDesign, id).ok) {
+        if (distance(worker.target, points.craft) > 0.01) {
+          worker.target = { ...points.craft };
+          worker.path = [];
+        }
+      }
+      if (this.state.serviceChallenge && this.objective.area === id && worker.destination === "shop" && countItems(worker.carry) && entries(worker.carry).every(([product3]) => requestedQuantity(area2, product3) <= count(area2.shop, product3) && count(area2.shop, product3) >= 4)) {
+        worker.destination = "storage";
+        worker.target = { ...points.storage };
+        worker.path = [];
+      }
       const remaining = distance(worker.position, worker.target);
       if (remaining > 0.05) {
         if (!worker.path.length)
           worker.path = planPath(this.state, worker.target, worker.position, id);
-        const waypoint = worker.path[0] ?? worker.target, d = distance(worker.position, waypoint), amount = Math.min(d, dt * 2.4);
-        if (d < 0.01) {
-          worker.path.shift();
-          return;
+        let budget = dt * 2.4;
+        while (budget > 1e-5) {
+          const waypoint = worker.path[0] ?? worker.target, d = distance(worker.position, waypoint);
+          if (d < 0.01) {
+            if (worker.path.length) {
+              worker.path.shift();
+              continue;
+            }
+            break;
+          }
+          const amount = Math.min(d, budget);
+          worker.position.x += (waypoint.x - worker.position.x) * amount / d;
+          worker.position.z += (waypoint.z - worker.position.z) * amount / d;
+          budget -= amount;
+          if (distance(worker.position, waypoint) < 0.01 && worker.path.length) worker.path.shift();
         }
-        worker.position.x += (waypoint.x - worker.position.x) * amount / d;
-        worker.position.z += (waypoint.z - worker.position.z) * amount / d;
-        if (distance(worker.position, waypoint) < 0.01) worker.path.shift();
         worker.mode = countItems(worker.carry) ? "carry" : "walk";
         return;
       }
@@ -3390,7 +3742,8 @@
       }
       worker.mode = "idle";
       const load = (source2, product3, destination, amount = 4) => {
-        const n = Math.min(amount, count(source2, product3));
+        const storageRoom = destination === "storage" ? Math.max(0, warehouseCapacity(area2) - countItems(area2.warehouse) - area2.workers.reduce((sum, helper) => sum + (helper.id !== worker.id && helper.destination === "storage" ? countItems(helper.carry) : 0), 0)) : Infinity;
+        const n = Math.min(amount, count(source2, product3), storageRoom);
         if (n <= 0) return;
         add(source2, product3, -n);
         add(worker.carry, product3, n);
@@ -3399,7 +3752,7 @@
         worker.mode = "carry";
       };
       if (worker.role === "cashier") {
-        worker.target = { ...points.shop };
+        worker.target = cashierPosition(this.state, id, worker.id);
         worker.mode = area2.customers.some(
           (customer) => count(area2.shop, customer.product) > 0
         ) ? "work" : "idle";
@@ -3424,12 +3777,12 @@
             ))
               neededRaw.add(product3);
         }
-        const index = area2.crates.findIndex(
-          (crate2) => neededRaw.has(crate2.product) && count(area2.warehouse, crate2.product) + area2.workers.reduce(
-            (n, helper) => n + (helper.destination === "storage" ? count(helper.carry, crate2.product) : 0),
-            0
-          ) < 12
-        );
+        const stocked = (product3) => count(area2.warehouse, product3) + area2.workers.reduce((sum, helper) => sum + (helper.destination === "storage" ? count(helper.carry, product3) : 0), 0);
+        const index = area2.crates.findIndex((crate2) => neededRaw.has(crate2.product) && stocked(crate2.product) < 12);
+        if (index < 0 && area2.crates.length >= 8 && [...neededRaw].some((product3) => stocked(product3) < 12)) {
+          const excess = area2.crates.findIndex((crate2) => !neededRaw.has(crate2.product) || stocked(crate2.product) >= 12);
+          if (excess >= 0) area2.crates.splice(excess, 1);
+        }
         const crate = index >= 0 ? area2.crates.splice(index, 1)[0] : void 0;
         if (crate) {
           add(worker.carry, crate.product, 1);
@@ -3440,6 +3793,12 @@
         return;
       }
       if (worker.role === "operator") {
+        if (requestedDesign && requestedDesign !== area2.machines.craft.recipe && distance(worker.position, points.craft) <= 0.1 && this.recipeAvailability("craft", requestedDesign, id).ok) {
+          for (const [product3, amount] of entries(area2.machines.craft.input)) add(area2.warehouse, product3, amount);
+          area2.machines.craft.input = {};
+          area2.machines.craft.recipe = requestedDesign;
+          this.metric("configured", 1, void 0, id);
+        }
         const craft = area2.machines.craft, craftInputs = recipe(craft.recipe).inputs;
         const reserved = (station, product3) => area2.workers.reduce(
           (n, helper) => n + (helper.destination === station ? count(helper.carry, product3) : 0),
@@ -3448,12 +3807,12 @@
         for (const station of ["craft", "press", "press2"]) {
           const machine2 = area2.machines[station];
           if (!machine2.level) continue;
-          const output = entries(machine2.output)[0];
+          const output = entries(machine2.output).sort((a, b) => retailNeed(area2, b[0]) - retailNeed(area2, a[0]))[0];
           if (output) {
             const need = count(craftInputs, output[0]) * 2 - count(craft.input, output[0]) - reserved("craft", output[0]);
-            const destination = station !== "craft" && need > 0 ? "craft" : "storage";
+            const destination = station !== "craft" && need > 0 ? "craft" : station === "craft" && operatorCanDeliver && countItems(area2.route === "dispatch" && area2.truck ? area2.dispatch : area2.shop) < 40 && (area2.route === "dispatch" || retailLimit(output[0]) > 0) ? area2.route === "dispatch" && area2.truck ? "dispatch" : "shop" : "storage";
             const canStore = countItems(area2.warehouse) < warehouseCapacity(area2) && (station === "craft" || count(area2.warehouse, output[0]) < count(craftInputs, output[0]) * 2);
-            if (destination === "craft" || canStore) {
+            if (destination === "craft" || destination === "shop" || destination === "dispatch" || canStore) {
               if (distance(worker.position, points[station]) > 0.1) {
                 worker.target = { ...points[station] };
                 return;
@@ -3467,6 +3826,7 @@
               return;
             }
           }
+          if (station === "craft" && this.state.serviceChallenge && this.objective.area === id && count(area2.shop, machine2.recipe) + count(area2.warehouse, machine2.recipe) + count(machine2.output, machine2.recipe) + area2.workers.reduce((sum, helper) => sum + count(helper.carry, machine2.recipe), 0) >= Math.max(4, requestedQuantity(area2, machine2.recipe))) continue;
           if (station !== "craft" && count(area2.warehouse, machine2.recipe) + count(machine2.output, machine2.recipe) + count(craft.input, machine2.recipe) >= count(craftInputs, machine2.recipe) * 4)
             continue;
           for (const [product3, needed] of entries(recipe(machine2.recipe).inputs))
@@ -3485,52 +3845,102 @@
             }
         }
       }
-      if (worker.role === "runner") {
+      if (worker.role === "runner" || operatorCanDeliver) {
         const destination = area2.route === "dispatch" && area2.truck ? "dispatch" : "shop";
         const target = destination === "shop" ? area2.shop : area2.dispatch;
         if (countItems(target) >= 40) return;
         for (const station of machineIds) {
           const output = entries(area2.machines[station].output).find(
-            ([product3]) => areaDefinition(id).products.includes(product3)
+            ([product3]) => areaDefinition(id).products.includes(product3) && (destination !== "shop" || retailLimit(product3) > 0)
           );
           if (output) {
             if (distance(worker.position, points[station]) > 0.1) {
               worker.target = { ...points[station] };
               return;
             }
-            load(area2.machines[station].output, output[0], destination);
+            load(
+              area2.machines[station].output,
+              output[0],
+              destination,
+              destination === "shop" ? Math.min(4, retailLimit(output[0])) : 4
+            );
             return;
           }
         }
-        const stored = entries(area2.warehouse).find(
-          ([product3]) => areaDefinition(id).products.includes(product3)
+        const stored = entries(area2.warehouse).sort((a, b) => retailNeed(area2, b[0]) - retailNeed(area2, a[0])).find(
+          ([product3]) => areaDefinition(id).products.includes(product3) && (destination !== "shop" || retailLimit(product3) > 0)
         );
         if (stored) {
           if (distance(worker.position, points.storage) > 0.1) {
             worker.target = { ...points.storage };
             return;
           }
-          load(area2.warehouse, stored[0], destination);
+          load(
+            area2.warehouse,
+            stored[0],
+            destination,
+            destination === "shop" ? Math.min(4, retailLimit(stored[0])) : 4
+          );
         }
       }
     }
     checkCompletion() {
       const state = this.state;
-      if (state.phase !== "playing" || !this.objective.goals.every(
+      const challenge = state.serviceChallenge;
+      if (state.phase !== "playing") return;
+      const score = serviceScore(state);
+      if (challenge) {
+        if (challenge.status !== "running") return;
+        if (challenge.preparingImports) return;
+        if (score.windowMissed) {
+          challenge.status = "failed";
+          state.phase = "stage-failed";
+          this.emit({ type: "mission", text: "First departure window missed", amount: 0 });
+          return;
+        }
+        if (score.finishOnQuota) {
+          if (score.served < score.quota && (score.untimed || score.remaining > 1e-6)) return;
+        } else if (score.remaining > 1e-6) return;
+        if (!score.stars) {
+          challenge.status = "failed";
+          state.phase = "stage-failed";
+          this.emit({ type: "mission", text: "Time up \xB7 quota missed", amount: 0 });
+          return;
+        }
+        challenge.status = "won";
+        const closingArea = state.areas[this.objective.area];
+        if ((score.finishOnQuota || challenge.finaleRules) && closingArea.cash) {
+          this.state.coins += closingArea.cash;
+          this.metric("paid", closingArea.cash, void 0, this.objective.area);
+          closingArea.cash = 0;
+        }
+      }
+      if (!challenge && !this.objective.goals.every(
         (_, index) => this.progress(index) >= this.objective.goals[index].target
       ))
         return;
       const elapsed = state.activeSeconds - state.missionStartedAt;
       const completion = {
+        ...challenge ? { area: this.objective.area, served: score.served } : {},
         id: "mission:" + state.mission,
         mission: state.mission,
         reward: this.objective.reward,
         activeSeconds: elapsed,
-        medal: elapsed <= this.objective.parSeconds ? 3 : elapsed <= this.objective.parSeconds * 1.5 ? 2 : 1,
+        medal: challenge ? score.stars : elapsed <= this.objective.parSeconds ? 3 : elapsed <= this.objective.parSeconds * 1.5 ? 2 : 1,
         bonusClaimed: false
       };
-      if (state.completions.some((value) => value.id === completion.id))
-        throw Error("Duplicate mission completion");
+      const existing = state.completions.find((value) => value.id === completion.id);
+      if (existing) {
+        if (!state.replayReturn) throw Error("Duplicate mission completion");
+        if (completion.medal > existing.medal || completion.medal === existing.medal && completion.activeSeconds < existing.activeSeconds) {
+          existing.medal = completion.medal;
+          existing.activeSeconds = completion.activeSeconds;
+        }
+        state.pendingCompletion = existing.id;
+        state.phase = "mission-complete";
+        this.emit({ type: "mission", text: "Replay saved \xB7 best " + existing.medal + " stars", amount: 0 });
+        return;
+      }
       state.coins += completion.reward;
       state.completions.push(completion);
       state.pendingCompletion = completion.id;
@@ -3552,6 +3962,16 @@
   };
 
   // projects/supermarket-tycoon/src/game/model/Interaction.ts
+  function counterBlockReason(state) {
+    const area2 = state.areas[state.activeArea], designs = areaDefinition(state.activeArea).products;
+    if (area2.cash > 0 || area2.customers.some((customer) => (area2.shop[customer.product] ?? 0) > 0)) return null;
+    const carried = Object.entries(state.player.inventory).filter(([, n]) => n > 0);
+    if (!carried.length || carried.some(([id2]) => designs.includes(id2))) return null;
+    const id = carried[0][0];
+    if (product(id).finished) return product(id).name + " belongs at its own workshop's sales counter.";
+    const wanted = area2.customers.find((customer) => customer.remaining > 0)?.product ?? designs[0];
+    return product(id).name + " is a supply. Craft " + product(wanted).name + " before selling.";
+  }
   function interaction(state, station) {
     if (station !== "intake" && !stationAvailable(state, station))
       return {
@@ -3643,6 +4063,33 @@
   // projects/supermarket-tycoon/src/game/model/FloorActions.ts
   var IMPROVE_PAD = { x: 0, z: 7 };
   var TRAVEL_PAD = { x: -3, z: 7 };
+  var PREP_BAG_PAD = { x: -6, z: 7 };
+  var PREP_BENCH_PAD = { x: -9, z: 7 };
+  function preparationOffers(state) {
+    const engine = new GameEngine(state);
+    if (state.serviceChallenge?.rulesVersion !== 2 || state.phase === "playing") return [];
+    const bench = engine.area.machines.craft, seconds = recipe(bench.recipe).seconds;
+    return [
+      {
+        point: PREP_BAG_PAD,
+        upgrade: "carry",
+        effect: "Bag " + (4 + state.player.carryLevel * 2) + " \u2192 " + (6 + state.player.carryLevel * 2)
+      },
+      {
+        point: PREP_BENCH_PAD,
+        upgrade: "craft",
+        effect: "Bench " + (seconds / (1 + (bench.level - 1) * 0.3)).toFixed(1) + "s \u2192 " + (seconds / (1 + bench.level * 0.3)).toFixed(1) + "s"
+      }
+    ].filter((offer) => engine.upgradeUnlocked(offer.upgrade)).map((offer) => ({
+      ...offer,
+      cost: engine.upgradeCost(offer.upgrade),
+      available: engine.purchaseAvailability(offer.upgrade).ok,
+      reason: engine.purchaseAvailability(offer.upgrade).reason
+    }));
+  }
+  function nearbyPreparationOffer(state) {
+    return preparationOffers(state).find((offer) => Math.hypot(state.player.position.x - offer.point.x, state.player.position.z - offer.point.z) <= 1.1);
+  }
   function improvementOffer(state, step) {
     const engine = new GameEngine(state), area2 = engine.area;
     let command;
@@ -3667,7 +4114,14 @@
     const area2 = state.areas[state.activeArea], engine = new GameEngine(state);
     const to = engine.objective.area === "festival" && state.activeArea !== "festival" ? "festival" : AREAS.find((other) => other.id !== state.activeArea && state.areas[other.id].unlocked)?.id;
     if (!to) return [];
-    return Object.entries(area2.dispatch).filter(([, amount]) => amount > 0).map(([product3, amount]) => ({ type: "ship", to, product: product3, amount }));
+    const cargo = state.serviceChallenge?.finaleRules ? finaleCargo(state.mission) : void 0;
+    const imports = state.serviceChallenge?.preparingImports && to === "festival" ? festivalPreparationTargets(state, serviceScore(state).quota) : void 0;
+    return Object.entries(area2.dispatch).map(([id, quantity]) => {
+      const product3 = id;
+      const remaining = imports ? Math.max(0, (imports[product3] ?? 0) - festivalAvailable(state, product3, true)) : cargo ? Math.max(0, (cargo[product3] ?? 0) - (state.productMetrics[product3]?.shipped ?? 0)) : Infinity;
+      const amount = Math.min(quantity, remaining, state.serviceChallenge?.finaleRules && state.mission === 20 ? 5 : Infinity);
+      return { type: "ship", to, product: product3, amount };
+    }).filter((command) => command.amount > 0);
   }
   function recoverMachineSpace(state, step) {
     if (step.station === "intake" || step.station === "storage" || step.station === "shop" || step.station === "dispatch") return [];
@@ -3676,10 +4130,25 @@
     const surplus = Object.entries(machine2.input).find(([id, amount]) => amount > (inputs[id] ?? 0));
     return surplus ? [{ type: "take-input", station: step.station, product: surplus[0], amount: 1 }] : [];
   }
+  function recoverDispatchSpace(state) {
+    const area2 = state.areas[state.activeArea];
+    const imports = state.serviceChallenge?.preparingImports ? festivalPreparationTargets(state, serviceScore(state).quota) : void 0;
+    const cargo = state.serviceChallenge?.finaleRules ? finaleCargo(state.mission) : void 0;
+    const give = Object.keys(state.player.inventory).find((key) => {
+      const id = key;
+      return (state.player.inventory[id] ?? 0) > 0 && product(id).finished && !area2.dispatch[id] && (imports ? festivalAvailable(state, id, true) < (imports[id] ?? 0) : cargo ? (state.productMetrics[id]?.shipped ?? 0) < (cargo[id] ?? 0) : true);
+    });
+    const take = Object.keys(area2.dispatch).find((id) => id !== give && (area2.dispatch[id] ?? 0) > 0);
+    return give && take ? [{ type: "swap-dispatch", give, take }] : [];
+  }
   function recoverStorageSpace(state) {
     const area2 = state.areas[state.activeArea], inputs = recipe(area2.machines.craft.recipe).inputs;
     const carried = Object.entries(state.player.inventory).filter(([, n]) => n > 0);
     const spare = carried.find(([id]) => !inputs[id]) ?? carried.find(([id, n]) => n > (inputs[id] ?? 0));
+    if (state.serviceChallenge?.rulesVersion === 2) {
+      const wanted = Object.keys(inputs).find((id) => (state.player.inventory[id] ?? 0) < (inputs[id] ?? 0) && (area2.warehouse[id] ?? 0) > 0);
+      return spare && wanted && spare[0] !== wanted ? [{ type: "swap-storage", give: spare[0], take: wanted }] : [];
+    }
     if (spare) return [{ type: "recycle", product: spare[0], amount: 1 }];
     const stored = Object.entries(area2.warehouse).find(([id, n]) => n > 0 && !inputs[id]);
     return !countItems(state.player.inventory) && stored ? [{ type: "take", source: "warehouse", product: stored[0], amount: 1 }] : [];
@@ -3689,8 +4158,19 @@
   var WORK_RADIUS = 2.05;
   var HIRE_SECONDS = 1.8;
   var distance2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  function storageChoice(state, step) {
+    const area2 = state.areas[state.activeArea], stock = area2.warehouse;
+    const candidates = [
+      step?.station === "storage" ? step.supply : void 0,
+      ...Object.keys(recipe(area2.machines.craft.recipe).inputs),
+      ...areaDefinition(state.activeArea).products,
+      ...Object.keys(stock)
+    ];
+    return candidates.find((id) => id && (stock[id] ?? 0) > 0);
+  }
   function nearbyWorkArea(state) {
     const engine = new GameEngine(state);
+    if (nearbyPreparationOffer(state)) return "improve";
     if (distance2(state.player.position, IMPROVE_PAD) <= 1.1) return "improve";
     if (distance2(state.player.position, TRAVEL_PAD) <= 1.1) return "travel";
     if (engine.upgradeUnlocked("worker") && distance2(state.player.position, HIRE_PAD) <= 1.15) return "hire";
@@ -3700,6 +4180,15 @@
   }
   function hireOffer(state, requested) {
     const engine = new GameEngine(state), workers = engine.area.workers;
+    const trial = workers.find((worker) => worker.trialMission === state.mission && (!requested || worker.role === requested));
+    if (trial) {
+      const available2 = engine.purchaseAvailability("worker", trial.role);
+      return {
+        command: available2.ok ? { type: "buy", upgrade: "worker", role: trial.role } : void 0,
+        label: "Keep trial " + trial.role + (available2.ok ? "" : " \xB7 " + available2.reason),
+        cost: engine.upgradeCost("worker")
+      };
+    }
     const roles = ["collector", "operator", "runner", "cashier"];
     const role = requested ?? roles.find((role2) => engine.roleUnlocked(role2) && !workers.some((worker) => worker.role === role2)) ?? "collector";
     const same = requested && workers.find((worker) => worker.role === requested && !worker.enabled);
@@ -3729,14 +4218,47 @@
     decisionKey = "";
     lastHireRole;
     constructor(initialState) {
-      if (initialState && nearbyWorkArea(initialState) === "hire") {
-        this.area = "hire";
+      if (initialState && (nearbyWorkArea(initialState) === "hire" || nearbyPreparationOffer(initialState))) {
+        this.area = nearbyWorkArea(initialState);
         this.workshop = initialState.activeArea;
         this.paid = true;
+        this.suppressed = true;
       }
     }
     get hiredThisVisit() {
       return this.paid;
+    }
+    capture() {
+      return structuredClone({
+        area: this.area,
+        hireElapsed: this.hireElapsed,
+        workshop: this.workshop,
+        timer: this.timer,
+        storageIngredient: this.storageIngredient,
+        storageTaken: this.storageTaken,
+        storageWaiting: this.storageWaiting,
+        suppressed: this.suppressed,
+        paid: this.paid,
+        hirePending: this.hirePending,
+        offer: this.offer,
+        decisionKey: this.decisionKey,
+        lastHireRole: this.lastHireRole
+      });
+    }
+    restore(value) {
+      this.area = value.area;
+      this.hireElapsed = value.hireElapsed;
+      this.workshop = value.workshop;
+      this.timer = value.timer;
+      this.storageIngredient = value.storageIngredient;
+      this.storageTaken = value.storageTaken;
+      this.storageWaiting = value.storageWaiting;
+      this.suppressed = value.suppressed;
+      this.paid = value.paid;
+      this.hirePending = value.hirePending;
+      this.offer = value.offer;
+      this.decisionKey = value.decisionKey;
+      this.lastHireRole = value.lastHireRole;
     }
     settleHire(ok) {
       if (!this.hirePending) return;
@@ -3767,7 +4289,7 @@
         this.hirePending = false;
         this.suppressed = false;
         this.storageTaken = false;
-        this.storageIngredient = area2 === "storage" && step?.station === "storage" ? step.supply : void 0;
+        this.storageIngredient = area2 === "storage" && !countItems(state.player.inventory) ? storageChoice(state, step) : void 0;
         this.storageWaiting = area2 === "storage" && !countItems(state.player.inventory) && !this.storageIngredient;
         this.offer = area2 === "hire" ? hireOffer(state, step?.helperRole) : void 0;
       }
@@ -3778,7 +4300,8 @@
           return [];
         }
         const offer = improvementOffer(state, step);
-        const command = state.phase !== "playing" && area2 === "improve" ? { type: "next-mission" } : state.phase !== "playing" ? void 0 : area2 === "travel" && step?.action === "travel" && step.travelTo ? { type: "travel", area: step.travelTo } : area2 === "improve" ? offer.command : void 0;
+        const preparation = nearbyPreparationOffer(state);
+        const command = preparation ? preparation.available ? { type: "buy", upgrade: preparation.upgrade } : void 0 : state.phase !== "playing" && area2 === "improve" ? { type: "next-mission" } : state.phase !== "playing" ? void 0 : area2 === "travel" && step?.action === "travel" && step.travelTo ? { type: "travel", area: step.travelTo } : area2 === "improve" ? offer.command : void 0;
         const key = JSON.stringify(command);
         if (key !== this.decisionKey) {
           this.decisionKey = key;
@@ -3791,7 +4314,7 @@
         this.hirePending = true;
         return [command];
       }
-      if (state.phase !== "playing") return [];
+      if (state.phase !== "playing" && area2 !== "hire") return [];
       if (area2 === "hire") {
         if (moving) {
           this.hireElapsed = 0;
@@ -3817,6 +4340,12 @@
       this.timer += dt;
       if (this.timer < 0.45) return [];
       this.timer = 0;
+      if (area2 === "storage" && step?.station === "storage" && step.action === "deposit") {
+        this.storageIngredient = void 0;
+        this.storageTaken = false;
+        this.storageWaiting = false;
+        return interaction(state, "storage").commands;
+      }
       if (area2 === "storage" && step?.station === "storage" && step.action === "inspect") return recoverStorageSpace(state);
       if (area2 === "storage" && !countItems(state.player.inventory) && step?.station === "storage" && step.supply && (state.areas[state.activeArea].warehouse[step.supply] ?? 0) > 0) {
         this.storageIngredient = step.supply;
@@ -3824,8 +4353,9 @@
         this.storageWaiting = false;
       }
       if (area2 === "storage" && this.storageWaiting) {
-        if (step?.station !== "storage" || !step.supply) return [];
-        this.storageIngredient = step.supply;
+        const choice = storageChoice(state, step);
+        if (!choice) return [];
+        this.storageIngredient = choice;
         this.storageWaiting = false;
       }
       if (area2 === "storage" && this.storageIngredient) {
@@ -3841,6 +4371,7 @@
         return [{ type: "recipe", station: "craft", recipe: step.recipe }];
       if (step?.action === "ship" && area2 === "dispatch") return dispatchCommands(state);
       if (step?.action === "inspect" && step.station === area2) {
+        if (area2 === "dispatch") return recoverDispatchSpace(state);
         const recovered = recoverMachineSpace(state, step);
         if (recovered.length) return recovered;
       }
@@ -3848,11 +4379,701 @@
     }
   };
 
+  // projects/supermarket-tycoon/src/game/model/HelperStatus.ts
+  function helperStatus(worker, area2, areaId) {
+    const status = describeHelper(worker, area2, areaId);
+    return worker.trialMission === void 0 ? status : "Trial \xB7 " + status;
+  }
+  function describeHelper(worker, area2, areaId) {
+    if (!worker.enabled && !countItems(worker.carry)) return "Paused";
+    const moving = Math.hypot(worker.position.x - worker.target.x, worker.position.z - worker.target.z) > 0.1;
+    if (moving) {
+      const item = Object.keys(worker.carry)[0];
+      return item ? "Delivering " + product(item).name : "Walking to work";
+    }
+    if (countItems(worker.carry)) return worker.destination === "storage" ? "Storage full" : worker.destination === "shop" ? "Counter full" : worker.destination === "dispatch" ? "Truck full" : "Waiting for input space";
+    if (!worker.enabled) return "Paused after delivery";
+    if (worker.mode === "work") return "Serving customers";
+    if (worker.role === "collector") {
+      if (countItems(area2.warehouse) >= warehouseCapacity(area2)) return "Storage full";
+      const needed = /* @__PURE__ */ new Set();
+      const craftInputs = recipe(area2.machines.craft.recipe).inputs;
+      for (const id of Object.keys(craftInputs)) if (areaDefinition(areaId).raw.includes(id)) needed.add(id);
+      for (const station of ["press", "press2"]) {
+        const machine2 = area2.machines[station];
+        if (machine2.level && craftInputs[machine2.recipe]) for (const id of Object.keys(recipe(machine2.recipe).inputs)) needed.add(id);
+      }
+      const stocked = [...needed].every((id) => count(area2.warehouse, id) + area2.workers.reduce((sum, helper) => sum + (helper.destination === "storage" ? count(helper.carry, id) : 0), 0) >= 12);
+      return stocked ? "Supplies stocked \xB7 use them" : "Waiting for supply crates";
+    }
+    if (worker.role === "cashier") {
+      const missing = area2.customers.find((customer) => customer.remaining > 0 && !count(area2.shop, customer.product));
+      return missing ? "Needs " + product(missing.product).name + " at counter" : countItems(area2.shop) ? "Waiting for matching customers" : "Waiting for stocked toys";
+    }
+    if (worker.role === "runner") return countItems(area2.route === "dispatch" && area2.truck ? area2.dispatch : area2.shop) >= 40 ? "Destination full" : "Waiting for finished toys";
+    if (Object.values(area2.machines).some((machine2) => machine2.job?.remaining === 0)) return "Output tray full";
+    if (area2.machines.craft.job && area2.machines.craft.job.remaining > 0)
+      return "Making " + product(area2.machines.craft.job.recipe).name;
+    if (Object.values(area2.machines).some((machine2) => machine2.job && machine2.job.remaining > 0)) return "Components are being made";
+    const design = area2.machines.craft.recipe;
+    if (retailNeed(area2, design) <= 0 && count(area2.shop, design) + count(area2.warehouse, design) + count(area2.machines.craft.output, design) >= 4)
+      return "Finished toys stocked \xB7 waiting for buyers";
+    return "Waiting for ingredients or space";
+  }
+
+  // projects/supermarket-tycoon/src/game/storage/LocalDatabase.ts
+  var IndexedDatabase = class _IndexedDatabase {
+    constructor(database) {
+      this.database = database;
+    }
+    database;
+    kind = "indexeddb";
+    static open(name = "toy-tide-device-v2") {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(name, 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("documents", {
+          keyPath: "id"
+        });
+        request.onerror = () => reject(request.error ?? Error("Local database unavailable"));
+        request.onblocked = () => reject(
+          Error("Close another game tab to upgrade local storage")
+        );
+        request.onsuccess = () => {
+          request.result.onversionchange = () => request.result.close();
+          resolve(new _IndexedDatabase(request.result));
+        };
+      });
+    }
+    read(key) {
+      return new Promise((resolve, reject) => {
+        const request = this.database.transaction("documents", "readonly").objectStore("documents").get(key);
+        request.onsuccess = () => resolve(request.result?.value);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    update(key, initial2, change) {
+      return new Promise((resolve, reject) => {
+        const transaction = this.database.transaction(
+          "documents",
+          "readwrite"
+        ), store = transaction.objectStore("documents");
+        let result, error;
+        const request = store.get(key);
+        request.onsuccess = () => {
+          try {
+            result = change(
+              request.result?.value ?? initial2()
+            );
+            store.put({ id: key, value: result });
+          } catch (cause) {
+            error = cause;
+            transaction.abort();
+          }
+        };
+        transaction.oncomplete = () => resolve(structuredClone(result));
+        transaction.onabort = transaction.onerror = () => reject(
+          error ?? transaction.error ?? Error("Local write failed")
+        );
+      });
+    }
+  };
+
+  // projects/supermarket-tycoon/src/game/model/NewGame.ts
+  var machine = (id, level = 1) => ({
+    level,
+    recipe: id,
+    input: {},
+    output: {},
+    job: null
+  });
+  function newGame(now = Date.now()) {
+    const areas = {};
+    for (const area2 of AREAS)
+      areas[area2.id] = {
+        unlocked: area2.number === 1,
+        warehouse: {},
+        warehouseLevel: 1,
+        machines: {
+          press: machine(
+            area2.initialPress,
+            area2.id === "festival" ? 0 : 1
+          ),
+          press2: machine(
+            area2.id === "railway" ? "wheels" : area2.initialPress,
+            0
+          ),
+          craft: machine(area2.initialCraft)
+        },
+        workers: [],
+        crates: [],
+        supplyTimer: 0,
+        supplyIndex: 0,
+        shop: {},
+        customers: [],
+        customerTimer: 0,
+        demandIndex: 0,
+        cash: 0,
+        serviceTimer: 0,
+        route: "shop",
+        truck: false,
+        belt: false,
+        dispatch: {},
+        dispatchTimer: 0
+      };
+    return {
+      version: 2,
+      campaignId: "campaign-" + Array.from(
+        crypto.getRandomValues(new Uint8Array(12)),
+        (value) => value.toString(16).padStart(2, "0")
+      ).join(""),
+      contentVersion: 1,
+      revision: 0,
+      activeArea: "canal",
+      activeSeconds: 0,
+      simulationSeconds: 0,
+      nextId: 1,
+      coins: 0,
+      player: {
+        position: { x: 0, z: 4 },
+        yaw: 0,
+        inventory: {},
+        carryLevel: 1,
+        speedLevel: 1
+      },
+      areas,
+      mission: 1,
+      missionStartedAt: 0,
+      missionMetrics: emptyMetrics(),
+      productMetrics: {},
+      completions: [],
+      pendingCompletion: null,
+      phase: "playing",
+      transfers: [],
+      tutorialSeen: [],
+      lastWallTime: now,
+      lastOfflineAppliedAt: now,
+      endgameRuns: 0,
+      contractArea: "canal"
+    };
+  }
+
+  // projects/supermarket-tycoon/src/game/storage/GameRepository.ts
+  var GAME_KEY = "game:campaign:v2";
+  var finite = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0;
+  var integer = (n) => finite(n) && Number.isSafeInteger(n);
+  var inventory = (bag) => bag && typeof bag === "object" && !Array.isArray(bag) && Object.entries(bag).every(
+    ([id, n]) => PRODUCTS.some((product3) => product3.id === id) && integer(n)
+  );
+  var point = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.z) && Math.abs(p.x) <= 20 && Math.abs(p.z) <= 20;
+  function checksum(json) {
+    let value = 2166136261;
+    for (let i = 0; i < json.length; i++)
+      value = Math.imul(value ^ json.charCodeAt(i), 16777619);
+    return (value >>> 0).toString(16);
+  }
+  function snapshot(state) {
+    validateGame(state);
+    const json = JSON.stringify(state);
+    return { json, checksum: checksum(json) };
+  }
+  function validateGame(state) {
+    const invalid = () => {
+      throw Error(
+        "Game save is invalid; the original document has been preserved."
+      );
+    };
+    if (!state || state.version !== 2 || typeof state.campaignId !== "string" || !state.campaignId || state.contentVersion !== 1 || !integer(state.revision) || !integer(state.nextId) || !integer(state.coins) || !integer(state.mission) || state.mission < 1 || state.mission > 50 && state.mission !== 51 + state.endgameRuns || !["playing", "mission-complete", "campaign-complete", "stage-failed"].includes(
+      state.phase
+    ))
+      invalid();
+    const challenge = state.serviceChallenge;
+    if (challenge && (challenge.rulesVersion !== void 0 && challenge.rulesVersion !== 1 && challenge.rulesVersion !== 2 || !integer(challenge.mission) || challenge.mission !== state.mission || !integer(challenge.attempt) || challenge.attempt < 1 || !finite(challenge.elapsed) || challenge.deliveredBaseline !== void 0 && !integer(challenge.deliveredBaseline) || challenge.finaleRules !== void 0 && typeof challenge.finaleRules !== "boolean" || challenge.firstDepartureAt !== void 0 && !finite(challenge.firstDepartureAt) || challenge.preparingImports !== void 0 && typeof challenge.preparingImports !== "boolean" || !integer(challenge.baseline) || !["ready", "running", "won", "failed"].includes(challenge.status)))
+      invalid();
+    if (state.phase === "stage-failed" && challenge?.status !== "failed") invalid();
+    if (![
+      state.activeSeconds,
+      state.simulationSeconds,
+      state.missionStartedAt,
+      state.lastWallTime,
+      state.lastOfflineAppliedAt
+    ].every(finite) || !integer(state.endgameRuns) || !AREAS.some((area2) => area2.id === state.contractArea) || !state.player || !point(state.player.position) || !Number.isFinite(state.player.yaw) || !inventory(state.player.inventory) || ![state.player.carryLevel, state.player.speedLevel].every(
+      (n) => integer(n) && n >= 1 && n <= 5
+    ))
+      invalid();
+    if (!AREAS.some((area2) => area2.id === state.activeArea) || !state.areas?.[state.activeArea]?.unlocked)
+      invalid();
+    for (const definition of AREAS) {
+      const area2 = state.areas?.[definition.id];
+      if (!area2 || typeof area2.unlocked !== "boolean" || typeof area2.truck !== "boolean" || typeof area2.belt !== "boolean" || !["shop", "dispatch"].includes(area2.route) || ![area2.warehouse, area2.shop, area2.dispatch].every(inventory) || !integer(area2.cash) || !integer(area2.warehouseLevel) || area2.warehouseLevel < 1 || area2.warehouseLevel > 5 || ![
+        area2.supplyTimer,
+        area2.customerTimer,
+        area2.serviceTimer,
+        area2.dispatchTimer
+      ].every((n) => typeof n === "number" && Number.isFinite(n)) || ![area2.supplyIndex, area2.demandIndex].every(integer))
+        invalid();
+      for (const station of ["press", "press2", "craft"]) {
+        const machine2 = area2.machines?.[station];
+        if (!machine2 || !integer(machine2.level) || machine2.level > 5 || !RECIPES.some((recipe2) => recipe2.id === machine2.recipe) || !inventory(machine2.input) || !inventory(machine2.output) || machine2.job && (!RECIPES.some(
+          (recipe2) => recipe2.id === machine2.job.recipe
+        ) || !finite(machine2.job.remaining)))
+          invalid();
+      }
+      if (!Array.isArray(area2.workers) || area2.workers.length > 5 || area2.workers.some(
+        (worker) => !integer(worker.id) || worker.trialMission !== void 0 && (!integer(worker.trialMission) || worker.trialMission < 1 || worker.trialMission > 50) || typeof worker.enabled !== "boolean" || !["collector", "operator", "runner", "cashier"].includes(
+          worker.role
+        ) || !["idle", "walk", "carry", "work"].includes(worker.mode) || !point(worker.position) || !point(worker.target) || !Array.isArray(worker.path) || worker.path.length > 2e3 || worker.path.some((p) => !point(p)) || !inventory(worker.carry) || !finite(worker.timer) || worker.destination !== null && ![
+          "storage",
+          "press",
+          "press2",
+          "craft",
+          "shop",
+          "dispatch"
+        ].includes(worker.destination)
+      ))
+        invalid();
+      if (!Array.isArray(area2.crates) || area2.crates.some(
+        (crate) => !integer(crate.id) || !definition.raw.includes(crate.product) || !finite(crate.remaining)
+      ))
+        invalid();
+      if (!Array.isArray(area2.customers) || area2.customers.some(
+        (customer) => !integer(customer.id) || !definition.products.includes(customer.product) || !integer(customer.amount) || customer.amount < 1 || customer.received >= customer.amount || !integer(customer.received) || !finite(customer.remaining)
+      ))
+        invalid();
+    }
+    const metrics = (m) => m && [
+      "collected",
+      "crafted",
+      "stocked",
+      "served",
+      "paid",
+      "purchased",
+      "assigned",
+      "delivered",
+      "shipped",
+      "configured"
+    ].every((key) => integer(m[key]));
+    if (!metrics(state.missionMetrics) || !state.productMetrics || Object.entries(state.productMetrics).some(
+      ([id, value]) => !PRODUCTS.some((product3) => product3.id === id) || !metrics(value)
+    ))
+      invalid();
+    if (!Array.isArray(state.completions) || state.completions.some(
+      (c) => typeof c.id !== "string" || c.area !== void 0 && !AREAS.some((area2) => area2.id === c.area) || c.served !== void 0 && !integer(c.served) || !integer(c.mission) || !integer(c.reward) || !finite(c.activeSeconds) || ![1, 2, 3].includes(c.medal) || typeof c.bonusClaimed !== "boolean"
+    ) || new Set(state.completions.map((c) => c.id)).size !== state.completions.length || state.pendingCompletion !== null && !state.completions.some((c) => c.id === state.pendingCompletion))
+      invalid();
+    if (state.replayReturn) {
+      const home = state.replayReturn;
+      const keys = /* @__PURE__ */ new Set([
+        "mission",
+        "activeArea",
+        "phase",
+        "pendingCompletion",
+        "missionMetrics",
+        "productMetrics",
+        "missionStartedAt",
+        "serviceChallenge",
+        "playerPosition"
+      ]);
+      if (Array.isArray(home) || Object.keys(home).some((key) => !keys.has(key)) || !["mission-complete", "campaign-complete", "stage-failed"].includes(home.phase) || !state.completions.some((receipt) => receipt.mission === state.mission)) invalid();
+      validateGame({
+        ...state,
+        replayReturn: void 0,
+        mission: home.mission,
+        activeArea: home.activeArea,
+        phase: home.phase,
+        pendingCompletion: home.pendingCompletion,
+        missionMetrics: home.missionMetrics,
+        productMetrics: home.productMetrics,
+        missionStartedAt: home.missionStartedAt,
+        serviceChallenge: home.serviceChallenge,
+        player: { ...state.player, position: home.playerPosition }
+      });
+    }
+    if (!Array.isArray(state.transfers) || state.transfers.some(
+      (c) => !integer(c.id) || !integer(c.amount) || c.orderMission !== void 0 && (!integer(c.orderMission) || c.orderMission < 1 || c.orderMission > 50) || c.amount < 1 || !finite(c.remaining) || !state.areas[c.from]?.unlocked || !state.areas[c.to]?.unlocked || c.from === c.to || !PRODUCTS.some((p) => p.id === c.product && p.finished)
+    ))
+      invalid();
+    if (!Array.isArray(state.tutorialSeen) || state.tutorialSeen.some((id) => typeof id !== "string"))
+      invalid();
+  }
+  function decode(value) {
+    if (!value || typeof value.json !== "string" || checksum(value.json) !== value.checksum)
+      throw Error("Snapshot checksum mismatch");
+    const state = JSON.parse(value.json);
+    if (state.version === 2 && state.contentVersion === 1) {
+      if (state.contractArea === void 0)
+        state.contractArea = state.mission > 50 ? state.activeArea : "canal";
+      if (state.campaignId === void 0)
+        state.campaignId = "migrated-" + value.checksum;
+      for (const area2 of Object.values(state.areas ?? {}))
+        for (const worker of Array.isArray(area2.workers) ? area2.workers : []) {
+          if (worker.enabled === void 0) worker.enabled = true;
+          if (worker.path === void 0) worker.path = [];
+        }
+    }
+    validateGame(state);
+    return state;
+  }
+  function readDocument(document2) {
+    if (document2?.version !== 1 || !integer(document2.sequence))
+      throw Error("Unsupported local save container.");
+    try {
+      return {
+        state: decode(document2.current),
+        recovered: false,
+        valid: document2.current
+      };
+    } catch (error) {
+      if (!document2.previous) throw error;
+      return {
+        state: decode(document2.previous),
+        recovered: true,
+        valid: document2.previous
+      };
+    }
+  }
+  function initial(now) {
+    return {
+      version: 1,
+      sequence: 0,
+      current: snapshot(newGame(now)),
+      previous: null
+    };
+  }
+  var SaveConflict = class extends Error {
+    constructor() {
+      super("Another game session saved first. Reload before continuing.");
+    }
+  };
+  var GameRepository = class {
+    constructor(database, now = () => Date.now()) {
+      this.database = database;
+      this.now = now;
+    }
+    database;
+    now;
+    async load() {
+      let result;
+      await this.database.update(
+        GAME_KEY,
+        () => initial(this.now()),
+        (document2) => {
+          const read = readDocument(document2), engine = new GameEngine(read.state);
+          const offlineSeconds = engine.applyOffline(this.now());
+          const next = {
+            version: 1,
+            sequence: document2.sequence + 1,
+            current: snapshot(engine.state),
+            previous: read.valid
+          };
+          result = {
+            state: engine.state,
+            sequence: next.sequence,
+            recovered: read.recovered,
+            offlineSeconds
+          };
+          return next;
+        }
+      );
+      return result;
+    }
+    async save(state, sequence) {
+      const copy = structuredClone(state);
+      copy.lastWallTime = this.now();
+      validateGame(copy);
+      const saved = await this.database.update(
+        GAME_KEY,
+        () => initial(this.now()),
+        (document2) => {
+          if (document2.sequence !== sequence) throw new SaveConflict();
+          const current = readDocument(document2);
+          return {
+            version: 1,
+            sequence: sequence + 1,
+            current: snapshot(copy),
+            previous: current.valid
+          };
+        }
+      );
+      return saved.sequence;
+    }
+    async newCampaign(sequence) {
+      const state = newGame(this.now());
+      const next = await this.save(state, sequence);
+      return { state, sequence: next, recovered: false, offlineSeconds: 0 };
+    }
+    /** Only a completed local ad may request the optional bonus. Amount comes from
+     * the durable mission receipt, never from the UI or test-lab reward amount. */
+    async reward(completionId, provider) {
+      const document2 = await this.database.read(GAME_KEY);
+      if (!document2)
+        throw Error("Save the mission before requesting a reward.");
+      const before = readDocument(document2).state, receipt = before.completions.find((c) => c.id === completionId);
+      if (!receipt) throw Error("No completed mission matches this reward.");
+      if (receipt.bonusClaimed)
+        return {
+          outcome: "already-claimed",
+          state: before,
+          sequence: document2.sequence,
+          granted: false
+        };
+      const outcome = await provider.show("rewarded");
+      let granted = false;
+      const result = await this.database.update(
+        GAME_KEY,
+        () => initial(this.now()),
+        (current) => {
+          const read = readDocument(current);
+          if (read.state.campaignId !== before.campaignId)
+            throw new SaveConflict();
+          const completion = read.state.completions.find(
+            (c) => c.id === completionId
+          );
+          if (!completion) throw new SaveConflict();
+          if (outcome === "completed" && !completion.bonusClaimed) {
+            completion.bonusClaimed = true;
+            read.state.coins += completion.reward;
+            read.state.revision++;
+            granted = true;
+          }
+          return {
+            version: 1,
+            sequence: current.sequence + 1,
+            current: snapshot(read.state),
+            previous: read.valid
+          };
+        }
+      );
+      return {
+        outcome,
+        state: decode(result.current),
+        sequence: result.sequence,
+        granted
+      };
+    }
+  };
+
+  // projects/supermarket-tycoon/src/game/storage/UrlSnapshot.ts
+  var URL_SETTINGS = ["settings:view:v1", "settings:sound:v1", "settings:tutorial:v2", "simulation:store:v1"];
+  async function encodeUrlSnapshot(value) {
+    const stream = new Blob([JSON.stringify(value)]).stream().pipeThrough(new CompressionStream("gzip"));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 8192) binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+    return "v1." + btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  }
+  async function decodeUrlSnapshot(encoded) {
+    if (!encoded.startsWith("v1.") || encoded.length > 25e4) throw Error("Invalid game URL snapshot.");
+    const binary = atob(encoded.slice(3).replaceAll("-", "+").replaceAll("_", "/"));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    let text = "", total = 0;
+    const decoder = new TextDecoder();
+    while (true) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      total += chunk.value.length;
+      if (total > 2e6) {
+        await reader.cancel();
+        throw Error("Game URL snapshot is too large.");
+      }
+      text += decoder.decode(chunk.value, { stream: true });
+    }
+    text += decoder.decode();
+    const value = JSON.parse(text);
+    if (value?.version !== 1 || !value.settings || !value.ui || !Array.isArray(value.ui.waypoints)) throw Error("Unsupported game URL snapshot.");
+    validateGame(value.game);
+    if (typeof value.ui.paused !== "boolean" || !value.ui.proximity || !value.ui.visual || !Array.isArray(value.ui.visual.visitors) || !Array.isArray(value.ui.visual.actors) || !value.ui.simulator || !value.ui.viewport || !value.ui.context)
+      throw Error("Incomplete game settings in URL.");
+    const c = value.ui.camera;
+    if (!c || ![c.x, c.z, c.span].every(Number.isFinite) || c.span <= 0 || c.span > 50) throw Error("Invalid camera in game URL.");
+    return value;
+  }
+  async function installUrlSettings(database, snapshot2) {
+    for (const key of URL_SETTINGS) {
+      const value = snapshot2.settings[key];
+      if (value !== void 0) await database.update(key, () => value, () => value);
+    }
+  }
+  var LiveUrlSnapshot = class {
+    constructor(capture) {
+      this.capture = capture;
+    }
+    capture;
+    busy = false;
+    next = 0;
+    lastLength = 0;
+    error = null;
+    tick(now) {
+      if (this.busy || now < this.next) return;
+      this.next = now + 1e3;
+      void this.flush().catch((error) => {
+        this.error = String(error);
+      });
+    }
+    async flush() {
+      if (this.busy) {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        return this.flush();
+      }
+      this.busy = true;
+      try {
+        const snapshot2 = await this.capture(), encoded = await encodeUrlSnapshot(snapshot2);
+        const url = new URL(location.href), state = snapshot2.game;
+        const fields = {
+          build: snapshot2.ui.build,
+          stage: String(state.mission),
+          area: state.activeArea,
+          phase: state.phase,
+          x: state.player.position.x.toFixed(3),
+          z: state.player.position.z.toFixed(3),
+          coins: String(state.coins),
+          elapsed: (state.serviceChallenge?.elapsed ?? 0).toFixed(2),
+          camera: String(snapshot2.settings["settings:view:v1"]?.mode ?? "auto"),
+          zoom: snapshot2.ui.camera.span.toFixed(3),
+          sound: String(snapshot2.settings["settings:sound:v1"]?.enabled ?? true),
+          paused: snapshot2.ui.paused ? "1" : "0",
+          panel: snapshot2.ui.panel ?? "none",
+          viewport: snapshot2.ui.viewport.width + "x" + snapshot2.ui.viewport.height,
+          bag: JSON.stringify(state.player.inventory),
+          purchase: snapshot2.ui.simulator.purchaseOutcome,
+          ad: snapshot2.ui.simulator.adOutcome,
+          motion: snapshot2.ui.reducedMotion ? "reduced" : "full"
+        };
+        for (const [key, value] of Object.entries(fields)) url.searchParams.set(key, value);
+        url.hash = "state=" + encoded;
+        history.replaceState(history.state, "", url);
+        this.lastLength = url.href.length;
+        this.error = null;
+        return url.href;
+      } finally {
+        this.busy = false;
+      }
+    }
+  };
+
+  // projects/supermarket-tycoon/src/game/model/ItemPresentation.ts
+  function inventoryLabel(inventory2) {
+    return Object.entries(inventory2).filter(([, n]) => n > 0).map(([id, n]) => n + " " + product(id).name).join(" \xB7 ") || "Empty";
+  }
+  function stationRecipeLabel(state, station, compact = false) {
+    const short = {
+      wood_parts: "Components",
+      gear: "Gears",
+      cloth_parts: "Cut fabric",
+      star_block: "Star",
+      wood_puzzle: "Puzzle box",
+      clockwork_fish: "Wind-up fish",
+      toy_boat: "Boat",
+      plush_bear: "Bear",
+      plush_rabbit: "Rabbit",
+      toy_train: "Train",
+      toy_wagon: "Wagon",
+      gift_small: "Gift box",
+      gift_festival: "Gift set",
+      wheels: "Wheels"
+    };
+    const name = (id) => compact ? short[id] ?? product(id).name : product(id).name;
+    const definition = areaDefinition(state.activeArea);
+    if (station === "intake") return "Supplies \u2192 " + definition.raw.map(name).join(" / ");
+    if (station === "storage") return "Carried goods \u2194 Storage";
+    if (station === "shop") return definition.products.map(name).join(" / ") + " \u2192 Coins";
+    if (station === "dispatch") return "Finished toys \u2192 Workshop delivery";
+    const choice = recipe(state.areas[state.activeArea].machines[station].recipe);
+    return Object.entries(choice.inputs).map(([id, n]) => n + " " + name(id)).join(" + ") + " \u2192 " + choice.amount + " " + name(choice.id);
+  }
+
+  // projects/supermarket-tycoon/src/game/ui/RecipeIcons.ts
+  var RecipeIcons = class {
+    constructor(sprites) {
+      this.sprites = sprites;
+      this.element.className = "recipe-icons";
+      this.element.setAttribute("role", "img");
+    }
+    sprites;
+    element = document.createElement("div");
+    signature = "";
+    update(state, station) {
+      const area2 = state.areas[state.activeArea], definition = areaDefinition(state.activeArea);
+      const designs = definition.products.filter((_, index) => index === 0 || state.mission >= (definition.number - 1) * 10 + 6);
+      let inputs, outputs, both = false;
+      if (station === "intake") {
+        inputs = [{ id: "storage" }];
+        outputs = definition.raw.map((id) => ({ id, quantity: "\xD71" }));
+      } else if (station === "storage") {
+        const held = Object.keys(state.player.inventory).filter((id) => count(state.player.inventory, id) > 0);
+        inputs = (held.length ? held : definition.raw).slice(0, 3).map((id) => ({ id }));
+        outputs = [{ id: "storage" }];
+        both = true;
+      } else if (station === "shop" || station === "dispatch") {
+        const stock = station === "shop" ? area2.shop : area2.dispatch;
+        const cargo = station === "dispatch" && state.serviceChallenge?.finaleRules ? finaleCargo(state.mission) : void 0;
+        inputs = designs.map((id) => ({ id, quantity: cargo?.[id] ? (state.productMetrics[id]?.delivered ?? 0) + "/" + cargo[id] + " arrived" : String(count(stock, id)) }));
+        outputs = [{ id: station === "shop" ? "token" : "delivery" }];
+      } else {
+        const machine2 = area2.machines[station], choice = recipe(machine2.recipe);
+        inputs = Object.entries(choice.inputs).map(([id, n]) => ({ id, quantity: count(machine2.input, id) + "/" + n }));
+        outputs = [{ id: choice.id, quantity: "\xD7" + choice.amount }];
+      }
+      this.element.setAttribute("aria-label", stationRecipeLabel(state, station));
+      this.element.dataset.station = station;
+      const signature = JSON.stringify([inputs, outputs, both]);
+      if (signature === this.signature) return;
+      this.signature = signature;
+      this.element.replaceChildren();
+      const add2 = (item, side) => {
+        const node = document.createElement("span");
+        node.className = "recipe-item";
+        node.dataset.item = item.id;
+        node.dataset.side = side;
+        const image = document.createElement("img");
+        image.src = item.id === "token" ? this.sprites.token : "./assets/toyshop/images/item-" + item.id + ".png";
+        image.alt = item.id === "storage" ? "Storage crate" : item.id === "delivery" ? "Delivery truck" : item.id === "token" ? "Coins" : product(item.id).name;
+        image.title = image.alt;
+        node.append(image);
+        if (item.quantity !== void 0) {
+          const quantity = document.createElement("span");
+          quantity.className = "recipe-count";
+          quantity.textContent = item.quantity;
+          node.append(quantity);
+        }
+        this.element.append(node);
+      };
+      inputs.forEach((item) => add2(item, "input"));
+      const arrows = document.createElement("span");
+      arrows.className = "recipe-flow";
+      for (const angle of both ? [-90, 90] : [-90]) {
+        const arrow = document.createElement("img");
+        arrow.src = this.sprites.arrow;
+        arrow.alt = both ? "to or from" : "produces";
+        arrow.style.transform = "rotate(" + angle + "deg)";
+        arrows.append(arrow);
+      }
+      this.element.append(arrows);
+      outputs.forEach((item) => add2(item, "output"));
+    }
+  };
+
+  // projects/supermarket-tycoon/src/game/model/ShiftObservation.ts
+  function shiftObservation(state) {
+    const area2 = state.areas[state.activeArea], metrics = state.missionMetrics;
+    if (serviceScore(state).orderKind === "delivery")
+      return metrics.shipped > metrics.delivered ? "Some cargo is still travelling. Dispatch earlier next time." : metrics.delivered ? metrics.delivered + " toys arrived by truck." : "Load finished toys at dispatch, then wait for the truck to arrive.";
+    if (metrics.crafted && !metrics.stocked)
+      return "Toys were made but not stocked. Bring finished toys to the counter.";
+    const waiting = area2.customers.find((customer) => customer.remaining > 0 && !(area2.shop[customer.product] ?? 0));
+    if (waiting && countItems(area2.shop))
+      return "The queue needs " + product(waiting.product).name + ". Match the cloud above each buyer.";
+    if (!metrics.crafted) return "The bench needs ingredients. Follow its input icons to finish a toy.";
+    if (!metrics.served) return "Bring the requested toy to the counter and stay nearby to serve.";
+    if (!metrics.paid && area2.cash) return "Payment is waiting at the till. Walk there or hire a cashier.";
+    return metrics.served + " customers received matching toys.";
+  }
+
   // projects/supermarket-tycoon/src/game/model/WorkStep.ts
   function workStep(state) {
     if (state.phase !== "playing") return null;
     const definition = areaDefinition(state.activeArea), area2 = state.areas[state.activeArea], bag = state.player.inventory;
-    const objective = state.mission <= 50 ? mission(state.mission) : contract(state.endgameRuns, state.contractArea);
+    const objective = new GameEngine(state).objective;
     const unmet = (kind) => objective.area === state.activeArea && objective.goals.some(
       (goal2, index) => goal2.kind === kind && goalProgress(state, objective, index) < goal2.target
     );
@@ -3877,14 +5098,14 @@
       ...step(
         "storage",
         "Make room in storage",
-        "Stand at storage to recycle spare carried goods and make room."
+        state.serviceChallenge?.rulesVersion === 2 ? "Exchange a spare carried item for a needed stored ingredient. Your goods are kept." : "Stand at storage to recycle spare carried goods and make room."
       ),
       action: "inspect"
-    } : step(
+    } : { ...step(
       "storage",
       "Free carrying space",
       "Store surplus carried items, then collect the needed ingredients or output."
-    );
+    ), action: "deposit" };
     const machineStep = (station) => {
       const machine2 = area2.machines[station], choice = recipe(machine2.recipe);
       return step(
@@ -3919,12 +5140,28 @@
       state.player.position.z - definition.stations.craft.z
     ) <= 2.1 && (definition.products.some((id) => count(bag, id)) || countItems(area2.dispatch)) ? machineStep("craft") : null;
     const festival = state.areas.festival;
-    const importInputs = objective.area === "festival" ? Object.entries(recipe(festival.machines.craft.recipe).inputs).filter(
+    const preparingImports = state.serviceChallenge?.preparingImports === true && objective.area === "festival";
+    const preparation = preparingImports ? festivalPreparationTargets(state, serviceScore(state).quota) : void 0;
+    const importInputs = objective.area === "festival" ? Object.entries(preparation ?? recipe(festival.machines.craft.recipe).inputs).filter(
       ([id]) => product(id).finished
     ) : [];
     const importTarget = importInputs.find(
-      ([id, n]) => (state.activeArea === "festival" || definition.products.includes(id)) && count(festival.warehouse, id) + count(festival.machines.craft.input, id) + state.transfers.filter((t) => t.to === "festival" && t.product === id).reduce((total, t) => total + t.amount, 0) < n * 4
+      ([id, n]) => (state.activeArea === "festival" || definition.products.includes(id)) && (preparingImports ? festivalAvailable(state, id, true) : count(festival.warehouse, id) + count(festival.machines.craft.input, id) + state.transfers.filter((t) => t.to === "festival" && t.product === id).reduce((total, t) => total + t.amount, 0)) < n * (preparingImports ? 1 : 4)
     )?.[0];
+    if (preparation && state.activeArea === "festival") {
+      if (state.transfers.some((cargo) => cargo.to === "festival" && cargo.remaining <= 0 && cargo.amount + countItems(festival.warehouse) > warehouseCapacity(festival))) {
+        return new GameEngine(state).purchaseAvailability("warehouse").ok ? { ...step("storage", "Expand import storage", "A real delivery needs shelf space. Stand on the improvement pad to expand storage."), action: "manage", upgrade: "warehouse" } : { ...step("storage", "Make room for imports", "Your delivery stays reserved while you make shelf space."), action: "inspect" };
+      }
+      const missing = Object.entries(preparation).find(([id, amount]) => festivalAvailable(state, id) < amount);
+      if (missing) {
+        const id = missing[0];
+        if (countItems(bag) >= carryCapacity(state)) return clearTray();
+        if (festivalAvailable(state, id, true) >= missing[1]) return step("storage", "Await " + product(id).name, "Preparation is untimed. Your reserved imports are travelling.");
+        const source2 = AREAS.find((area3) => area3.products.includes(id));
+        if (source2) return { ...step("storage", "Prepare " + product(id).name, "Import the shown supplies before the timed packing shift."), action: "travel", travelTo: source2.id };
+        return supply(id);
+      }
+    }
     if (objective.area === "festival" && state.activeArea !== "festival") {
       if (!importTarget || !definition.products.includes(importTarget))
         return {
@@ -3936,11 +5173,12 @@
           action: "travel",
           travelTo: "festival"
         };
+      if (definition.products.some((id) => count(bag, id) && id !== importTarget)) return clearTray();
       const beltStep = routeShippingBelt();
       if (beltStep) return beltStep;
       const batchStep = finishShipmentBatch();
       if (batchStep) return batchStep;
-      if (definition.products.some((id) => count(bag, id)) || countItems(area2.dispatch)) {
+      if (count(bag, importTarget) || dispatchCommands(state).length) {
         if (!area2.truck)
           return {
             ...step(
@@ -3950,7 +5188,7 @@
             ),
             action: "manage"
           };
-        if (countItems(area2.dispatch))
+        if (dispatchCommands(state).length)
           return {
             ...step(
               "dispatch",
@@ -3959,6 +5197,10 @@
             ),
             action: "ship"
           };
+        if (countItems(area2.dispatch) >= 40) return {
+          ...step("dispatch", "Exchange surplus cargo", "Make space for the needed toy without losing the loaded cargo."),
+          action: "inspect"
+        };
         return step(
           "dispatch",
           "Load festival toys",
@@ -3980,7 +5222,7 @@
           ),
           action: "manage"
         };
-      if (countItems(area2.dispatch))
+      if (countItems(area2.dispatch) && dispatchCommands(state).length)
         return {
           ...step(
             "dispatch",
@@ -3989,7 +5231,16 @@
           ),
           action: "ship"
         };
-      if (definition.products.some((id) => count(bag, id)))
+      const shipmentGoals = objective.goals.filter((goal2) => goal2.kind === "shipped");
+      const usefulCargo = definition.products.some((id) => count(bag, id) && shipmentGoals.some((goal2) => !goal2.product || goal2.product === id && (state.productMetrics[id]?.shipped ?? 0) < goal2.target));
+      if (definition.products.some((id) => count(bag, id)) && !usefulCargo) return clearTray();
+      if (usefulCargo) {
+        if (countItems(area2.dispatch) >= 40) return {
+          ...step("dispatch", "Exchange surplus cargo", "Swap a carried toy for surplus loaded cargo. Both items are kept."),
+          action: "inspect"
+        };
+      }
+      if (usefulCargo)
         return step(
           "dispatch",
           "Load the delivery",
@@ -4071,8 +5322,9 @@
         point: HIRE_PAD
       };
     }
-    const remainingSales = objective.area === state.activeArea && objective.goals.some((goal2, index) => goal2.kind === "served" && goalProgress(state, objective, index) < goal2.target) ? objective.orders.find((order) => (state.productMetrics[order.product]?.served ?? 0) < order.amount)?.product : void 0;
-    const requiredDesign = objective.area === state.activeArea ? objective.goals.find(
+    const unmetDemand = neededRetailDesign(state);
+    const remainingSales = unmetDemand ?? (objective.area === state.activeArea && objective.goals.some((goal2, index) => goal2.kind === "served" && goalProgress(state, objective, index) < goal2.target) ? objective.orders.find((order) => (state.productMetrics[order.product]?.served ?? 0) < order.amount)?.product : void 0);
+    const requiredDesign = objective.area === state.activeArea ? objective.goals.find((goal2) => goal2.kind === "shipped" && goal2.product && (state.productMetrics[goal2.product]?.shipped ?? 0) < goal2.target)?.product ?? objective.goals.find(
       (goal2) => goal2.product && definition.products.includes(goal2.product) && (goal2.kind === "crafted" || goal2.kind === "stocked") && (state.productMetrics[goal2.product]?.[goal2.kind] ?? 0) < goal2.target
     )?.product ?? remainingSales : importTarget && definition.products.includes(importTarget) ? importTarget : void 0;
     if (unmet("configured") || requiredDesign && area2.machines.craft.recipe !== requiredDesign) {
@@ -4222,7 +5474,12 @@
 
   // projects/supermarket-tycoon/src/game/model/TutorialTarget.ts
   function tutorialTarget(state, step = workStep(state)) {
-    if (state.phase !== "playing") return { kind: "world", point: IMPROVE_PAD, station: "improve", label: "Stand on progress pad \xB7 next order" };
+    if (state.phase !== "playing") return {
+      kind: "world",
+      point: IMPROVE_PAD,
+      station: "improve",
+      label: state.phase === "stage-failed" ? "Stand on progress pad \xB7 retry stage" : state.replayReturn ? "Stand on progress pad \xB7 return to your campaign" : "Stand on progress pad \xB7 next stage"
+    };
     if (!step) return null;
     if (step.action === "manage" && !step.helperRole) return {
       kind: "world",
@@ -4362,63 +5619,6 @@
   // projects/supermarket-tycoon/src/game/storage/DeviceDatabase.ts
   init_dist();
 
-  // projects/supermarket-tycoon/src/game/storage/LocalDatabase.ts
-  var IndexedDatabase = class _IndexedDatabase {
-    constructor(database) {
-      this.database = database;
-    }
-    database;
-    kind = "indexeddb";
-    static open(name = "toy-tide-device-v2") {
-      return new Promise((resolve, reject) => {
-        const request = indexedDB.open(name, 1);
-        request.onupgradeneeded = () => request.result.createObjectStore("documents", {
-          keyPath: "id"
-        });
-        request.onerror = () => reject(request.error ?? Error("Local database unavailable"));
-        request.onblocked = () => reject(
-          Error("Close another game tab to upgrade local storage")
-        );
-        request.onsuccess = () => {
-          request.result.onversionchange = () => request.result.close();
-          resolve(new _IndexedDatabase(request.result));
-        };
-      });
-    }
-    read(key) {
-      return new Promise((resolve, reject) => {
-        const request = this.database.transaction("documents", "readonly").objectStore("documents").get(key);
-        request.onsuccess = () => resolve(request.result?.value);
-        request.onerror = () => reject(request.error);
-      });
-    }
-    update(key, initial2, change) {
-      return new Promise((resolve, reject) => {
-        const transaction = this.database.transaction(
-          "documents",
-          "readwrite"
-        ), store = transaction.objectStore("documents");
-        let result, error;
-        const request = store.get(key);
-        request.onsuccess = () => {
-          try {
-            result = change(
-              request.result?.value ?? initial2()
-            );
-            store.put({ id: key, value: result });
-          } catch (cause) {
-            error = cause;
-            transaction.abort();
-          }
-        };
-        transaction.oncomplete = () => resolve(structuredClone(result));
-        transaction.onabort = transaction.onerror = () => reject(
-          error ?? transaction.error ?? Error("Local write failed")
-        );
-      });
-    }
-  };
-
   // projects/supermarket-tycoon/src/game/storage/SqliteDocuments.ts
   var SqliteWriteConflict = class extends Error {
     constructor() {
@@ -4501,348 +5701,6 @@
       throw error;
     });
   }
-
-  // projects/supermarket-tycoon/src/game/model/NewGame.ts
-  var machine = (id, level = 1) => ({
-    level,
-    recipe: id,
-    input: {},
-    output: {},
-    job: null
-  });
-  function newGame(now = Date.now()) {
-    const areas = {};
-    for (const area2 of AREAS)
-      areas[area2.id] = {
-        unlocked: area2.number === 1,
-        warehouse: {},
-        warehouseLevel: 1,
-        machines: {
-          press: machine(
-            area2.initialPress,
-            area2.id === "festival" ? 0 : 1
-          ),
-          press2: machine(
-            area2.id === "railway" ? "wheels" : area2.initialPress,
-            0
-          ),
-          craft: machine(area2.initialCraft)
-        },
-        workers: [],
-        crates: [],
-        supplyTimer: 0,
-        supplyIndex: 0,
-        shop: {},
-        customers: [],
-        customerTimer: 0,
-        demandIndex: 0,
-        cash: 0,
-        serviceTimer: 0,
-        route: "shop",
-        truck: false,
-        belt: false,
-        dispatch: {},
-        dispatchTimer: 0
-      };
-    return {
-      version: 2,
-      campaignId: "campaign-" + Array.from(
-        crypto.getRandomValues(new Uint8Array(12)),
-        (value) => value.toString(16).padStart(2, "0")
-      ).join(""),
-      contentVersion: 1,
-      revision: 0,
-      activeArea: "canal",
-      activeSeconds: 0,
-      simulationSeconds: 0,
-      nextId: 1,
-      coins: 0,
-      player: {
-        position: { x: 0, z: 4 },
-        yaw: 0,
-        inventory: {},
-        carryLevel: 1,
-        speedLevel: 1
-      },
-      areas,
-      mission: 1,
-      missionStartedAt: 0,
-      missionMetrics: emptyMetrics(),
-      productMetrics: {},
-      completions: [],
-      pendingCompletion: null,
-      phase: "playing",
-      transfers: [],
-      tutorialSeen: [],
-      lastWallTime: now,
-      lastOfflineAppliedAt: now,
-      endgameRuns: 0,
-      contractArea: "canal"
-    };
-  }
-
-  // projects/supermarket-tycoon/src/game/storage/GameRepository.ts
-  var GAME_KEY = "game:campaign:v2";
-  var finite = (n) => typeof n === "number" && Number.isFinite(n) && n >= 0;
-  var integer = (n) => finite(n) && Number.isSafeInteger(n);
-  var inventory = (bag) => bag && typeof bag === "object" && !Array.isArray(bag) && Object.entries(bag).every(
-    ([id, n]) => PRODUCTS.some((product3) => product3.id === id) && integer(n)
-  );
-  var point = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.z) && Math.abs(p.x) <= 20 && Math.abs(p.z) <= 20;
-  function checksum(json) {
-    let value = 2166136261;
-    for (let i = 0; i < json.length; i++)
-      value = Math.imul(value ^ json.charCodeAt(i), 16777619);
-    return (value >>> 0).toString(16);
-  }
-  function snapshot(state) {
-    validateGame(state);
-    const json = JSON.stringify(state);
-    return { json, checksum: checksum(json) };
-  }
-  function validateGame(state) {
-    const invalid = () => {
-      throw Error(
-        "Game save is invalid; the original document has been preserved."
-      );
-    };
-    if (!state || state.version !== 2 || typeof state.campaignId !== "string" || !state.campaignId || state.contentVersion !== 1 || !integer(state.revision) || !integer(state.nextId) || !integer(state.coins) || !integer(state.mission) || state.mission < 1 || state.mission > 50 && state.mission !== 51 + state.endgameRuns || !["playing", "mission-complete", "campaign-complete"].includes(
-      state.phase
-    ))
-      invalid();
-    if (![
-      state.activeSeconds,
-      state.simulationSeconds,
-      state.missionStartedAt,
-      state.lastWallTime,
-      state.lastOfflineAppliedAt
-    ].every(finite) || !integer(state.endgameRuns) || !AREAS.some((area2) => area2.id === state.contractArea) || !state.player || !point(state.player.position) || !Number.isFinite(state.player.yaw) || !inventory(state.player.inventory) || ![state.player.carryLevel, state.player.speedLevel].every(
-      (n) => integer(n) && n >= 1 && n <= 5
-    ))
-      invalid();
-    if (!AREAS.some((area2) => area2.id === state.activeArea) || !state.areas?.[state.activeArea]?.unlocked)
-      invalid();
-    for (const definition of AREAS) {
-      const area2 = state.areas?.[definition.id];
-      if (!area2 || typeof area2.unlocked !== "boolean" || typeof area2.truck !== "boolean" || typeof area2.belt !== "boolean" || !["shop", "dispatch"].includes(area2.route) || ![area2.warehouse, area2.shop, area2.dispatch].every(inventory) || !integer(area2.cash) || !integer(area2.warehouseLevel) || area2.warehouseLevel < 1 || area2.warehouseLevel > 5 || ![
-        area2.supplyTimer,
-        area2.customerTimer,
-        area2.serviceTimer,
-        area2.dispatchTimer
-      ].every((n) => typeof n === "number" && Number.isFinite(n)) || ![area2.supplyIndex, area2.demandIndex].every(integer))
-        invalid();
-      for (const station of ["press", "press2", "craft"]) {
-        const machine2 = area2.machines?.[station];
-        if (!machine2 || !integer(machine2.level) || machine2.level > 5 || !RECIPES.some((recipe2) => recipe2.id === machine2.recipe) || !inventory(machine2.input) || !inventory(machine2.output) || machine2.job && (!RECIPES.some(
-          (recipe2) => recipe2.id === machine2.job.recipe
-        ) || !finite(machine2.job.remaining)))
-          invalid();
-      }
-      if (!Array.isArray(area2.workers) || area2.workers.length > 5 || area2.workers.some(
-        (worker) => !integer(worker.id) || typeof worker.enabled !== "boolean" || !["collector", "operator", "runner", "cashier"].includes(
-          worker.role
-        ) || !["idle", "walk", "carry", "work"].includes(worker.mode) || !point(worker.position) || !point(worker.target) || !Array.isArray(worker.path) || worker.path.length > 2e3 || worker.path.some((p) => !point(p)) || !inventory(worker.carry) || !finite(worker.timer) || worker.destination !== null && ![
-          "storage",
-          "press",
-          "press2",
-          "craft",
-          "shop",
-          "dispatch"
-        ].includes(worker.destination)
-      ))
-        invalid();
-      if (!Array.isArray(area2.crates) || area2.crates.some(
-        (crate) => !integer(crate.id) || !definition.raw.includes(crate.product) || !finite(crate.remaining)
-      ))
-        invalid();
-      if (!Array.isArray(area2.customers) || area2.customers.some(
-        (customer) => !integer(customer.id) || !definition.products.includes(customer.product) || !integer(customer.amount) || !integer(customer.received) || !finite(customer.remaining)
-      ))
-        invalid();
-    }
-    const metrics = (m) => m && [
-      "collected",
-      "crafted",
-      "stocked",
-      "served",
-      "paid",
-      "purchased",
-      "assigned",
-      "delivered",
-      "shipped",
-      "configured"
-    ].every((key) => integer(m[key]));
-    if (!metrics(state.missionMetrics) || !state.productMetrics || Object.entries(state.productMetrics).some(
-      ([id, value]) => !PRODUCTS.some((product3) => product3.id === id) || !metrics(value)
-    ))
-      invalid();
-    if (!Array.isArray(state.completions) || state.completions.some(
-      (c) => typeof c.id !== "string" || !integer(c.mission) || !integer(c.reward) || !finite(c.activeSeconds) || ![1, 2, 3].includes(c.medal) || typeof c.bonusClaimed !== "boolean"
-    ) || new Set(state.completions.map((c) => c.id)).size !== state.completions.length || state.pendingCompletion !== null && !state.completions.some((c) => c.id === state.pendingCompletion))
-      invalid();
-    if (!Array.isArray(state.transfers) || state.transfers.some(
-      (c) => !integer(c.id) || !integer(c.amount) || c.amount < 1 || !finite(c.remaining) || !state.areas[c.from]?.unlocked || !state.areas[c.to]?.unlocked || c.from === c.to || !PRODUCTS.some((p) => p.id === c.product && p.finished)
-    ))
-      invalid();
-    if (!Array.isArray(state.tutorialSeen) || state.tutorialSeen.some((id) => typeof id !== "string"))
-      invalid();
-  }
-  function decode2(value) {
-    if (!value || typeof value.json !== "string" || checksum(value.json) !== value.checksum)
-      throw Error("Snapshot checksum mismatch");
-    const state = JSON.parse(value.json);
-    if (state.version === 2 && state.contentVersion === 1) {
-      if (state.contractArea === void 0)
-        state.contractArea = state.mission > 50 ? state.activeArea : "canal";
-      if (state.campaignId === void 0)
-        state.campaignId = "migrated-" + value.checksum;
-      for (const area2 of Object.values(state.areas ?? {}))
-        for (const worker of Array.isArray(area2.workers) ? area2.workers : []) {
-          if (worker.enabled === void 0) worker.enabled = true;
-          if (worker.path === void 0) worker.path = [];
-        }
-    }
-    validateGame(state);
-    return state;
-  }
-  function readDocument(document2) {
-    if (document2?.version !== 1 || !integer(document2.sequence))
-      throw Error("Unsupported local save container.");
-    try {
-      return {
-        state: decode2(document2.current),
-        recovered: false,
-        valid: document2.current
-      };
-    } catch (error) {
-      if (!document2.previous) throw error;
-      return {
-        state: decode2(document2.previous),
-        recovered: true,
-        valid: document2.previous
-      };
-    }
-  }
-  function initial(now) {
-    return {
-      version: 1,
-      sequence: 0,
-      current: snapshot(newGame(now)),
-      previous: null
-    };
-  }
-  var SaveConflict = class extends Error {
-    constructor() {
-      super("Another game session saved first. Reload before continuing.");
-    }
-  };
-  var GameRepository = class {
-    constructor(database, now = () => Date.now()) {
-      this.database = database;
-      this.now = now;
-    }
-    database;
-    now;
-    async load() {
-      let result;
-      await this.database.update(
-        GAME_KEY,
-        () => initial(this.now()),
-        (document2) => {
-          const read = readDocument(document2), engine = new GameEngine(read.state);
-          const offlineSeconds = engine.applyOffline(this.now());
-          const next = {
-            version: 1,
-            sequence: document2.sequence + 1,
-            current: snapshot(engine.state),
-            previous: read.valid
-          };
-          result = {
-            state: engine.state,
-            sequence: next.sequence,
-            recovered: read.recovered,
-            offlineSeconds
-          };
-          return next;
-        }
-      );
-      return result;
-    }
-    async save(state, sequence) {
-      const copy = structuredClone(state);
-      copy.lastWallTime = this.now();
-      validateGame(copy);
-      const saved = await this.database.update(
-        GAME_KEY,
-        () => initial(this.now()),
-        (document2) => {
-          if (document2.sequence !== sequence) throw new SaveConflict();
-          const current = readDocument(document2);
-          return {
-            version: 1,
-            sequence: sequence + 1,
-            current: snapshot(copy),
-            previous: current.valid
-          };
-        }
-      );
-      return saved.sequence;
-    }
-    async newCampaign(sequence) {
-      const state = newGame(this.now());
-      const next = await this.save(state, sequence);
-      return { state, sequence: next, recovered: false, offlineSeconds: 0 };
-    }
-    /** Only a completed local ad may request the optional bonus. Amount comes from
-     * the durable mission receipt, never from the UI or test-lab reward amount. */
-    async reward(completionId, provider) {
-      const document2 = await this.database.read(GAME_KEY);
-      if (!document2)
-        throw Error("Save the mission before requesting a reward.");
-      const before = readDocument(document2).state, receipt = before.completions.find((c) => c.id === completionId);
-      if (!receipt) throw Error("No completed mission matches this reward.");
-      if (receipt.bonusClaimed)
-        return {
-          outcome: "already-claimed",
-          state: before,
-          sequence: document2.sequence,
-          granted: false
-        };
-      const outcome = await provider.show("rewarded");
-      let granted = false;
-      const result = await this.database.update(
-        GAME_KEY,
-        () => initial(this.now()),
-        (current) => {
-          const read = readDocument(current);
-          if (read.state.campaignId !== before.campaignId)
-            throw new SaveConflict();
-          const completion = read.state.completions.find(
-            (c) => c.id === completionId
-          );
-          if (!completion) throw new SaveConflict();
-          if (outcome === "completed" && !completion.bonusClaimed) {
-            completion.bonusClaimed = true;
-            read.state.coins += completion.reward;
-            read.state.revision++;
-            granted = true;
-          }
-          return {
-            version: 1,
-            sequence: current.sequence + 1,
-            current: snapshot(read.state),
-            previous: read.valid
-          };
-        }
-      );
-      return {
-        outcome,
-        state: decode2(result.current),
-        sequence: result.sequence,
-        granted
-      };
-    }
-  };
 
   // projects/supermarket-tycoon/src/game/monetization/SimulationStore.ts
   var REMOVE_ADS = {
@@ -5102,6 +5960,16 @@ body.monetization-modal .campaign-overlay,body.monetization-modal .campaign-hud,
     get blocked() {
       return this.overlays > 0;
     }
+    captureSettings() {
+      return { purchaseOutcome: this.purchaseOutcome, adOutcome: this.adOutcome, labMode: this.lab };
+    }
+    restoreSettings(settings) {
+      this.lab = settings.labMode === true;
+      if (["approved", "cancelled", "failed", "pending"].includes(settings.purchaseOutcome))
+        this.purchaseOutcome = settings.purchaseOutcome;
+      if (["completed", "cancelled", "failed", "unavailable"].includes(settings.adOutcome))
+        this.adOutcome = settings.adOutcome;
+    }
     handleBack() {
       const entry = this.backActions.at(-1);
       if (!entry) return false;
@@ -5266,9 +6134,9 @@ Test reward receipts: ${state.rewards.length} \xB7 Preview credits: ${state.rewa
         );
       }
     }
-    open() {
+    open(preserveSettings = false) {
       if (this.main) return;
-      this.lab = false;
+      if (!preserveSettings) this.lab = false;
       this.show();
     }
     show() {
@@ -37901,6 +38769,10 @@ void main() {
   var CameraMotion = class {
     frame = null;
     active = false;
+    restore(frame) {
+      this.frame = { ...frame };
+      this.active = false;
+    }
     update(target, seconds) {
       if (!this.frame) {
         this.frame = { ...target };
@@ -37921,6 +38793,65 @@ void main() {
       return { ...this.frame };
     }
   };
+
+  // projects/supermarket-tycoon/src/game/render/CameraLimits.ts
+  function maximumCameraSpan(mode) {
+    return mode === "overview" ? 12 : mode === "close" ? 8.4 : 10;
+  }
+
+  // projects/supermarket-tycoon/src/game/render/RenderBudget.ts
+  var RenderBudget = class {
+    scale = 1;
+    update(_seconds) {
+      return false;
+    }
+  };
+
+  // projects/supermarket-tycoon/src/game/render/RenderedBounds.ts
+  function renderedObjectBounds(root, target = new Box3()) {
+    target.makeEmpty();
+    const part = new Box3();
+    root.traverse((node) => {
+      const object = node;
+      if (!object.geometry) return;
+      let local;
+      if (object.boundingBox !== void 0) {
+        if (object.boundingBox === null) object.computeBoundingBox?.();
+        local = object.boundingBox;
+      } else {
+        if (object.geometry.boundingBox === null) object.geometry.computeBoundingBox();
+        local = object.geometry.boundingBox;
+      }
+      if (local) target.union(part.copy(local).applyMatrix4(node.matrixWorld));
+    });
+    return target;
+  }
+
+  // projects/supermarket-tycoon/src/game/render/UpgradeAppearance.ts
+  function applyUpgradeAppearance(root, level) {
+    root.userData.upgradeAppearanceLevel = level;
+    if (level <= 1) return;
+    const shades = [16777215, 16769458, 11068629, 12046068, 15253461];
+    const tint = new Color(shades[Math.min(4, level - 1)]);
+    const copies = /* @__PURE__ */ new Map();
+    const enhance = (original) => {
+      let material2 = copies.get(original);
+      if (material2) return material2;
+      material2 = original.clone();
+      material2.userData.preservedShared = false;
+      const colored = material2;
+      if (colored.color && Math.max(colored.color.r, colored.color.g, colored.color.b) > 0.1)
+        colored.color.lerp(tint, 0.12 + level * 0.025);
+      if (typeof colored.shininess === "number")
+        colored.shininess = Math.min(100, colored.shininess + (level - 1) * 8);
+      copies.set(original, material2);
+      return material2;
+    };
+    root.traverse((node) => {
+      if (node instanceof Mesh)
+        node.material = Array.isArray(node.material) ? node.material.map(enhance) : enhance(node.material);
+    });
+  }
 
   // projects/supermarket-tycoon/src/game/render/OriginalFishMotion.ts
   var deformation = `
@@ -40935,7 +41866,14 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     const root = new Group();
     root.name = id;
     const mat = material(product(id).color);
-    if (id === "plush_bear" || id === "plush_rabbit") {
+    if (id === "wood") {
+      box(root, [0.3, 0.16, 0.95], wood, 0, 0.12);
+      box(root, [0.025, 8e-3, 0.72], material(14260816), -0.07, 0.204);
+      box(root, [0.018, 8e-3, 0.8], material(14260816), 0.07, 0.204);
+    } else if (id === "wood_parts") {
+      box(root, [0.45, 0.16, 0.35], wood, -0.1, 0.1, 0.13);
+      box(root, [0.45, 0.16, 0.35], wood, 0.1, 0.27, -0.1);
+    } else if (id === "plush_bear" || id === "plush_rabbit") {
       ball(root, 0.23, mat, 0, 0.28);
       ball(root, 0.2, mat, 0, 0.59);
       for (const x of [-0.14, 0.14]) {
@@ -41348,8 +42286,22 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     model.add(second);
     return model;
   }
+  var productTemplates = /* @__PURE__ */ new Map();
   function createProduct2(id) {
-    if (id === "wood_parts" || id === "wood") return prop("toy-brick", null, 0.8);
+    let template = productTemplates.get(id);
+    if (!template) {
+      template = createProductTemplate(id);
+      template.traverse((node) => {
+        if (node instanceof Mesh) {
+          node.geometry.userData.preservedShared = true;
+          for (const material2 of Array.isArray(node.material) ? node.material : [node.material]) material2.userData.preservedShared = true;
+        }
+      });
+      productTemplates.set(id, template);
+    }
+    return template.clone(true);
+  }
+  function createProductTemplate(id) {
     const model = createProduct(id);
     model.traverse((node) => {
       if (node instanceof Mesh) {
@@ -41407,8 +42359,9 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         antialias: true,
         alpha: false
       });
-      this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
       this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.autoUpdate = false;
       this.renderer.shadowMap.type = PCFSoftShadowMap;
       this.scene.background = new Color(13430783);
       this.scene.add(new HemisphereLight(16777215, 9416364, 1.4));
@@ -41469,12 +42422,40 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       100
     );
     world = new Group();
+    worldObjects = /* @__PURE__ */ new Map();
+    heroUpgradeLevel = 1;
+    preparationPads = [];
     items = new Group();
+    itemPool = /* @__PURE__ */ new Map();
+    actorBounds = /* @__PURE__ */ new Map();
+    iconBounds = null;
+    viewFrustum = new Frustum();
+    viewProjection = new Matrix4();
+    visibleSphere = new Sphere();
+    renderBudget = new RenderBudget();
+    basePixelRatio = 1;
+    nextShadowAt = 0;
     beltItems = new Group();
     beltFlights = [];
     inventorySignature = "";
     actors = /* @__PURE__ */ new Map();
     visitors = /* @__PURE__ */ new Map();
+    customerIcons = /* @__PURE__ */ new Map();
+    pendingVisual;
+    restoredActors = /* @__PURE__ */ new Map();
+    thoughtTexture = new TextureLoader().load(
+      "./assets/toyshop/images/customer-thought-cloud-v1.png",
+      () => {
+        this.dirty = true;
+      }
+    );
+    thoughtMaterial = new SpriteMaterial({
+      map: this.thoughtTexture,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false
+    });
     visualTime = 0;
     heroReactUntil = 0;
     ray = new Raycaster();
@@ -41488,6 +42469,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     cameraMotion = new CameraMotion();
     cameraTime = performance.now();
     cameraInitialized = false;
+    viewport = { left: 0, top: 0, width: 1, height: 1 };
     // Measured from the pre-expansion camera; preserve its heading/pitch.
     originalCameraRotation = new Quaternion(
       -0.3626066585,
@@ -41508,8 +42490,11 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     resize() {
       this.dirty = true;
       const rect = this.canvas.getBoundingClientRect();
+      this.viewport = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+      this.basePixelRatio = Math.min(devicePixelRatio, 1.5, Math.sqrt(15e5 / Math.max(1, rect.width * rect.height)));
+      this.renderer.setPixelRatio(this.basePixelRatio * this.renderBudget.scale);
       this.closeView = this.mode !== "overview";
-      const ratio = rect.width / rect.height, span = this.closeView ? Math.max(8.4, 4.8 / ratio) : Math.max(11, 15 / ratio);
+      const ratio = rect.width / rect.height, span = Math.min(maximumCameraSpan(this.mode), this.closeView ? Math.max(8.4, 4.8 / ratio) : Math.max(11, 15 / ratio));
       this.camera.left = -span * ratio;
       this.camera.right = span * ratio;
       if (!this.cameraInitialized) {
@@ -41524,6 +42509,42 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     get viewMode() {
       return this.mode;
     }
+    captureCamera() {
+      return {
+        x: this.camera.position.x - this.cameraOffset.x,
+        z: this.camera.position.z - this.cameraOffset.z,
+        span: this.camera.top
+      };
+    }
+    captureVisual() {
+      return {
+        time: this.visualTime,
+        renderScale: this.renderBudget.scale,
+        visitors: [...this.visitors].map(([id, value]) => ({ id, value: structuredClone(value) })),
+        actors: [...this.actors].map(([id, actor]) => ({
+          id,
+          yaw: actor.model.rotation.y,
+          clip: actor.current?.getClip().name,
+          clipTime: actor.current?.time ?? 0
+        }))
+      };
+    }
+    restoreVisual(value) {
+      this.pendingVisual = value;
+    }
+    restoreCamera(frame) {
+      this.cameraMotion.restore(frame);
+      this.cameraInitialized = true;
+      this.camera.top = frame.span;
+      this.camera.bottom = -frame.span;
+      this.camera.left = -frame.span * this.viewport.width / this.viewport.height;
+      this.camera.right = -this.camera.left;
+      this.camera.position.set(this.cameraOffset.x + frame.x, this.cameraOffset.y, this.cameraOffset.z + frame.z);
+      this.camera.updateProjectionMatrix();
+      this.camera.updateMatrixWorld();
+      this.cameraTime = performance.now();
+      this.dirty = true;
+    }
     artSnapshot() {
       const actor = this.actors.get(0), bone = actor?.model.getObjectByName("MG_SK_Julia_Vpaint__Bip001_L_Thigh");
       return {
@@ -41532,16 +42553,34 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         cameraPosition: this.camera.position.toArray(),
         cameraTransitioning: this.cameraMotion.active,
         halfHeight: this.camera.top,
+        renderScale: this.renderBudget.scale,
+        pixelRatio: this.renderer.getPixelRatio(),
+        drawCalls: this.renderer.info.render.calls,
+        triangles: this.renderer.info.render.triangles,
+        visibleActors: [...this.actors.values()].filter((actor2) => actor2.model.visible).length,
+        pooledItems: this.itemPool.size,
+        pickupTargets: [...this.itemPool.values()].filter((model) => model.visible).map((model) => {
+          const center = new Box3().setFromObject(model).getCenter(new Vector3());
+          return { station: model.userData.workStation, screen: this.screenPoint({ x: center.x, z: center.z }, center.y) };
+        }),
         hero: actor?.model.name,
         clip: actor?.current?.getClip().name,
         thighQuaternion: bone?.quaternion.toArray(),
         sceneLife: {
           time: this.visualTime,
-          fish: [0, 1, 2, 3, 4, 5].map((index) => this.world.getObjectByName("floating-kit-" + index)?.position.toArray()),
+          fish: [0, 1, 2, 3, 4, 5].map((index) => this.worldObject("floating-kit-" + index)?.position.toArray()),
           fishMotion: [0, 1, 2, 3, 4, 5].map((index) => {
-            const fish = this.world.getObjectByName("floating-kit-" + index);
+            const fish = this.worldObject("floating-kit-" + index);
             return fish ? originalFishMotionSnapshot(fish) : [];
           }),
+          customerRequests: [...this.customerIcons].map(([id, icon]) => ({
+            id,
+            product: icon.userData.product,
+            visible: icon.visible,
+            position: icon.position.toArray(),
+            screen: this.screenPoint({ x: icon.position.x, z: icon.position.z }, icon.position.y),
+            size: new Box3().setFromObject(icon).getSize(new Vector3()).toArray()
+          })),
           visitors: [...this.visitors].map(([id, visitor]) => ({
             id,
             ...visitor,
@@ -41555,15 +42594,22 @@ transformed.y += .012 * fishEnvelope * fishCosine;
                 for (const coordinate of [...node.position.toArray(), ...node.quaternion.toArray()]) pose += coordinate * index++;
               }
             });
-            return { id, clip: value.current?.getClip().name, mixerTime: value.mixer.time, pose };
+            return {
+              id,
+              clip: value.current?.getClip().name,
+              mixerTime: value.mixer.time,
+              pose,
+              position: value.model.position.toArray(),
+              yaw: value.model.rotation.y
+            };
           }),
           scenery: this.world.children.flatMap((root) => root.children.filter((node) => node.userData.ambientSway).map((node) => ({ name: node.name, tilt: node.rotation.z }))),
           waterOffset: preservedWaterOffset(),
           beltCargo: this.beltFlights.map((flight) => flight.model.position.toArray()),
           machines: ["press", "press2", "craft", "dispatch"].map((name) => ({
             name,
-            y: this.world.getObjectByName(name)?.position.y,
-            tilt: this.world.getObjectByName(name)?.rotation.z
+            y: this.worldObject(name)?.position.y,
+            tilt: this.worldObject(name)?.rotation.z
           }))
         }
       };
@@ -41572,7 +42618,15 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       this.mode = mode;
       this.resize();
     }
+    worldObject(name) {
+      if (!this.worldObjects.has(name)) this.worldObjects.set(name, this.world.getObjectByName(name));
+      return this.worldObjects.get(name);
+    }
     createWorld(state) {
+      this.worldObjects.clear();
+      this.heroUpgradeLevel = state.player.carryLevel;
+      this.disposeGroup(this.items);
+      this.itemPool.clear();
       this.disposeGroup(this.world);
       this.disposeGroup(this.beltItems);
       this.beltFlights.length = 0;
@@ -41584,6 +42638,11 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       }
       this.actors.clear();
       this.visitors.clear();
+      for (const icon of this.customerIcons.values()) {
+        this.disposeGroup(icon);
+        this.scene.remove(icon);
+      }
+      this.customerIcons.clear();
       const definition = AREAS.find((area2) => area2.id === state.activeArea);
       const lawn = new Mesh(
         new PlaneGeometry(180, 180),
@@ -41619,6 +42678,8 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         if (!stationAvailable(state, kind))
           continue;
         const model = createStation(kind);
+        const level = kind === "storage" ? state.areas[state.activeArea].warehouseLevel : kind === "press" || kind === "press2" || kind === "craft" ? state.areas[state.activeArea].machines[kind].level : 1;
+        applyUpgradeAppearance(model, level);
         model.position.set(point2.x, 0, point2.z);
         this.world.add(model);
         const ring = new Mesh(
@@ -41654,7 +42715,8 @@ transformed.y += .012 * fishEnvelope * fishCosine;
           this.world.add(pad);
         }
       }
-      if (this.padArt) for (const [point2, icon] of [[IMPROVE_PAD, this.padArt.improve], [TRAVEL_PAD, this.padArt.travel]]) {
+      this.preparationPads = [];
+      if (this.padArt) for (const [point2, icon] of [[IMPROVE_PAD, this.padArt.improve], [TRAVEL_PAD, this.padArt.travel], [PREP_BAG_PAD, this.padArt.improve], [PREP_BENCH_PAD, this.padArt.improve]]) {
         for (const [src, size, lift] of [[this.padArt.ring, 2.1, 0.025], [icon, 0.95, 0.035]]) {
           if (!src) continue;
           const pad = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ transparent: true, depthWrite: false, side: DoubleSide }));
@@ -41670,6 +42732,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
           pad.position.set(point2.x, lift, point2.z);
           pad.scale.set(size, size, 1);
           this.world.add(pad);
+          if (point2 === PREP_BAG_PAD || point2 === PREP_BENCH_PAD) this.preparationPads.push(pad);
         }
       }
       for (let index = 0; index < 6; index++) {
@@ -41688,7 +42751,9 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       let actor = this.actors.get(id);
       if (!actor) {
         const model = customer ? createCustomer(id % 4) : createStaff(color), mixer = new AnimationMixer(model);
+        if (id === 0) applyUpgradeAppearance(model, this.heroUpgradeLevel);
         if (customer) model.scale.setScalar(0.75);
+        if (customer) model.userData.workStation = "shop";
         const action = (name) => {
           const clip = model.animations.find((clip2) => clip2.name.endsWith(":" + name));
           if (!clip) throw Error("Preserved actor clip unavailable: " + name);
@@ -41709,7 +42774,8 @@ transformed.y += .012 * fishEnvelope * fishCosine;
           hold: action("idle_hands"),
           previous: { x: 0, z: 0 },
           cargo,
-          cargoSignature: ""
+          cargoSignature: "",
+          cargoHeight: 0
         };
         this.actors.set(id, actor);
         this.scene.add(model);
@@ -41717,14 +42783,19 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       return actor;
     }
     render(state, seconds, guide = null, activity = {}) {
+      for (const pad of this.preparationPads)
+        pad.visible = state.serviceChallenge?.rulesVersion === 2 && state.phase !== "playing" && state.mission >= 4;
       if (seconds === 0 && !this.cameraMotion.active && !this.dirty && this.drawnState === state && this.drawnRevision === state.revision && this.drawnGuide?.x === guide?.x && this.drawnGuide?.z === guide?.z)
         return;
+      this.actorBounds.clear();
+      this.iconBounds = null;
+      if (this.renderBudget.update(seconds)) this.renderer.setPixelRatio(this.basePixelRatio * this.renderBudget.scale);
       const destination = activity.navigationTarget;
-      const focus = this.closeView && destination ? { x: (state.player.position.x + destination.x) / 2, z: (state.player.position.z + destination.z) / 2 } : this.closeView ? {
+      let focus = this.closeView && destination ? { x: (state.player.position.x + destination.x) / 2, z: (state.player.position.z + destination.z) / 2 } : this.closeView ? {
         x: Math.max(-6, Math.min(6, state.player.position.x)),
         z: Math.max(-5.5, Math.min(5.5, state.player.position.z))
       } : { x: 0, z: 0 };
-      const rect = this.canvas.getBoundingClientRect(), ratio = rect.width / rect.height;
+      const rect = this.viewport, ratio = rect.width / rect.height;
       let span = this.closeView ? Math.max(8.4, 4.8 / ratio) : Math.max(11, 15 / ratio);
       if (this.closeView && destination) {
         const delta = new Vector3(
@@ -41733,7 +42804,18 @@ transformed.y += .012 * fishEnvelope * fishCosine;
           destination.z - state.player.position.z
         ).applyQuaternion(this.originalCameraRotation.clone().invert());
         span = Math.max(span, (Math.abs(delta.x) / 2 + 2) / (ratio * 0.65), (Math.abs(delta.y) / 2 + 2) / 0.55);
+        span = Math.min(span, maximumCameraSpan(this.mode));
+        const lead = Math.max(0, Math.min(
+          0.5,
+          Math.max(0, span * ratio * 0.6 - 1) / Math.max(1e-3, Math.abs(delta.x)),
+          Math.max(0, span * 0.5 - 1) / Math.max(1e-3, Math.abs(delta.y))
+        ));
+        focus = {
+          x: state.player.position.x + (destination.x - state.player.position.x) * lead,
+          z: state.player.position.z + (destination.z - state.player.position.z) * lead
+        };
       }
+      span = Math.min(span, maximumCameraSpan(this.mode));
       const cameraNow = performance.now();
       const framing = this.cameraMotion.update({ x: focus.x, z: focus.z, span }, (cameraNow - this.cameraTime) / 1e3);
       this.cameraTime = cameraNow;
@@ -41752,6 +42834,8 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       );
       this.camera.quaternion.copy(this.originalCameraRotation);
       this.camera.updateMatrixWorld();
+      this.viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+      this.viewFrustum.setFromProjectionMatrix(this.viewProjection);
       this.markerTarget = guide;
       this.marker.visible = !!guide;
       if (guide)
@@ -41761,6 +42845,13 @@ transformed.y += .012 * fishEnvelope * fishCosine;
           guide.z
         );
       if (this.area !== this.worldSignature(state)) this.createWorld(state);
+      if (this.pendingVisual) {
+        this.visualTime = this.pendingVisual.time;
+        this.renderer.setPixelRatio(this.basePixelRatio * this.renderBudget.scale);
+        for (const visitor of this.pendingVisual.visitors) this.visitors.set(visitor.id, structuredClone(visitor.value));
+        for (const actor of this.pendingVisual.actors) this.restoredActors.set(actor.id, actor);
+        this.pendingVisual = void 0;
+      }
       this.visualTime += seconds;
       const time = this.visualTime;
       const area2 = state.areas[state.activeArea];
@@ -41795,7 +42886,12 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       const placeActor = (id, position, yaw, working = false, inventory2 = {}, customer = false) => {
         const actor = this.actor(id, id === 0 ? 7643060 : 9353127, customer), dx = position.x - actor.previous.x, dz = position.z - actor.previous.z, moving = Math.hypot(dx, dz) > 1e-3;
         actor.model.position.set(position.x, 0, position.z);
-        if (moving) actor.model.rotation.y = yaw ?? Math.atan2(dx, dz);
+        if (moving || yaw !== void 0) {
+          const desired = yaw ?? Math.atan2(dx, dz);
+          const delta = Math.atan2(Math.sin(desired - actor.model.rotation.y), Math.cos(desired - actor.model.rotation.y));
+          const step = Math.max(0, Math.min(0.05, seconds));
+          actor.model.rotation.y += Math.max(-10 * step, Math.min(10 * step, delta * (1 - Math.exp(-step / 0.09))));
+        }
         const carrying = Object.values(inventory2).some((n) => n > 0);
         const running = seconds > 0 && Math.hypot(dx, dz) / seconds > 3;
         const next = carrying ? moving ? running ? actor.carry : actor.carryWalk : actor.hold : moving ? running ? actor.run : actor.walk : working ? actor.work : actor.idle;
@@ -41805,23 +42901,41 @@ transformed.y += .012 * fishEnvelope * fishCosine;
           actor.current = next;
         }
         actor.mixer.update(seconds);
+        const restored = this.restoredActors.get(id);
+        if (restored) {
+          const action = [actor.walk, actor.run, actor.work, actor.carry, actor.carryWalk, actor.idle, actor.hold].find((action2) => action2.getClip().name === restored.clip);
+          if (action) {
+            actor.current?.stop();
+            action.reset().play();
+            action.time = restored.clipTime;
+            actor.current = action;
+            actor.mixer.update(0);
+          }
+          actor.model.rotation.y = restored.yaw;
+          this.restoredActors.delete(id);
+        }
         actor.previous = { ...position };
         const signature2 = JSON.stringify(inventory2);
         if (signature2 !== actor.cargoSignature) {
           actor.cargoSignature = signature2;
           this.disposeGroup(actor.cargo);
-          let height = 0, shown = 0;
+          let height2 = 0, shown = 0;
           for (const [id2, amount] of Object.entries(inventory2))
             for (let item = 0; item < amount && shown < 12; item++) {
               const toy = createProduct2(id2), bounds = new Box3().setFromObject(toy), size = bounds.getSize(new Vector3());
               const scale = 0.46 / Math.max(size.x, size.z);
               toy.scale.setScalar(scale);
-              toy.position.set(0, height - bounds.min.y * scale, 0);
-              height += Math.max(0.14, size.y * scale);
+              toy.position.set(0, height2 - bounds.min.y * scale, 0);
+              height2 += Math.max(0.14, size.y * scale);
               shown++;
               actor.cargo.add(toy);
             }
+          actor.cargoHeight = height2;
         }
+        const height = Math.max(2.2, 0.56 + actor.cargoHeight);
+        this.visibleSphere.center.set(position.x, height / 2, position.z);
+        this.visibleSphere.radius = Math.hypot(height / 2, 1.2) + 1.2;
+        actor.model.visible = this.viewFrustum.intersectsSphere(this.visibleSphere);
       };
       placeActor(
         0,
@@ -41834,13 +42948,16 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         placeActor(
           worker.id,
           worker.position,
-          void 0,
+          worker.role === "cashier" && Math.hypot(worker.position.x - worker.target.x, worker.position.z - worker.target.z) < 0.2 ? Math.atan2(
+            areaDefinition(state.activeArea).stations.shop.x - worker.position.x,
+            areaDefinition(state.activeArea).stations.shop.z - worker.position.z
+          ) : void 0,
           worker.mode === "work",
           worker.carry
         );
       if (activity.events?.some((event) => event.type === "pickup" || event.type === "payment")) this.heroReactUntil = time + 0.45;
       for (const station of ["press", "press2", "craft", "dispatch"]) {
-        const model = this.world.getObjectByName(station);
+        const model = this.worldObject(station);
         const working = station === "dispatch" ? state.transfers.some((cargo) => cargo.from === state.activeArea && cargo.remaining > 0) : !!area2.machines[station].job;
         if (model && seconds > 0) {
           model.position.y = working ? Math.sin(time * 16) * 0.025 : 0;
@@ -41862,6 +42979,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         if (!this.visitors.has(customer.id)) this.visitors.set(customer.id, {
           position: { x: 10.5, z: 7.5 },
           product: customer.product,
+          amount: customer.amount,
           leaving: false,
           carrying: false,
           lifetime: 0
@@ -41882,11 +43000,74 @@ transformed.y += .012 * fishEnvelope * fishCosine;
           visitor.position,
           distance4 > 0.05 ? Math.atan2(dx, dz) : Math.PI,
           false,
-          visitor.carrying ? { [visitor.product]: 1 } : {},
+          visitor.carrying ? { [visitor.product]: visitor.amount ?? 1 } : index >= 0 && area2.customers[index].received ? { [visitor.product]: area2.customers[index].received } : {},
           true
         );
-        if (distance4 <= 0.05) this.actors.get(id).model.rotation.y = Math.PI;
+        let icon = this.customerIcons.get(id);
+        if (!visitor.leaving && !icon) {
+          icon = new Group();
+          const toy = createProduct2(visitor.product);
+          const bounds = new Box3().setFromObject(toy), size = bounds.getSize(new Vector3());
+          const scale = 0.43 / Math.max(size.x, size.y, size.z, 1e-3);
+          toy.scale.multiplyScalar(scale);
+          toy.position.sub(bounds.getCenter(new Vector3()).multiplyScalar(scale));
+          toy.traverse((node) => {
+            if (node instanceof Mesh) {
+              node.castShadow = false;
+              node.receiveShadow = false;
+              node.renderOrder = 1001;
+              const prepare = (original) => {
+                const material2 = original.clone();
+                material2.userData.preservedShared = false;
+                material2.transparent = true;
+                material2.depthTest = false;
+                material2.depthWrite = false;
+                return material2;
+              };
+              node.material = Array.isArray(node.material) ? node.material.map(prepare) : prepare(node.material);
+            }
+          });
+          const inset = new Group();
+          inset.add(toy);
+          inset.rotation.y = 0.4;
+          inset.name = "first-request";
+          if ((visitor.amount ?? 1) > 1) {
+            const second = inset.clone(true);
+            second.name = "second-request";
+            second.scale.setScalar(0.7);
+            second.position.copy(new Vector3(0.18, 0.08, 0).applyQuaternion(this.originalCameraRotation));
+            inset.scale.setScalar(0.7);
+            icon.add(second);
+          }
+          inset.position.copy(new Vector3(0, 0.08, 0).applyQuaternion(this.originalCameraRotation));
+          const cloud = new Sprite(this.thoughtMaterial);
+          cloud.name = "thought-cloud";
+          cloud.renderOrder = 1e3;
+          icon.add(cloud, inset);
+          icon.userData.product = visitor.product;
+          icon.userData.workStation = "shop";
+          this.customerIcons.set(id, icon);
+          this.scene.add(icon);
+        }
+        if (icon) {
+          icon.visible = !visitor.leaving && !!this.thoughtTexture.image;
+          const size = Math.max(0.55, Math.min(1.65, this.camera.top * 2 / this.viewport.height * 36));
+          icon.scale.setScalar(size);
+          const image = this.thoughtTexture.image;
+          if (image) icon.getObjectByName("thought-cloud").scale.set(1, image.height / image.width, 1);
+          icon.position.set(visitor.position.x, 2.15 + Math.max(0, index) % 2 * 0.35, visitor.position.z);
+          const second = icon.getObjectByName("second-request"), first = icon.getObjectByName("first-request");
+          if (second && first) {
+            second.visible = index >= 0 && area2.customers[index].amount - area2.customers[index].received > 1;
+            first.position.copy(new Vector3(second.visible ? -0.18 : 0, 0.08, 0).applyQuaternion(this.originalCameraRotation));
+          }
+        }
         if (visitor.leaving && (distance4 < 0.05 || visitor.lifetime > 8)) {
+          if (icon) {
+            this.disposeGroup(icon);
+            this.scene.remove(icon);
+            this.customerIcons.delete(id);
+          }
           const actor = this.actors.get(id);
           actor.mixer.stopAllAction();
           actor.mixer.uncacheRoot(actor.model);
@@ -41899,32 +43080,38 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       const signature = JSON.stringify([
         area2.crates.map((crate) => [crate.id, crate.product]),
         area2.shop,
-        Object.values(area2.machines).map((machine2) => machine2.output),
-        area2.customers.map((customer) => [customer.id, customer.product])
+        Object.values(area2.machines).map((machine2) => machine2.output)
       ]);
       if (signature !== this.inventorySignature) {
         this.inventorySignature = signature;
-        this.disposeGroup(this.items);
-        const show = (id, n, x, z, parent = this.items) => {
+        for (const model of this.itemPool.values()) model.visible = false;
+        const show = (id, n, x, z, source2 = "") => {
           for (let i = 0; i < Math.min(n, 6); i++) {
-            const model = createProduct2(id);
-            model.scale.setScalar(0.55);
+            const key = `${source2}:${id}:${i}`;
+            let model = this.itemPool.get(key);
+            if (!model) {
+              model = createProduct2(id);
+              model.scale.setScalar(0.55);
+              this.items.add(model);
+              this.itemPool.set(key, model);
+            }
+            model.userData.workStation = source2.startsWith("crate-") ? "intake" : source2;
+            model.visible = true;
             model.position.set(
               x + i % 3 * 0.35,
               0.95 + Math.floor(i / 3) * 0.38,
               z
             );
-            parent.add(model);
           }
         };
         const definition = AREAS.find((area3) => area3.id === state.activeArea);
         let index = 0;
         for (const crate of area2.crates)
-          show(crate.product, 1, INTAKE.x - 1 + index++ % 4 * 0.6, INTAKE.z);
+          show(crate.product, 1, INTAKE.x - 1 + index % 4 * 0.6, INTAKE.z, "crate-" + index++);
         for (const [station, machine2] of Object.entries(area2.machines)) {
           const point2 = definition.stations[station];
           for (const [id, n] of Object.entries(machine2.output))
-            show(id, n, point2.x - 0.4, point2.z + 0.3);
+            show(id, n, point2.x - 0.4, point2.z + 0.3, station);
         }
         index = 0;
         for (const [id, n] of Object.entries(area2.shop))
@@ -41932,13 +43119,14 @@ transformed.y += .012 * fishEnvelope * fishCosine;
             id,
             n,
             definition.stations.shop.x - 1 + index++ * 0.6,
-            definition.stations.shop.z + 0.3
+            definition.stations.shop.z + 0.3,
+            "shop"
           );
       }
       if (seconds > 0) {
         animatePreservedWater(state.simulationSeconds);
         for (let index = 0; index < 6; index++) {
-          const kit = this.world.getObjectByName("floating-kit-" + index);
+          const kit = this.worldObject("floating-kit-" + index);
           if (kit) {
             const phase = index * 1.7;
             kit.position.x = -34 + ((-24 + index * (62.9 / 6) - time * 2.35 + 34) % 62.9 + 62.9) % 62.9;
@@ -41947,6 +43135,9 @@ transformed.y += .012 * fishEnvelope * fishCosine;
             kit.rotation.z = Math.sin(time * 3.75 + phase) * 0.03;
             kit.rotation.x = Math.sin(time * 1.3 + phase) * 0.05;
             updateOriginalFishMotion(kit, time);
+            this.visibleSphere.center.copy(kit.position);
+            this.visibleSphere.radius = 2.5;
+            kit.visible = this.viewFrustum.intersectsSphere(this.visibleSphere);
             for (let ripple = 0; ripple < 2; ripple++) {
               const mesh = kit.getObjectByName("original-fish-ripple-" + ripple);
               if (mesh) {
@@ -41960,6 +43151,10 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         this.world.traverse((node) => {
           if (node.userData.ambientSway) node.rotation.z = Math.sin(time * 0.8 + node.position.z) * 0.012;
         });
+      }
+      if (this.dirty || this.visualTime >= this.nextShadowAt) {
+        this.renderer.shadowMap.needsUpdate = true;
+        this.nextShadowAt = this.visualTime + 1 / 30;
       }
       this.renderer.render(this.scene, this.camera);
       this.dirty = false;
@@ -41975,6 +43170,11 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         area2.truck,
         area2.belt,
         area2.route,
+        area2.warehouseLevel,
+        state.player.carryLevel,
+        area2.machines.press.level,
+        area2.machines.press2.level,
+        area2.machines.craft.level,
         new GameEngine(state).upgradeUnlocked("worker")
       ].join(":");
     }
@@ -42002,8 +43202,31 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         group.remove(child);
       }
     }
+    workstationAtScreenPoint(clientX, clientY) {
+      const rect = this.viewport;
+      this.ray.setFromCamera(new Vector2(
+        (clientX - rect.left) / rect.width * 2 - 1,
+        1 - (clientY - rect.top) / rect.height * 2
+      ), this.camera);
+      const customers = [...this.visitors.keys()].map((id) => this.actors.get(id)?.model).filter((model) => !!model);
+      for (const hit of this.ray.intersectObjects([
+        this.items,
+        this.world,
+        ...[...this.customerIcons.values()].filter((icon) => icon.visible),
+        ...customers
+      ], true)) {
+        for (let node = hit.object; node; node = node.parent) {
+          const source2 = node.userData.workStation;
+          if (["intake", "press", "press2", "craft", "storage", "shop", "dispatch"].includes(source2))
+            return source2;
+          if (["press", "press2", "craft", "storage", "shop", "dispatch"].includes(node.name)) return node.name;
+          if (node.name === "supply-intake") return "intake";
+        }
+      }
+      return null;
+    }
     worldPoint(clientX, clientY) {
-      const rect = this.canvas.getBoundingClientRect();
+      const rect = this.viewport;
       this.ray.setFromCamera(
         new Vector2(
           (clientX - rect.left) / rect.width * 2 - 1,
@@ -42019,7 +43242,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     screenPoint(point2, height = 0) {
       const projected = new Vector3(point2.x, height, point2.z).project(
         this.camera
-      ), rect = this.canvas.getBoundingClientRect();
+      ), rect = this.viewport;
       return {
         x: rect.left + (projected.x + 1) * rect.width / 2,
         y: rect.top + (1 - projected.y) * rect.height / 2
@@ -42041,15 +43264,38 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       const y = Math.max(0, Math.min(height - 1, Math.floor((1 - hit.uv.y) * height)));
       return pixels[(y * width + x) * 4 + 3] >= 32;
     }
+    customerIconBounds() {
+      if (this.iconBounds) return this.iconBounds;
+      return this.iconBounds = [...this.customerIcons.values()].filter((icon) => icon.visible).map((icon) => {
+        const box2 = renderedObjectBounds(icon);
+        const points = [];
+        for (const x of [box2.min.x, box2.max.x]) for (const y of [box2.min.y, box2.max.y]) for (const z of [box2.min.z, box2.max.z])
+          points.push(this.screenPoint({ x, z }, y));
+        const left = Math.min(...points.map((point2) => point2.x)), top = Math.min(...points.map((point2) => point2.y));
+        return new DOMRect(
+          left - 3,
+          top - 3,
+          Math.max(...points.map((point2) => point2.x)) - left + 6,
+          Math.max(...points.map((point2) => point2.y)) - top + 6
+        );
+      });
+    }
     avatarScreenBounds() {
-      const actor = this.actors.get(0);
+      return this.actorScreenBounds(0);
+    }
+    actorScreenBounds(id) {
+      const cached = this.actorBounds.get(id);
+      if (cached) return cached;
+      const actor = this.actors.get(id);
       if (!actor) return new DOMRect();
-      const box2 = new Box3().setFromObject(actor.model);
+      const box2 = renderedObjectBounds(actor.model);
       const points = [];
       for (const x of [box2.min.x, box2.max.x]) for (const y of [box2.min.y, box2.max.y]) for (const z of [box2.min.z, box2.max.z])
         points.push(this.screenPoint({ x, z }, y));
       const left = Math.min(...points.map((point2) => point2.x)) - 12, top = Math.min(...points.map((point2) => point2.y)) - 12;
-      return new DOMRect(left, top, Math.max(...points.map((point2) => point2.x)) - left + 12, Math.max(...points.map((point2) => point2.y)) - top + 12);
+      const result = new DOMRect(left, top, Math.max(...points.map((point2) => point2.x)) - left + 12, Math.max(...points.map((point2) => point2.y)) - top + 12);
+      this.actorBounds.set(id, result);
+      return result;
     }
     guideScreenPoint() {
       return this.marker.visible && this.markerTarget ? this.screenPoint({ x: this.marker.position.x, z: this.marker.position.z }, this.marker.position.y) : null;
@@ -42064,6 +43310,8 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     dispose() {
       this.observer.disconnect();
       this.canvas.removeEventListener("webglcontextrestored", this.restoreCanvas);
+      this.thoughtMaterial.dispose();
+      this.thoughtTexture.dispose();
       this.renderer.dispose();
     }
   };
@@ -42082,13 +43330,14 @@ transformed.y += .012 * fishEnvelope * fishCosine;
         point: state.player.position
       };
     }
-    const text = command.type === "recipe" ? `Recipe: ${product(command.recipe).name}` : command.type === "route" ? `Conveyor \u2192 ${command.destination === "shop" ? "sales counter" : "dispatch"}` : command.type === "ship" ? `Sent ${command.amount} ${product(command.product).name}` : command.type === "travel" ? `Arrived: ${areaDefinition(command.area).name}` : command.type === "assign" ? `Helper assigned: ${command.role}` : command.type === "worker-active" ? command.enabled ? "Helper resumed" : "Helper paused" : null;
+    const text = command.type === "swap-dispatch" ? `Loaded ${product(command.give).name} \xB7 returned ${product(command.take).name}` : command.type === "swap-storage" ? `Stored ${product(command.give).name} \xB7 took ${product(command.take).name}` : command.type === "recipe" ? `Recipe: ${product(command.recipe).name}` : command.type === "route" ? `Conveyor \u2192 ${command.destination === "shop" ? "sales counter" : "dispatch"}` : command.type === "ship" ? `Sent ${command.amount} ${product(command.product).name}` : command.type === "travel" ? `Arrived: ${areaDefinition(command.area).name}` : command.type === "assign" ? `Helper assigned: ${command.role}` : command.type === "worker-active" ? command.enabled ? "Helper resumed" : "Helper paused" : null;
     return text ? { kind: "confirm", text, icon: "hand", point: state.player.position } : null;
   }
   var GameFeedback = class {
-    constructor(sprites, project) {
+    constructor(sprites, project, reducedMotion) {
       this.sprites = sprites;
       this.project = project;
+      this.reducedMotion = reducedMotion;
       const style = document.createElement("style");
       style.textContent = `.game-feedback{position:fixed;inset:0;pointer-events:none;z-index:41;overflow:hidden}
 .feedback-cue,.feedback-work{position:absolute;isolation:isolate;display:flex;align-items:center;gap:7px;padding:11px 17px;box-sizing:border-box;max-width:min(280px,calc(100vw - 24px));font-size:12px;line-height:1.25}
@@ -42112,6 +43361,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     }
     sprites;
     project;
+    reducedMotion;
     root = document.createElement("div");
     live = document.createElement("div");
     work = document.createElement("div");
@@ -42153,7 +43403,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       node.style.left = Math.max(12, Math.min(innerWidth - rect.width - 12, point2.x - rect.width / 2)) + "px";
       node.style.top = Math.max(70, Math.min(innerHeight - rect.height - 100, point2.y - 90)) + "px";
       this.live.textContent = cue.text;
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduced = this.reducedMotion ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
       const duration = cue.kind === "blocked" || cue.kind === "hint" ? 2500 : 1600;
       const frames = reduced ? [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }] : cue.kind === "blocked" ? [
         { opacity: 1, transform: "translateX(0)" },
@@ -42239,6 +43489,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
 
   // projects/supermarket-tycoon/src/game/audio/GameAudio.ts
   var cues = ["pickup", "deposit", "craft", "sale", "payment", "upgrade", "mission", "confirm", "blocked"];
+  var playbackUrl = (name) => `./assets/authored/audio/${name}.wav?playback=1`;
   function localAudioContext() {
     const Constructor = window.AudioContext ?? window.webkitAudioContext;
     try {
@@ -42262,7 +43513,7 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     primed = false;
     playbackError = null;
     playing = /* @__PURE__ */ new Set();
-    music = new Audio("./assets/authored/audio/workshop-music.wav");
+    music = new Audio(playbackUrl("workshop-music"));
     lastEffect = -Infinity;
     count = 0;
     requested = 0;
@@ -42288,24 +43539,26 @@ transformed.y += .012 * fishEnvelope * fishCosine;
     async load() {
       const settings = await this.database.read("settings:sound:v1");
       this.enabled = settings?.version === 1 ? settings.enabled === true : true;
-      void Promise.all(cues.map(async (name) => {
-        try {
-          if (!this.context) {
-            const sound = new Audio(`./assets/authored/audio/${name}.wav`);
-            sound.preload = "auto";
-            sound.volume = 0.65;
-            sound.onerror = () => this.loadErrors.push(`Audio ${name} unavailable`);
-            this.fallback.set(name, sound);
-            sound.load();
-            return;
+      void (async () => {
+        for (const name of cues) {
+          try {
+            if (!this.context) {
+              const sound = new Audio(playbackUrl(name));
+              sound.preload = "auto";
+              sound.volume = 0.65;
+              sound.onerror = () => this.loadErrors.push(`Audio ${name} unavailable`);
+              this.fallback.set(name, sound);
+              sound.load();
+              continue;
+            }
+            const response = await fetch(playbackUrl(name), { signal: AbortSignal.timeout(5e3) });
+            if (!response.ok) throw Error(`Audio ${name}: ${response.status}`);
+            this.buffers.set(name, await this.context.decodeAudioData(await response.arrayBuffer()));
+          } catch (error) {
+            this.loadErrors.push(String(error));
           }
-          const response = await fetch(`./assets/authored/audio/${name}.wav`);
-          if (!response.ok) throw Error(`Audio ${name}: ${response.status}`);
-          this.buffers.set(name, await this.context.decodeAudioData(await response.arrayBuffer()));
-        } catch (error) {
-          this.loadErrors.push(String(error));
         }
-      }));
+      })();
     }
     async toggle() {
       const next = !this.enabled;
@@ -42480,10 +43733,10 @@ transformed.y += .012 * fishEnvelope * fishCosine;
       tip: "Walk out of the circle to stop. The yellow arrow is a marker, not a button. All routine work starts by walking into its floor area."
     },
     {
-      title: "1. Pick up supplies",
+      title: "1. Your first order",
       image: "collect",
-      text: "Go to Supply intake beside the water. Stay to pick up ingredients. Carrying shows what is in your tray.",
-      tip: "Follow the order's counters. Complete every goal, then stand on the progress pad for the next order."
+      text: "Your first workbench is already supplied. Walk into its circle to finish a star toy, then bring it to the sales counter. The buyer's cloud shows the toy they want.",
+      tip: "For the next toy, collect wood and paint at the supply intake. The first two orders are untimed. After finishing them, walk to the progress pad."
     },
     {
       title: "2. Make the parts",
@@ -42516,6 +43769,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;colo
 `;
   var distance3 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   async function startAuthoredGame() {
+    const browserViewport = { width: window.innerWidth, height: window.innerHeight };
+    window.addEventListener("resize", () => {
+      browserViewport.width = window.innerWidth;
+      browserViewport.height = window.innerHeight;
+    });
     const style = document.createElement("style");
     style.textContent = css;
     style.textContent += ".game-station-actions{margin-left:auto}";
@@ -42551,12 +43809,20 @@ html,body{touch-action:auto}.game-overlay{touch-action:auto}
 .game-content>.dialog-back{position:sticky;top:0;z-index:3}button{touch-action:manipulation}
 `;
     document.head.append(style);
-    const sprites = await loadWorkshopSprites(true), database = await openDeviceDatabase(), repository = new GameRepository(database);
-    const loaded2 = await repository.load();
+    const encodedUrl = new URLSearchParams(location.hash.slice(1)).get("state");
+    const importedUrl = encodedUrl ? await decodeUrlSnapshot(encodedUrl) : null;
+    const sprites = await loadWorkshopSprites(true), database = importedUrl ? await IndexedDatabase.open("toy-tide-url-reproduction-v1") : await openDeviceDatabase(), repository = new GameRepository(database);
+    let loaded2 = await repository.load();
+    if (importedUrl) {
+      await installUrlSettings(database, importedUrl);
+      const sequence2 = await repository.save(importedUrl.game, loaded2.sequence);
+      loaded2 = { state: structuredClone(importedUrl.game), sequence: sequence2, recovered: false, offlineSeconds: 0 };
+    }
     const learned = await database.read(
       "settings:tutorial:v2"
     );
     let sequence = loaded2.sequence, engine = new GameEngine(loaded2.state);
+    if (!engine.state.serviceChallenge) beginServiceChallenge(engine.state);
     const font = new FontFace(
       "WorkshopRounded",
       "url(./assets/authored/fonts/baloo-2.ttf)"
@@ -42590,27 +43856,80 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     const scene = new WorkshopScene(canvas, sprites.arrow, viewMode, { ring: sprites.ring, helper: sprites.helper, improve: sprites.press, travel: sprites.move }), hud = document.createElement("div");
     hud.className = "game-hud";
     document.body.append(hud);
-    const feedback = new GameFeedback(sprites, (point2) => scene.screenPoint(point2, 1.4));
+    const feedback = new GameFeedback(sprites, (point2) => scene.screenPoint(point2, 1.4), importedUrl?.ui.reducedMotion);
     const status = document.createElement("button");
     status.type = "button";
     status.className = "game-status";
     const frame = panelFrame(sprites.panel);
     frame.classList.add("game-frame");
     status.append(frame);
-    const shortFrame = pillFrame(sprites.pill, 48);
+    const shortFrame = buttonFrame(sprites.pill, 48);
     shortFrame.classList.add("game-frame", "short-status-frame");
     status.append(shortFrame);
     const heading = document.createElement("h1"), wallet = document.createElement("p"), goals = document.createElement("p");
     const carrying = document.createElement("p");
+    let bagSignature = "";
     carrying.className = "carrying";
-    heading.hidden = goals.hidden = carrying.hidden = true;
+    heading.hidden = goals.hidden = true;
+    carrying.hidden = false;
     wallet.className = "status-summary";
     status.append(heading, wallet, goals, carrying);
+    const scoreStars = document.createElement("div");
+    scoreStars.className = "service-stars";
+    const scoreStarImages = [], scoreStarLabels = [];
+    for (let index = 0; index < 3; index++) {
+      const cell = document.createElement("span"), image = document.createElement("img"), label = document.createElement("small");
+      image.src = "./assets/toyshop/images/service-star-v1.png";
+      image.alt = index + 1 + " star threshold";
+      cell.append(image, label);
+      scoreStars.append(cell);
+      scoreStarImages.push(image);
+      scoreStarLabels.push(label);
+    }
+    status.append(scoreStars);
+    const bagStrip = document.createElement("div");
+    bagStrip.className = "bag-strip";
+    bagStrip.append(panelFrame(sprites.panel, 12), carrying);
+    document.body.append(bagStrip);
+    const preparationLabels = [0, 1].map(() => {
+      const node = document.createElement("div");
+      node.className = "preparation-offer";
+      const text = document.createElement("span");
+      node.append(panelFrame(sprites.panel, 12), text);
+      node.hidden = true;
+      document.body.append(node);
+      return { node, text };
+    });
+    const activeRecipe = document.createElement("div");
+    activeRecipe.className = "active-work-recipe";
+    activeRecipe.hidden = true;
+    const activeRecipeIcons = new RecipeIcons(sprites);
+    activeRecipe.append(activeRecipeIcons.element);
+    status.append(activeRecipe);
+    style.textContent += ".game-status p.carrying{font-size:10px;line-height:1.25;max-width:200px;overflow-wrap:break-word;margin:3px 0 0}.world-station small{white-space:pre-line!important;display:block!important;font-size:10px;line-height:1.25}";
+    style.textContent += ".game-status{flex-direction:column;align-items:flex-start}.status-summary{white-space:pre-line}.service-stars{display:flex;gap:10px;line-height:1;pointer-events:none}.service-stars span{display:flex;align-items:center;gap:2px}.service-stars img{width:16px;height:16px;object-fit:contain}.service-stars small{font-size:10px}";
+    style.textContent += `
+.game-status{max-width:calc(100vw - 76px);width:auto;padding:8px 14px;min-height:48px;flex-direction:row;align-items:center;gap:10px}
+.game-status p.status-summary{font-size:11px}.service-stars{gap:4px}.service-stars span{flex-direction:column;gap:1px}.service-stars img{width:13px;height:13px}.service-stars small{font-size:9px}
+.game-controls{flex-direction:row}.game-controls .game-action{min-width:48px;min-height:48px;padding:10px;font-size:12px}
+.bag-strip{position:fixed;bottom:max(6px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));z-index:4;isolation:isolate;padding:10px 16px;box-sizing:border-box;pointer-events:none}
+.bag-strip>.campaign-frame{z-index:-1}.bag-strip p.carrying{font-size:11px;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.game-footer{bottom:max(54px,calc(env(safe-area-inset-bottom) + 48px))}.active-work-recipe{display:none}
+.game-modal-open .bag-strip,body.monetization-modal .bag-strip{visibility:hidden}
+.service-stars[hidden]{display:none}
+.preparation-offer{position:fixed;z-index:5;isolation:isolate;padding:12px 14px;width:124px;box-sizing:border-box;font-size:11px;line-height:1.25;white-space:pre-line;pointer-events:none}.preparation-offer>.campaign-frame{z-index:-1}.preparation-offer[hidden]{display:none}.game-modal-open .preparation-offer,body.monetization-modal .preparation-offer{visibility:hidden}
+.is-preparing .world-stations{visibility:hidden}
+.bag-strip p.carrying{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.bag-item{display:flex;align-items:center;gap:3px}.bag-item img{width:24px;height:24px;object-fit:contain}.bag-item span{max-width:120px;font-size:10px}
+.work-next{top:68px}.hire-marker>img{display:none}
+@media(max-height:450px){.bag-strip{left:auto;width:210px}.game-status{max-width:calc(100vw - 80px)}}
+`;
     hud.append(status);
     status.tabIndex = 0;
     status.setAttribute("role", "button");
     status.setAttribute("aria-label", "Open stages and challenges");
-    status.onclick = () => stages();
+    status.onclick = () => {
+      if (!working) stages();
+    };
     const controls = document.createElement("div");
     controls.className = "game-controls";
     hud.append(controls);
@@ -42625,11 +43944,22 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     footer.append(message);
     document.body.append(footer);
     let overlay = null, target = null, paused = false, working = false, saveError = false, last = performance.now(), saveTimer = 0, uiTimer = 0;
+    let panelContext = {};
+    let urlPauseLocked = new URL(location.href).searchParams.get("paused") === "1" || importedUrl?.ui.paused === true;
+    paused = urlPauseLocked;
     let waypoints = [];
     let hideTutorialGuide = () => {
     };
     let workAt = null;
     const proximity = new ProximityWork(engine.state);
+    if (importedUrl) {
+      target = importedUrl.ui.target;
+      waypoints = importedUrl.ui.waypoints;
+      proximity.restore(importedUrl.ui.proximity);
+      scene.restoreCamera(importedUrl.ui.camera);
+      scene.restoreVisual(importedUrl.ui.visual);
+      lab.restoreSettings(importedUrl.ui.simulator);
+    }
     let messageUntil = performance.now() + 5e3;
     let displayedStep = workStep(engine.state);
     const keys = /* @__PURE__ */ new Set();
@@ -42673,6 +44003,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     const close = () => {
       overlay?.remove();
       overlay = null;
+      panelContext = {};
       document.body.classList.remove("game-modal-open");
       document.body.classList.remove("game-save-recovery");
       keys.clear();
@@ -42737,7 +44068,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       document.body.append(root);
       overlay = root;
       document.body.classList.add("game-modal-open");
-      if (engine.state.phase === "playing") {
+      {
         const back = button("Back", close, header);
         back.classList.add("dialog-back");
         back.setAttribute("aria-label", "Back to workshop");
@@ -42836,31 +44167,43 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       }, true);
     };
     let announcedCompletion = null;
-    const completionKey = () => engine.state.pendingCompletion ? engine.state.campaignId + ":" + engine.state.pendingCompletion : null;
+    let resultShownAt = 0;
+    const completionKey = () => engine.state.phase === "stage-failed" ? engine.state.campaignId + ":failed:" + engine.state.mission + ":" + engine.state.serviceChallenge?.attempt : engine.state.pendingCompletion ? engine.state.campaignId + ":" + engine.state.pendingCompletion : null;
     const completion = (showDetails = false) => {
       const firstAnnouncement = announcedCompletion !== completionKey();
       announcedCompletion = completionKey();
+      if (firstAnnouncement) resultShownAt = performance.now();
       if (saveError) {
         saveRecovery();
+        return;
+      }
+      if (engine.state.phase === "stage-failed") {
+        const score = serviceScore(engine.state);
+        if (firstAnnouncement) {
+          feedback.show({ kind: "blocked", text: "Time up \xB7 " + score.served + "/" + score.quota + " customers", icon: "blocked" });
+          audio.play("blocked");
+        }
+        tell(shiftObservation(engine.state) + " Walk to the progress pad to retry.");
         return;
       }
       const receipt = engine.state.completions.find(
         (value) => value.id === engine.state.pendingCompletion
       );
       if (!receipt) return;
+      const earnedMedal = engine.state.replayReturn ? serviceScore(engine.state).stars : receipt.medal;
       if (firstAnnouncement) {
-        feedback.show({ kind: "mission", text: "Order complete \u2014 reward saved!", icon: "token" });
+        feedback.show({ kind: "mission", text: earnedMedal + "/3 stars \xB7 " + (engine.state.replayReturn ? "best medal saved" : "reward saved!"), icon: "token" });
         audio.play("mission");
       }
       if (!showDetails) {
-        tell("Order complete \xB7 reward saved. Walk onto the progress pad to start the next order.");
+        tell(earnedMedal + "/3 stars \xB7 " + shiftObservation(engine.state) + (engine.state.replayReturn ? " Progress pad returns to your campaign." : " Walk to the progress pad when ready."));
         return;
       }
       const content = menu(
         engine.state.phase === "campaign-complete" ? "Festival complete" : engine.objective.title + " complete"
       );
       paragraph(
-        "Base reward saved: " + receipt.reward + " coins. Mastery: " + receipt.medal + "/3. Your business stays owned.",
+        engine.state.replayReturn ? "Replay " + earnedMedal + "/3 \xB7 best " + receipt.medal + "/3. Original completion reward is already paid." : "Base reward saved: " + receipt.reward + " coins. Mastery: " + receipt.medal + "/3. Your business stays owned.",
         content
       );
       button(
@@ -42970,7 +44313,9 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     }
     function stages(areaId = engine.objective.area) {
       const content = menu("Stages and challenges");
+      panelContext = { area: areaId };
       paragraph("50 stages \xB7 10 per workshop. Choose a workshop to view its challenges.", content);
+      paragraph("Between shifts, choose a completed challenge to replay. Its original completion reward is paid once.", content);
       button("Open current challenge", instructions, content);
       const tabs = document.createElement("div");
       tabs.className = "stage-tabs";
@@ -42991,22 +44336,34 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         title.textContent = `Stage ${id} \xB7 ${guide.challenge}`;
         card.append(title);
         if (current) button("Resume this stage", close, card);
+        if (receipt && !engine.state.replayReturn && engine.state.phase !== "playing")
+          button("Replay shift " + id, () => {
+            target = null;
+            waypoints = [];
+            announcedCompletion = null;
+            if (command({ type: "replay-mission", mission: id })) {
+              close();
+              tell("Replay started. Best medals can improve; the original reward cannot be paid twice.");
+            }
+          }, card);
         paragraph(receipt ? `Completed \xB7 ${receipt.medal}/3 stars` : current ? "CURRENT CHALLENGE" : "Locked \xB7 finish earlier stages", card);
-        for (const goal2 of guide.definition.goals) paragraph((current ? `${Math.min(engine.progress(guide.definition.goals.indexOf(goal2)), goal2.target)}/${goal2.target} \xB7 ` : "") + goal2.label, card);
-        paragraph(`Reward: ${guide.definition.reward} coins \xB7 optional 3-star time: ${Math.floor(guide.definition.parSeconds / 60)}m ${guide.definition.parSeconds % 60}s`, card);
+        const targets = serviceTargets(id, current ? engine.state.serviceChallenge?.rulesVersion ?? 1 : 2);
+        paragraph(targets.orderKind === "delivery" ? "Deliver " + targets.quota + " toys by truck to finish." : targets.paired ? "Serve " + targets.quota + " paired orders. Each buyer needs two matching toys." : targets.finishOnQuota ? "Serve " + targets.quota + " customers to finish." : "Serve at least " + targets.quota + " customers before time runs out. Keep serving to earn more stars.", card);
+        paragraph(targets.untimed ? "Learn at your own pace. Complete both orders for three stars." : targets.finishOnQuota ? `Time limit ${targets.seconds}s \xB7 2 stars within ${targets.twoSeconds}s \xB7 3 stars within ${targets.threeSeconds}s.` : `Timed shift: ${targets.seconds}s \xB7 2 stars: ${targets.two} customers \xB7 3 stars: ${targets.three} customers.`, card);
         if (guide.unlock) paragraph("Unlocks: " + guide.unlock, card);
         grid.append(card);
       }
     }
     function recruitment(workerId) {
       const content = menu("Recruit helpers");
+      if (workerId !== void 0) panelContext = { worker: workerId };
       const needed = engine.objective.area === engine.state.activeArea ? engine.objective.goals.find((goal2, index) => goal2.kind === "assigned" && engine.progress(index) < goal2.target)?.role : void 0;
       paragraph(`${engine.state.coins} coins \xB7 ${engine.area.workers.length}/5 helpers in ${areaDefinition(engine.state.activeArea).name}. Helpers move real goods. Pay earned coins; no real-money purchase. Close this panel to let them work.`, content);
       if (needed) paragraph(`This stage needs an active ${needed}. Hire one below or change an owned helper's role.`, content);
       if (needed) {
         const same = engine.area.workers.find((worker) => worker.role === needed && !worker.enabled);
         const required = engine.objective.goals.flatMap((goal2) => goal2.role ? [goal2.role] : []);
-        const free = engine.area.workers.find((worker) => !required.includes(worker.role) && !countItems(worker.carry));
+        const free = engine.area.workers.find((worker) => worker.trialMission === void 0 && !required.includes(worker.role) && !countItems(worker.carry));
         if (same) button(`Resume helper ${same.id} \xB7 ${needed}`, () => {
           command({ type: "worker-active", worker: same.id, enabled: true });
           recruitment();
@@ -43035,7 +44392,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         const unlock = role === "cashier" ? 7 : 5;
         if (engine.state.mission < unlock) paragraph(`Unlocks at Stage ${unlock}`, card);
         const owned = workerId ? engine.area.workers.find((worker) => worker.id === workerId) : void 0;
-        const available = workerId ? { ok: !!owned && !countItems(owned.carry) && engine.roleUnlocked(role), reason: "Finish the helper's delivery or unlock this role first." } : engine.purchaseAvailability("worker", role);
+        const available = workerId ? { ok: !!owned && owned.trialMission === void 0 && !countItems(owned.carry) && engine.roleUnlocked(role), reason: "Keep a trial helper before reassigning, or finish their current delivery." } : engine.purchaseAvailability("worker", role);
         availableButton(workerId ? `Assign ${role}` : `Hire ${role} \xB7 ${engine.upgradeCost("worker")} coins`, () => {
           command(workerId ? { type: "assign", worker: workerId, role } : { type: "buy", upgrade: "worker", role });
           recruitment();
@@ -43047,8 +44404,15 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         card.className = "crew-card";
         card.dataset.worker = String(worker.id);
         card.append(panelFrame(sprites.panel, 14), art("helper", "crew-portrait"));
-        paragraph(`Helper ${worker.id} \xB7 ${worker.role} \xB7 ${worker.enabled ? "Active" : "Paused"} \xB7 carrying ${countItems(worker.carry)}`, card);
-        button(`Change role for helper ${worker.id}`, () => recruitment(worker.id), card);
+        paragraph(`Helper ${worker.id} \xB7 ${worker.role} \xB7 ${helperStatus(worker, engine.area, engine.state.activeArea)} \xB7 carrying ${inventoryLabel(worker.carry)}`, card);
+        if (worker.trialMission !== void 0) {
+          paragraph("Trial for this shift. Permanent hire costs " + engine.upgradeCost("worker") + " coins. Stand on the helper pad to keep this role.", card);
+          if (worker.trialMission === engine.state.mission)
+            availableButton("Keep " + worker.role + " permanently", () => {
+              command({ type: "buy", upgrade: "worker", role: worker.role });
+              recruitment();
+            }, card, engine.purchaseAvailability("worker", worker.role));
+        } else button(`Change role for helper ${worker.id}`, () => recruitment(worker.id), card);
         button(`${worker.enabled ? "Pause" : "Resume"} helper ${worker.id}`, () => {
           command({ type: "worker-active", worker: worker.id, enabled: !worker.enabled });
           recruitment();
@@ -43066,6 +44430,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     function tutorial(index = 0) {
       const lesson = TUTORIAL[index];
       const content = menu("Learn to play");
+      panelContext = { lesson: index };
       content.classList.add("tutorial-content");
       content.querySelector(".game-muted")?.remove();
       const back = content.querySelector("button");
@@ -43293,6 +44658,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       const area2 = engine.area, content = menu(
         station === "intake" ? "Supply intake" : station === "storage" ? "Storage" : station === "shop" ? "Sales counter" : stationLabel(engine.state.activeArea, station)
       );
+      panelContext = { station };
       paragraph(messageText.textContent ?? "", content);
       paragraph(
         "Your tray (" + Object.values(engine.state.player.inventory).reduce(
@@ -43439,10 +44805,45 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
               );
       }
     };
-    button("Order / help", instructions, controls);
     const mainMenu = () => {
+      if (working) return;
       const content = menu("Workshop menu");
+      button("Orders and help", instructions, content);
+      if (paused) button("Resume game", () => {
+        urlPauseLocked = false;
+        paused = false;
+        close();
+      }, content);
+      button("Copy exact game URL", async () => {
+        close();
+        const url = await liveUrl.flush();
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+        else {
+          const field = document.createElement("textarea");
+          field.value = url;
+          field.style.position = "fixed";
+          field.style.left = "-10000px";
+          document.body.append(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) {
+            tell("The current address contains the full game. Copy it from your browser address bar.");
+            return;
+          }
+        }
+        tell("Full game state and settings URL copied.");
+      }, content);
       if (engine.state.phase !== "playing") button("Saved order details / optional bonus simulator", () => completion(true), content);
+      if (engine.state.replayReturn) button("Return to main campaign", () => {
+        target = null;
+        waypoints = [];
+        announcedCompletion = null;
+        if (command({ type: "return-from-replay" })) {
+          announcedCompletion = completionKey();
+          close();
+        }
+      }, content);
       button("Station details / recipes", () => {
         const nearest = nearestStation();
         if (nearest && nearest.distance <= 2.1) stationMenu(nearest.id);
@@ -43550,6 +44951,9 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     const destinationCue = document.createElement("div");
     destinationCue.className = "destination-cue";
     destinationCue.hidden = true;
+    destinationCue.style.left = "0px";
+    destinationCue.style.top = "0px";
+    destinationCue.style.willChange = "transform";
     const cueLabel = document.createElement("span");
     cueLabel.className = "guide-caption";
     cueLabel.hidden = true;
@@ -43562,6 +44966,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     let pointerSuppressedReason = null;
     let pointerCandidate = "", pointerStableSeconds = 0;
     let instructionKey = "", instructionAnchor;
+    let instructionSizeKey = "", instructionSize = { width: 0, height: 0 };
     let cameraDestination = null;
     let pointerGeometry = null;
     let pointerProjection = null;
@@ -43627,7 +45032,12 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     const worldStations = document.createElement("div");
     worldStations.className = "world-stations";
     document.body.append(worldStations);
+    const helperLabels = /* @__PURE__ */ new Map();
+    const helperIdleSince = /* @__PURE__ */ new Map();
+    style.textContent += `.helper-status{position:fixed;isolation:isolate;box-sizing:border-box;max-width:146px;padding:8px 12px;font-size:10px;line-height:1.2;text-align:center;pointer-events:none}.helper-status strong{display:block}.helper-status .campaign-frame{z-index:-1}`;
     const stationLabels = /* @__PURE__ */ new Map();
+    style.textContent += ".world-station.icon-only{padding:6px!important}.world-station.icon-only>strong,.world-station.icon-only>small,.world-station.icon-only .recipe-flow,.world-station.icon-only .recipe-item[data-side=input]{display:none!important}";
+    style.textContent += ".recipe-icons{display:flex;align-items:center;justify-content:center;gap:3px;pointer-events:none}.recipe-item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:27px;line-height:1}.recipe-item>img{width:28px;height:28px;object-fit:contain}.recipe-count{display:block;font-size:9px;line-height:11px;white-space:nowrap}.recipe-flow{display:flex;flex-direction:column;align-items:center;justify-content:center;width:15px;flex:none}.recipe-flow>img{width:15px;height:15px;object-fit:contain}.world-station{max-width:190px!important;padding:10px 12px!important}.world-station>strong{display:block;text-align:center;font-size:10px;line-height:1.2}.world-station>small{text-align:center;font-size:9px!important;line-height:1.2}.active-work-recipe{margin-top:3px}.active-work-recipe .recipe-item>img{width:22px;height:22px}.active-work-recipe .recipe-item{min-width:22px}";
     for (const id of [
       "intake",
       "storage",
@@ -43645,8 +45055,9 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       node.dataset.station = id;
       node.classList.add("world-station");
       const title = document.createElement("strong"), detail = document.createElement("small");
-      node.append(title, detail);
-      stationLabels.set(id, { node, title, detail });
+      const icons = new RecipeIcons(sprites);
+      node.append(title, icons.element, detail);
+      stationLabels.set(id, { node, title, detail, icons, measureKey: "", sizes: /* @__PURE__ */ new Map() });
     }
     const stationsMenu = () => {
       const content = menu("Walk to a station");
@@ -43666,7 +45077,8 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       if (overlay || lab.blocked || saveError) return;
       hideTutorialGuide();
       workAt = null;
-      const destination = scene.worldPoint(event.clientX, event.clientY);
+      const station = scene.workstationAtScreenPoint(event.clientX, event.clientY);
+      const destination = station ? availableInteractionPoint(engine.state, station) : scene.worldPoint(event.clientX, event.clientY);
       waypoints = destination ? planPath(engine.state, destination) : [];
       target = waypoints.shift() ?? null;
     });
@@ -43709,7 +45121,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       void save();
     };
     const resume = () => {
-      paused = false;
+      if (!urlPauseLocked) paused = false;
       last = performance.now();
       void audio.resume();
     };
@@ -43741,8 +45153,10 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
     });
     const diagnostic = () => structuredClone({
       state: engine.state,
+      helpers: engine.area.workers.map((worker) => ({ id: worker.id, role: worker.role, status: helperStatus(worker, engine.area, engine.state.activeArea) })),
       sequence,
       storage: database.kind,
+      urlState: { active: true, restored: !!importedUrl, length: liveUrl.lastLength, error: liveUrl.error },
       saveError,
       audio: audio.diagnostics,
       feedback: feedback.diagnostics,
@@ -43807,23 +45221,97 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       value: diagnostic,
       configurable: true
     });
+    const liveUrl = new LiveUrlSnapshot(async () => {
+      const value = {
+        version: 1,
+        game: structuredClone(engine.state),
+        settings: {},
+        ui: {
+          paused,
+          panel: overlay?.getAttribute("aria-label") ?? (lab.blocked ? "Simulation store" : null),
+          context: structuredClone(panelContext),
+          scroll: overlay?.querySelector(".game-content")?.scrollTop ?? 0,
+          panelText: overlay?.textContent ?? document.querySelector(".mono-overlay")?.textContent ?? "",
+          target: target ? { ...target } : null,
+          waypoints: structuredClone(waypoints),
+          camera: scene.captureCamera(),
+          viewport: { width: browserViewport.width, height: browserViewport.height, dpr: devicePixelRatio },
+          reducedMotion: importedUrl?.ui.reducedMotion ?? matchMedia("(prefers-reduced-motion: reduce)").matches,
+          build: "d013eb557f2e",
+          simulator: lab.captureSettings(),
+          proximity: proximity.capture(),
+          inputKeys: [...keys],
+          reportedSaveError: saveError,
+          visual: scene.captureVisual()
+        }
+      };
+      await Promise.all(URL_SETTINGS.map(async (key) => {
+        value.settings[key] = await database.read(key);
+      }));
+      value.settings["settings:view:v1"] = { version: 1, mode: scene.viewMode };
+      value.settings["settings:sound:v1"] = { version: 1, enabled: audio.active };
+      value.settings["simulation:store:v1"] = await store.snapshot();
+      return value;
+    });
+    Object.defineProperty(window, "authoredUrlSnapshot", { value: () => liveUrl.flush() });
+    const frameTiming = { modelMs: 0, sceneMs: 0, uiMs: 0, totalMs: 0 };
+    let fixedLayout = null;
+    const fixedLayoutObserver = new ResizeObserver(() => {
+      fixedLayout = null;
+    });
+    window.addEventListener("resize", () => {
+      fixedLayout = null;
+    });
+    for (const node of [status, controls, bagStrip, menuButton, ...footer.children])
+      fixedLayoutObserver.observe(node);
+    const fixedBounds = () => {
+      if (!fixedLayout) {
+        fixedLayout = {
+          width: browserViewport.width,
+          height: browserViewport.height,
+          status: status.getBoundingClientRect(),
+          controls: controls.getBoundingClientRect(),
+          footer: bagStrip.getBoundingClientRect(),
+          menu: menuButton.getBoundingClientRect(),
+          footerChildren: [bagStrip, ...footer.children].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => node.getBoundingClientRect())
+        };
+      }
+      return fixedLayout;
+    };
+    let blockedWorkKey = "";
+    Object.defineProperty(window, "authoredFrameTiming", { get: () => ({ ...frameTiming }) });
     function loop(now) {
+      const frameStarted = performance.now();
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1e3));
       last = now;
+      if (engine.state.phase !== "playing" && resultShownAt && now - resultShownAt >= 3e3 && !paused && !overlay && !lab.blocked && !working && !saveError) {
+        const area2 = nearbyWorkArea(engine.state);
+        if (engine.state.serviceChallenge?.rulesVersion !== 2 && area2 && !["hire", "improve", "travel"].includes(area2)) {
+          const result = perform({ type: "next-mission", keepPosition: true });
+          if (result.ok) {
+            resultShownAt = 0;
+            announcedCompletion = null;
+            void save();
+          }
+        }
+      }
       if (!paused && !overlay && !lab.blocked && !working && !saveError) {
         let direction = { x: 0, z: 0 };
-        if (target) {
-          const d = distance3(engine.state.player.position, target);
-          if (d < 0.08) target = waypoints.shift() ?? null;
-          else {
-            const scale = Math.min(
-              1,
-              d / ((3.2 + engine.state.player.speedLevel * 0.3) * Math.max(1e-3, dt))
-            );
-            direction = {
-              x: (target.x - engine.state.player.position.x) / d * scale,
-              z: (target.z - engine.state.player.position.z) / d * scale
-            };
+        const pathMovement = !!target && !keys.size;
+        if (pathMovement) {
+          let remaining = dt;
+          const speed = 3.2 + engine.state.player.speedLevel * 0.3;
+          while (target && remaining > 1e-5) {
+            const d = distance3(engine.state.player.position, target);
+            if (d < 0.015) {
+              target = waypoints.shift() ?? null;
+              continue;
+            }
+            const segment = Math.min(remaining, d / speed), before = { ...engine.state.player.position };
+            engine.move({ x: (target.x - before.x) / d, z: (target.z - before.z) / d }, segment);
+            remaining -= segment;
+            if (distance3(engine.state.player.position, before) < 1e-5) break;
+            if (distance3(engine.state.player.position, target) < 0.015) target = waypoints.shift() ?? null;
           }
         }
         if (keys.size) {
@@ -43833,7 +45321,7 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
             z: right * Math.sin(heading2) + down * Math.cos(heading2)
           };
         }
-        engine.move(direction, dt);
+        if (!pathMovement) engine.move(direction, dt);
         engine.advance(dt);
         const automatic = proximity.update(
           engine.state,
@@ -43844,10 +45332,53 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         workAt = proximity.area === "hire" || proximity.area === "improve" || proximity.area === "travel" ? null : proximity.area;
         let changed = false;
         for (const value of automatic) {
-          if (engine.state.phase !== "playing" && value.type !== "next-mission") break;
+          if (engine.state.phase !== "playing" && value.type !== "next-mission" && !(value.type === "buy" && (nearbyPreparationOffer(engine.state)?.upgrade === value.upgrade || value.upgrade === "worker" && proximity.area === "hire"))) break;
+          if (value.type === "next-mission" && engine.state.phase !== "playing") {
+            const completedShift = engine.state.phase !== "stage-failed";
+            const returningReplay = !!engine.state.replayReturn;
+            working = true;
+            void (async () => {
+              try {
+                await save();
+                if (saveError) {
+                  proximity.settleHire(false);
+                  return;
+                }
+                if (completedShift) await lab.beforeContinue(engine.state.mission, engine.state.activeSeconds);
+                const result2 = perform(value);
+                if (result2.ok && returningReplay && !engine.state.replayReturn)
+                  announcedCompletion = completionKey();
+                proximity.settleHire(result2.ok);
+                if (result2.ok) await save();
+              } catch (error) {
+                proximity.settleHire(false);
+                tell("The saved result is kept. Step off the progress pad and retry. " + String(error));
+              } finally {
+                working = false;
+              }
+            })();
+            break;
+          }
           const result = perform(value);
           if (proximity.area === "hire" || proximity.area === "improve" || proximity.area === "travel") proximity.settleHire(result.ok);
           changed = result.ok || changed;
+          if (!result.ok && result.reason) {
+            const key = proximity.area + ":" + result.reason;
+            if (key !== blockedWorkKey) {
+              feedback.show({ kind: "blocked", text: result.reason, icon: "blocked" });
+              audio.play("blocked");
+              blockedWorkKey = key;
+            }
+          } else if (result.ok) blockedWorkKey = "";
+        }
+        if (!proximity.area) blockedWorkKey = "";
+        if (proximity.area === "shop" && engine.state.phase === "playing" && !target && !keys.size) {
+          const reason = counterBlockReason(engine.state);
+          if (reason && blockedWorkKey !== "counter:" + reason) {
+            blockedWorkKey = "counter:" + reason;
+            feedback.show({ kind: "blocked", text: reason, icon: "press" });
+            audio.play("blocked");
+          }
         }
         if (changed) void save();
         lab.observe(engine.state.activeSeconds);
@@ -43872,33 +45403,82 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       const frameDestination = tutorialTarget(engine.state, frameStep);
       if (frameDestination?.kind === "world") cameraDestination = frameDestination.point;
       displayedStep = frameStep;
-      nextTitle.textContent = frameStep ? "Next: " + frameStep.title : "Order complete";
-      nextDetail.textContent = frameStep?.detail ?? "";
+      const sceneStarted = performance.now();
+      frameTiming.modelMs = sceneStarted - frameStarted;
       scene.render(
         engine.state,
-        paused || overlay || lab.blocked || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : dt,
+        paused || overlay || lab.blocked || (importedUrl?.ui.reducedMotion ?? matchMedia("(prefers-reduced-motion: reduce)").matches) ? 0 : dt,
         null,
         { events, workAt, navigationTarget: cameraDestination }
       );
+      const uiStarted = performance.now();
+      frameTiming.sceneMs = uiStarted - sceneStarted;
       uiTimer += dt;
       if (uiTimer > 0.15) {
         uiTimer = 0;
         message.hidden = !saveError && performance.now() >= messageUntil;
+        const offers = preparationOffers(engine.state);
+        document.body.classList.toggle("is-preparing", engine.state.phase !== "playing");
+        preparationLabels.forEach(({ node, text }, index) => {
+          const offer = offers[index];
+          node.hidden = !offer;
+          if (!offer) return;
+          text.textContent = offer.effect + "\n" + offer.cost + " coins" + (offer.available ? nearbyPreparationOffer(engine.state)?.upgrade === offer.upgrade && proximity.hiredThisVisit ? "\nBought \xB7 step off" : "\nStand here to buy" : "\n" + offer.reason);
+          const point2 = scene.screenPoint(offer.point, 0.3);
+          const box2 = node.getBoundingClientRect();
+          const x = point2.x - box2.width / 2, y = point2.y - box2.height - 44;
+          node.hidden = x < 8 || x + box2.width > browserViewport.width - 8 || y < 65 || y + box2.height > bagStrip.getBoundingClientRect().top - 8;
+          node.style.left = x + "px";
+          node.style.top = y + "px";
+        });
         heading.textContent = engine.objective.title;
-        wallet.textContent = (engine.state.mission <= 50 ? `Stage ${engine.state.mission}/50 \xB7 ` : `Contract ${engine.state.endgameRuns} \xB7 `) + engine.state.coins + " coins \xB7 " + countItems(engine.state.player.inventory) + "/" + carryCapacity(engine.state);
+        const score = serviceScore(engine.state), run = engine.state.serviceChallenge;
+        const clock = Math.ceil(score.remaining);
+        wallet.textContent = (engine.state.replayReturn ? "Replay \xB7 " : "") + (engine.state.phase !== "playing" ? "Shop closed \xB7 " : run?.preparingImports ? "Prepare imports \xB7 " : score.untimed ? "Learning \xB7 " : `${Math.floor(clock / 60)}:${String(clock % 60).padStart(2, "0")} \xB7 `) + `${engine.state.coins}c
+` + (run?.preparingImports ? "Untimed \xB7 " : run?.status === "ready" ? "Walk to start \xB7 " : run?.status === "failed" ? "Time up \xB7 " : "") + `${score.orderKind === "delivery" ? "Delivered" : score.paired ? "Pairs" : "Served"} ${score.served}/${score.quota} \xB7 bag ${countItems(engine.state.player.inventory)}/${carryCapacity(engine.state)}`;
+        if (engine.state.mission > 50) wallet.textContent += "\nContract best " + Math.max(0, ...engine.state.completions.filter((receipt) => receipt.mission > 50 && receipt.area === engine.objective.area).map((receipt) => receipt.served ?? 0));
+        scoreStars.hidden = run?.preparingImports === true;
+        if (score.firstDepartureDeadline !== void 0)
+          wallet.textContent += engine.state.serviceChallenge?.firstDepartureAt === void 0 ? "\nFirst 5 shipped by " + score.firstDepartureDeadline + "s" : "\nFirst departure saved \xB7 deliver 10 total";
+        [score.quota, score.two, score.three].forEach((threshold, index) => {
+          scoreStarLabels[index].textContent = score.untimed ? "" : score.finishOnQuota ? [score.seconds, score.twoSeconds, score.threeSeconds][index] + "s" : String(threshold);
+          const elapsed = run?.elapsed ?? 0;
+          scoreStarImages[index].style.opacity = (score.finishOnQuota ? score.untimed || elapsed <= [score.seconds, score.twoSeconds, score.threeSeconds][index] : score.stars > index) ? "1" : ".3";
+        });
         goals.textContent = engine.objective.goals.map(
           (g, i) => Math.min(engine.progress(i), g.target) + "/" + g.target + " " + g.label
         ).join(" \xB7 ");
-        carrying.textContent = "Carrying " + countItems(engine.state.player.inventory) + "/" + carryCapacity(engine.state) + ": " + (Object.entries(engine.state.player.inventory).map(([id, n]) => n + " " + product(id).name).join(", ") || "empty");
+        const inventory3 = engine.state.player.inventory;
+        const signature = JSON.stringify(inventory3);
+        if (signature !== bagSignature) {
+          bagSignature = signature;
+          carrying.replaceChildren();
+          carrying.setAttribute("aria-label", "Holding: " + inventoryLabel(inventory3));
+          const held = Object.entries(inventory3).filter(([, amount]) => amount > 0);
+          if (!held.length) carrying.textContent = "Bag empty \xB7 walk to supplies";
+          for (const [id, amount] of held) {
+            const cell = document.createElement("span");
+            cell.className = "bag-item";
+            const icon = document.createElement("img");
+            icon.src = "./assets/toyshop/images/item-" + id + ".png";
+            icon.alt = "";
+            const label = document.createElement("span");
+            label.textContent = product(id).name + " \xD7" + amount;
+            cell.append(icon, label);
+            carrying.append(cell);
+          }
+        }
+        activeRecipe.hidden = !workAt;
+        if (workAt) activeRecipeIcons.update(engine.state, workAt);
         const next = frameStep;
         const shopScreen = scene.screenPoint(areaDefinition(engine.state.activeArea).stations.shop, 1.8);
-        const shopVisible = shopScreen.x > 80 && shopScreen.x < innerWidth - 80 && shopScreen.y > 150 && shopScreen.y < innerHeight - 180;
-        hireMarker.hidden = engine.state.phase !== "playing" || Boolean(target || waypoints.length || keys.size) || !engine.upgradeUnlocked("worker") && !shopVisible;
+        const shopVisible = shopScreen.x > 80 && shopScreen.x < browserViewport.width - 80 && shopScreen.y > 150 && shopScreen.y < browserViewport.height - 180;
+        hireMarker.hidden = proximity.area !== "hire" || Boolean(target || waypoints.length || keys.size);
         hireText.textContent = !engine.upgradeUnlocked("worker") ? "Helpers \xB7 Stage 5" : proximity.area === "hire" && proximity.hiredThisVisit ? "Step off to start another hire" : proximity.area === "hire" && hireOffer(engine.state, next?.helperRole).command ? `Stand still: ${Math.max(0, HIRE_SECONDS - proximity.hireElapsed).toFixed(1)}s \xB7 ${hireOffer(engine.state, next?.helperRole).cost} coins` : `${hireOffer(engine.state, next?.helperRole).label} \xB7 ${hireOffer(engine.state, next?.helperRole).cost} coins \xB7 walk to pad`;
         if (!hireMarker.hidden) {
           const actor = scene.avatarScreenBounds();
           const size = hireMarker.getBoundingClientRect();
-          const bottom = innerHeight - footer.getBoundingClientRect().height - size.height - 20;
+          const bottom = browserViewport.height - footer.getBoundingClientRect().height - size.height - 20;
           const blocked = [
             actor,
             status.getBoundingClientRect(),
@@ -43908,11 +45488,11 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
           ];
           const candidates = [
             { x: 12, y: bottom },
-            { x: innerWidth - size.width - 12, y: bottom },
-            { x: 12, y: innerHeight / 2 - size.height / 2 },
-            { x: innerWidth - size.width - 12, y: innerHeight / 2 - size.height / 2 }
+            { x: browserViewport.width - size.width - 12, y: bottom },
+            { x: 12, y: browserViewport.height / 2 - size.height / 2 },
+            { x: browserViewport.width - size.width - 12, y: browserViewport.height / 2 - size.height / 2 }
           ];
-          const safe = candidates.find(({ x, y }) => y >= 12 && y + size.height <= innerHeight - 12 && !blocked.some((rect) => x < rect.right + 8 && x + size.width > rect.left - 8 && y < rect.bottom + 8 && y + size.height > rect.top - 8));
+          const safe = candidates.find(({ x, y }) => y >= 12 && y + size.height <= browserViewport.height - 12 && !blocked.some((rect) => x < rect.right + 8 && x + size.width > rect.left - 8 && y < rect.bottom + 8 && y + size.height > rect.top - 8));
           hireMarker.hidden = !safe;
           if (safe) {
             hireMarker.style.left = safe.x + "px";
@@ -43923,12 +45503,13 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
         const job = workingMachine?.job;
         feedback.working(!overlay && !lab.blocked && !paused && job && !target && !waypoints.length ? job.remaining > 0 ? `Making ${product(job.recipe).name}\u2026 ${Math.ceil(job.remaining)}s` : "Make room for the finished batch" : null, job && workAt && workAt !== "intake" ? areaDefinition(engine.state.activeArea).stations[workAt] : void 0);
         displayedStep = next;
-        nextTitle.textContent = next ? "Next: " + next.title : "Order complete";
-        nextDetail.textContent = next?.detail ?? "";
         nextStep.hidden = !next || engine.state.phase !== "playing" || Boolean(target || waypoints.length || keys.size) || Boolean(next && workAt === next.station && !next.action);
-        nextStep.style.top = status.getBoundingClientRect().bottom + 6 + "px";
-        const occupied = [status, controls, nextStep, hireMarker, ...footer.children].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => node.getBoundingClientRect());
+        const occupied = [status, controls, nextStep, hireMarker, bagStrip, ...footer.children].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => node.getBoundingClientRect());
         if (!destinationCue.hidden) occupied.push(destinationCue.getBoundingClientRect());
+        if (pointerGeometry?.valid) {
+          const box2 = pointerGeometry.box;
+          occupied.push(new DOMRect(box2.left, box2.top, box2.right - box2.left, box2.bottom - box2.top));
+        }
         if (!cueLabel.hidden) occupied.push(cueLabel.getBoundingClientRect());
         const head = scene.screenPoint(engine.state.player.position, 2), feet = scene.screenPoint(engine.state.player.position);
         const playerBounds = new DOMRect(
@@ -43937,52 +45518,190 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
           44,
           Math.max(1, feet.y - head.y + 10)
         );
-        for (const [id, label] of stationLabels) {
+        const stationActors = [
+          playerBounds,
+          ...engine.area.workers.map((worker) => scene.actorScreenBounds(worker.id)),
+          ...engine.area.customers.map((customer) => scene.actorScreenBounds(customer.id)),
+          ...scene.customerIconBounds()
+        ];
+        const stationDistance = (id) => distance3(
+          engine.state.player.position,
+          id === "intake" ? INTAKE : areaDefinition(engine.state.activeArea).stations[id]
+        );
+        for (const [id, label] of [...stationLabels].sort(([a], [b]) => stationDistance(a) - stationDistance(b))) {
           const available = id === "intake" || stationAvailable(engine.state, id);
           const point2 = scene.screenPoint(
             id === "intake" ? INTAKE : areaDefinition(engine.state.activeArea).stations[id]
           );
-          label.node.hidden = !available;
-          label.node.style.left = point2.x + "px";
-          label.node.style.top = point2.y - 28 + "px";
-          label.title.textContent = id === "intake" ? "Supply intake" : stationLabel(engine.state.activeArea, id);
-          label.detail.textContent = stationStatus(engine.state, id);
+          label.bounds = void 0;
+          const stationTitle = id === "intake" ? "Supply intake" : stationLabel(engine.state.activeArea, id);
+          if (label.title.textContent !== stationTitle) label.title.textContent = stationTitle;
+          label.icons.update(engine.state, id);
+          const stationDetail = id === "craft" || id === "press" || id === "press2" ? countItems(engine.area.machines[id].output) > 0 ? countItems(engine.area.machines[id].output) + " ready" : engine.area.machines[id].job ? Math.ceil(engine.area.machines[id].job.remaining) + "s" : "Automatic load / pickup" : stationStatus(engine.state, id);
+          if (label.detail.textContent !== stationDetail) label.detail.textContent = stationDetail;
+          const measureKey = [
+            browserViewport.width,
+            browserViewport.height,
+            stationTitle,
+            stationDetail,
+            label.icons.element.getAttribute("aria-label"),
+            label.icons.element.textContent
+          ].join(":");
+          if (measureKey !== label.measureKey) {
+            label.measureKey = measureKey;
+            label.sizes.clear();
+          }
           label.node.setAttribute(
             "aria-label",
             "Work at " + label.title.textContent
           );
-          if (available) {
-            let bounds = label.node.getBoundingClientRect();
-            if (bounds.left < playerBounds.right && bounds.right > playerBounds.left && bounds.top < playerBounds.bottom && bounds.bottom > playerBounds.top) {
-              label.node.style.top = head.y - 10 + "px";
-              bounds = label.node.getBoundingClientRect();
+          if (available && point2.x >= -24 && point2.x <= browserViewport.width + 24 && point2.y >= 0 && point2.y <= browserViewport.height) {
+            const blockers = [...occupied, ...stationActors];
+            let placed = false;
+            for (const compact of [false, true]) {
+              let size = label.sizes.get(compact);
+              if (!size) {
+                label.node.classList.toggle("icon-only", compact);
+                label.node.hidden = false;
+                const measured = label.node.getBoundingClientRect();
+                size = { width: measured.width, height: measured.height };
+                label.sizes.set(compact, size);
+              }
+              const candidates = [
+                { x: point2.x - size.width / 2, y: point2.y - size.height - 24 },
+                { x: point2.x + 40, y: point2.y - size.height - 20 },
+                { x: point2.x - size.width - 40, y: point2.y - size.height - 20 },
+                { x: point2.x - size.width / 2, y: point2.y + 24 },
+                { x: point2.x + 40, y: point2.y - size.height / 2 },
+                { x: point2.x - size.width - 40, y: point2.y - size.height / 2 },
+                { x: point2.x - size.width - 80, y: point2.y - size.height / 2 },
+                { x: point2.x + 80, y: point2.y - size.height / 2 },
+                { x: point2.x - size.width / 2, y: point2.y - size.height - 80 },
+                ...compact ? Array.from({ length: 48 }, (_, index) => {
+                  const angle = index % 12 * Math.PI / 6, radius = 48 + Math.floor(index / 12) * 24;
+                  return {
+                    x: point2.x + Math.cos(angle) * radius - size.width / 2,
+                    y: point2.y + Math.sin(angle) * radius - size.height / 2
+                  };
+                }) : []
+              ].map((p) => ({ x: Math.max(8, Math.min(browserViewport.width - size.width - 8, p.x)), y: p.y }));
+              const safe = candidates.find((p) => p.y >= 8 && p.y + size.height <= browserViewport.height - 8 && !blockers.some((rect) => p.x < rect.right + 3 && p.x + size.width > rect.left - 3 && p.y < rect.bottom + 3 && p.y + size.height > rect.top - 3));
+              if (safe) {
+                label.node.classList.toggle("icon-only", compact);
+                label.node.hidden = false;
+                label.node.style.left = "0px";
+                label.node.style.top = "0px";
+                label.node.style.transform = `translate3d(${safe.x}px,${safe.y}px,0)`;
+                label.follow = { x: safe.x - point2.x, y: safe.y - point2.y, area: engine.state.activeArea };
+                label.bounds = new DOMRect(safe.x, safe.y, size.width, size.height);
+                occupied.push(label.bounds);
+                placed = true;
+                break;
+              }
             }
-            label.node.hidden = bounds.left < 8 || bounds.right > innerWidth - 8 || bounds.top < 8 || bounds.bottom > innerHeight - 8 || occupied.some(
-              (rect) => bounds.left < rect.right + 3 && bounds.right > rect.left - 3 && bounds.top < rect.bottom + 3 && bounds.bottom > rect.top - 3
-            );
-            if (!label.node.hidden) occupied.push(bounds);
+            label.node.hidden = !placed;
+            label.node.dataset.placement = placed ? "placed" : "crowded";
+          } else label.node.hidden = true;
+        }
+        const workers = engine.area.workers;
+        for (const [id, node] of helperLabels) if (!workers.some((worker) => worker.id === id)) {
+          node.remove();
+          helperLabels.delete(id);
+          helperIdleSince.delete(id);
+        }
+        let shownHelpers = 0;
+        const helperOccupied = [status, controls, nextStep, hireMarker, bagStrip, ...footer.children].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => node.getBoundingClientRect());
+        helperOccupied.push(scene.avatarScreenBounds(), ...[...stationLabels.values()].flatMap((label) => !label.node.hidden && label.bounds ? [label.bounds] : []));
+        for (const worker of [...workers].sort((a, b) => distance3(a.position, engine.state.player.position) - distance3(b.position, engine.state.player.position))) {
+          let node = helperLabels.get(worker.id);
+          if (!node) {
+            node = document.createElement("div");
+            node.className = "helper-status";
+            const title = document.createElement("strong"), text = document.createElement("span");
+            text.className = "helper-status-text";
+            node.append(panelFrame(sprites.panel, 12), title, text);
+            worldStations.append(node);
+            helperLabels.set(worker.id, node);
+          }
+          node.hidden = true;
+          const reason = helperStatus(worker, engine.area, engine.state.activeArea);
+          const stationary = distance3(worker.position, worker.target) <= 0.1;
+          if (!stationary || worker.mode === "work") {
+            helperIdleSince.delete(worker.id);
+            continue;
+          }
+          const key = worker.role + ":" + reason, prior = helperIdleSince.get(worker.id);
+          if (!prior || prior.reason !== key) {
+            helperIdleSince.set(worker.id, { reason: key, since: performance.now() });
+            continue;
+          }
+          if (performance.now() - prior.since < 1800 || shownHelpers >= 2) continue;
+          node.querySelector("strong").textContent = worker.role + " \xB7 " + worker.id;
+          node.querySelector(".helper-status-text").textContent = reason;
+          node.hidden = false;
+          const size = node.getBoundingClientRect(), head2 = scene.screenPoint(worker.position, 2);
+          const candidates = [0, -size.width / 2 - 8, size.width / 2 + 8].map((dx) => ({
+            x: Math.max(8, Math.min(browserViewport.width - size.width - 8, head2.x - size.width / 2 + dx)),
+            y: head2.y - size.height - 8
+          }));
+          const safe = candidates.find((point2) => point2.y >= 8 && point2.y + size.height < browserViewport.height - 8 && !helperOccupied.some((rect) => point2.x < rect.right + 4 && point2.x + size.width > rect.left - 4 && point2.y < rect.bottom + 4 && point2.y + size.height > rect.top - 4));
+          node.hidden = !safe;
+          if (safe) {
+            node.style.left = safe.x + "px";
+            node.style.top = safe.y + "px";
+            const rect = node.getBoundingClientRect();
+            helperOccupied.push(rect);
+            shownHelpers++;
+            for (const label of stationLabels.values()) {
+              const box2 = label.bounds;
+              if (!box2 || label.node.hidden) continue;
+              if (rect.left < box2.right + 4 && rect.right > box2.left - 4 && rect.top < box2.bottom + 4 && rect.bottom > box2.top - 4) label.node.hidden = true;
+            }
           }
         }
       }
+      for (const [id, label] of stationLabels) {
+        if (label.node.hidden || !label.bounds || !label.follow || label.follow.area !== engine.state.activeArea) continue;
+        const point2 = scene.screenPoint(id === "intake" ? INTAKE : areaDefinition(engine.state.activeArea).stations[id]);
+        const x = Math.max(8, Math.min(browserViewport.width - label.bounds.width - 8, point2.x + label.follow.x));
+        const y = Math.max(8, Math.min(browserViewport.height - label.bounds.height - 8, point2.y + label.follow.y));
+        label.bounds = new DOMRect(x, y, label.bounds.width, label.bounds.height);
+        const transform = `translate3d(${x}px,${y}px,0)`;
+        if (label.node.style.transform !== transform) label.node.style.transform = transform;
+      }
       const proposedPointer = !paused && !overlay && !lab.blocked && !working && !saveError && !target && !waypoints.length && !keys.size ? tutorialTarget(engine.state, frameStep) : null;
-      nextStep.hidden = !proposedPointer;
+      if (nextStep.hidden !== !proposedPointer) nextStep.hidden = !proposedPointer;
       if (proposedPointer) {
         const projection = proposedPointer.kind === "world" ? scene.screenPoint(proposedPointer.point, 0.03) : void 0;
-        nextTitle.textContent = proposedPointer.kind === "menu" ? proposedPointer.label : (screenTargetOffscreen(projection, { width: innerWidth, height: innerHeight }) ? "Offscreen: " : "Next: ") + proposedPointer.label;
-        if (proposedPointer.kind === "world" && (proposedPointer.station === "improve" || proposedPointer.station === "travel") && proximity.area === proposedPointer.station) nextTitle.textContent += ` \xB7 ${Math.max(0, HIRE_SECONDS - proximity.hireElapsed).toFixed(1)}s`;
-        nextStep.style.left = "8px";
-        const size = nextStep.getBoundingClientRect();
-        const key = `${tutorialTargetKey(proposedPointer)}:${innerWidth}:${innerHeight}`;
+        let instructionText = proposedPointer.kind === "menu" ? proposedPointer.label : (screenTargetOffscreen(projection, { width: browserViewport.width, height: browserViewport.height }) ? "Offscreen: " : "Next: ") + proposedPointer.label;
+        if (proposedPointer.kind === "world" && (proposedPointer.station === "improve" || proposedPointer.station === "travel") && proximity.area === proposedPointer.station) instructionText += ` \xB7 ${Math.max(0, HIRE_SECONDS - proximity.hireElapsed).toFixed(1)}s`;
+        if (nextTitle.textContent !== instructionText) nextTitle.textContent = instructionText;
+        if (nextDetail.textContent !== frameStep?.detail) nextDetail.textContent = frameStep?.detail ?? "";
+        const sizeKey = `${instructionText}:${browserViewport.width}:${browserViewport.height}`;
+        if (sizeKey !== instructionSizeKey) {
+          nextStep.style.left = "8px";
+          const measured = nextStep.getBoundingClientRect();
+          instructionSize = { width: measured.width, height: measured.height };
+          instructionSizeKey = sizeKey;
+        }
+        const key = `${tutorialTargetKey(proposedPointer)}:${browserViewport.width}:${browserViewport.height}`;
+        const fixed = fixedBounds();
         instructionAnchor = instructionPosition(
-          { width: innerWidth, height: innerHeight },
-          size,
-          [status.getBoundingClientRect(), controls.getBoundingClientRect(), footer.getBoundingClientRect(), scene.avatarScreenBounds()],
+          { width: browserViewport.width, height: browserViewport.height },
+          instructionSize,
+          [fixed.status, fixed.controls, fixed.footer, scene.avatarScreenBounds()],
           projection,
           instructionKey === key ? instructionAnchor : void 0
         );
         instructionKey = key;
-        nextStep.style.left = instructionAnchor.x + "px";
-        nextStep.style.top = instructionAnchor.y + "px";
+        const instructionLeft = instructionAnchor.x + "px", instructionTop = instructionAnchor.y + "px";
+        if (nextStep.style.left !== instructionLeft) nextStep.style.left = instructionLeft;
+        if (nextStep.style.top !== instructionTop) nextStep.style.top = instructionTop;
+        const instruction = new DOMRect(instructionAnchor.x, instructionAnchor.y, instructionSize.width, instructionSize.height);
+        for (const card of [...helperLabels.values()]) if (!card.hidden) {
+          const rect = card.getBoundingClientRect();
+          if (rect.left < instruction.right && rect.right > instruction.left && rect.top < instruction.bottom && rect.bottom > instruction.top) card.hidden = true;
+        }
       }
       const candidateKey = tutorialTargetKey(proposedPointer);
       if (candidateKey === pointerCandidate) pointerStableSeconds += dt;
@@ -43997,32 +45716,31 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
       pointerProjection = null;
       pointerSuppressedReason = null;
       if (pointerTarget) {
-        const menuBounds = menuButton.getBoundingClientRect();
+        const fixed = fixedBounds(), menuBounds = fixed.menu;
         pointerProjection = pointerTarget.kind === "menu" ? { x: (menuBounds.left + menuBounds.right) / 2, y: menuBounds.bottom + 2 } : scene.screenPoint(pointerTarget.point, 0.03);
-        if (pointerTarget.kind === "world" && screenTargetOffscreen(pointerProjection, { width: innerWidth, height: innerHeight }))
-          nextTitle.textContent = "Offscreen: " + pointerTarget.label;
-        const occupied = [status, controls, nextStep, ...footer.children].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => node.getBoundingClientRect());
+        const occupied = [fixed.status, fixed.controls, ...fixed.footerChildren];
+        if (!nextStep.hidden && instructionAnchor)
+          occupied.push(new DOMRect(instructionAnchor.x, instructionAnchor.y, instructionSize.width, instructionSize.height));
         occupied.push(scene.avatarScreenBounds());
         pointerGeometry = guideLayout(
           pointerProjection,
-          { width: innerWidth, height: innerHeight },
+          { width: browserViewport.width, height: browserViewport.height },
           pointerArt,
           occupied,
           pointerTarget.kind === "menu"
         );
         if (pointerGeometry.valid) {
           const arrow = pointerGeometry.box;
-          for (const card of [hireMarker, ...[...stationLabels.values()].map((label) => label.node)]) {
+          for (const card of [hireMarker, ...helperLabels.values()]) {
             if (card.hidden) continue;
             const rect = card.getBoundingClientRect();
             if (arrow.left < rect.right + 4 && arrow.right > rect.left - 4 && arrow.top < rect.bottom + 4 && arrow.bottom > rect.top - 4) card.hidden = true;
           }
         }
-        const underlay = document.elementsFromPoint(pointerGeometry.tip.x, pointerGeometry.tip.y).find((node) => !destinationCue.contains(node) && !cueLabel.contains(node));
         const correctHit = pointerTarget.kind === "menu" ? (() => {
           const hit = document.elementFromPoint((menuBounds.left + menuBounds.right) / 2, (menuBounds.top + menuBounds.bottom) / 2);
           return !!hit && menuButton.contains(hit);
-        })() : underlay === canvas || underlay?.closest(".world-station")?.dataset.station === pointerTarget.station;
+        })() : !occupied.some((rect) => pointerGeometry.tip.x >= rect.left && pointerGeometry.tip.x <= rect.right && pointerGeometry.tip.y >= rect.top && pointerGeometry.tip.y <= rect.bottom);
         const valid2 = pointerGeometry.valid && correctHit && !pointerGeometry.offscreen;
         if (!valid2) {
           pointerSuppressedReason = !pointerGeometry.valid ? "Target is covered or has no safe pointer placement" : "Another control covers the intended target";
@@ -44030,21 +45748,43 @@ html,body{color:#26385f}.game-content h2{font-size:24px;line-height:1.15}.game-c
           cueLabel.hidden = true;
           pointerTarget = null;
         } else {
-          destinationCue.style.left = pointerGeometry.left + "px";
-          destinationCue.style.top = pointerGeometry.top + "px";
-          destinationCue.style.transform = `rotate(${pointerGeometry.angle}rad)`;
+          destinationCue.style.transform = `translate3d(${pointerGeometry.left}px,${pointerGeometry.top}px,0) rotate(${pointerGeometry.angle}rad)`;
           destinationCue.dataset.kind = pointerTarget.kind;
           destinationCue.dataset.station = pointerTarget.kind === "world" ? pointerTarget.station : "menu";
           destinationCue.setAttribute("aria-label", "Guide: " + pointerTarget.label);
         }
       }
+      frameTiming.uiMs = performance.now() - uiStarted;
+      frameTiming.totalMs = performance.now() - frameStarted;
+      liveUrl.tick(now);
       requestAnimationFrame(loop);
     }
     tell(
       loaded2.recovered ? "Recovered the previous valid save." : loaded2.offlineSeconds && engine.area.workers.length ? "Offline workshop work applied once." : audio.active ? "Walk into a work circle to start automatically. Leave to stop." : "Sound is muted. Turn it on in Menu; visual feedback stays on."
     );
     if (engine.state.phase !== "playing") completion();
-    else tell("Walk into the arrow's floor area to work automatically. Use floor taps or WASD. Stand on pads for decisions; walk off to cancel.");
+    else tell("Drag or tap the floor to walk. Work starts on arrival.");
+    if (importedUrl?.ui.panel) {
+      const context = importedUrl.ui.context;
+      const panels = {
+        "Workshop menu": mainMenu,
+        "Current order": instructions,
+        "How to play": controlsHelp,
+        "Workshop management": upgrades,
+        "Walk to a station": stationsMenu,
+        "Stages and challenges": () => stages(context.area),
+        "Recruit helpers": () => recruitment(context.worker),
+        "Learn to play": () => tutorial(Number(context.lesson ?? 0)),
+        "Simulation store": () => lab.open(true)
+      };
+      if (context.station) stationMenu(context.station);
+      else (panels[importedUrl.ui.panel] ?? (() => {
+        const content2 = menu(importedUrl.ui.panel);
+        paragraph(importedUrl.ui.panelText, content2);
+      }))();
+      const content = overlay?.querySelector(".game-content");
+      if (content) content.scrollTop = importedUrl.ui.scroll;
+    }
     requestAnimationFrame(loop);
   }
 

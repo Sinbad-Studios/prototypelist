@@ -48677,7 +48677,7 @@ function newUnit(run, family, tier = 0) {
     attackHits: 0
   };
 }
-function newRun(commander, mode, seed, tutorial2, id = "run-" + Date.now()) {
+function newRun(commander, mode, seed, tutorial2, id = "run-" + Date.now(), balanceRevision2 = 0, challenge = "none") {
   const room = makeRoom(0, 0, seed % 6);
   const run = {
     schema: 1,
@@ -48694,14 +48694,21 @@ function newRun(commander, mode, seed, tutorial2, id = "run-" + Date.now()) {
     node: 0,
     encounterLeg: 0,
     campaignRevision: 2,
+    stageResults: [],
+    roomStartedAt: 0,
+    roomStartKills: 0,
+    roomAbilities: 0,
+    roomContributions: {},
+    balanceRevision: balanceRevision2,
+    challenge,
     swarmRevision: 5,
     roomId: room.id,
     wave: 0,
     waveTime: 0,
     waveStarted: false,
     spawnIndex: 0,
-    health: 100,
-    maxHealth: 100,
+    health: challenge === "iron-core" ? 70 : 100,
+    maxHealth: challenge === "iron-core" ? 70 : 100,
     coins: 30,
     essence: 0,
     roster: [],
@@ -49266,11 +49273,69 @@ function planBlink(room, enemy, foes) {
 }
 var weaponImmune = (enemy, time) => enemy.kind === "aegis-warden" && (enemy.immuneUntil ?? 0) > time;
 
+// projects/critter-defense/src/game/model/Balance.ts
+function balanceRevision(value) {
+  return value === 1 ? 1 : 0;
+}
+function bossPhase(hp, maxHp) {
+  return hp / maxHp > 0.7 ? 1 : hp / maxHp > 0.35 ? 2 : 3;
+}
+var SPECIALISTS = ["runner", "shield", "healer", "hexer", "sapper", "petal-dasher", "banner-moth", "spore-bomber", "blink-stalker", "aegis-warden"];
+function specialistPressure(kind, crowd, stage, revision) {
+  const enabled = balanceRevision(revision) === 1 && !crowd && stage >= 8 && SPECIALISTS.includes(kind);
+  return enabled ? { health: stage >= 17 ? 1 : stage >= 12 ? 1.5 : 4, speed: 1.3, slowCap: 0.08 } : { health: 1, speed: 1, slowCap: 1 };
+}
+function encounterHealthFloor(room, kind, revision) {
+  if (balanceRevision(revision) !== 1 || !BOSSES.includes(kind) && !MINIBOSSES.includes(kind)) return 0;
+  let strongest = 0;
+  for (const wave of room.waves) for (const spawn of wave) {
+    if (BOSSES.includes(spawn.kind) || MINIBOSSES.includes(spawn.kind)) continue;
+    strongest = Math.max(strongest, enemyDefinition(spawn.kind).hp * spawn.hpMultiplier * specialistPressure(spawn.kind, !!spawn.crowd, room.stage, revision).health);
+  }
+  return strongest * (BOSSES.includes(kind) ? 1.5 : 1.25);
+}
+
+// projects/critter-defense/src/game/content/Economy.ts
+var budgets = /* @__PURE__ */ new Map();
+function regionalCoinBudget(region) {
+  const known = budgets.get(region);
+  if (known !== void 0) return known;
+  let total = 0;
+  for (let stage = 0; stage < 6; stage++) {
+    const room = makeRoom(region, Math.floor(stage / 2), 0, 0, stage % 2);
+    total += 16;
+    for (const wave of room.waves) for (const spawn of wave) total += enemyDefinition(spawn.kind).reward * (spawn.crowd ? 0.25 : 1);
+  }
+  const budget = Math.floor(total);
+  budgets.set(region, budget);
+  return budget;
+}
+function candidateRelicPrice(region, base, discount) {
+  return Math.max(10, Math.ceil(regionalCoinBudget(region) * 0.35 * (base / 40) * (1 - discount) / 10) * 10);
+}
+
 // projects/critter-defense/src/game/model/Battle.ts
 var Battle = class _Battle {
   state;
   room;
   events = [];
+  measuredDamage = /* @__PURE__ */ new Map();
+  creditDamage(source3, amount) {
+    if (amount > 0) {
+      const rows = this.state.roomContributions ??= {};
+      rows[source3] = (rows[source3] ?? 0) + amount;
+    }
+  }
+  measureDamage(source3, hp, amount, family) {
+    const effective = Math.min(Math.max(0, hp), Math.max(0, amount));
+    if (effective) this.measuredDamage.set(source3, (this.measuredDamage.get(source3) ?? 0) + effective);
+    this.creditDamage(source3.startsWith("unit:") ? family ? "hero:" + family : "unknown" : source3, effective);
+  }
+  /** Measurement IDs must not consume gameplay serials, which also select lanes. */
+  castEvent(warning, outcome) {
+    if (!warning.action) return;
+    this.events.push({ type: "enemy-cast", id: warning.id + "-" + outcome, point: { ...warning.point }, enemyId: warning.ownerId, castAction: warning.action, castOutcome: outcome });
+  }
   constructor(state) {
     this.state = state;
     this.room = this.resolveRoom();
@@ -49289,6 +49354,8 @@ var Battle = class _Battle {
     );
   }
   drainEvents() {
+    for (const [source3, amount] of this.measuredDamage) this.events.push({ type: "damage-measure", id: "measure-" + source3 + "-" + this.state.time, damageSource: source3, effectiveDamage: amount });
+    this.measuredDamage.clear();
     const events = this.events;
     this.events = [];
     return events;
@@ -49321,6 +49388,12 @@ var Battle = class _Battle {
   }
   unitPoint(unit) {
     return unit.cell ? cellPoint(unit.cell) : { x: 0, y: -500 };
+  }
+  /** Target availability, independent of blade angle and cooldown. */
+  hasTargetInReach(unit) {
+    if (!unit.cell) return false;
+    const p2 = this.unitPoint(unit), range = unitDefinition(unit.family, unit.tier).range;
+    return this.state.enemies.some((e3) => e3.hp > 0 && distance(p2, this.enemyPoint(e3)) <= range + e3.radius) || !!this.state.crystal && distance(p2, cellPoint(this.state.crystal.cell)) <= range + 35;
   }
   enemyPoint(enemy) {
     const entry = this.room.route[0], entryHeading = routeHeading(this.room.route, 0);
@@ -49553,11 +49626,13 @@ var Battle = class _Battle {
     if (s2.commander !== "grove" && !s2.enemies.some((enemy) => enemy.hp > 0))
       return { ok: false, reason: "Wait for enemies: this ability affects enemies already on the field." };
     s2.abilityReadyAt = s2.time + 30 * (1 - this.effect("abilityHaste"));
+    s2.roomAbilities = (s2.roomAbilities ?? 0) + 1;
     s2.abilityUntil = s2.time + (s2.commander === "grove" ? 6 : 5);
     let interrupted = 0;
     const interruptedOwners = /* @__PURE__ */ new Set();
     s2.telegraphs = s2.telegraphs.filter((warning) => {
       if (warning.action && warning.action !== "spores" && warning.ownerId) {
+        this.castEvent(warning, "interrupted");
         interruptedOwners.add(warning.ownerId);
         const owner = s2.enemies.find((e3) => e3.id === warning.ownerId);
         if (owner) {
@@ -49588,6 +49663,7 @@ var Battle = class _Battle {
     s2.tutorialStep = Math.max(s2.tutorialStep, 5);
     for (const e3 of s2.enemies) {
       if (s2.commander === "ember") {
+        if (e3.burnUntil <= s2.time || 4 + 3 * s2.region >= e3.burn) e3.burnSource = "commander:ember";
         e3.burn = Math.max(e3.burn, 4 + 3 * s2.region);
         e3.burnUntil = s2.time + 5;
       }
@@ -49651,6 +49727,7 @@ var Battle = class _Battle {
   }
   price(id) {
     const r2 = relicDefinition(id);
+    if (balanceRevision(this.state.balanceRevision) === 1) return candidateRelicPrice(this.state.region, r2?.rarity === "legendary" ? 100 : r2?.rarity === "rare" ? 70 : 40, this.effect("discount"));
     return Math.ceil(
       (r2?.rarity === "legendary" ? 100 : r2?.rarity === "rare" ? 70 : 40) * (1 - this.effect("discount"))
     );
@@ -49718,6 +49795,10 @@ var Battle = class _Battle {
     s2.texts = [];
     s2.telegraphs = [];
     s2.roomDamage = 0;
+    s2.roomStartedAt = s2.time;
+    s2.roomStartKills = s2.enemyKills;
+    s2.roomAbilities = 0;
+    s2.roomContributions = {};
     s2.roomRecruitCount = 0;
     s2.recruitRemaining = this.room.boss || s2.encounterLeg === 1 ? 1 : 2;
     s2.crystal = null;
@@ -49776,13 +49857,15 @@ var Battle = class _Battle {
     }
     const d2 = enemyDefinition(kind), boss = BOSSES.includes(kind);
     const bossScale = boss ? [1.45, 2.65, 4.6][s2.region] : 1;
+    const pressure = specialistPressure(kind, !!crowd, this.room.stage, s2.balanceRevision);
+    const freshHp = Math.max(d2.hp * scale * bossScale * pressure.health, encounterHealthFloor(this.room, kind, s2.balanceRevision));
     s2.enemies.push({
       id: "e" + ++s2.serial,
       kind,
-      hp: hp ?? d2.hp * scale * bossScale,
-      maxHp: maxHp ?? d2.hp * scale * bossScale,
+      hp: hp ?? freshHp,
+      maxHp: maxHp ?? freshHp,
       distance: along,
-      speed: d2.speed * speedMultiplier,
+      speed: d2.speed * speedMultiplier * pressure.speed * (s2.challenge === "swift-invaders" ? 1.12 : 1),
       reward: d2.reward * (crowd ? 0.25 : 1),
       coreDamage: crowd ? Math.max(8, d2.coreDamage) : d2.coreDamage,
       radius: d2.radius,
@@ -49815,7 +49898,10 @@ var Battle = class _Battle {
     this.emit("warning", this.room.route.at(-1), amount, "Core hit");
     this.enemySound(enemy, "attack");
     if (this.effect("thorns"))
-      for (const e3 of s2.enemies) e3.hp -= this.effect("thorns");
+      for (const e3 of s2.enemies) {
+        this.measureDamage("relic:thorns", e3.hp, this.effect("thorns"));
+        e3.hp -= this.effect("thorns");
+      }
     if (s2.health <= 0 && this.effect("phoenix") && !s2.preventedDeath) {
       s2.health = 25;
       s2.preventedDeath = true;
@@ -49847,8 +49933,14 @@ var Battle = class _Battle {
     const expiredThreats = [];
     s2.telegraphs = s2.telegraphs.filter((t2) => {
       const owner = t2.followId ? s2.enemies.find((e3) => e3.id === t2.followId) : null;
-      if (t2.followId && !owner) return false;
-      if (t2.ownerId && !s2.enemies.some((e3) => e3.id === t2.ownerId && e3.hp > 0)) return false;
+      if (t2.followId && !owner) {
+        this.castEvent(t2, "cancelled");
+        return false;
+      }
+      if (t2.ownerId && !s2.enemies.some((e3) => e3.id === t2.ownerId && e3.hp > 0)) {
+        this.castEvent(t2, "cancelled");
+        return false;
+      }
       if (owner) t2.point = this.enemyPoint(owner);
       t2.remaining -= dt;
       if (t2.remaining > 0) return true;
@@ -49890,11 +49982,14 @@ var Battle = class _Battle {
     for (const enemy of [...s2.enemies].sort((a2, b2) => b2.distance - a2.distance)) {
       if (!this.running()) break;
       if (enemy.hp <= 0) continue;
-      if (enemy.burnUntil > s2.time) enemy.hp -= enemy.burn * dt;
+      if (enemy.burnUntil > s2.time) {
+        this.measureDamage(enemy.burnSource ?? "burn:unknown", enemy.hp, enemy.burn * dt, enemy.burnFamily);
+        enemy.hp -= enemy.burn * dt;
+      }
       if (enemy.hp <= 0) continue;
       const p2 = this.enemyPoint(enemy), captain = s2.enemies.some(
         (e3) => e3.kind === "captain" && e3 !== enemy && distance(this.enemyPoint(e3), p2) < 180
-      ), speed = (1 - (enemy.slowUntil > s2.time ? enemy.slow : 0)) * (captain ? 1.15 : 1) * ((enemy.blinkRecoveryUntil ?? 0) > s2.time ? 0 : (enemy.chargingUntil ?? 0) > s2.time ? 0.3 : (enemy.rushUntil ?? 0) > s2.time ? 2.6 : 1) * ((enemy.fusedUntil ?? 0) > s2.time ? 1.45 : 1) * (enemy.kind === "ember-shogun" && enemy.hp < enemy.maxHp * 0.5 ? 1.6 : 1);
+      ), speed = (1 - (enemy.slowUntil > s2.time ? Math.min(enemy.slow, specialistPressure(enemy.kind, !!enemy.crowd, this.room.stage, s2.balanceRevision).slowCap) : 0)) * (captain ? 1.15 : 1) * ((enemy.blinkRecoveryUntil ?? 0) > s2.time ? 0 : (enemy.chargingUntil ?? 0) > s2.time ? 0.3 : (enemy.rushUntil ?? 0) > s2.time ? 2.6 : 1) * ((enemy.fusedUntil ?? 0) > s2.time ? 1.45 : 1) * (enemy.kind === "ember-shogun" && enemy.hp < enemy.maxHp * 0.5 ? 1.6 : 1);
       enemy.distance += enemy.speed * speed * dt;
       if (enemy.crowd) {
         const lane = enemy.laneOffset ?? (Number(enemy.id.slice(1)) % 5 - 2) * 17;
@@ -49933,6 +50028,7 @@ var Battle = class _Battle {
         continue;
       }
       this.enemySkill(enemy);
+      this.bossPhaseSkill(enemy);
     }
     for (const unit of s2.roster) {
       if (!this.running()) break;
@@ -49963,6 +50059,7 @@ var Battle = class _Battle {
     e3.skillAt = s2.time + cooldown;
     e3.chargingUntil = s2.time + windup;
     s2.telegraphs.push({ id: "skill-" + ++s2.serial, action, ownerId: e3.id, point: { ...point }, radius, remaining: windup, kind: action === "fuse" ? "rush" : "pulse", ...follow ? { followId: e3.id } : {} });
+    this.castEvent(s2.telegraphs.at(-1), "started");
     const cue = action === "stomp" ? "slam-windup" : action === "guard" || action === "aegis" ? "shield" : action === "blink" ? "summon" : action === "mend" ? "heal" : action === "hex" ? "hex" : action === "fuse" ? "spores-windup" : "charge-windup";
     this.enemySound(e3, cue);
     s2.enemyNoticeTimes ??= {};
@@ -49978,8 +50075,26 @@ var Battle = class _Battle {
     this.queueEnemyCast(e3, "mend", p2, 220, 1.35, cooldown, true, "Mending bloom! Interrupt the healer before its green cast completes.");
     return true;
   }
+  /** Candidate phases supplement the existing boss identity. Never overlap the
+   * owner's action casts or consume its normal signature cooldown. */
+  bossPhaseSkill(e3) {
+    const s2 = this.state;
+    if (balanceRevision(s2.balanceRevision) !== 1 || !BOSSES.includes(e3.kind) || e3.hp <= 0) return;
+    const phase = Math.max(e3.bossPhase ?? 1, bossPhase(e3.hp, e3.maxHp));
+    if (phase !== (e3.bossPhase ?? 1)) this.emit("warning", this.enemyPoint(e3), void 0, phase === 3 ? "Boss enraged! Watch its marked attack." : "Boss escalating! Prepare to interrupt.");
+    e3.bossPhase = phase;
+    if (s2.time < (e3.phaseSkillAt ?? e3.bornAt + 5) || s2.telegraphs.some((t2) => t2.ownerId === e3.id && t2.action)) return;
+    const target = s2.roster.find((u2) => u2.cell);
+    if (!target) return;
+    const point = this.unitPoint(target), previous = e3.skillAt;
+    const action = e3.kind === "tide-oracle" ? "hex" : "slam";
+    this.queueEnemyCast(e3, action, point, phase === 3 ? 145 : 125, phase === 3 ? 1.4 : 1.8, 10, false, action === "hex" ? "Oracle curse! Leave the marked circle or interrupt its hex." : "Boss strike! Leave the marked circle or interrupt the wind-up.");
+    e3.skillAt = previous;
+    e3.phaseSkillAt = s2.time + [0, 14, 11, 8][phase];
+  }
   enemySkill(e3) {
     const s2 = this.state;
+    if (balanceRevision(s2.balanceRevision) === 1 && BOSSES.includes(e3.kind) && s2.telegraphs.some((t2) => t2.ownerId === e3.id && t2.action)) return;
     if (s2.time < e3.skillAt) return;
     const p2 = this.enemyPoint(e3);
     const nearbyHero = s2.roster.filter((u2) => u2.cell).sort((a2, b2) => distance(this.unitPoint(a2), p2) - distance(this.unitPoint(b2), p2))[0];
@@ -50060,6 +50175,7 @@ var Battle = class _Battle {
         kind: action === "slam" ? "pulse" : "rush",
         ...action === "charge" ? { followId: e3.id } : {}
       });
+      this.castEvent(s2.telegraphs.at(-1), "started");
       this.enemySound(e3, action === "slam" ? "slam-windup" : action === "volley" ? "volley-windup" : "charge-windup");
       if (MINIBOSSES.includes(e3.kind)) this.emit("warning", p2, void 0, action === "volley" ? "Danger: gate volley charging! Use Ability or defeat the artillerist." : action === "slam" ? "Danger: move heroes out of the marked slam zone!" : "Danger: Vanguard charge! Interrupt with Ability or cover its path.");
       return;
@@ -50115,6 +50231,7 @@ var Battle = class _Battle {
     if (warning.action === "blink") {
       const along = warning.destinationDistance, lane = warning.destinationLane;
       if (along !== void 0 && lane !== void 0 && validBlinkLanding(this.room, owner, s2.enemies, along, lane)) {
+        this.castEvent(warning, "resolved");
         owner.blinkFrom = { ...this.enemyPoint(owner) };
         owner.distance = along;
         if (owner.crowd) owner.laneOffset = lane;
@@ -50122,10 +50239,14 @@ var Battle = class _Battle {
         owner.blinkRecoveryUntil = s2.time + BLINK_RULES.recovery;
         owner.blinkFlashUntil = s2.time + 0.6;
         this.enemySound(owner, "summon");
-      } else this.enemySound(owner, "hex");
+      } else {
+        this.castEvent(warning, "cancelled");
+        this.enemySound(owner, "hex");
+      }
       return;
     }
     const sound = { charge: "charge", slam: "slam", volley: "volley", spores: "spores", stomp: "slam", guard: "shield", mend: "heal", hex: "hex", fuse: "rally", aegis: "shield" };
+    this.castEvent(warning, "resolved");
     this.enemySound(owner ?? { id: warning.id, kind: "spore-bomber" }, sound[warning.action]);
     if (warning.action === "aegis") {
       owner.immuneUntil = s2.time + 2.2;
@@ -50221,6 +50342,7 @@ var Battle = class _Battle {
           0.05 + this.effect("crit") + families.size * this.effect("familyCrit")
         );
         if (critical) amount *= 1.5;
+        let effectiveDamage;
         if (target.enemy) {
           const enemy = target.enemy;
           if ((enemy.chargingUntil ?? 0) > s2.time && enemy.kind === "thorn-vanguard") amount *= 0.45;
@@ -50237,6 +50359,8 @@ var Battle = class _Battle {
             (oracle) => oracle !== enemy && oracle.kind === "tide-oracle" && (s2.time - oracle.bornAt) % 10 < 4 && distance(this.enemyPoint(oracle), target.point) < 160
           ))
             amount *= 0.6;
+          effectiveDamage = Math.min(Math.max(0, enemy.hp), Math.max(0, amount));
+          this.creditDamage("hero:" + unit.family, effectiveDamage);
           enemy.hp -= amount;
           const slow = Math.min(
             0.4,
@@ -50252,6 +50376,8 @@ var Battle = class _Battle {
           }
           const burn = (unit.family === "ember" ? 1.5 : 0) + this.effect("burn");
           if (burn && (enemy.burnUntil <= s2.time || burn >= enemy.burn)) {
+            enemy.burnSource = "unit:" + unit.id;
+            enemy.burnFamily = unit.family;
             enemy.burn = burn;
             enemy.burnUntil = s2.time + 3;
           }
@@ -50269,6 +50395,7 @@ var Battle = class _Battle {
         hit.unitId = unit.id;
         hit.targetId = target.id;
         hit.critical = critical;
+        hit.effectiveDamage = effectiveDamage;
         if (critical || s2.texts.length < 18)
           s2.texts.push({
             id: "text" + ++s2.serial,
@@ -50289,15 +50416,20 @@ var Battle = class _Battle {
     s2.enemies = s2.enemies.filter((e3) => e3.hp > 0);
     for (const e3 of dead) {
       if (e3.marked) continue;
-      s2.telegraphs = s2.telegraphs.filter((warning) => warning.ownerId !== e3.id || warning.action === "spores");
+      s2.telegraphs = s2.telegraphs.filter((warning) => {
+        if (warning.ownerId !== e3.id || warning.action === "spores") return true;
+        this.castEvent(warning, "cancelled");
+        return false;
+      });
       const p2 = this.enemyPoint(e3);
       s2.enemyKills++;
-      const earned = e3.reward * (1 + this.effect("coins")) + (s2.coinRemainder ?? 0), whole = Math.floor(earned + 1e-9);
+      const earned = e3.reward * (1 + this.effect("coins")) * (s2.challenge === "scarce-coins" ? 0.75 : 1) + (s2.coinRemainder ?? 0), whole = Math.floor(earned + 1e-9);
       s2.coins += whole;
       s2.coinRemainder = Math.max(0, earned - whole);
       const death = this.emit("kill", p2, e3.reward);
       death.enemyKind = e3.kind;
       death.enemyId = e3.id;
+      death.lifetimeSeconds = Math.max(0, s2.time - e3.bornAt);
       if (e3.kind === "spore-bomber") {
         this.enemySound(e3, "spores-windup");
         s2.telegraphs.push({
@@ -50323,6 +50455,8 @@ var Battle = class _Battle {
       if (e3.burnUntil > s2.time && this.effect("spreadBurn"))
         for (const target of s2.enemies.filter((t2) => distance(this.enemyPoint(t2), p2) < 200).slice(0, 2)) {
           target.burn = Math.max(target.burn, e3.burn);
+          if (e3.burn >= target.burn) target.burnSource = e3.burnSource;
+          if (e3.burn >= target.burn) target.burnFamily = e3.burnFamily;
           target.burnUntil = s2.time + 2;
         }
     }
@@ -50331,6 +50465,10 @@ var Battle = class _Battle {
     const s2 = this.state;
     if (s2.completedRooms.includes(s2.roomId)) return;
     s2.completedRooms.push(s2.roomId);
+    s2.stageResults ??= [];
+    s2.stageResults.push({ stage: this.room.stage, roomId: s2.roomId, revision: s2.balanceRevision ?? 0, mode: s2.mode, seconds: Math.max(0, s2.time - (s2.roomStartedAt ?? s2.time)), kills: Math.max(0, s2.enemyKills - (s2.roomStartKills ?? s2.enemyKills)), breaches: s2.roomDamage, abilities: s2.roomAbilities ?? 0, stars: s2.roomStartedAt === void 0 ? 1 : s2.roomDamage === 0 ? 3 : s2.roomDamage <= 2 ? 2 : 1, complete: s2.roomStartedAt !== void 0 });
+    s2.stageResults.at(-1).challenge = s2.challenge ?? "none";
+    s2.stageResults.at(-1).contributions = { ...s2.roomContributions };
     s2.coins += 16 + (this.room.boss ? this.effect("eliteCoins") : 0);
     s2.essence += this.room.boss ? 50 : 10;
     s2.health = Math.min(s2.maxHealth, s2.health + this.effect("repair"));
@@ -50340,6 +50478,46 @@ var Battle = class _Battle {
     s2.phase = "relic";
     this.offerRelics();
     this.emit("room", void 0, s2.completedRooms.length);
+  }
+};
+
+// projects/critter-defense/src/game/ui/WarningDirector.ts
+function warningPriority(event) {
+  if (event.type !== "warning" || !event.message) return -1;
+  if (event.message === "Core hit") return 3;
+  if (/^(Mini-boss:|Boss escalating!|Boss enraged!)/.test(event.message)) return 2;
+  if (event.message.startsWith("Danger:")) return 1;
+  if (event.message.startsWith("Danger stopped:")) return 0;
+  return -1;
+}
+var WarningDirector = class {
+  priority = -1;
+  until = 0;
+  scope = "";
+  last = /* @__PURE__ */ new Map();
+  choose(events, now, scope) {
+    if (scope !== this.scope) {
+      this.scope = scope;
+      this.priority = -1;
+      this.until = 0;
+      this.last.clear();
+    }
+    let best;
+    for (const event of events) {
+      const priority = warningPriority(event);
+      if (priority < 0) continue;
+      if (now < this.until && priority < this.priority) continue;
+      const key = event.message;
+      if (now - (this.last.get(key) ?? -Infinity) < (priority === 3 ? 1e3 : 3e3)) continue;
+      if (!best || priority >= warningPriority(best)) best = event;
+    }
+    if (best) {
+      this.priority = warningPriority(best);
+      this.until = now + (this.priority >= 2 ? 2600 : 1600);
+      this.last.set(best.message, now);
+      if (this.last.size > 32) this.last.delete(this.last.keys().next().value);
+    }
+    return best;
   }
 };
 
@@ -50399,6 +50577,9 @@ function skinPreview(family, tier, id = "cosmetic") {
 }
 
 // projects/critter-defense/src/game/model/Progression.ts
+function stageBestKey(result) {
+  return result.mode + ":" + result.revision + ":" + result.stage + (result.challenge && result.challenge !== "none" ? ":" + result.challenge : "");
+}
 function unlockOutfit(profile, family, skinId = "cosmetic") {
   const id = skinEntitlement(family, skinId), cost = SKIN_COLLECTIONS.find((s2) => s2.id === skinId).essenceCost;
   if (profile.unlockedSkins.includes(id)) return { ok: true, profile };
@@ -50473,8 +50654,15 @@ function unlockCommander(profile, family) {
   };
 }
 function updateDiscoveries(profile, run) {
+  const stageBests = { ...profile.stageBests };
+  for (const result of run.stageResults ?? []) {
+    if (!result.complete) continue;
+    const key = stageBestKey(result), old = stageBests[key];
+    if (!old || result.stars > old.stars || result.stars === old.stars && result.seconds < old.seconds) stageBests[key] = { ...result };
+  }
   return {
     ...profile,
+    stageBests,
     discoveredUnits: [
       .../* @__PURE__ */ new Set([
         ...profile.discoveredUnits,
@@ -56020,20 +56208,6 @@ init_Sprite();
 init_eventemitter3();
 extensions.add(browserExt, webworkerExt);
 
-// projects/critter-defense/src/game/render/WeaponGeometry.ts
-function weaponMaskRadius(pose, weaponScale) {
-  let radius = 0;
-  for (const part of pose.parts)
-    for (let i2 = 0; i2 < part.positions.length; i2 += 2)
-      radius = Math.max(
-        radius,
-        Math.hypot(part.positions[i2], part.positions[i2 + 1])
-      );
-  if (!Number.isFinite(radius) || radius <= 0 || !Number.isFinite(weaponScale) || weaponScale <= 0)
-    throw Error("Weapon geometry needs a positive finite enclosure");
-  return Math.ceil(radius * 3 * weaponScale) + 2;
-}
-
 // projects/critter-defense/src/game/render/BattleTypography.ts
 var BATTLE_FONT = "SanctuaryBattleDisplay";
 var fontReady = null;
@@ -56076,6 +56250,71 @@ function sizeBattleText(label, pixels, worldScale) {
   }
 }
 
+// projects/critter-defense/src/game/render/BossStatus.ts
+var BossStatus = class {
+  container = new Container();
+  frame;
+  fill;
+  track;
+  clip = new Graphics();
+  title = battleText(16770490);
+  markers = [];
+  constructor(textures) {
+    this.frame = new Sprite(textures.frame);
+    this.fill = new Sprite(textures.fill);
+    this.track = new Sprite(textures.track);
+    for (const sprite of [this.frame, this.fill, this.track]) sprite.anchor.set(0.5);
+    this.title.anchor.set(0.5);
+    this.title.style.fontSize = 12;
+    this.container.addChild(this.frame, this.track, this.fill, this.clip, this.title);
+    this.fill.mask = this.clip;
+    for (let i2 = 0; i2 < 2; i2++) {
+      const marker = new Sprite(textures.phase);
+      marker.anchor.set(0.5);
+      this.container.addChild(marker);
+      this.markers.push(marker);
+    }
+    this.container.eventMode = "none";
+    this.container.visible = false;
+  }
+  update(battle, width, height) {
+    const boss = battle?.state.enemies.find((e3) => e3.hp > 0 && BOSSES.includes(e3.kind));
+    this.container.visible = !!boss && !!battle && !battle.state.paused && height >= 160;
+    if (!boss || !battle) return;
+    const w2 = Math.min(280, width - 24), ratio = w2 / this.frame.texture.width;
+    this.container.position.set(width / 2, 50);
+    this.frame.scale.set(ratio);
+    const fillWidth = w2 * 0.84;
+    this.fill.scale.set(fillWidth / this.fill.texture.width);
+    this.track.scale.set(fillWidth / this.track.texture.width);
+    this.fill.y = this.track.y = 7;
+    const fraction = Math.max(0, Math.min(1, boss.hp / boss.maxHp));
+    this.clip.clear().rect(-fillWidth / 2, 7 - this.fill.height / 2, fillWidth * fraction, this.fill.height).fill(16777215);
+    this.title.text = enemyDefinition(boss.kind).name + (boss.bossPhase ? " \xB7 Phase " + boss.bossPhase : "");
+    this.title.scale.set(Math.min(1, w2 * 0.78 / Math.max(1, this.title.width / this.title.scale.x)));
+    this.title.y = -38;
+    this.markers.forEach((marker, i2) => {
+      marker.scale.set(8 / marker.texture.width);
+      marker.position.set(-fillWidth / 2 + fillWidth * [0.7, 0.35][i2], 7);
+      marker.visible = battle.state.balanceRevision === 1;
+    });
+  }
+};
+
+// projects/critter-defense/src/game/render/WeaponGeometry.ts
+function weaponMaskRadius(pose, weaponScale) {
+  let radius = 0;
+  for (const part of pose.parts)
+    for (let i2 = 0; i2 < part.positions.length; i2 += 2)
+      radius = Math.max(
+        radius,
+        Math.hypot(part.positions[i2], part.positions[i2 + 1])
+      );
+  if (!Number.isFinite(radius) || radius <= 0 || !Number.isFinite(weaponScale) || weaponScale <= 0)
+    throw Error("Weapon geometry needs a positive finite enclosure");
+  return Math.ceil(radius * 3 * weaponScale) + 2;
+}
+
 // projects/critter-defense/src/game/render/BattleView.ts
 var BattleView = class {
   constructor(host) {
@@ -56084,6 +56323,7 @@ var BattleView = class {
   host;
   app = new Application();
   world = new Container();
+  bossStatus = null;
   ground = new Container();
   actors = new Container();
   fronts = new Container();
@@ -56118,6 +56358,7 @@ var BattleView = class {
   impacts = [];
   hitFlash = /* @__PURE__ */ new Map();
   blockedImpacts = [];
+  interruptImpacts = [];
   sourcePulses = /* @__PURE__ */ new Map();
   feedback = { hits: 0, critical: 0, sources: 0, burn: 0, slow: 0 };
   get combatFeedback() {
@@ -56128,6 +56369,11 @@ var BattleView = class {
     const battle = this.battle;
     if (!battle) return;
     for (const event of events) {
+      if (event.type === "enemy-cast" && event.castOutcome === "interrupted" && event.point) {
+        this.interruptImpacts.push({ id: event.id, at: battle.state.time, point: { ...event.point } });
+        this.interruptImpacts = this.interruptImpacts.slice(-6);
+        continue;
+      }
       if (event.type === "blocked" && event.point) {
         if (!this.blockedImpacts.some((old) => old.targetId === event.targetId && battle.state.time - old.at < 0.08)) this.blockedImpacts.push({ id: event.id, at: battle.state.time, point: { ...event.point }, targetId: event.targetId });
         this.blockedImpacts = this.blockedImpacts.slice(-12);
@@ -56155,6 +56401,9 @@ var BattleView = class {
   /** Read-only render observation for private browser QA; never changes combat. */
   get activeAbilityEffects() {
     return this.hintSprites.filter((sprite) => sprite.visible && sprite.label.startsWith("commander-")).length;
+  }
+  get activeInterruptEffects() {
+    return this.hintSprites.filter((sprite) => sprite.visible && sprite.label.startsWith("interrupt-")).length;
   }
   /** Counts actual visible renderer objects, not scheduled model arrivals. */
   get visibleEnemyCount() {
@@ -56222,6 +56471,10 @@ var BattleView = class {
       this.labels
     );
     this.app.stage.addChild(this.world);
+    if (this.catalogue.ui["boss-frame"]) {
+      this.bossStatus = new BossStatus(Object.fromEntries(["frame", "fill", "track", "phase"].map((key) => [key, this.textures.get(this.catalogue.ui["boss-" + key])])));
+      this.app.stage.addChild(this.bossStatus.container);
+    }
     this.actors.sortableChildren = true;
     this.fronts.sortableChildren = true;
   }
@@ -56232,6 +56485,8 @@ var BattleView = class {
     this.skins = skins;
   }
   showBattle(value) {
+    if (!value) this.interruptImpacts = [];
+    if (!value && this.bossStatus) this.bossStatus.container.visible = false;
     if (!value) {
       this.impacts = [];
       this.blockedImpacts = [];
@@ -56243,6 +56498,7 @@ var BattleView = class {
     this.world.visible = value;
   }
   setBattle(battle) {
+    if (battle?.state.id !== this.battle?.state.id) this.interruptImpacts = [];
     if (battle?.state.id !== this.battle?.state.id) {
       this.impacts = [];
       this.blockedImpacts = [];
@@ -56403,6 +56659,7 @@ var BattleView = class {
   render(reducedEffects = false, reducedText = true) {
     const width = this.host.clientWidth, height = this.host.clientHeight;
     if (width < 1 || height < 1) return;
+    this.bossStatus?.update(this.world.visible ? this.battle : null, width, height);
     if (this.app.screen.width !== width || this.app.screen.height !== height)
       this.app.renderer.resize(width, height);
     const route = this.battle?.room.route ?? [{ x: 440, y: 790 }];
@@ -56415,7 +56672,7 @@ var BattleView = class {
     const halfWidth = Math.max(560, ...route.map((p2) => Math.abs(p2.x) + halfBodyWidth + 12));
     const top = Math.max(860, ...route.map((p2) => p2.y + crownHeight + 8));
     const bottom = Math.min(-470, ...route.map((p2) => p2.y - 45));
-    const labelSpace = 40;
+    const labelSpace = this.battle?.state.enemies.some((e3) => e3.hp > 0 && BOSSES.includes(e3.kind)) ? 90 : 40;
     this.scale = Math.min((width - 16) / (halfWidth * 2), Math.max(1, height - labelSpace) / (top - bottom));
     this.ox = width / 2;
     this.oy = labelSpace + (height - labelSpace) / 2 + (top + bottom) / 2 * this.scale;
@@ -56489,6 +56746,10 @@ var BattleView = class {
       f2.sprite.alpha = enemy.kind === "blink-stalker" && (enemy.blinkRecoveryUntil ?? 0) > state.time ? 0.8 : 1;
       f2.sprite.tint = weaponImmune(enemy, state.time) ? 11463423 : (this.hitFlash.get(enemy.id) ?? 0) > state.time ? 16772546 : (enemy.healedUntil ?? 0) > state.time ? 10354611 : (enemy.guardUntil ?? 0) > state.time ? 11131391 : (enemy.fusedUntil ?? 0) > state.time ? 16751490 : enemy.burnUntil > state.time ? 16766127 : enemy.slowUntil > state.time ? 12643071 : 16777215;
       if (enemy.crowd) {
+        f2.label.visible = false;
+        continue;
+      }
+      if (boss && this.bossStatus) {
         f2.label.visible = false;
         continue;
       }
@@ -56582,6 +56843,13 @@ var BattleView = class {
       spark.label = "blocked-" + hit.id;
       spark.alpha = 1 - (state.time - hit.at) / 0.35;
       this.threats.blocked++;
+    }
+    this.interruptImpacts = this.interruptImpacts.filter((hit) => state.time - hit.at < 0.6);
+    for (const hit of this.interruptImpacts) {
+      const elapsed = state.time - hit.at;
+      const spark = this.hint(this.catalogue.ui.star, { x: hit.point.x, y: hit.point.y + 50 }, (24 + elapsed * 12) / this.scale, (24 + elapsed * 12) / this.scale);
+      spark.label = "interrupt-" + hit.id;
+      spark.alpha = 1 - elapsed / 0.6;
     }
     for (const enemy of state.enemies.filter((e3) => weaponImmune(e3, state.time) || (e3.blinkFlashUntil ?? 0) > state.time).slice(0, reducedEffects ? 6 : 12)) {
       const p2 = battle.enemyPoint(enemy);
@@ -56757,6 +57025,7 @@ function enemyVoice(kind) {
   return "light";
 }
 function enemySoundCue(event) {
+  if (event.type === "enemy-cast") return event.castOutcome === "interrupted" ? "crystal-break" : null;
   if (event.type === "kill" && event.enemyKind) return "enemy-death-" + enemyVoice(event.enemyKind);
   if (event.type !== "enemy-sound" || !event.enemyKind || !event.enemySound) return null;
   return event.enemySound === "attack" ? "enemy-attack-" + enemyVoice(event.enemyKind) : "enemy-special-" + event.enemySound;
@@ -56935,7 +57204,7 @@ var GameAudio = class {
   events(events) {
     const played = /* @__PURE__ */ new Set();
     const cues = events.map((event) => {
-      const cue = enemySoundCue(event) ?? (event.type === "enemy-sound" ? null : event.type === "attack" ? null : event.type === "blocked" ? "enemy-special-shield" : event.type === "hit" ? event.family ? event.family + "-attack" : "enemy-hit" : event.type === "kill" ? "enemy-defeat" : event.type === "room" ? "room-win" : event.type === "wave" ? "wave-start" : event.type === "win" ? "run-win" : event.type === "lose" ? "run-loss" : event.type === "ability" ? event.family ? "ability-" + event.family : "ability" : event.type === "warning" ? event.value === void 0 ? event.message?.startsWith("Mini-boss:") ? "boss-arrive" : null : "core-hit" : event.type);
+      const cue = enemySoundCue(event) ?? (event.type === "enemy-sound" || event.type === "enemy-cast" || event.type === "damage-measure" ? null : event.type === "attack" ? null : event.type === "blocked" ? "enemy-special-shield" : event.type === "hit" ? event.family ? event.family + "-attack" : "enemy-hit" : event.type === "kill" ? "enemy-defeat" : event.type === "room" ? "room-win" : event.type === "wave" ? "wave-start" : event.type === "win" ? "run-win" : event.type === "lose" ? "run-loss" : event.type === "ability" ? event.family ? "ability-" + event.family : "ability" : event.type === "warning" ? event.value === void 0 ? /^(Mini-boss:|Boss enraged!|Boss escalating!)/.test(event.message ?? "") ? "boss-arrive" : null : "core-hit" : event.type);
       return { cue, variant: [...event.enemyId ?? ""].reduce((sum, char) => sum + char.charCodeAt(0), 0) };
     }).filter((entry) => Boolean(entry.cue)).sort((a2, b2) => soundPolicy(b2.cue).priority - soundPolicy(a2.cue).priority);
     for (const { cue, variant } of cues) {
@@ -57138,6 +57407,8 @@ var Game = class {
   returnScreen = "home";
   screenBeforeSettings = "home";
   mode = "adventure";
+  balanceChoice = 0;
+  challengeChoice = "none";
   modalOverride = false;
   busy = false;
   teamOpen = false;
@@ -57156,6 +57427,7 @@ var Game = class {
   toastTimer = 0;
   enemyAlert = "";
   enemyAlertUntil = 0;
+  warningDirector = new WarningDirector();
   adInterrupt = null;
   statHealth = el("span");
   statCoins = el("span");
@@ -57269,9 +57541,11 @@ var Game = class {
         this.navigate(this.returnScreen);
       else if (this.screen !== "home") this.navigate("home");
     });
-    if (false) void null.then(({ LocalBalanceRecorder, BalanceIndexedStore, localBalanceHost }) => {
+    if (false) void null.then(({ LocalBalanceRecorder, BalanceIndexedStore, LanBalanceStore, localBalanceHost }) => {
       if (!localBalanceHost(location.hostname)) return;
-      this.balanceRecorder = new LocalBalanceRecorder(new BalanceIndexedStore(), Date.now, "");
+      const balanceStore = new LanBalanceStore(new BalanceIndexedStore());
+      this.balanceRecorder = new LocalBalanceRecorder(balanceStore, Date.now, "");
+      void balanceStore.syncExisting();
       window.addEventListener("pagehide", () => this.balanceRecorder?.flush());
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) this.balanceRecorder?.flush();
@@ -57329,13 +57603,18 @@ var Game = class {
       if (false) this.balanceRecorder?.observe(battle.state, battle.room, events);
       this.view.combatEvents(events);
       this.audio.events(events);
-      const danger = events.findLast((e3) => e3.message && /^(Mini-boss:|Danger:|Danger stopped:)/.test(e3.message));
+      const danger = this.warningDirector.choose(events, time, battle.state.id);
       if (danger?.message) {
-        if (danger.enemyKind) {
+        if (danger.enemyKind && warningPriority(danger) < 2) {
           this.enemyAlert = ENEMY_ALERTS[danger.enemyKind] ?? ENEMY_ROLES[danger.enemyKind]?.name ?? "Watch the enemy wind-up";
           this.enemyAlertUntil = time + 2400;
           this.renderFooter();
-        } else this.notify(danger.message, 2600);
+        } else {
+          this.enemyAlert = "";
+          this.enemyAlertUntil = 0;
+          this.renderFooter();
+          this.notify(danger.message === "Core hit" ? "Core breached! Reinforce the final approach." : danger.message, 2600);
+        }
       }
       if (events.some(
         (e3) => ["room", "win", "lose", "merge", "recruit"].includes(e3.type)
@@ -57379,6 +57658,7 @@ var Game = class {
       abilityEffects: this.view.activeAbilityEffects,
       visibleEnemies: this.view.visibleEnemyCount,
       combatFeedback: this.view.combatFeedback,
+      interruptEffects: this.view.activeInterruptEffects,
       placementFeedback: this.view.placementFeedback,
       enemyThreatFeedback: this.view.enemyThreatFeedback,
       lastCommand: this.lastCommand,
@@ -57678,6 +57958,22 @@ var Game = class {
       "Choose your commander",
       this.mode === "daily" ? "Today\u2019s UTC seed is shared by every local attempt. Scores stay on this device." : this.mode === "endless" ? "After the third boss, difficulty rises and the journey continues." : "All commanders can complete the journey. Abilities offer different play styles."
     ), cards = el("div", "choices");
+    if (this.mode !== "daily") {
+      const difficulty = el("div", "row");
+      for (const [label, revision] of [["Classic", 0], ["Veteran", 1]]) difficulty.append(button(label, () => {
+        this.balanceChoice = revision;
+        this.render();
+      }, { id: "difficulty-" + revision, kind: this.balanceChoice === revision ? "primary" : "secondary" }));
+      content.append(difficulty, article("Difficulty", this.balanceChoice === 1 ? "Veteran: faster specialists resist slowing, bosses escalate through three phases, and camp relics require more coins. Choose good positions and interrupt marked casts." : "Classic: the original campaign balance. Dense waves, hero merging and the complete journey."));
+    }
+    if (this.mode !== "daily" && this.profile.endlessUnlocked) {
+      const choices = el("div", "choices");
+      for (const [label, challenge] of [["No modifier", "none"], ["Iron core \xB7 70 starting health", "iron-core"], ["Swift invaders \xB7 12% faster", "swift-invaders"], ["Scarce coins \xB7 25% fewer enemy coins", "scarce-coins"]]) choices.append(button(label, () => {
+        this.challengeChoice = challenge;
+        this.render();
+      }, { id: "challenge-" + challenge, kind: this.challengeChoice === challenge ? "primary" : "secondary" }));
+      content.append(article("Campaign challenges", "Unlocked by completing the adventure. Choose one optional modifier. Records stay separate."), choices);
+    }
     for (const commander of COMMANDERS) {
       const card = el("section", "choice commander-choice"), owned = this.profile.unlockedCommanders.includes(commander.id);
       card.append(
@@ -57713,7 +58009,10 @@ var Game = class {
                 commander.id,
                 this.mode,
                 seed,
-                !this.profile.tutorialComplete
+                !this.profile.tutorialComplete,
+                void 0,
+                this.mode === "daily" ? 0 : this.balanceChoice,
+                this.mode !== "daily" && this.profile.endlessUnlocked ? this.challengeChoice : "none"
               )
             );
             this.view.setBattle(this.battle);
@@ -57837,6 +58136,8 @@ var Game = class {
     this.statCoins.textContent = String(state.coins);
     this.statWave.textContent = state.wave + 1 + "/" + this.battle.room.waves.length;
     const enemyCount = this.footer.querySelector(".enemy-count");
+    const reach = this.footer.querySelector(".selected-reach"), selected = state.roster.find((u2) => u2.id === this.input.selected);
+    if (reach) reach.textContent = selected?.cell && state.phase === "battle" && !this.battle.hasTargetInReach(selected) ? "No target in reach \xB7 " : "";
     if (enemyCount) enemyCount.textContent = `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `;
     const startLabel = this.footer.querySelector('[data-action="start-wave"] span');
     if (startLabel) {
@@ -57893,7 +58194,7 @@ var Game = class {
     art.setAttribute("aria-hidden", "true");
     for (const part of ["left", "middle", "right"]) art.append(image("ui-status-" + part + ".png"));
     const copy = el("span", "battle-status-copy");
-    copy.append(el("span", "enemy-count", `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `), document.createTextNode(text));
+    copy.append(el("span", "enemy-count", `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `), el("span", "selected-reach", selected?.cell && state.phase === "battle" && !this.battle.hasTargetInReach(selected) ? "No target in reach \xB7 " : ""), document.createTextNode(text));
     statusText.append(copy);
     statusText.title = statusText.textContent ?? "";
     status.append(art, statusText);
@@ -58051,6 +58352,28 @@ var Game = class {
       "Sanctuary secured",
       this.battle.room.boss ? REGIONS[state.region].ending : "Your team, health, coins and relics continue into the next room."
     );
+    const performance2 = state.stageResults?.find((result) => result.roomId === state.roomId);
+    if (performance2) {
+      const stars = el("div");
+      stars.style.display = "flex";
+      stars.style.justifyContent = "center";
+      stars.style.gap = "8px";
+      stars.setAttribute("aria-label", performance2.stars + " of 3 stars");
+      for (let i2 = 0; i2 < 3; i2++) {
+        const star = image("ui-star.png");
+        star.style.width = "28px";
+        star.style.height = "28px";
+        star.style.objectFit = "contain";
+        star.style.opacity = i2 < performance2.stars ? "1" : "0.25";
+        stars.append(star);
+      }
+      content.append(stars, article("Stage performance", performance2.complete ? `${Math.ceil(performance2.seconds)} seconds \xB7 ${performance2.kills} enemies \xB7 ${performance2.breaches} breaches \xB7 ${performance2.abilities} abilities. Three stars for no breaches, two for up to two, one for completing the stage.` : "Stage resumed before performance recording was available. Complete a new stage for a full rating."));
+      const best = this.data.profiles[this.data.activeProfileId].stageBests?.[stageBestKey(performance2)];
+      const contribution = Object.entries(performance2.contributions ?? {}).filter(([, damage]) => damage > 0).sort((a2, b2) => b2[1] - a2[1]), total = contribution.reduce((sum, [, damage]) => sum + damage, 0);
+      const names3 = { "hero:grove": "Grove guardians", "hero:ember": "Ember guardians", "hero:frost": "Frost guardians", "commander:ember": "Sunflare", "relic:thorns": "Thorns relic" };
+      if (performance2.complete && total > 0) content.append(article("Damage contributions", contribution.map(([source3, damage]) => `${names3[source3] ?? "Other effects"} ${Math.round(damage / total * 100)}%`).join(" \xB7 ") + ". Effective enemy damage, including burns. Attack buffs count toward the guardian that dealt the damage."));
+      if (best) content.append(article("Personal best", `${best.stars} stars \xB7 ${Math.ceil(best.seconds)} seconds`));
+    }
     const routePreview2 = this.battle.previewNextRoom(0);
     const canChooseRoad = state.node < 2 || state.node === 2 && (state.encounterLeg ?? 0) === 0;
     if (routePreview2 && canChooseRoad) {
@@ -58283,6 +58606,8 @@ var Game = class {
           Object.entries(this.profile.dailyScores).map(([seed, score]) => "Seed " + seed + ": " + score).join(" \xB7 ")
         )
       );
+    const bestStages = Object.values(this.profile.stageBests ?? {}).sort((a2, b2) => a2.revision - b2.revision || a2.mode.localeCompare(b2.mode) || a2.stage - b2.stage);
+    if (bestStages.length) content.append(article("Stage personal bests", bestStages.map((best) => `Stage ${best.stage} \xB7 ${best.mode} \xB7 ${best.revision === 1 ? "Veteran" : "Classic"}${best.challenge && best.challenge !== "none" ? " \xB7 " + best.challenge.replaceAll("-", " ") : ""} \xB7 ${best.stars}/3 stars \xB7 ${Math.ceil(best.seconds)} seconds`).join("\n")));
     this.back(content);
   }
   settings() {
@@ -58365,7 +58690,16 @@ var Game = class {
   }
   async balanceReport() {
     if (true) return;
-    const content = this.panel("Local balance records", "LAN testing only. Automatic five-second snapshots and ten-second local checkpoints. No upload. Reloads create separately marked segments.");
+    const content = this.panel("Local balance records", "Development LAN testing. Records save in this browser and transfer to this development PC for balancing. Reloads create separately marked segments.");
+    const transfer = el("p", "balance-transfer-status", this.balanceRecorder.transferStatus);
+    content.append(transfer);
+    const transferTimer = window.setInterval(() => {
+      if (!transfer.isConnected) {
+        window.clearInterval(transferTimer);
+        return;
+      }
+      transfer.textContent = this.balanceRecorder?.transferStatus ?? "";
+    }, 1e3);
     content.append(button("Back to settings", () => this.settings(), { id: "balance-back" }));
     try {
       const records = await this.balanceRecorder.records();

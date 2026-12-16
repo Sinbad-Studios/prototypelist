@@ -394,7 +394,7 @@
     "author": "Anthony Castor",
     "category": "Strategy",
     "description": "Build and merge an anime defender team against dense enemy swarms. Choose commanders, routes and relics through a three-region roguelite with mini-bosses, bosses and visible commander magic.",
-    "notes": "Current authored TypeScript/Pixi normal-1x browser build: entrance-only dense waves, stage-specific enemy tactics, warned short blinks and temporary weapon immunity, new sound palette, placement feedback, skin collections and fitted browser layouts. Three regions and 21 stages plus camps, commander skills, relics and local saved progression. Ads/purchases/account features remain local simulations without real billing or remote game services. The LAN-only balance recorder is excluded. Native/store readiness is not claimed. Client ratings/session integration remains; per-stage telemetry is not instrumented.",
+    "notes": "Current authored TypeScript/Pixi normal-1x browser build: entrance-only dense waves, stage-specific enemy tactics, warned short blinks and temporary weapon immunity, new sound palette, placement feedback, stage contribution results, skin collections and fitted browser layouts. Three regions and 21 stages plus camps, commander skills, relics and local saved progression. Ads/purchases/account features remain local simulations without real billing or remote game services. The LAN-only balance recorder is excluded. Native/store readiness is not claimed. Client ratings/session integration remains; per-stage telemetry is not instrumented.",
     "src": "/games/critter-defense/index.html",
     "external": false,
     "reference": {
@@ -437,7 +437,7 @@
     "author": "Anthony Castor",
     "category": "Simulation",
     "description": "Run five toy workshops: gather materials, craft and sell toys, hire helpers, route conveyors and complete fifty missions plus repeatable contracts.",
-    "notes": "Current authored TypeScript/Three browser game: movement-only work, improvements, recruitment, travel and next-order progression, with no required action or Continue buttons; smooth eased camera motion. Illustrated helper hiring pad, fifty missions/five workshops, finale/contracts and local IndexedDB saves. Includes independent-player proximity fixes, glossy directions and action/audio feedback. Ads/purchases/restore remain labelled local simulations. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client ratings/session integration remains; per-mission telemetry is not instrumented.",
+    "notes": "Current authored TypeScript/Three browser game: movement-only work, improvements, recruitment, travel and next-order progression, with no required action or Continue buttons; smooth eased camera motion at fixed visual quality. Buyer-demand recipes, graphical station/item icons and helpers, fifty service shifts/five workshops, shipping finales, replay/contracts and local IndexedDB saves. Includes startup, frame-preparation and HUD measurement optimizations without lowering artwork quality. Ads/purchases/restore remain labelled local simulations. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client ratings/session integration remains; per-mission telemetry is not instrumented.",
     "src": "/games/supermarket-tycoon/index.html",
     "external": false,
     "reference": {

@@ -217,5 +217,17 @@
     "materialBindings": {},
     "clips": [],
     "generated": true
+  },
+  {
+    "name": "generated-poof-puff",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
+  },
+  {
+    "name": "generated-glint",
+    "materialBindings": {},
+    "clips": [],
+    "generated": true
   }
 ]
