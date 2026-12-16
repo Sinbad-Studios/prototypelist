@@ -785,11 +785,11 @@
       </div>
     </div>
 
-    <!-- 4-STEP INTERACTIVE CONTROLS TUTORIAL MODAL -->
+    <!-- 5-STEP INTERACTIVE CONTROLS TUTORIAL MODAL -->
     <div id="tutorial-overlay" class="overlay-backdrop hidden" onclick="if(event.target === this) window.finishTutorial()">
       <div class="modal-card" id="tutorial-card" onclick="event.stopPropagation()">
         <div class="drawer-header" style="margin-bottom:6px;">
-          <span id="tut-step-badge" style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#38bdf8;">STEP 1 OF 4</span>
+          <span id="tut-step-badge" style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#38bdf8;">STEP 1 OF 5</span>
           <button type="button" class="icon-btn" onclick="window.finishTutorial()">Skip ✕</button>
         </div>
         <h3 id="tut-title" style="font-size:20px;font-weight:900;margin-bottom:4px;">Slingshot &amp; Curved Aim</h3>
@@ -811,7 +811,7 @@
           <button type="button" class="icon-btn" onclick="window.closeAllModals()">✕</button>
         </div>
         <div class="stage-grid" id="stage-grid"></div>
-        <button type="button" class="secondary-btn" onclick="window.selectStage(9)">Endless Procedural Arena (Stage 9+)</button>
+        <button type="button" class="secondary-btn" id="btn-endless" onclick="window.selectStage(16)">Endless Procedural Arena (Stage 17+)</button>
       </div>
     </div>
 
@@ -911,6 +911,33 @@
         const HIT_STOP_DURATION = 0.05;
         const PARRY_WINDOW = 0.16;
 
+        // Arena pieces. Sizes are px. Magnets and grey blocks are rounded
+        // boxes and collide as drawn; cores, bumpers and weights collide as
+        // circles.
+        const MAGNET = { half: 20, corner: 7 };
+        // Heavy-duty magnet: bigger block, field radius ×1.4, pull ×2.
+        const BIG_MAGNET = { half: 31, corner: 9, pull: 2.0, field: 1.4 };
+        const BLOCK = { half: 18, corner: 5 };
+        const CORE_RADIUS = 18;
+        const FLIPPER_RADIUS = 18;
+        const FLIPPER_BOOST = 1.04;
+        const FLIP_COOLDOWN = 0.3;   // s before the same bumper can flip again
+        const FLIP_MIN_SPEED = 40;   // px/s inbound needed for a bumper flip
+        // Weights have no set path. Mass is relative to the puck (1).
+        const WEIGHTS = {
+          light: { mass: 1.6, radius: 15, friction: 2.0, label: 'LIGHT', bars: 1 },
+          heavy: { mass: 5.0, radius: 21, friction: 2.4, label: 'HEAVY', bars: 3 }
+        };
+        const WEIGHT_RESTITUTION = 0.75; // puck ↔ weight and weight ↔ weight
+        const WEIGHT_BOUNCE = 0.55;      // weight ↔ walls and fixed pieces
+        const WEIGHT_REST = 4;           // px/s: a slower weight stops
+        const GATE_HALF = 8;             // gate strip half-thickness
+        const PORTAL_TRIGGER = 16;       // puck centre this close to a portal warps
+        const PORTAL_REARM = 34;         // the exit re-arms once the puck is this far
+        const PORTAL_COOLDOWN = 0.3;
+        const PORTAL_COLORS = ['#c084fc', '#fb923c'];
+        const PREVIEW_STEPS = 78;        // 0.65 s lookahead at 120 Hz
+
         // =========================================================================
         // 2. PROCEDURAL WEB AUDIO SYNTHESIZER (SAFE TRY/CATCH)
         // =========================================================================
@@ -989,7 +1016,12 @@
           },
           bounce() { this.playTone(210, 130, 0.07, 'sine', 0.08); },
           parry() { this.playTone(660, 1180, 0.2, 'triangle', 0.16); },
-          coin() { this.playTone(880, 1320, 0.14, 'sine', 0.11); }
+          coin() { this.playTone(880, 1320, 0.14, 'sine', 0.11); },
+          thud(heavy) { this.playTone(heavy ? 120 : 190, heavy ? 55 : 90, heavy ? 0.16 : 0.1, 'triangle', heavy ? 0.14 : 0.1); },
+          warp() {
+            this.playTone(980, 140, 0.24, 'sine', 0.12);
+            this.playTone(160, 720, 0.2, 'triangle', 0.07);
+          }
         };
 
         // =========================================================================
@@ -1003,8 +1035,9 @@
             desc: 'Drag back anywhere on the arena to charge your shot. Watch the solid curve bend around magnets—and compare the dashed ghost curve for the opposite polarity!',
             svg: `<svg width="260" height="110" viewBox="0 0 260 110">
               <circle cx="135" cy="52" r="34" fill="none" stroke="rgba(0,210,255,0.3)" stroke-dasharray="4 4" />
-              <circle cx="135" cy="52" r="14" fill="#00d2ff" />
-              <text x="135" y="56" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">-S</text>
+              <rect x="121" y="38" width="28" height="28" rx="5" fill="#0369a1" stroke="#00d2ff" stroke-width="2" />
+              <polygon points="135,42 145,52 135,62 125,52" fill="#cffafe" stroke="#fff" stroke-width="1" />
+              <text x="135" y="55" fill="#0b1020" font-size="8" font-weight="900" text-anchor="middle">-S</text>
               <path d="M 55 88 Q 105 32 195 24" fill="none" stroke="#ff3b5c" stroke-width="3" stroke-dasharray="5 5" />
               <path d="M 55 88 Q 115 86 195 76" fill="none" stroke="#00d2ff" stroke-width="2" stroke-dasharray="3 5" opacity="0.55" />
               <circle cx="55" cy="88" r="12" fill="#ff3b5c" stroke="#fff" stroke-width="2" />
@@ -1044,6 +1077,39 @@
               <polygon points="154,50 164,55 154,60" fill="#34d399" />
               <circle cx="188" cy="55" r="17" fill="#00d2ff" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" />
               <text x="188" y="59" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">-S 💥</text>
+            </svg>`
+          },
+          {
+            title: '5. Arena Field Guide',
+            desc: 'Square blocks are magnets (red +N, blue -S); big ones pull twice as hard. Grey blocks have no charge. Violet gates and hex bumpers flip your pole. Octagon weights get knocked around. Portals keep your speed and heading.',
+            svg: `<svg width="260" height="110" viewBox="0 0 260 110" font-family="sans-serif">
+              <rect x="20" y="10" width="24" height="24" rx="4" fill="#9f1239" stroke="#ff3b5c" stroke-width="2" />
+              <polygon points="32,14 40,22 32,30 24,22" fill="#fecdd3" />
+              <text x="32" y="24.5" fill="#0b1020" font-size="7" font-weight="900" text-anchor="middle">+N</text>
+              <text x="32" y="47" fill="#cbd5e1" font-size="8" text-anchor="middle">Magnet</text>
+              <rect x="77" y="6" width="32" height="32" rx="5" fill="#0369a1" stroke="#00d2ff" stroke-width="3" />
+              <polygon points="93,11 104,22 93,33 82,22" fill="#cffafe" />
+              <text x="93" y="25" fill="#0b1020" font-size="8" font-weight="900" text-anchor="middle">-S</text>
+              <text x="93" y="47" fill="#cbd5e1" font-size="8" text-anchor="middle">Heavy magnet</text>
+              <rect x="148" y="10" width="24" height="24" rx="3" fill="#7c8aa0" stroke="#1e293b" stroke-width="2.5" />
+              <text x="160" y="47" fill="#cbd5e1" font-size="8" text-anchor="middle">Grey: no charge</text>
+              <polygon points="222,9 231,13 235,22 231,31 222,35 213,31 209,22 213,13" fill="#94a3b8" stroke="#0f172a" stroke-width="2" />
+              <rect x="213" y="22" width="18" height="3" fill="#f59e0b" />
+              <rect x="213" y="27" width="18" height="3" fill="#f59e0b" />
+              <text x="222" y="47" fill="#cbd5e1" font-size="8" text-anchor="middle">Weight</text>
+              <polygon points="32,62 43,68 43,81 32,87 21,81 21,68" fill="#00d2ff" stroke="#f5d0fe" stroke-width="2" />
+              <polygon points="32,62 32,87 21,81 21,68" fill="#ff3b5c" />
+              <text x="32" y="100" fill="#cbd5e1" font-size="8" text-anchor="middle">Flip bumper</text>
+              <rect x="68" y="69" width="50" height="12" fill="rgba(168,85,247,0.3)" stroke="#d8b4fe" stroke-dasharray="4 3" />
+              <text x="93" y="78" fill="#fff" font-size="8" font-weight="900" text-anchor="middle">N ⇄ S</text>
+              <text x="93" y="100" fill="#cbd5e1" font-size="8" text-anchor="middle">Polarity gate</text>
+              <circle cx="146" cy="75" r="10" fill="#0b0618" stroke="#c084fc" stroke-width="2.5" />
+              <circle cx="174" cy="75" r="10" fill="#0b0618" stroke="#c084fc" stroke-width="2.5" />
+              <line x1="156" y1="75" x2="164" y2="75" stroke="#c084fc" stroke-dasharray="2 2" />
+              <text x="160" y="100" fill="#cbd5e1" font-size="8" text-anchor="middle">Portal pair</text>
+              <line x1="204" y1="75" x2="240" y2="75" stroke="rgba(148,163,184,0.6)" stroke-width="2" stroke-dasharray="3 4" />
+              <rect x="210" y="68" width="16" height="14" rx="3" fill="#7c8aa0" stroke="#1e293b" stroke-width="2" />
+              <text x="222" y="100" fill="#cbd5e1" font-size="8" text-anchor="middle">On a track</text>
             </svg>`
           }
         ];
@@ -1104,157 +1170,434 @@
         }
 
         // =========================================================================
-        // 4. HANDCRAFTED STAGES (8 STAGES) + PROCEDURAL ENDLESS
+        // 4. HANDCRAFTED STAGES (16 STAGES) + PROCEDURAL ENDLESS
         // =========================================================================
+        // Pieces arrive a few at a time: grey blocks and the polarity gate
+        // early, then moving targets, moving obstacles and the heavy magnet,
+        // then weights, flip bumpers and portals, then stages that mix them.
+        // Grey blocks never get fewer from one stage to the next.
+        const N = Polarity.NORTH;
+        const S = Polarity.SOUTH;
+        const magnet = (x, y, polarity, strength, radius, extra) => Object.assign({ x, y, polarity, strength, radius, destructible: false }, extra);
+        const core = (x, y, polarity, extra) => Object.assign({ x, y, polarity, strength: 1.0, radius: 110, destructible: true }, extra);
+
         const HANDCRAFTED_STAGES = [
+          // 1. First flick: one -S magnet bends the shot.
           {
             flicks: 4,
-            puck: { x: 0.5, y: 0.82, polarity: Polarity.NORTH },
-            nodes: [
-              { x: 0.34, y: 0.54, polarity: Polarity.SOUTH, strength: 1.25, radius: 145, destructible: false },
-              { x: 0.5, y: 0.24, polarity: Polarity.SOUTH, strength: 1.0, radius: 115, destructible: true }
-            ],
-            hazards: []
+            puck: { x: 0.5, y: 0.82, polarity: N },
+            nodes: [magnet(0.34, 0.54, S, 1.25, 145), core(0.5, 0.24, S, { radius: 115 })]
           },
+          // 2. Twin poles, first grey block.
           {
             flicks: 4,
-            puck: { x: 0.5, y: 0.84, polarity: Polarity.SOUTH },
+            puck: { x: 0.5, y: 0.84, polarity: S },
+            intro: { title: 'GREY BLOCKS', text: 'No charge: no pull, no push. Bank shots off them like walls.' },
             nodes: [
-              { x: 0.32, y: 0.56, polarity: Polarity.SOUTH, strength: 1.25, radius: 135, destructible: false },
-              { x: 0.68, y: 0.56, polarity: Polarity.NORTH, strength: 1.25, radius: 135, destructible: false },
-              { x: 0.28, y: 0.25, polarity: Polarity.NORTH, strength: 1.0, radius: 110, destructible: true },
-              { x: 0.72, y: 0.25, polarity: Polarity.SOUTH, strength: 1.0, radius: 110, destructible: true }
+              magnet(0.32, 0.56, S, 1.25, 135), magnet(0.68, 0.56, N, 1.25, 135),
+              core(0.28, 0.25, N), core(0.72, 0.25, S)
             ],
-            hazards: []
+            blocks: [{ x: 0.5, y: 0.36 }]
           },
+          // 3. Polarity gate: both cores need an S puck.
+          {
+            flicks: 4,
+            puck: { x: 0.5, y: 0.85, polarity: N },
+            intro: { title: 'POLARITY GATE', text: 'Crossing the violet strip flips your puck N ⇄ S.' },
+            nodes: [magnet(0.2, 0.64, S, 1.2, 130), core(0.3, 0.22, N), core(0.7, 0.22, N)],
+            blocks: [{ x: 0.5, y: 0.3 }],
+            gates: [{ x1: 0.22, y1: 0.47, x2: 0.78, y2: 0.47 }]
+          },
+          // 4. Shielded core behind a strong -S magnet.
           {
             flicks: 5,
-            puck: { x: 0.5, y: 0.84, polarity: Polarity.NORTH },
+            puck: { x: 0.5, y: 0.84, polarity: N },
             nodes: [
-              { x: 0.5, y: 0.52, polarity: Polarity.SOUTH, strength: 1.4, radius: 160, destructible: false },
-              { x: 0.5, y: 0.22, polarity: Polarity.SOUTH, strength: 1.0, radius: 115, destructible: true, shielded: true, shieldAngle: Math.PI * 0.5, shieldSpeed: 1.2 }
+              magnet(0.5, 0.52, S, 1.4, 160),
+              core(0.5, 0.22, S, { radius: 115, shielded: true, shieldAngle: Math.PI * 0.5, shieldSpeed: 1.2 })
             ],
-            hazards: []
+            blocks: [{ x: 0.18, y: 0.34 }, { x: 0.82, y: 0.34 }]
           },
+          // 5. Plasma line; a gate on the right turns N into S.
           {
             flicks: 5,
-            puck: { x: 0.5, y: 0.85, polarity: Polarity.NORTH },
+            puck: { x: 0.5, y: 0.85, polarity: N },
+            nodes: [magnet(0.25, 0.58, N, 1.25, 135), core(0.28, 0.24, S), core(0.72, 0.24, N)],
+            blocks: [{ x: 0.5, y: 0.25 }, { x: 0.86, y: 0.72 }],
+            gates: [{ x1: 0.62, y1: 0.58, x2: 0.9, y2: 0.58 }],
+            hazards: [{ x1: 0.34, y1: 0.44, x2: 0.66, y2: 0.44 }]
+          },
+          // 6. Crossfire: two magnets, three cores.
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.85, polarity: S },
             nodes: [
-              { x: 0.25, y: 0.58, polarity: Polarity.NORTH, strength: 1.25, radius: 135, destructible: false },
-              { x: 0.28, y: 0.24, polarity: Polarity.SOUTH, strength: 1.0, radius: 110, destructible: true },
-              { x: 0.72, y: 0.24, polarity: Polarity.NORTH, strength: 1.0, radius: 110, destructible: true }
+              magnet(0.36, 0.5, N, 1.35, 145), magnet(0.64, 0.5, S, 1.35, 145),
+              core(0.5, 0.2, N, { radius: 115, shielded: true, shieldAngle: Math.PI * 0.5, shieldSpeed: -1.6 }),
+              core(0.22, 0.32, S, { radius: 105 }), core(0.78, 0.32, N, { radius: 105 })
             ],
-            hazards: [
-              { x1: 0.34, y1: 0.44, x2: 0.66, y2: 0.44 }
+            blocks: [{ x: 0.13, y: 0.6 }, { x: 0.87, y: 0.6 }]
+          },
+          // 7. Moving targets: one on a rail, one on an orbit.
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.85, polarity: N },
+            intro: { title: 'MOVING TARGETS', text: 'Cores on dashed tracks keep moving. Time the flick or curve into them.' },
+            nodes: [
+              magnet(0.5, 0.55, S, 1.3, 150),
+              core(0.5, 0.3, S, { path: { type: 'line', x1: 0.24, y1: 0.3, x2: 0.76, y2: 0.3, period: 3.5, phase: 0.25 } }),
+              core(0.5, 0.14, N, { path: { type: 'orbit', cx: 0.5, cy: 0.14, r: 0.07, period: 4 } })
+            ],
+            blocks: [{ x: 0.12, y: 0.58 }, { x: 0.88, y: 0.58 }, { x: 0.27, y: 0.72 }],
+            hazards: [{ x1: 0.15, y1: 0.43, x2: 0.36, y2: 0.43 }, { x1: 0.64, y1: 0.43, x2: 0.85, y2: 0.43 }]
+          },
+          // 8. Moving obstacles: a grey block on a rail and a +N magnet on an orbit.
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.86, polarity: S },
+            intro: { title: 'MOVING OBSTACLES', text: 'Blocks and magnets ride their dashed tracks, pull and push included.' },
+            nodes: [
+              magnet(0.5, 0.36, N, 1.25, 130, { path: { type: 'orbit', cx: 0.5, cy: 0.36, r: 0.13, period: 5.5 } }),
+              core(0.2, 0.18, N), core(0.8, 0.18, N), core(0.5, 0.12, S)
+            ],
+            blocks: [
+              { x: 0.3, y: 0.58, hw: 26, hh: 12, path: { type: 'line', x1: 0.24, y1: 0.6, x2: 0.76, y2: 0.6, period: 3.2 } },
+              { x: 0.12, y: 0.42 }, { x: 0.88, y: 0.42 }, { x: 0.5, y: 0.73 }
             ]
           },
+          // 9. Heavy magnet in the middle.
           {
             flicks: 5,
-            puck: { x: 0.5, y: 0.85, polarity: Polarity.SOUTH },
+            puck: { x: 0.5, y: 0.86, polarity: N },
+            intro: { title: 'HEAVY MAGNET', text: 'Bigger block, wider field, twice the pull or push.' },
             nodes: [
-              { x: 0.36, y: 0.50, polarity: Polarity.NORTH, strength: 1.35, radius: 145, destructible: false },
-              { x: 0.64, y: 0.50, polarity: Polarity.SOUTH, strength: 1.35, radius: 145, destructible: false },
-              { x: 0.5, y: 0.20, polarity: Polarity.NORTH, strength: 1.0, radius: 115, destructible: true, shielded: true, shieldAngle: Math.PI * 0.5, shieldSpeed: -1.6 },
-              { x: 0.22, y: 0.32, polarity: Polarity.SOUTH, strength: 1.0, radius: 105, destructible: true },
-              { x: 0.78, y: 0.32, polarity: Polarity.NORTH, strength: 1.0, radius: 105, destructible: true }
+              magnet(0.5, 0.5, S, 1.3, 150, { big: true }),
+              core(0.2, 0.2, S), core(0.8, 0.2, S), core(0.5, 0.15, N)
             ],
-            hazards: []
+            blocks: [{ x: 0.12, y: 0.5 }, { x: 0.88, y: 0.5 }, { x: 0.5, y: 0.28 }]
           },
+          // 10. Fortress: a sliding +N magnet and a gate on the left.
+          {
+            flicks: 6,
+            puck: { x: 0.5, y: 0.86, polarity: S },
+            nodes: [
+              magnet(0.3, 0.6, S, 1.3, 140),
+              magnet(0.7, 0.6, N, 1.3, 140, { path: { type: 'line', x1: 0.62, y1: 0.62, x2: 0.84, y2: 0.62, period: 4 } }),
+              core(0.5, 0.36, N, { shielded: true, shieldAngle: 0, shieldSpeed: 2.0 }),
+              core(0.26, 0.2, S, { radius: 105 }), core(0.74, 0.2, N, { radius: 105 })
+            ],
+            blocks: [{ x: 0.5, y: 0.17 }, { x: 0.1, y: 0.76 }, { x: 0.88, y: 0.36 }],
+            gates: [{ x1: 0.06, y1: 0.45, x2: 0.3, y2: 0.45 }]
+          },
+          // 11. Weights guard the cores.
           {
             flicks: 5,
-            puck: { x: 0.5, y: 0.85, polarity: Polarity.NORTH },
+            puck: { x: 0.5, y: 0.86, polarity: N },
+            intro: { title: 'WEIGHTS', text: 'Octagon weights slide when hit. Light ones fly; heavy ones barely budge.' },
             nodes: [
-              { x: 0.5, y: 0.55, polarity: Polarity.SOUTH, strength: 1.3, radius: 150, destructible: false },
-              { x: 0.5, y: 0.26, polarity: Polarity.SOUTH, strength: 1.0, radius: 110, destructible: true, patrolAxis: 'x', patrolAmp: 0.26, patrolSpeed: 1.8 },
-              { x: 0.5, y: 0.14, polarity: Polarity.NORTH, strength: 1.0, radius: 110, destructible: true }
+              magnet(0.2, 0.6, S, 1.2, 130), magnet(0.8, 0.6, N, 1.2, 130),
+              core(0.3, 0.18, S), core(0.7, 0.18, S), core(0.5, 0.12, N)
             ],
-            hazards: [
-              { x1: 0.15, y1: 0.42, x2: 0.36, y2: 0.42 },
-              { x1: 0.64, y1: 0.42, x2: 0.85, y2: 0.42 }
-            ]
+            weights: [{ x: 0.3, y: 0.32, tier: 'light' }, { x: 0.7, y: 0.32, tier: 'heavy' }, { x: 0.5, y: 0.26, tier: 'light' }],
+            blocks: [{ x: 0.5, y: 0.48 }, { x: 0.1, y: 0.32 }, { x: 0.9, y: 0.32 }]
           },
+          // 12. Flip bumpers: bounce off one to turn S into N.
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.86, polarity: S },
+            intro: { title: 'FLIP BUMPERS', text: 'Hit a hex bumper to bounce off it with your pole flipped.' },
+            nodes: [
+              magnet(0.5, 0.58, N, 1.2, 125),
+              core(0.2, 0.18, S), core(0.8, 0.18, S), core(0.5, 0.24, N)
+            ],
+            flippers: [{ x: 0.22, y: 0.46 }, { x: 0.78, y: 0.46 }],
+            blocks: [{ x: 0.36, y: 0.36 }, { x: 0.64, y: 0.36 }, { x: 0.1, y: 0.7 }, { x: 0.9, y: 0.7 }]
+          },
+          // 13. Portals: a grey wall, and a pair that skips past it.
+          {
+            flicks: 5,
+            puck: { x: 0.5, y: 0.86, polarity: N },
+            intro: { title: 'PORTALS', text: 'Fall into one and leave its twin at the same speed and heading.' },
+            nodes: [magnet(0.14, 0.62, S, 1.2, 125), core(0.5, 0.12, S), core(0.28, 0.18, S), core(0.72, 0.18, N)],
+            blocks: [{ x: 0.3, y: 0.42 }, { x: 0.43, y: 0.42 }, { x: 0.57, y: 0.42 }, { x: 0.7, y: 0.42 }],
+            portals: [{ a: [0.5, 0.64], b: [0.5, 0.28] }]
+          },
+          // 14. Siege: shielded pair, plasma line and two weights.
           {
             flicks: 6,
-            puck: { x: 0.5, y: 0.86, polarity: Polarity.SOUTH },
+            puck: { x: 0.5, y: 0.86, polarity: N },
             nodes: [
-              { x: 0.30, y: 0.60, polarity: Polarity.SOUTH, strength: 1.3, radius: 140, destructible: false },
-              { x: 0.70, y: 0.60, polarity: Polarity.NORTH, strength: 1.3, radius: 140, destructible: false },
-              { x: 0.5, y: 0.36, polarity: Polarity.NORTH, strength: 1.0, radius: 110, destructible: true, shielded: true, shieldAngle: 0, shieldSpeed: 2.0 },
-              { x: 0.26, y: 0.20, polarity: Polarity.SOUTH, strength: 1.0, radius: 105, destructible: true },
-              { x: 0.74, y: 0.20, polarity: Polarity.NORTH, strength: 1.0, radius: 105, destructible: true }
+              magnet(0.5, 0.54, S, 1.5, 170),
+              core(0.24, 0.2, S, { radius: 105, shielded: true, shieldAngle: 0.8, shieldSpeed: 1.9 }),
+              core(0.76, 0.2, N, { radius: 105, shielded: true, shieldAngle: 2.3, shieldSpeed: -1.9 }),
+              core(0.5, 0.15, S, { radius: 105 })
             ],
-            hazards: []
+            weights: [{ x: 0.2, y: 0.38, tier: 'light' }, { x: 0.8, y: 0.38, tier: 'heavy' }],
+            blocks: [{ x: 0.12, y: 0.62 }, { x: 0.88, y: 0.62 }, { x: 0.3, y: 0.72 }, { x: 0.7, y: 0.72 }],
+            hazards: [{ x1: 0.36, y1: 0.36, x2: 0.64, y2: 0.36 }]
           },
+          // 15. Mix: heavy magnet, moving core, bumpers, gate and a portal pair.
           {
             flicks: 6,
-            puck: { x: 0.5, y: 0.86, polarity: Polarity.NORTH },
+            puck: { x: 0.5, y: 0.86, polarity: S },
             nodes: [
-              { x: 0.5, y: 0.52, polarity: Polarity.SOUTH, strength: 1.5, radius: 170, destructible: false },
-              { x: 0.24, y: 0.22, polarity: Polarity.SOUTH, strength: 1.0, radius: 105, destructible: true, shielded: true, shieldAngle: 0.8, shieldSpeed: 1.9 },
-              { x: 0.76, y: 0.22, polarity: Polarity.NORTH, strength: 1.0, radius: 105, destructible: true, shielded: true, shieldAngle: 2.3, shieldSpeed: -1.9 },
-              { x: 0.5, y: 0.16, polarity: Polarity.SOUTH, strength: 1.0, radius: 105, destructible: true }
+              magnet(0.5, 0.52, N, 1.2, 140, { big: true }),
+              core(0.5, 0.18, N, { path: { type: 'orbit', cx: 0.5, cy: 0.19, r: 0.09, period: 4.5 } }),
+              core(0.14, 0.2, S), core(0.86, 0.2, S)
             ],
-            hazards: [
-              { x1: 0.36, y1: 0.36, x2: 0.64, y2: 0.36 }
+            flippers: [{ x: 0.16, y: 0.42 }, { x: 0.84, y: 0.42 }],
+            gates: [{ x1: 0.62, y1: 0.7, x2: 0.9, y2: 0.7 }],
+            portals: [{ a: [0.15, 0.7], b: [0.72, 0.32] }],
+            blocks: [{ x: 0.3, y: 0.3 }, { x: 0.5, y: 0.34 }, { x: 0.3, y: 0.62 }, { x: 0.7, y: 0.62 }, { x: 0.9, y: 0.56 }]
+          },
+          // 16. Everything at once.
+          {
+            flicks: 7,
+            puck: { x: 0.5, y: 0.86, polarity: N },
+            nodes: [
+              magnet(0.24, 0.52, S, 1.2, 130),
+              magnet(0.76, 0.5, N, 1.2, 130, { path: { type: 'line', x1: 0.66, y1: 0.5, x2: 0.86, y2: 0.5, period: 3.6 } }),
+              core(0.5, 0.14, S, { path: { type: 'line', x1: 0.3, y1: 0.14, x2: 0.7, y2: 0.14, period: 4 } }),
+              core(0.18, 0.22, N, { shielded: true, shieldAngle: 0, shieldSpeed: 1.5 }),
+              core(0.82, 0.24, S), core(0.5, 0.3, N)
+            ],
+            flippers: [{ x: 0.36, y: 0.4 }],
+            weights: [{ x: 0.64, y: 0.36, tier: 'heavy' }],
+            gates: [{ x1: 0.08, y1: 0.36, x2: 0.26, y2: 0.36 }],
+            portals: [{ a: [0.88, 0.72], b: [0.12, 0.62] }],
+            blocks: [
+              { x: 0.4, y: 0.57, hw: 24, hh: 12, path: { type: 'loop', points: [[0.4, 0.57], [0.6, 0.57], [0.56, 0.65], [0.44, 0.65]], period: 5 } },
+              { x: 0.36, y: 0.24 }, { x: 0.64, y: 0.22 }, { x: 0.1, y: 0.47 }, { x: 0.3, y: 0.72 }, { x: 0.68, y: 0.74 }
             ]
           }
         ];
 
-        function generateProceduralStage(stageNum) {
-          const seed = stageNum * 1337;
-          const rand = (n) => {
-            const x = Math.sin(seed + n * 97.13) * 43758.5453;
-            return x - Math.floor(x);
+        // Seeded random numbers (mulberry32): an endless stage is the same
+        // every time it's played.
+        function seededRandom(seed) {
+          let a = seed >>> 0;
+          return () => {
+            a = (a + 0x6d2b79f5) >>> 0;
+            let t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
           };
+        }
+
+        // Endless stages mix every piece and get denser with depth. Pieces
+        // are placed one at a time on a 390 × 620 reference arena. Each keeps
+        // a puck-width gap from the walls and from every other piece, set
+        // paths are kept clear along their whole track. Every gap is at least
+        // a puck wide, so no core can be walled in, and the first three fixed
+        // cores also keep a clear straight line from the puck.
+        function generateProceduralStage(stageNum) {
+          const depth = Math.max(1, stageNum - HANDCRAFTED_STAGES.length);
+          const rand = seededRandom(stageNum * 1337 + 11);
+          const W = 390;
+          const H = 620;
+          const between = (a, b) => a + rand() * (b - a);
+          const pol = () => (rand() < 0.5 ? N : S);
+          const puck = { x: 0.5, y: 0.85, polarity: depth % 2 ? N : S };
+          const taken = [{ x: puck.x * W, y: puck.y * H, r: 52 }];
+          const corridors = [];
+          const hazards = stageNum % 2 === 0 ? [{ x1: 0.36, y1: 0.37, x2: 0.64, y2: 0.37 }] : [];
+
+          const fits = (x, y, r, clearance, onCorridor, lane = 21) => {
+            const px = x * W;
+            const py = y * H;
+            if (px < r + clearance || px > W - r - clearance || py < r + clearance || py > H - r - clearance) return false;
+            for (const t of taken) if (Math.hypot(px - t.x, py - t.y) < r + t.r + clearance) return false;
+            for (const hz of hazards) {
+              if (segmentDistance(px, py, hz.x1 * W, hz.y1 * H, hz.x2 * W, hz.y2 * H) < r + 3 + clearance) return false;
+            }
+            if (!onCorridor) {
+              for (const c of corridors) if (segmentDistance(px, py, c.x1, c.y1, c.x2, c.y2) < r + lane) return false;
+            }
+            return true;
+          };
+          const reserve = (x, y, r) => taken.push({ x: x * W, y: y * H, r });
+          const place = (r, clearance, yMin, yMax, onCorridor, lane) => {
+            for (let i = 0; i < 240; i++) {
+              const x = between(0.06, 0.94);
+              const y = between(yMin, yMax);
+              if (fits(x, y, r, clearance, onCorridor, lane)) {
+                reserve(x, y, r);
+                return { x, y };
+              }
+            }
+            return null;
+          };
+          // A rail is clear when circles along it fit; then they're reserved.
+          const railFits = (path, r, clearance) => {
+            for (let i = 0; i <= 12; i++) {
+              const s = i / 12;
+              const x = path.type === 'line' ? path.x1 + (path.x2 - path.x1) * s : path.cx + Math.cos(s * Math.PI * 2) * path.r;
+              const y = path.type === 'line' ? path.y1 + (path.y2 - path.y1) * s : path.cy + Math.sin(s * Math.PI * 2) * path.r * (W / H);
+              if (!fits(x, y, r, clearance, true)) return false;
+            }
+            return true;
+          };
+          const reserveRail = (path, r) => {
+            for (let i = 0; i <= 12; i++) {
+              const s = i / 12;
+              const x = path.type === 'line' ? path.x1 + (path.x2 - path.x1) * s : path.cx + Math.cos(s * Math.PI * 2) * path.r;
+              const y = path.type === 'line' ? path.y1 + (path.y2 - path.y1) * s : path.cy + Math.sin(s * Math.PI * 2) * path.r * (W / H);
+              reserve(x, y, r);
+            }
+          };
+
           const nodes = [];
+          const blocks = [];
+          const flippers = [];
+          const weights = [];
+          const gates = [];
+          const portals = [];
+
+          // Cores: fixed ones first (each gets a clear corridor), then movers.
+          const targetCount = Math.min(5, 3 + Math.floor(depth / 4));
+          const movingTargets = Math.min(2, 1 + Math.floor(depth / 6));
+          for (let j = 0; j < targetCount - movingTargets; j++) {
+            const spot = place(CORE_RADIUS, 24, 0.1, 0.36, true);
+            if (!spot) continue;
+            nodes.push(core(spot.x, spot.y, pol(), {
+              shielded: depth >= 2 && j === 0,
+              shieldAngle: between(0, Math.PI * 2),
+              shieldSpeed: rand() < 0.5 ? 1.8 : -1.8
+            }));
+            if (corridors.length < 3) corridors.push({ x1: puck.x * W, y1: puck.y * H, x2: spot.x * W, y2: spot.y * H });
+          }
+          for (let j = 0; j < movingTargets; j++) {
+            for (let tries = 0; tries < 40; tries++) {
+              const orbit = rand() < 0.4;
+              const path = orbit
+                ? { type: 'orbit', cx: between(0.3, 0.7), cy: between(0.16, 0.28), r: between(0.06, 0.1), period: between(3.5, 5.5), phase: rand() }
+                : (() => {
+                  const y = between(0.12, 0.3);
+                  const x1 = between(0.12, 0.3);
+                  return { type: 'line', x1, y1: y, x2: x1 + between(0.35, 0.55), y2: y, period: between(3, 4.5), phase: rand() };
+                })();
+              if (!railFits(path, CORE_RADIUS, 14)) continue;
+              reserveRail(path, CORE_RADIUS);
+              nodes.push(core(0.5, 0.2, pol(), { path }));
+              break;
+            }
+          }
+
+          // Two magnets in the middle band; deeper stages may make one heavy
+          // or put one on a rail.
+          const bigAt = depth >= 2 && rand() < 0.5 ? Math.floor(rand() * 2) : -1;
+          const railAt = depth >= 3 && rand() < 0.45 ? 1 - Math.max(0, bigAt) : -1;
           for (let i = 0; i < 2; i++) {
-            nodes.push({
-              x: 0.28 + i * 0.44,
-              y: 0.48 + (rand(i) - 0.5) * 0.12,
-              polarity: i % 2 === 0 ? Polarity.SOUTH : Polarity.NORTH,
-              strength: 1.35,
-              radius: 150,
-              destructible: false
-            });
+            const big = i === bigAt;
+            const half = big ? BIG_MAGNET.half : MAGNET.half;
+            const r = Math.hypot(half, half);
+            if (i === railAt) {
+              const y = between(0.44, 0.6);
+              const x1 = i === 0 ? between(0.12, 0.2) : between(0.56, 0.64);
+              const path = { type: 'line', x1, y1: y, x2: x1 + between(0.18, 0.26), y2: y, period: between(3, 4.5), phase: rand() };
+              if (railFits(path, r, 24)) {
+                reserveRail(path, r);
+                nodes.push(magnet(x1, y, i === 0 ? S : N, 1.25, 135, { path }));
+                continue;
+              }
+            }
+            const spot = place(r, 30, 0.38, 0.7, false);
+            if (spot) nodes.push(magnet(spot.x, spot.y, i === 0 ? S : N, big ? 1.2 : 1.3, big ? 140 : 145, { big }));
           }
-          const targetCount = Math.min(5, 3 + Math.floor((stageNum - 8) / 2));
-          for (let j = 0; j < targetCount; j++) {
-            const tx = 0.2 + (j / Math.max(1, targetCount - 1)) * 0.6;
-            const ty = 0.18 + (j % 2) * 0.12;
-            nodes.push({
-              x: tx,
-              y: ty,
-              polarity: rand(j + 10) > 0.5 ? Polarity.NORTH : Polarity.SOUTH,
-              strength: 1.0,
-              radius: 110,
-              destructible: true,
-              shielded: stageNum >= 10 && j === 1,
-              shieldAngle: 0,
-              shieldSpeed: 1.8
-            });
+
+          // Extra mechanics, more of them deeper in.
+          const pool = ['gate', 'portal', 'flippers', 'weights', 'rail'];
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(rand() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
           }
+          const extras = pool.slice(0, Math.min(3, 1 + Math.floor(depth / 4)));
+          const placeExtra = (extra) => {
+            if (extra === 'gate') {
+              for (let tries = 0; tries < 40; tries++) {
+                const len = between(0.18, 0.3);
+                const x1 = between(0.06, 0.94 - len);
+                const y = between(0.38, 0.7);
+                const path = { type: 'line', x1, y1: y, x2: x1 + len, y2: y };
+                if (!railFits(path, GATE_HALF, 22)) continue;
+                reserveRail(path, GATE_HALF);
+                gates.push({ x1, y1: y, x2: x1 + len, y2: y });
+                break;
+              }
+            } else if (extra === 'portal') {
+              const a = place(26, 20, 0.5, 0.76, false);
+              const b = a && place(26, 20, 0.18, 0.44, false);
+              if (a && b) portals.push({ a: [a.x, a.y], b: [b.x, b.y] });
+            } else if (extra === 'flippers') {
+              const count = depth >= 6 ? 2 : 1;
+              for (let i = 0; i < count; i++) {
+                const spot = place(FLIPPER_RADIUS, 30, 0.3, 0.7, false);
+                if (spot) flippers.push(spot);
+              }
+            } else if (extra === 'weights') {
+              const count = depth >= 5 ? 2 : 1;
+              for (let i = 0; i < count; i++) {
+                const tier = rand() < 0.5 ? 'light' : 'heavy';
+                const spot = place(WEIGHTS[tier].radius, 32, 0.24, 0.62, false);
+                if (spot) weights.push({ x: spot.x, y: spot.y, tier });
+              }
+            } else if (extra === 'rail') {
+              for (let tries = 0; tries < 40; tries++) {
+                const y = between(0.4, 0.7);
+                const x1 = between(0.1, 0.4);
+                const path = { type: 'line', x1, y1: y, x2: x1 + between(0.25, 0.45), y2: y, period: between(2.8, 4.2), phase: rand() };
+                if (!railFits(path, 28, 18)) continue;
+                reserveRail(path, 28);
+                blocks.push({ x: x1, y, hw: 24, hh: 12, path });
+                break;
+              }
+            }
+          };
+          // One extra first so every endless stage has one, then the grey
+          // blocks, then the other extras wherever room is left.
+          placeExtra(extras[0]);
+
+          // Grey blocks: five on the first endless stage, one more every
+          // three, up to eight while room allows.
+          const greyCount = Math.min(8, 5 + Math.floor((depth - 1) / 3));
+          for (let i = 0; i < greyCount; i++) {
+            // A block reaches 23.4 px at its corners; a 30 px gap still lets
+            // the puck (30 px across) through corner to corner.
+            const spot = place(23.4, 30, 0.14, 0.9, false, 15);
+            if (spot) blocks.push(spot);
+          }
+
+          extras.slice(1).forEach(placeExtra);
+
           return {
-            flicks: 6,
-            puck: { x: 0.5, y: 0.85, polarity: Polarity.NORTH },
+            flicks: Math.min(8, targetCount + 2),
+            puck,
             nodes,
-            hazards: stageNum % 2 === 0 ? [{ x1: 0.36, y1: 0.37, x2: 0.64, y2: 0.37 }] : []
+            blocks,
+            flippers,
+            weights,
+            gates,
+            portals,
+            hazards
           };
         }
 
         // =========================================================================
         // 5. DETERMINISTIC ELECTROMAGNETIC SOLVER
         // =========================================================================
-        // One solver for live flight (stepPhysics) and the aim preview
-        // (simulateTrajectoryPath), so both curves bend the same way.
+        // One step function, stepWorld, runs both live flight (stepPhysics)
+        // and the aim preview (simulateTrajectoryPath). The preview steps a
+        // copy of the arena, so pulls, pushes, bounces, moving pieces, gates,
+        // bumper flips, weights and portals match the real flight.
         // Opposite poles attract and matching poles repel: puck polarity ×
         // node polarity is -1 for a pull toward the node's centre, +1 for a
-        // push away from it. Only polarized nodes emit a field; walls and
-        // plasma hazards never do.
-        // The -S / +N obstacles (non-destructible magnets) are real poles:
-        // a 1/r pull that fades to zero at the dashed ring, so a pass visibly
-        // curves the puck. Target cores keep their old faint field.
+        // push away from it. Only charged nodes (magnets and cores) emit a
+        // field; grey blocks, bumpers, weights, walls and hazards never do.
+        // Magnets are real poles: a 1/r pull that fades to zero at the dashed
+        // ring. Target cores keep their old faint field.
         function poleAcceleration(n, dist, magSensitivity) {
-          if (!n.destructible) {
+          if (n.kind === 'magnet') {
             const q = dist / n.effectiveRadius;
             return (POLE_K * n.strength * magSensitivity) / Math.max(dist, D_MIN) * (1 - q * q);
           }
@@ -1268,7 +1611,7 @@
           const influences = [];
           for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i];
-            if (n.destroyed) continue;
+            if (n.destroyed || !n.polarity) continue;
             const dx = n.x - px;
             const dy = n.y - py;
             const dist = Math.hypot(dx, dy);
@@ -1289,42 +1632,448 @@
           return { ax, ay, influences };
         }
 
-        // An obstacle pole pulling the puck in: opposite polarity, solid magnet.
-        const pullsIn = (n, puckPolarity) => !n.destructible && (puckPolarity * n.polarity) < 0;
-        // Push a puck state b ({ x, y, vx, vy }) out of a node it overlaps.
-        // Returns the outward normal, or null when they don't touch. Against
-        // an attracting pole the puck goes back to exact contact: the usual
-        // 1 px gap would let the strong pull re-accelerate it into the magnet
-        // on every step, adding energy so it never settles.
-        function nodeContact(b, n, radius, puckPolarity) {
-          const dx = b.x - n.x;
-          const dy = b.y - n.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = radius + n.radius;
-          if (!(dist < minDist && dist > 0.001)) return null;
-          const nx = dx / dist;
-          const ny = dy / dist;
-          const gap = pullsIn(n, puckPolarity) ? 0 : 1;
-          b.x = n.x + nx * (minDist + gap);
-          b.y = n.y + ny * (minDist + gap);
-          return { nx, ny };
-        }
-        // Reflect an inbound puck off a node: ×1.12 off a matching obstacle
-        // pole, ×0.94 otherwise. Live flight and the aim preview share it.
-        // A slow arrival on an attracting pole clings instead: the inward
-        // speed is dropped, so the puck rests or slides against the magnet.
-        const STICK_SPEED = 90;
-        function reflectOffNode(b, n, nx, ny, puckPolarity) {
-          const dot = b.vx * nx + b.vy * ny;
-          if (dot >= 0) return;
-          if (pullsIn(n, puckPolarity) && -dot < STICK_SPEED) {
-            b.vx -= dot * nx;
-            b.vy -= dot * ny;
-            return;
+        // A magnet pulling the puck in (opposite polarity) or pushing it out.
+        const pullsIn = (n, puckPolarity) => n.kind === 'magnet' && (puckPolarity * n.polarity) < 0;
+        const pushesOut = (n, puckPolarity) => n.kind === 'magnet' && (puckPolarity * n.polarity) > 0;
+
+        // Overlap of a circle (cx, cy, r) with node n: the unit normal from n
+        // toward the circle and the depth, or null when they don't touch.
+        // Boxes are rounded rectangles, so the puck meets flat faces and
+        // rounded corners exactly where they're drawn.
+        function overlap(cx, cy, r, n) {
+          const dx = cx - n.x;
+          const dy = cy - n.y;
+          if (n.shape === 'box') {
+            const qx = Math.abs(dx) - (n.hw - n.corner);
+            const qy = Math.abs(dy) - (n.hh - n.corner);
+            const sx = dx >= 0 ? 1 : -1;
+            const sy = dy >= 0 ? 1 : -1;
+            let nx, ny, d;
+            if (qx > 0 && qy > 0) {
+              const l = Math.hypot(qx, qy);
+              d = l - n.corner;
+              nx = (sx * qx) / l;
+              ny = (sy * qy) / l;
+            } else if (qx > qy) {
+              d = qx - n.corner;
+              nx = sx;
+              ny = 0;
+            } else {
+              d = qy - n.corner;
+              nx = 0;
+              ny = sy;
+            }
+            if (d >= r) return null;
+            return { nx, ny, depth: r - d };
           }
-          const boost = (!n.destructible && (puckPolarity * n.polarity) > 0) ? 1.12 : 0.94;
-          b.vx = (b.vx - 2 * dot * nx) * boost;
-          b.vy = (b.vy - 2 * dot * ny) * boost;
+          const dist = Math.hypot(dx, dy);
+          const minDist = r + n.radius;
+          if (!(dist < minDist && dist > 0.001)) return null;
+          return { nx: dx / dist, ny: dy / dist, depth: minDist - dist };
+        }
+
+        // Push a puck state b ({ x, y, vx, vy }) out of a node it overlaps,
+        // back to exact contact. Returns the outward normal, or null when they
+        // don't touch. A gap here would let a pull or push that presses the
+        // puck into a piece re-accelerate it on every step, adding energy so
+        // it never settles.
+        function nodeContact(b, n, radius) {
+          const c = overlap(b.x, b.y, radius, n);
+          if (!c) return null;
+          b.x += c.nx * c.depth;
+          b.y += c.ny * c.depth;
+          return c;
+        }
+
+        // Reflect an inbound puck off a node, relative to the node's own
+        // velocity (moving pieces carry the puck along): ×1.12 off a matching
+        // magnet, ×1.04 off a bumper, ×0.94 otherwise. The boosts need a real
+        // hit (BOOST_MIN_SPEED inbound), so a puck pressed against a piece
+        // can't gain speed bounce after bounce. A slow arrival on an
+        // attracting magnet clings instead: the inward speed is dropped and
+        // sliding is damped, so the puck settles on the block's face.
+        // Returns BOUNCED, CLUNG or 0 (no contact speed to resolve).
+        const STICK_SPEED = 90;
+        const CLING = 0.95;
+        const BOUNCED = 1;
+        const CLUNG = 2;
+        const BOOST_MIN_SPEED = 60;
+        function reflectOffNode(b, n, nx, ny, puckPolarity) {
+          const ux = n.vx || 0;
+          const uy = n.vy || 0;
+          const rvx = b.vx - ux;
+          const rvy = b.vy - uy;
+          const dot = rvx * nx + rvy * ny;
+          if (dot >= 0) return 0;
+          if (pullsIn(n, puckPolarity) && -dot < STICK_SPEED) {
+            b.vx = ux + (rvx - dot * nx) * CLING;
+            b.vy = uy + (rvy - dot * ny) * CLING;
+            return CLUNG;
+          }
+          const hard = -dot >= BOOST_MIN_SPEED;
+          const boost = !hard ? 0.94 : n.kind === 'flipper' ? FLIPPER_BOOST : (pushesOut(n, puckPolarity) ? 1.12 : 0.94);
+          b.vx = ux + (rvx - 2 * dot * nx) * boost;
+          b.vy = uy + (rvy - 2 * dot * ny) * boost;
+          return BOUNCED;
+        }
+
+        // Bounce body b off a surface with normal (nx, ny) moving at (ux, uy).
+        function bounceOff(b, nx, ny, ux, uy, restitution) {
+          const rvx = b.vx - ux;
+          const rvy = b.vy - uy;
+          const dot = rvx * nx + rvy * ny;
+          if (dot >= 0) return;
+          b.vx = ux + rvx - (1 + restitution) * dot * nx;
+          b.vy = uy + rvy - (1 + restitution) * dot * ny;
+        }
+
+        function segmentDistance(px, py, x1, y1, x2, y2) {
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const lenSq = dx * dx + dy * dy;
+          let t = lenSq > 0 ? ((px - x1) * dx + (py - y1) * dy) / lenSq : 0;
+          t = Math.max(0, Math.min(1, t));
+          return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        }
+
+        function circleSegmentCollision(cx, cy, r, x1, y1, x2, y2) {
+          return segmentDistance(cx, cy, x1, y1, x2, y2) <= r;
+        }
+
+        // Set paths. Phase is a fraction of one cycle.
+        //   line:  eases back and forth between (x1, y1) and (x2, y2)
+        //   orbit: circles (cx, cy) at radius r (dir -1 runs anticlockwise)
+        //   loop:  runs round a closed polyline at constant speed
+        function pathPoint(path, tau, out) {
+          const cycle = tau / path.period + (path.phase || 0);
+          if (path.type === 'line') {
+            const s = 0.5 - 0.5 * Math.cos(cycle * Math.PI * 2);
+            out.x = path.x1 + (path.x2 - path.x1) * s;
+            out.y = path.y1 + (path.y2 - path.y1) * s;
+          } else if (path.type === 'orbit') {
+            const a = cycle * Math.PI * 2 * (path.dir || 1);
+            out.x = path.cx + Math.cos(a) * path.r;
+            out.y = path.cy + Math.sin(a) * path.r;
+          } else {
+            let d = (((cycle % 1) + 1) % 1) * path.total;
+            let i = 0;
+            while (i < path.lens.length - 1 && d > path.lens[i]) {
+              d -= path.lens[i];
+              i++;
+            }
+            const a = path.pts[i];
+            const b = path.pts[(i + 1) % path.pts.length];
+            const s = path.lens[i] > 0 ? d / path.lens[i] : 0;
+            out.x = a.x + (b.x - a.x) * s;
+            out.y = a.y + (b.y - a.y) * s;
+          }
+          return out;
+        }
+
+        const PATH_TMP = { x: 0, y: 0 };
+        function placeOnPath(n, tau) {
+          pathPoint(n.path, tau, n);
+          pathPoint(n.path, tau - FIXED_DT, PATH_TMP);
+          n.vx = (n.x - PATH_TMP.x) / FIXED_DT;
+          n.vy = (n.y - PATH_TMP.y) / FIXED_DT;
+        }
+
+        // Blueprint paths are in arena fractions; the game keeps them in px.
+        function measureLoop(path) {
+          path.lens = path.pts.map((a, i) => {
+            const b = path.pts[(i + 1) % path.pts.length];
+            return Math.hypot(b.x - a.x, b.y - a.y);
+          });
+          path.total = path.lens.reduce((sum, l) => sum + l, 0);
+        }
+
+        function pathToPx(p, W, H) {
+          if (!p) return null;
+          if (p.type === 'line') {
+            return { type: 'line', x1: p.x1 * W, y1: p.y1 * H, x2: p.x2 * W, y2: p.y2 * H, period: p.period, phase: p.phase || 0 };
+          }
+          if (p.type === 'orbit') {
+            return { type: 'orbit', cx: p.cx * W, cy: p.cy * H, r: p.r * W, period: p.period, phase: p.phase || 0, dir: p.dir || 1 };
+          }
+          const loop = { type: 'loop', pts: p.points.map(([x, y]) => ({ x: x * W, y: y * H })), period: p.period, phase: p.phase || 0 };
+          measureLoop(loop);
+          return loop;
+        }
+
+        function scalePath(path, sx, sy) {
+          if (path.type === 'line') {
+            path.x1 *= sx; path.y1 *= sy;
+            path.x2 *= sx; path.y2 *= sy;
+          } else if (path.type === 'orbit') {
+            path.cx *= sx; path.cy *= sy;
+            path.r *= sx;
+          } else {
+            for (const pt of path.pts) { pt.x *= sx; pt.y *= sy; }
+            measureLoop(path);
+          }
+        }
+
+        // Turn a stage blueprint (arena fractions) into live pieces (px).
+        //   nodes:    cores and magnets (big: true for a heavy-duty magnet)
+        //   blocks:   neutral grey blocks (hw / hh half-size in px, optional)
+        //   flippers: flip-on-hit bumpers
+        //   weights:  free blocks, tier 'light' or 'heavy'
+        //   gates:    polarity strips { x1, y1, x2, y2 }
+        //   portals:  pairs { a: [x, y], b: [x, y] }
+        // Cores, magnets, blocks and bumpers may carry a set path.
+        function buildArena(bp, W, H) {
+          const scaleRef = Math.max(0.85, Math.min(W, H) / 420);
+          const nodes = [];
+          const piece = (src, kind) => ({
+            kind,
+            id: nodes.length,
+            x: src.x * W,
+            y: src.y * H,
+            vx: 0,
+            vy: 0,
+            polarity: 0,
+            strength: 0,
+            effectiveRadius: 0,
+            destructible: false,
+            destroyed: false,
+            shielded: false,
+            shieldAngle0: 0,
+            shieldAngle: 0,
+            shieldSpeed: 0,
+            path: kind === 'weight' ? null : pathToPx(src.path, W, H)
+          });
+          const add = (n) => {
+            if (n.path) pathPoint(n.path, 0, n);
+            n.baseX = n.x;
+            n.baseY = n.y;
+            nodes.push(n);
+          };
+
+          for (const src of bp.nodes || []) {
+            if (src.destructible) {
+              const n = piece(src, 'core');
+              Object.assign(n, {
+                destructible: true,
+                polarity: src.polarity,
+                strength: src.strength,
+                effectiveRadius: (src.radius || 120) * scaleRef,
+                shape: 'circle',
+                radius: CORE_RADIUS,
+                shielded: !!src.shielded,
+                shieldAngle0: src.shieldAngle || 0,
+                shieldAngle: src.shieldAngle || 0,
+                shieldSpeed: src.shieldSpeed || 0
+              });
+              add(n);
+            } else {
+              const size = src.big ? BIG_MAGNET : MAGNET;
+              const n = piece(src, 'magnet');
+              Object.assign(n, {
+                big: !!src.big,
+                polarity: src.polarity,
+                strength: src.strength * (src.big ? BIG_MAGNET.pull : 1),
+                effectiveRadius: (src.radius || 120) * scaleRef * (src.big ? BIG_MAGNET.field : 1),
+                shape: 'box',
+                hw: size.half,
+                hh: size.half,
+                corner: size.corner,
+                radius: Math.hypot(size.half, size.half)
+              });
+              add(n);
+            }
+          }
+          for (const src of bp.blocks || []) {
+            const n = piece(src, 'block');
+            const hw = src.hw || BLOCK.half;
+            const hh = src.hh || BLOCK.half;
+            Object.assign(n, { shape: 'box', hw, hh, corner: BLOCK.corner, radius: Math.hypot(hw, hh) });
+            add(n);
+          }
+          for (const src of bp.flippers || []) {
+            const n = piece(src, 'flipper');
+            Object.assign(n, { shape: 'circle', radius: FLIPPER_RADIUS, flipReadyAt: 0 });
+            add(n);
+          }
+          for (const src of bp.weights || []) {
+            const tier = src.tier === 'heavy' ? 'heavy' : 'light';
+            const n = piece(src, 'weight');
+            Object.assign(n, {
+              tier,
+              shape: 'circle',
+              radius: WEIGHTS[tier].radius,
+              mass: WEIGHTS[tier].mass,
+              friction: WEIGHTS[tier].friction
+            });
+            add(n);
+          }
+
+          const gates = (bp.gates || []).map(g => ({
+            x1: g.x1 * W, y1: g.y1 * H,
+            x2: g.x2 * W, y2: g.y2 * H,
+            half: GATE_HALF,
+            inside: false,
+            flash: 0
+          }));
+          const portals = (bp.portals || []).map((pr, i) => ({
+            a: { x: pr.a[0] * W, y: pr.a[1] * H, armed: true },
+            b: { x: pr.b[0] * W, y: pr.b[1] * H, armed: true },
+            color: PORTAL_COLORS[i % PORTAL_COLORS.length],
+            readyAt: 0,
+            flash: 0
+          }));
+          const hazards = (bp.hazards || []).map(hz => ({
+            x1: hz.x1 * W, y1: hz.y1 * H,
+            x2: hz.x2 * W, y2: hz.y2 * H
+          }));
+          return { nodes, gates, portals, hazards };
+        }
+
+        // Gate and portal state for a puck about to leave its resting spot:
+        // a flick that starts inside a gate or on a portal doesn't trigger it.
+        function armForLaunch(w) {
+          const p = w.puck;
+          for (const g of w.gates) {
+            g.inside = segmentDistance(p.x, p.y, g.x1, g.y1, g.x2, g.y2) < g.half;
+          }
+          for (const pr of w.portals) {
+            pr.a.armed = Math.hypot(p.x - pr.a.x, p.y - pr.a.y) >= PORTAL_TRIGGER;
+            pr.b.armed = Math.hypot(p.x - pr.b.x, p.y - pr.b.y) >= PORTAL_TRIGGER;
+          }
+          w.slowTime = 0;
+        }
+
+        // Weights: no set path. They slide with friction, bounce off walls,
+        // hazards and fixed pieces, and trade momentum with each other by
+        // mass. A resting puck is a fixed post for them.
+        function stepWeights(w) {
+          const nodes = w.nodes;
+          const p = w.puck;
+          const friction = (n) => Math.exp(-n.friction * FIXED_DT);
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            if (n.kind !== 'weight') continue;
+            if (n.vx || n.vy) {
+              const f = friction(n);
+              n.vx *= f;
+              n.vy *= f;
+              n.x += n.vx * FIXED_DT;
+              n.y += n.vy * FIXED_DT;
+            }
+            if (n.x < n.radius) { n.x = n.radius; n.vx = Math.abs(n.vx) * WEIGHT_BOUNCE; }
+            else if (n.x > w.width - n.radius) { n.x = w.width - n.radius; n.vx = -Math.abs(n.vx) * WEIGHT_BOUNCE; }
+            if (n.y < n.radius) { n.y = n.radius; n.vy = Math.abs(n.vy) * WEIGHT_BOUNCE; }
+            else if (n.y > w.height - n.radius) { n.y = w.height - n.radius; n.vy = -Math.abs(n.vy) * WEIGHT_BOUNCE; }
+
+            for (const hz of w.hazards) {
+              const dx = hz.x2 - hz.x1;
+              const dy = hz.y2 - hz.y1;
+              const lenSq = dx * dx + dy * dy;
+              let t = lenSq > 0 ? ((n.x - hz.x1) * dx + (n.y - hz.y1) * dy) / lenSq : 0;
+              t = Math.max(0, Math.min(1, t));
+              const ox = n.x - (hz.x1 + t * dx);
+              const oy = n.y - (hz.y1 + t * dy);
+              const d = Math.hypot(ox, oy);
+              const reach = n.radius + 3;
+              if (d < reach && d > 0.001) {
+                n.x += (ox / d) * (reach - d);
+                n.y += (oy / d) * (reach - d);
+                bounceOff(n, ox / d, oy / d, 0, 0, WEIGHT_BOUNCE);
+              }
+            }
+
+            for (let j = 0; j < nodes.length; j++) {
+              const m = nodes[j];
+              if (j === i || m.destroyed) continue;
+              if (m.kind === 'weight') {
+                if (j > i) collideWeights(n, m);
+                continue;
+              }
+              const c = overlap(n.x, n.y, n.radius, m);
+              if (c) {
+                n.x += c.nx * c.depth;
+                n.y += c.ny * c.depth;
+                bounceOff(n, c.nx, c.ny, m.vx || 0, m.vy || 0, WEIGHT_BOUNCE);
+              }
+            }
+
+            if (!w.inMotion) {
+              const dx = n.x - p.x;
+              const dy = n.y - p.y;
+              const d = Math.hypot(dx, dy);
+              const minDist = n.radius + p.radius;
+              if (d < minDist && d > 0.001) {
+                n.x = p.x + (dx / d) * minDist;
+                n.y = p.y + (dy / d) * minDist;
+                bounceOff(n, dx / d, dy / d, 0, 0, WEIGHT_BOUNCE);
+              }
+            }
+
+            if (n.vx * n.vx + n.vy * n.vy < WEIGHT_REST * WEIGHT_REST) {
+              n.vx = 0;
+              n.vy = 0;
+            }
+          }
+        }
+
+        // Two weights: split the overlap by inverse mass, then exchange an
+        // impulse along the contact normal, so the heavy one barely moves.
+        function collideWeights(a, b) {
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d = Math.hypot(dx, dy);
+          const minDist = a.radius + b.radius;
+          if (!(d < minDist && d > 0.001)) return;
+          const nx = dx / d;
+          const ny = dy / d;
+          const ia = 1 / a.mass;
+          const ib = 1 / b.mass;
+          const depth = minDist - d;
+          a.x -= nx * depth * (ia / (ia + ib));
+          a.y -= ny * depth * (ia / (ia + ib));
+          b.x += nx * depth * (ib / (ia + ib));
+          b.y += ny * depth * (ib / (ia + ib));
+          const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (vn >= 0) return;
+          const j = (-(1 + WEIGHT_RESTITUTION) * vn) / (ia + ib);
+          a.vx -= j * ia * nx;
+          a.vy -= j * ia * ny;
+          b.vx += j * ib * nx;
+          b.vy += j * ib * ny;
+        }
+
+        // A piece on a set path that runs into the resting puck shoves it
+        // aside (position only: the puck doesn't start moving).
+        function shoveRestingPuck(w) {
+          const p = w.puck;
+          for (const n of w.nodes) {
+            if (n.destroyed || !n.path) continue;
+            const c = overlap(p.x, p.y, p.radius, n);
+            if (c) {
+              p.x += c.nx * (c.depth + 0.5);
+              p.y += c.ny * (c.depth + 0.5);
+            }
+          }
+          p.x = Math.max(p.radius, Math.min(w.width - p.radius, p.x));
+          p.y = Math.max(p.radius, Math.min(w.height - p.radius, p.y));
+        }
+
+        // Warp the puck from one portal to its partner if it fell in: same
+        // offset from the centre, same velocity. The exit stays disarmed
+        // until the puck has left it, and the pair waits PORTAL_COOLDOWN.
+        function warpThrough(w, pr, from, to, tau, on) {
+          const p = w.puck;
+          if (!from.armed || tau < pr.readyAt) return false;
+          const dx = p.x - from.x;
+          const dy = p.y - from.y;
+          if (dx * dx + dy * dy >= PORTAL_TRIGGER * PORTAL_TRIGGER) return false;
+          const fromX = p.x;
+          const fromY = p.y;
+          p.x = to.x + dx;
+          p.y = to.y + dy;
+          to.armed = false;
+          pr.readyAt = tau + PORTAL_COOLDOWN;
+          if (on.portal) on.portal(pr, fromX, fromY, p.x, p.y);
+          return true;
         }
 
         // A flick ends once the puck has stayed under STOP_SPEED (px/s) for
@@ -1333,6 +2082,602 @@
         // a puck held against a wall or an attracting magnet still settles.
         const STOP_SPEED = 18;
         const STOP_DWELL = 0.25;
+        const HALT = 'halt';
+        const STOPPED = 'stopped';
+        const NO_EVENTS = {};
+
+        // One fixed step of the arena. w is the live game or a preview copy;
+        // `on` receives events (sounds, scoring, preview markers). Returns
+        // HALT when the step ended the flick early (a hazard), STOPPED when
+        // the puck has come to rest.
+        function stepWorld(w, magMult, on) {
+          on = on || NO_EVENTS;
+          w.simTime += FIXED_DT;
+          const tau = w.simTime - w.stageT0;
+
+          for (const n of w.nodes) {
+            if (n.destroyed) continue;
+            if (n.path) placeOnPath(n, tau);
+            if (n.shielded) n.shieldAngle = n.shieldAngle0 + n.shieldSpeed * tau;
+          }
+          stepWeights(w);
+
+          const p = w.puck;
+          if (!w.inMotion) {
+            shoveRestingPuck(w);
+            return undefined;
+          }
+
+          const { ax, ay, influences } = computeMagneticAcceleration(p.x, p.y, p.polarity, w.nodes, magMult);
+          if (on.field) on.field(influences, p);
+          p.vx += ax * FIXED_DT;
+          p.vy += ay * FIXED_DT;
+          const dragFactor = Math.exp(-LINEAR_DRAG * FIXED_DT);
+          p.vx *= dragFactor;
+          p.vy *= dragFactor;
+          p.x += p.vx * FIXED_DT;
+          p.y += p.vy * FIXED_DT;
+
+          let wall = false;
+          if (p.x < p.radius) {
+            p.x = p.radius;
+            p.vx = Math.abs(p.vx) * WALL_BOUNCINESS;
+            wall = true;
+          } else if (p.x > w.width - p.radius) {
+            p.x = w.width - p.radius;
+            p.vx = -Math.abs(p.vx) * WALL_BOUNCINESS;
+            wall = true;
+          }
+          if (p.y < p.radius) {
+            p.y = p.radius;
+            p.vy = Math.abs(p.vy) * WALL_BOUNCINESS;
+            wall = true;
+          } else if (p.y > w.height - p.radius) {
+            p.y = w.height - p.radius;
+            p.vy = -Math.abs(p.vy) * WALL_BOUNCINESS;
+            wall = true;
+          }
+          if (wall && on.wall) on.wall();
+
+          for (const hz of w.hazards) {
+            if (circleSegmentCollision(p.x, p.y, p.radius + 3, hz.x1, hz.y1, hz.x2, hz.y2)) {
+              if (!on.hazard || on.hazard(hz) === HALT) return HALT;
+            }
+          }
+
+          for (const pr of w.portals) {
+            if (!warpThrough(w, pr, pr.a, pr.b, tau, on)) warpThrough(w, pr, pr.b, pr.a, tau, on);
+            if (!pr.a.armed && Math.hypot(p.x - pr.a.x, p.y - pr.a.y) > PORTAL_REARM) pr.a.armed = true;
+            if (!pr.b.armed && Math.hypot(p.x - pr.b.x, p.y - pr.b.y) > PORTAL_REARM) pr.b.armed = true;
+          }
+
+          for (const g of w.gates) {
+            const inside = segmentDistance(p.x, p.y, g.x1, g.y1, g.x2, g.y2) < g.half;
+            if (inside && !g.inside) {
+              p.polarity = -p.polarity;
+              if (on.gate) on.gate(g);
+            }
+            g.inside = inside;
+          }
+
+          let clungTo = null;
+          for (const n of w.nodes) {
+            if (n.destroyed) continue;
+
+            if (n.kind === 'core') {
+              // The preview leaves cores out, as before, so it doesn't spoil hits.
+              if (w.preview) continue;
+              const c = nodeContact(p, n, p.radius);
+              if (!c) continue;
+              let hitShield = false;
+              if (n.shielded) {
+                const hitAngle = Math.atan2(c.ny, c.nx);
+                const diff = Math.atan2(Math.sin(hitAngle - n.shieldAngle), Math.cos(hitAngle - n.shieldAngle));
+                if (Math.abs(diff) <= Math.PI * 0.52) hitShield = true;
+              }
+              if ((p.polarity * n.polarity) < 0 && !hitShield) {
+                n.destroyed = true;
+                p.vx *= 0.85;
+                p.vy *= 0.85;
+                if (on.coreBreak) on.coreBreak(n);
+              } else {
+                reflectOffNode(p, n, c.nx, c.ny, p.polarity);
+                if (on.bump) on.bump(n, hitShield);
+              }
+              continue;
+            }
+
+            if (n.kind === 'weight') {
+              const c = overlap(p.x, p.y, p.radius, n);
+              if (!c) continue;
+              const im = 1 / n.mass;
+              const total = 1 + im;
+              p.x += (c.nx * c.depth) / total;
+              p.y += (c.ny * c.depth) / total;
+              n.x -= (c.nx * c.depth * im) / total;
+              n.y -= (c.ny * c.depth * im) / total;
+              const vn = (p.vx - n.vx) * c.nx + (p.vy - n.vy) * c.ny;
+              if (vn < 0) {
+                const j = (-(1 + WEIGHT_RESTITUTION) * vn) / total;
+                p.vx += j * c.nx;
+                p.vy += j * c.ny;
+                n.vx -= j * im * c.nx;
+                n.vy -= j * im * c.ny;
+                if (on.weight) on.weight(n, j);
+              }
+              continue;
+            }
+
+            const c = nodeContact(p, n, p.radius);
+            if (!c) continue;
+            const inbound = -((p.vx - (n.vx || 0)) * c.nx + (p.vy - (n.vy || 0)) * c.ny);
+            const hit = reflectOffNode(p, n, c.nx, c.ny, p.polarity);
+            if (hit === CLUNG) clungTo = n;
+            const bounced = hit === BOUNCED;
+            if (n.kind === 'flipper' && bounced && inbound > FLIP_MIN_SPEED && tau >= n.flipReadyAt) {
+              n.flipReadyAt = tau + FLIP_COOLDOWN;
+              p.polarity = -p.polarity;
+              if (on.flipper) on.flipper(n);
+            } else if (bounced && on.bump) {
+              on.bump(n, false);
+            }
+          }
+
+          // Speed is measured against a magnet the puck clings to, so a puck
+          // riding a magnet on a set path still comes to rest.
+          const speed = clungTo
+            ? Math.hypot(p.vx - clungTo.vx, p.vy - clungTo.vy)
+            : Math.hypot(p.vx, p.vy);
+          w.slowTime = speed < STOP_SPEED ? (w.slowTime || 0) + FIXED_DT : 0;
+          return w.slowTime >= STOP_DWELL ? STOPPED : undefined;
+        }
+
+
+        // =========================================================================
+        // ARENA PIECE DRAWING
+        // =========================================================================
+        // Shape language: cores are circles, magnets are square blocks with a
+        // diamond core, grey blocks are plain slate squares, weights are
+        // octagons, flip bumpers are two-tone hexagons, gates are violet
+        // strips and portals are dark swirls.
+        const RGB = {
+          north: '255, 59, 92',
+          south: '0, 210, 255',
+          grey: '148, 163, 184',
+          flip: '232, 121, 249'
+        };
+        const hexAlpha = (hex, a) => {
+          const v = parseInt(hex.slice(1), 16);
+          return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${a})`;
+        };
+
+        function roundedBox(x, y, hw, hh, r) {
+          ctx.beginPath();
+          ctx.moveTo(x - hw + r, y - hh);
+          ctx.lineTo(x + hw - r, y - hh);
+          ctx.arcTo(x + hw, y - hh, x + hw, y - hh + r, r);
+          ctx.lineTo(x + hw, y + hh - r);
+          ctx.arcTo(x + hw, y + hh, x + hw - r, y + hh, r);
+          ctx.lineTo(x - hw + r, y + hh);
+          ctx.arcTo(x - hw, y + hh, x - hw, y + hh - r, r);
+          ctx.lineTo(x - hw, y - hh + r);
+          ctx.arcTo(x - hw, y - hh, x - hw + r, y - hh, r);
+          ctx.closePath();
+        }
+
+        function polygon(x, y, r, sides, rotation) {
+          ctx.beginPath();
+          for (let i = 0; i < sides; i++) {
+            const a = rotation + (i / sides) * Math.PI * 2;
+            if (i === 0) ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+            else ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+          }
+          ctx.closePath();
+        }
+
+        // ⇄ drawn as two arrows (no font glyph needed).
+        function swapArrows(x, y, size, color) {
+          const s = size;
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = Math.max(1.2, s * 0.22);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x - s, y - s * 0.45);
+          ctx.lineTo(x + s * 0.55, y - s * 0.45);
+          ctx.moveTo(x + s, y + s * 0.45);
+          ctx.lineTo(x - s * 0.55, y + s * 0.45);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x + s, y - s * 0.45);
+          ctx.lineTo(x + s * 0.4, y - s * 0.95);
+          ctx.lineTo(x + s * 0.4, y + s * 0.05);
+          ctx.closePath();
+          ctx.moveTo(x - s, y + s * 0.45);
+          ctx.lineTo(x - s * 0.4, y - s * 0.05);
+          ctx.lineTo(x - s * 0.4, y + s * 0.95);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Dashed track for a piece on a set path.
+        function drawTrack(path, rgb) {
+          ctx.save();
+          ctx.setLineDash([3, 7]);
+          ctx.strokeStyle = `rgba(${rgb}, 0.32)`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          if (path.type === 'line') {
+            ctx.moveTo(path.x1, path.y1);
+            ctx.lineTo(path.x2, path.y2);
+          } else if (path.type === 'orbit') {
+            ctx.arc(path.cx, path.cy, path.r, 0, Math.PI * 2);
+          } else {
+            path.pts.forEach((pt, i) => (i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)));
+            ctx.closePath();
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = `rgba(${rgb}, 0.4)`;
+          const caps = path.type === 'line' ? [[path.x1, path.y1], [path.x2, path.y2]]
+            : path.type === 'orbit' ? [[path.cx, path.cy]] : [];
+          for (const [x, y] of caps) {
+            ctx.beginPath();
+            ctx.arc(x, y, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // -S / +N magnet: bevelled square housing, corner brackets, side
+        // notches and a glowing diamond core with the pole label. A big
+        // magnet adds a double frame and rivets.
+        function drawMagnet(n, t) {
+          const north = n.polarity === Polarity.NORTH;
+          const main = north ? '#ff3b5c' : '#00d2ff';
+          const light = north ? '#fecdd3' : '#cffafe';
+          const mid = north ? '#9f1239' : '#0369a1';
+          const deep = north ? '#3f0616' : '#062538';
+          const h = n.hw;
+          const big = n.big;
+          ctx.save();
+
+          const body = ctx.createLinearGradient(n.x - h, n.y - h, n.x + h, n.y + h);
+          body.addColorStop(0, mid);
+          body.addColorStop(1, deep);
+          roundedBox(n.x, n.y, h, h, n.corner);
+          ctx.fillStyle = body;
+          ctx.shadowColor = main;
+          ctx.shadowBlur = big ? 24 : 14;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = big ? 3.5 : 2.2;
+          ctx.strokeStyle = main;
+          ctx.stroke();
+
+          const bevel = ctx.createLinearGradient(n.x - h, n.y - h, n.x + h, n.y + h);
+          bevel.addColorStop(0, 'rgba(255, 255, 255, 0.42)');
+          bevel.addColorStop(0.5, 'rgba(255, 255, 255, 0.05)');
+          bevel.addColorStop(1, 'rgba(0, 0, 0, 0.5)');
+          roundedBox(n.x, n.y, h - 3, h - 3, Math.max(2, n.corner - 3));
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = bevel;
+          ctx.stroke();
+
+          if (big) {
+            roundedBox(n.x, n.y, h - 7, h - 7, Math.max(2, n.corner - 5));
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = `rgba(${north ? RGB.north : RGB.south}, 0.6)`;
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+              ctx.beginPath();
+              ctx.arc(n.x + sx * (h - 4.5), n.y + sy * (h - 4.5), 1.8, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          const b = h - (big ? 10 : 6);
+          const arm = h * (big ? 0.32 : 0.38);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = big ? 2.2 : 1.6;
+          ctx.lineCap = 'round';
+          for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(n.x + sx * b, n.y + sy * (b - arm));
+            ctx.lineTo(n.x + sx * b, n.y + sy * b);
+            ctx.lineTo(n.x + sx * (b - arm), n.y + sy * b);
+            ctx.stroke();
+          }
+
+          // Pole notches: small outward chevrons at the side midpoints.
+          const e = h - 1.5;
+          const k = big ? 4 : 3;
+          ctx.strokeStyle = `rgba(${north ? RGB.north : RGB.south}, 0.95)`;
+          ctx.lineWidth = 1.6;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const cx = n.x + dx * e;
+            const cy = n.y + dy * e;
+            ctx.beginPath();
+            ctx.moveTo(cx - dx * k - dy * k, cy - dy * k - dx * k);
+            ctx.lineTo(cx, cy);
+            ctx.lineTo(cx - dx * k + dy * k, cy - dy * k + dx * k);
+            ctx.stroke();
+          }
+
+          const d = h * (big ? 0.6 : 0.64);
+          const pulse = 0.5 + 0.5 * Math.sin(t * 3 + n.id);
+          const glow = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, d);
+          glow.addColorStop(0, '#ffffff');
+          glow.addColorStop(0.35, light);
+          glow.addColorStop(1, main);
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y - d);
+          ctx.lineTo(n.x + d, n.y);
+          ctx.lineTo(n.x, n.y + d);
+          ctx.lineTo(n.x - d, n.y);
+          ctx.closePath();
+          ctx.fillStyle = glow;
+          ctx.shadowColor = main;
+          ctx.shadowBlur = 6 + pulse * 8;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.stroke();
+
+          ctx.fillStyle = '#0b1020';
+          ctx.font = `900 ${big ? 15 : 11}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(north ? '+N' : '-S', n.x, n.y + 0.5);
+          ctx.restore();
+        }
+
+        // Neutral grey block: matte slate, dark outline, rivets, no markings.
+        function drawBlock(n) {
+          ctx.save();
+          const fill = ctx.createLinearGradient(n.x, n.y - n.hh, n.x, n.y + n.hh);
+          fill.addColorStop(0, '#94a3b8');
+          fill.addColorStop(1, '#64748b');
+          roundedBox(n.x, n.y, n.hw, n.hh, n.corner);
+          ctx.fillStyle = fill;
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+          ctx.shadowBlur = 8;
+          ctx.shadowOffsetY = 2;
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#1e293b';
+          ctx.stroke();
+
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(n.x - n.hw + n.corner, n.y - n.hh + 2.6);
+          ctx.lineTo(n.x + n.hw - n.corner, n.y - n.hh + 2.6);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(n.x - n.hw + n.corner, n.y + n.hh - 2.6);
+          ctx.lineTo(n.x + n.hw - n.corner, n.y + n.hh - 2.6);
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+          ctx.stroke();
+
+          ctx.fillStyle = '#334155';
+          for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+            ctx.beginPath();
+            ctx.arc(n.x + sx * (n.hw - 5.5), n.y + sy * (n.hh - 5.5), 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Weight: steel octagon with hazard bars (1 light, 3 heavy) and its
+        // tier name.
+        function drawWeight(n) {
+          const heavy = n.tier === 'heavy';
+          const cfg = WEIGHTS[n.tier];
+          const R = n.radius * 1.04;
+          ctx.save();
+          const fill = ctx.createLinearGradient(n.x, n.y - R, n.x, n.y + R);
+          fill.addColorStop(0, heavy ? '#cbd5e1' : '#e2e8f0');
+          fill.addColorStop(1, heavy ? '#334155' : '#64748b');
+          polygon(n.x, n.y, R, 8, Math.PI / 8);
+          ctx.fillStyle = fill;
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+          ctx.shadowBlur = heavy ? 12 : 8;
+          ctx.shadowOffsetY = heavy ? 3 : 2;
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+          ctx.lineWidth = heavy ? 3 : 2.2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+
+          const barW = R * 1.15;
+          const barH = 3;
+          const top = heavy ? n.y + 0.5 : n.y + 2;
+          for (let i = 0; i < cfg.bars; i++) {
+            const y = top + i * (barH + 2);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(n.x - barW / 2, y, barW, barH);
+            ctx.fillStyle = '#0f172a';
+            for (let sx = -barW / 2 + 2; sx < barW / 2 - 1; sx += 5) ctx.fillRect(n.x + sx, y, 2, barH);
+          }
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `900 ${heavy ? 8 : 6.5}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(cfg.label, n.x, heavy ? n.y - 7 : n.y - 4);
+          ctx.restore();
+        }
+
+        // Flip bumper: hexagon split red / cyan, slowly turning, with a swap
+        // badge. Dimmed while it recharges.
+        function drawFlipper(n, t, tau) {
+          const R = n.radius * 1.08;
+          const ready = tau >= (n.flipReadyAt || 0);
+          const flash = n.flash || 0;
+          const rot = t * 1.1;
+          ctx.save();
+          ctx.globalAlpha = ready ? 1 : 0.6;
+          polygon(n.x, n.y, R, 6, rot);
+          ctx.shadowColor = '#e879f9';
+          ctx.shadowBlur = 12 + flash * 18;
+          ctx.fillStyle = '#00d2ff';
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.save();
+          polygon(n.x, n.y, R, 6, rot);
+          ctx.clip();
+          ctx.translate(n.x, n.y);
+          ctx.rotate(rot);
+          ctx.fillStyle = '#ff3b5c';
+          ctx.fillRect(-R - 2, -R - 2, R + 2, R * 2 + 4);
+          ctx.restore();
+          polygon(n.x, n.y, R, 6, rot);
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = flash > 0.05 ? '#ffffff' : '#f5d0fe';
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 8.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#1e1b4b';
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#f5d0fe';
+          ctx.stroke();
+          swapArrows(n.x, n.y, 4.6, '#ffffff');
+          ctx.restore();
+        }
+
+        // Polarity gate: violet strip with scrolling red / cyan chevrons and
+        // an N ⇄ S badge.
+        function drawGate(g, t) {
+          const dx = g.x2 - g.x1;
+          const dy = g.y2 - g.y1;
+          const len = Math.hypot(dx, dy);
+          const angle = Math.atan2(dy, dx);
+          const flash = g.flash || 0;
+          ctx.save();
+          ctx.translate(g.x1, g.y1);
+          ctx.rotate(angle);
+          ctx.fillStyle = `rgba(168, 85, 247, ${0.18 + flash * 0.35})`;
+          ctx.shadowColor = '#a855f7';
+          ctx.shadowBlur = 10 + flash * 16;
+          ctx.fillRect(0, -g.half, len, g.half * 2);
+          ctx.shadowBlur = 0;
+          ctx.setLineDash([6, 4]);
+          ctx.lineDashOffset = -t * 18;
+          ctx.strokeStyle = 'rgba(216, 180, 254, 0.9)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, -g.half);
+          ctx.lineTo(len, -g.half);
+          ctx.moveTo(0, g.half);
+          ctx.lineTo(len, g.half);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const step = 14;
+          const shift = (t * 16) % (step * 2);
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          for (let i = -2; i * step < len + step * 2; i++) {
+            const x = i * step + shift;
+            if (x < 6 || x > len - 6) continue;
+            const up = ((i % 2) + 2) % 2 === 0;
+            ctx.strokeStyle = up ? '#ff3b5c' : '#00d2ff';
+            ctx.beginPath();
+            ctx.moveTo(x - 3.5, up ? 2.5 : -2.5);
+            ctx.lineTo(x, up ? -2.5 : 2.5);
+            ctx.lineTo(x + 3.5, up ? 2.5 : -2.5);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#c084fc';
+          for (const x of [0, len]) {
+            ctx.beginPath();
+            ctx.arc(x, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.translate(len / 2, 0);
+          ctx.rotate(-angle);
+          roundedBox(0, 0, 19, 8, 8);
+          ctx.fillStyle = '#2e1065';
+          ctx.fill();
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = '#c084fc';
+          ctx.stroke();
+          ctx.font = '900 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ff3b5c';
+          ctx.fillText('N', -11, 0.5);
+          ctx.fillStyle = '#00d2ff';
+          ctx.fillText('S', 11, 0.5);
+          swapArrows(0, 0, 3.6, '#ffffff');
+          ctx.restore();
+        }
+
+        // Portal end: dark disc, swirling arcs and a ring in the pair colour.
+        function drawPortal(end, color, t, flash, spin) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(end.x, end.y, 24, 0, Math.PI * 2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 14 + flash * 18;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          const hole = ctx.createRadialGradient(end.x, end.y, 2, end.x, end.y, 22);
+          hole.addColorStop(0, '#000000');
+          hole.addColorStop(0.6, '#0b0618');
+          hole.addColorStop(1, hexAlpha(color, 0.55));
+          ctx.beginPath();
+          ctx.arc(end.x, end.y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = hole;
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = color;
+          for (let i = 0; i < 3; i++) {
+            const r = 6.5 + i * 4.5;
+            const a = t * (2.6 - i * 0.6) * spin + i * 2.1;
+            ctx.globalAlpha = 0.9 - i * 0.22;
+            ctx.beginPath();
+            ctx.arc(end.x, end.y, r, a, a + Math.PI * 1.15);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+          ctx.setLineDash([2, 4]);
+          ctx.beginPath();
+          ctx.arc(end.x, end.y, PORTAL_TRIGGER, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // Wrap text to at most two lines within maxWidth.
+        function wrapLines(text, maxWidth) {
+          const words = text.split(' ');
+          const lines = [''];
+          for (const word of words) {
+            const next = lines[lines.length - 1] ? lines[lines.length - 1] + ' ' + word : word;
+            if (ctx.measureText(next).width > maxWidth && lines[lines.length - 1]) {
+              if (lines.length === 2) { lines[1] += '…'; break; }
+              lines.push(word);
+            } else {
+              lines[lines.length - 1] = next;
+            }
+          }
+          return lines;
+        }
 
         // =========================================================================
         // 6. MAIN GAME ENGINE
@@ -1390,9 +2735,19 @@
             emergencyShield: false
           },
           nodes: [],
+          gates: [],
+          portals: [],
           hazards: [],
           particles: [],
           shockwaves: [],
+          trajectoryMarks: [],
+          stageT0: 0,
+          slowTime: 0,
+          inMotion: false,
+          preview: false,
+          intro: null,
+          introAt: 0,
+          introHidden: false,
 
           getEquippedChassis() {
             return CHASSIS_CATALOG.find(c => c.id === economy.equippedChassis) || CHASSIS_CATALOG[0];
@@ -1429,10 +2784,19 @@
                 n.y *= sy;
                 if (n.baseX !== undefined) n.baseX *= sx;
                 if (n.baseY !== undefined) n.baseY *= sy;
+                if (n.path) scalePath(n.path, sx, sy);
               }
               for (const hz of this.hazards) {
                 hz.x1 *= sx; hz.y1 *= sy;
                 hz.x2 *= sx; hz.y2 *= sy;
+              }
+              for (const g of this.gates) {
+                g.x1 *= sx; g.y1 *= sy;
+                g.x2 *= sx; g.y2 *= sy;
+              }
+              for (const pr of this.portals) {
+                pr.a.x *= sx; pr.a.y *= sy;
+                pr.b.x *= sx; pr.b.y *= sy;
               }
             }
           },
@@ -1468,32 +2832,18 @@
               emergencyShield: false
             };
 
-            const scaleRef = Math.min(this.width, this.height) / 420;
-            this.nodes = blueprint.nodes.map(n => ({
-              x: n.x * this.width,
-              y: n.y * this.height,
-              baseX: n.x * this.width,
-              baseY: n.y * this.height,
-              polarity: n.polarity,
-              strength: n.strength,
-              effectiveRadius: (n.radius || 120) * Math.max(0.85, scaleRef),
-              radius: n.destructible ? 18 : 21,
-              destructible: !!n.destructible,
-              destroyed: false,
-              shielded: !!n.shielded,
-              shieldAngle: n.shieldAngle || 0,
-              shieldSpeed: n.shieldSpeed || 0,
-              patrolAxis: n.patrolAxis || null,
-              patrolAmp: (n.patrolAmp || 0) * this.width,
-              patrolSpeed: n.patrolSpeed || 0
-            }));
-
-            this.hazards = (blueprint.hazards || []).map(hz => ({
-              x1: hz.x1 * this.width,
-              y1: hz.y1 * this.height,
-              x2: hz.x2 * this.width,
-              y2: hz.y2 * this.height
-            }));
+            const arena = buildArena(blueprint, this.width, this.height);
+            this.nodes = arena.nodes;
+            this.gates = arena.gates;
+            this.portals = arena.portals;
+            this.hazards = arena.hazards;
+            // Set paths run on stage time, so a stage always starts the same.
+            this.stageT0 = this.simTime;
+            this.slowTime = 0;
+            this.trajectoryMarks = [];
+            this.intro = blueprint.intro || null;
+            this.introAt = this.simTime;
+            this.introHidden = false;
 
             this.particles = [];
             this.shockwaves = [];
@@ -1596,54 +2946,86 @@
             };
           },
 
-          // The same fixed-step integration as stepPhysics: magnetic pull or
-          // push, drag, walls, then bounces off the -S / +N obstacles (cores
-          // are left out, as before, so the preview doesn't spoil hits).
+          // A copy of the arena for the aim preview: the same pieces at the
+          // same stage time, with the drag's launch velocity.
+          previewWorld(polarity, drag) {
+            const w = {
+              preview: true,
+              inMotion: true,
+              simTime: this.simTime,
+              stageT0: this.stageT0,
+              width: this.width,
+              height: this.height,
+              slowTime: 0,
+              puck: { x: this.puck.x, y: this.puck.y, vx: drag.vx, vy: drag.vy, radius: this.puck.radius, polarity },
+              nodes: this.nodes.map(n => Object.assign({}, n)),
+              gates: this.gates.map(g => Object.assign({}, g)),
+              portals: this.portals.map(pr => ({
+                a: Object.assign({}, pr.a),
+                b: Object.assign({}, pr.b),
+                color: pr.color,
+                readyAt: pr.readyAt
+              })),
+              hazards: this.hazards
+            };
+            armForLaunch(w);
+            return w;
+          },
+
+          // Run stepWorld on the preview copy for PREVIEW_STEPS (0.65 s):
+          // magnetic pull or push, walls, moving pieces, gates, bumper flips,
+          // weights and portals, exactly as live flight. Cores are left out,
+          // as before, so the preview doesn't spoil hits; it stops at a
+          // plasma wall. Each dot keeps the puck's pole at that point; a dot
+          // with jump: true starts a new line after a portal.
           simulateTrajectoryPath(polarity, drag) {
             const chassis = this.getEquippedChassis();
-            const s = { x: this.puck.x, y: this.puck.y, vx: drag.vx, vy: drag.vy };
+            const w = this.previewWorld(polarity, drag);
             const dots = [];
+            const marks = [];
             const influenceMap = new Map();
-            const simSteps = 78; // 0.65s deterministic lookahead at 120Hz
-
-            for (let i = 0; i < simSteps; i++) {
-              const { ax, ay, influences } = computeMagneticAcceleration(s.x, s.y, polarity, this.nodes, chassis.magMult);
-              s.vx += ax * FIXED_DT;
-              s.vy += ay * FIXED_DT;
-              const dragFactor = Math.exp(-LINEAR_DRAG * FIXED_DT);
-              s.vx *= dragFactor;
-              s.vy *= dragFactor;
-              s.x += s.vx * FIXED_DT;
-              s.y += s.vy * FIXED_DT;
-
-              for (const inf of influences) {
-                const prev = influenceMap.get(inf.node);
-                if (!prev || inf.accel > prev.accel) {
-                  influenceMap.set(inf.node, {
-                    node: inf.node,
-                    attract: inf.attract,
-                    accel: inf.accel,
-                    strengthRatio: inf.strengthRatio,
-                    sampleX: s.x,
-                    sampleY: s.y
-                  });
+            let jump = false;
+            const on = {
+              field: (influences, p) => {
+                for (const inf of influences) {
+                  const prev = influenceMap.get(inf.node.id);
+                  if (!prev || inf.accel > prev.accel) {
+                    influenceMap.set(inf.node.id, {
+                      node: this.nodes[inf.node.id],
+                      attract: inf.attract,
+                      accel: inf.accel,
+                      strengthRatio: inf.strengthRatio,
+                      sampleX: p.x,
+                      sampleY: p.y,
+                      nodeX: inf.node.x,
+                      nodeY: inf.node.y
+                    });
+                  }
                 }
+              },
+              gate: () => marks.push({ type: 'flip', x: w.puck.x, y: w.puck.y, polarity: w.puck.polarity }),
+              flipper: () => marks.push({ type: 'flip', x: w.puck.x, y: w.puck.y, polarity: w.puck.polarity }),
+              portal: (pr, fx, fy, tx, ty) => {
+                marks.push({ type: 'warp', x: fx, y: fy, color: pr.color });
+                marks.push({ type: 'warp', x: tx, y: ty, color: pr.color });
+                jump = true;
+              },
+              hazard: () => {
+                marks.push({ type: 'hazard', x: w.puck.x, y: w.puck.y });
+                return HALT;
               }
+            };
 
-              if (s.x < this.puck.radius) { s.x = this.puck.radius; s.vx = Math.abs(s.vx) * WALL_BOUNCINESS; }
-              if (s.x > this.width - this.puck.radius) { s.x = this.width - this.puck.radius; s.vx = -Math.abs(s.vx) * WALL_BOUNCINESS; }
-              if (s.y < this.puck.radius) { s.y = this.puck.radius; s.vy = Math.abs(s.vy) * WALL_BOUNCINESS; }
-              if (s.y > this.height - this.puck.radius) { s.y = this.height - this.puck.radius; s.vy = -Math.abs(s.vy) * WALL_BOUNCINESS; }
-
-              for (const n of this.nodes) {
-                if (n.destroyed || n.destructible) continue;
-                const contact = nodeContact(s, n, this.puck.radius, polarity);
-                if (contact) reflectOffNode(s, n, contact.nx, contact.ny, polarity);
+            for (let i = 0; i < PREVIEW_STEPS; i++) {
+              const result = stepWorld(w, chassis.magMult, on);
+              const p = w.puck;
+              if (i % 3 === 0 || jump || result) {
+                dots.push({ x: p.x, y: p.y, polarity: p.polarity, jump });
+                jump = false;
               }
-
-              if (i % 3 === 0) dots.push({ x: s.x, y: s.y });
+              if (result) break;
             }
-            return { dots, influences: Array.from(influenceMap.values()) };
+            return { dots, marks, influences: Array.from(influenceMap.values()) };
           },
 
           computeTrajectoryDots() {
@@ -1652,6 +3034,7 @@
               this.trajectoryDots = [];
               this.altTrajectoryDots = [];
               this.trajectoryInfluences = [];
+              this.trajectoryMarks = [];
               return;
             }
             const primary = this.simulateTrajectoryPath(this.puck.polarity, drag);
@@ -1660,6 +3043,7 @@
 
             this.trajectoryDots = primary.dots;
             this.trajectoryInfluences = primary.influences;
+            this.trajectoryMarks = primary.marks;
             this.altTrajectoryDots = alternate.dots;
           },
 
@@ -1673,7 +3057,7 @@
             this.puck.vx = drag.vx;
             this.puck.vy = drag.vy;
             this.puck.trail = [];
-            this.slowTime = 0;
+            armForLaunch(this);
             this.state = GameState.PUCK_IN_MOTION;
             SoundEngine.launch();
             this.syncHUD();
@@ -1695,141 +3079,18 @@
             }
           },
 
-          circleSegmentCollision(cx, cy, r, x1, y1, x2, y2) {
-            const dx = x2 - x1;
-            const dy = y2 - y1;
-            const lenSq = dx * dx + dy * dy;
-            let t = lenSq > 0 ? ((cx - x1) * dx + (cy - y1) * dy) / lenSq : 0;
-            t = Math.max(0, Math.min(1, t));
-            const closestX = x1 + t * dx;
-            const closestY = y1 + t * dy;
-            return Math.hypot(cx - closestX, cy - closestY) <= r;
-          },
-
+          // One live step: stepWorld moves everything, then the game reacts
+          // (trail, wave clear, end of the flick). Sounds, scoring and effects
+          // come through liveEvents.
           stepPhysics() {
-            this.simTime += FIXED_DT;
-
-            for (const n of this.nodes) {
-              if (n.destroyed) continue;
-              if (n.shielded) n.shieldAngle += n.shieldSpeed * FIXED_DT;
-              if (n.patrolAxis === 'x') {
-                n.x = n.baseX + Math.sin(this.simTime * n.patrolSpeed) * n.patrolAmp;
-              }
-            }
-
-            if (this.state !== GameState.PUCK_IN_MOTION) return;
-
+            this.inMotion = this.state === GameState.PUCK_IN_MOTION;
             const chassis = this.getEquippedChassis();
-            const { ax, ay } = computeMagneticAcceleration(
-              this.puck.x,
-              this.puck.y,
-              this.puck.polarity,
-              this.nodes,
-              chassis.magMult
-            );
-
-            this.puck.vx += ax * FIXED_DT;
-            this.puck.vy += ay * FIXED_DT;
-
-            const dragFactor = Math.exp(-LINEAR_DRAG * FIXED_DT);
-            this.puck.vx *= dragFactor;
-            this.puck.vy *= dragFactor;
-
-            this.puck.x += this.puck.vx * FIXED_DT;
-            this.puck.y += this.puck.vy * FIXED_DT;
-
-            if (this.puck.x < this.puck.radius) {
-              this.puck.x = this.puck.radius;
-              this.puck.vx = Math.abs(this.puck.vx) * WALL_BOUNCINESS;
-              SoundEngine.bounce();
-            } else if (this.puck.x > this.width - this.puck.radius) {
-              this.puck.x = this.width - this.puck.radius;
-              this.puck.vx = -Math.abs(this.puck.vx) * WALL_BOUNCINESS;
-              SoundEngine.bounce();
-            }
-
-            if (this.puck.y < this.puck.radius) {
-              this.puck.y = this.puck.radius;
-              this.puck.vy = Math.abs(this.puck.vy) * WALL_BOUNCINESS;
-              SoundEngine.bounce();
-            } else if (this.puck.y > this.height - this.puck.radius) {
-              this.puck.y = this.height - this.puck.radius;
-              this.puck.vy = -Math.abs(this.puck.vy) * WALL_BOUNCINESS;
-              SoundEngine.bounce();
-            }
+            const result = stepWorld(this, chassis.magMult, liveEvents);
+            if (!this.inMotion || result === HALT) return;
 
             if (Math.random() < 0.65) {
               this.puck.trail.push({ x: this.puck.x, y: this.puck.y, polarity: this.puck.polarity });
               if (this.puck.trail.length > 26) this.puck.trail.shift();
-            }
-
-            for (const hz of this.hazards) {
-              if (this.circleSegmentCollision(this.puck.x, this.puck.y, this.puck.radius + 3, hz.x1, hz.y1, hz.x2, hz.y2)) {
-                const isParry = (this.simTime - this.lastFlipTime) <= PARRY_WINDOW;
-                if (isParry || this.puck.emergencyShield) {
-                  this.puck.emergencyShield = false;
-                  this.puck.vy = -this.puck.vy * 1.08;
-                  this.puck.y += (this.puck.vy > 0 ? 10 : -10);
-                  this.score += 150;
-                  this.hitStopTimer = 0.06;
-                  this.shakeTimer = 0.18;
-                  this.shakeIntensity = 6;
-                  SoundEngine.parry();
-                  this.showToast('⚡ PARRY DEFLECT! +150');
-                  this.spawnParticles(this.puck.x, this.puck.y, '#38bdf8', 18);
-                  this.syncHUD();
-                } else {
-                  this.spawnParticles(this.puck.x, this.puck.y, '#ff3b5c', 28);
-                  SoundEngine.shatter();
-                  this.triggerGameOver('PLASMA HAZARD IMPACT');
-                  return;
-                }
-              }
-            }
-
-            for (const n of this.nodes) {
-              if (n.destroyed) continue;
-              const contact = nodeContact(this.puck, n, this.puck.radius, this.puck.polarity);
-
-              if (contact) {
-                const { nx, ny } = contact;
-
-                let hitShield = false;
-                if (n.shielded) {
-                  const hitAngle = Math.atan2(ny, nx);
-                  const diff = Math.atan2(Math.sin(hitAngle - n.shieldAngle), Math.cos(hitAngle - n.shieldAngle));
-                  if (Math.abs(diff) <= Math.PI * 0.52) {
-                    hitShield = true;
-                  }
-                }
-
-                const oppositePolarity = (this.puck.polarity * n.polarity) < 0;
-
-                if (n.destructible && oppositePolarity && !hitShield) {
-                  n.destroyed = true;
-                  this.puck.vx *= 0.85;
-                  this.puck.vy *= 0.85;
-                  this.hitStopTimer = HIT_STOP_DURATION;
-                  this.shakeTimer = 0.16;
-                  this.shakeIntensity = 7;
-
-                  const fluxGain = Math.round(25 * chassis.fluxBonus);
-                  economy.flux += fluxGain;
-                  economy.coresDestroyed += 1;
-                  saveEconomy();
-
-                  this.score += 250;
-                  SoundEngine.shatter();
-                  const burstColor = n.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
-                  this.spawnParticles(n.x, n.y, burstColor, 26);
-                  this.shockwaves.push({ x: n.x, y: n.y, radius: n.radius, maxRadius: 95, alpha: 1, color: burstColor });
-                  this.syncHUD();
-                } else {
-                  reflectOffNode(this.puck, n, nx, ny, this.puck.polarity);
-                  SoundEngine.bounce();
-                  this.spawnParticles(this.puck.x, this.puck.y, hitShield ? '#fbbf24' : '#ffffff', 8);
-                }
-              }
             }
 
             const remainingTargets = this.nodes.filter(n => n.destructible && !n.destroyed).length;
@@ -1838,9 +3099,7 @@
               return;
             }
 
-            const speed = Math.hypot(this.puck.vx, this.puck.vy);
-            this.slowTime = speed < STOP_SPEED ? (this.slowTime || 0) + FIXED_DT : 0;
-            if (this.slowTime >= STOP_DWELL) {
+            if (result === STOPPED) {
               this.slowTime = 0;
               this.puck.vx = 0;
               this.puck.vy = 0;
@@ -1900,6 +3159,38 @@
             adBtn.onclick = () => window.watchRewardedAd('revive');
 
             window.openModal('result-overlay');
+          },
+
+          // A stage that brings in a new piece names it in a card at the top
+          // (in place of the stage toast) until the player aims or 7 s pass.
+          renderIntro() {
+            if (!this.started || !this.intro || this.introHidden) return;
+            const age = this.simTime - this.introAt;
+            if (age > 7) return;
+            const alpha = Math.min(1, age * 4) * Math.min(1, (7 - age) * 2);
+            const boxW = Math.min(this.width - 24, 330);
+            const bx = (this.width - boxW) * 0.5;
+            const by = 34;
+            ctx.save();
+            ctx.globalAlpha = alpha * 0.94;
+            ctx.font = '600 11px sans-serif';
+            const lines = wrapLines(this.intro.text, boxW - 24);
+            const boxH = 26 + lines.length * 14;
+            roundedBox(bx + boxW / 2, by + boxH / 2, boxW / 2, boxH / 2, 12);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(192, 132, 252, 0.6)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#d8b4fe';
+            ctx.font = '900 11px sans-serif';
+            ctx.fillText(`STAGE ${this.stageIndex + 1}  •  NEW: ${this.intro.title}`, this.width / 2, by + 13);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 11px sans-serif';
+            lines.forEach((line, i) => ctx.fillText(line, this.width / 2, by + 28 + i * 14));
+            ctx.restore();
           },
 
           renderStage1GestureHints() {
@@ -1983,6 +3274,36 @@
               ctx.stroke();
             }
 
+            const t = this.simTime;
+            const tau = this.simTime - this.stageT0;
+            const magMult = this.getEquippedChassis().magMult;
+
+            // Set-path tracks sit under everything else.
+            for (const n of this.nodes) {
+              if (n.destroyed || !n.path) continue;
+              const rgb = n.kind === 'block' ? RGB.grey
+                : n.kind === 'flipper' ? RGB.flip
+                : (n.polarity === Polarity.NORTH ? RGB.north : RGB.south);
+              drawTrack(n.path, rgb);
+            }
+
+            // Portal pairs: a faint link, then both ends in the pair colour.
+            for (const pr of this.portals) {
+              ctx.save();
+              ctx.setLineDash([2, 9]);
+              ctx.strokeStyle = hexAlpha(pr.color, 0.22);
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(pr.a.x, pr.a.y);
+              ctx.lineTo(pr.b.x, pr.b.y);
+              ctx.stroke();
+              ctx.restore();
+              drawPortal(pr.a, pr.color, t, pr.flash || 0, 1);
+              drawPortal(pr.b, pr.color, t, pr.flash || 0, -1);
+            }
+
+            for (const g of this.gates) drawGate(g, t);
+
             // Plasma Hazard Walls
             for (const hz of this.hazards) {
               ctx.save();
@@ -2005,70 +3326,96 @@
               ctx.restore();
             }
 
-            // Magnetic Field Rings & Live Tension Lines
+            // Magnetic fields: magnets get a tinted disc and a dashed ring
+            // (two rings, brighter, for a big one); cores keep a faint ring.
             for (const n of this.nodes) {
-              if (n.destroyed) continue;
-              const isNorth = n.polarity === Polarity.NORTH;
-              const col = isNorth ? '255, 59, 92' : '0, 210, 255';
-
-              // -S / +N obstacles: a tinted field disc and a brighter ring so
-              // their reach is unmistakable. Target cores keep the faint ring.
-              if (!n.destructible) {
-                const glow = ctx.createRadialGradient(n.x, n.y, n.radius, n.x, n.y, n.effectiveRadius);
-                glow.addColorStop(0, `rgba(${col}, 0.14)`);
+              if (n.destroyed || !n.polarity) continue;
+              const col = n.polarity === Polarity.NORTH ? RGB.north : RGB.south;
+              const isMagnet = n.kind === 'magnet';
+              if (isMagnet) {
+                const glow = ctx.createRadialGradient(n.x, n.y, n.hw, n.x, n.y, n.effectiveRadius);
+                glow.addColorStop(0, `rgba(${col}, ${n.big ? 0.22 : 0.14})`);
                 glow.addColorStop(1, `rgba(${col}, 0)`);
                 ctx.beginPath();
                 ctx.arc(n.x, n.y, n.effectiveRadius, 0, Math.PI * 2);
                 ctx.fillStyle = glow;
                 ctx.fill();
               }
+              ctx.save();
               ctx.beginPath();
               ctx.arc(n.x, n.y, n.effectiveRadius, 0, Math.PI * 2);
-              ctx.strokeStyle = `rgba(${col}, ${n.destructible ? 0.14 : 0.36})`;
-              ctx.lineWidth = n.destructible ? 1.5 : 2;
+              ctx.strokeStyle = `rgba(${col}, ${isMagnet ? (n.big ? 0.6 : 0.36) : 0.14})`;
+              ctx.lineWidth = isMagnet ? (n.big ? 3 : 2) : 1.5;
               ctx.setLineDash([4, 6]);
+              if (n.big) ctx.lineDashOffset = -t * 12;
+              ctx.stroke();
+              if (n.big) {
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.effectiveRadius * 0.62, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(${col}, 0.32)`;
+                ctx.lineWidth = 1.5;
+                ctx.lineDashOffset = t * 12;
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+
+            // Live tension lines: puck to every charged piece whose field it
+            // is in. Green pulls, amber pushes; magnets add a force arrow.
+            for (const n of this.nodes) {
+              if (n.destroyed || !n.polarity) continue;
+              const distToPuck = Math.hypot(this.puck.x - n.x, this.puck.y - n.y);
+              if (distToPuck >= n.effectiveRadius || distToPuck < 0.001) continue;
+              const attract = (this.puck.polarity * n.polarity) < 0;
+              const tint = attract ? '52, 211, 153' : '251, 191, 36';
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(this.puck.x, this.puck.y);
+              ctx.lineTo(n.x, n.y);
+              ctx.strokeStyle = `rgba(${tint}, 0.5)`;
+              ctx.lineWidth = 2;
+              ctx.setLineDash(attract ? [6, 4] : [2, 5]);
+              ctx.lineDashOffset = (attract ? -1 : 1) * t * 30;
               ctx.stroke();
               ctx.setLineDash([]);
-
-              const distToPuck = Math.hypot(this.puck.x - n.x, this.puck.y - n.y);
-              if (distToPuck < n.effectiveRadius) {
-                const attract = (this.puck.polarity * n.polarity) < 0;
-                const tint = attract ? '52, 211, 153' : '251, 191, 36';
+              if (n.kind === 'magnet') {
+                const accel = poleAcceleration(n, distToPuck, magMult);
+                const len = Math.min(44, Math.max(10, accel / 25));
+                const sign = attract ? 1 : -1;
+                const ux = ((n.x - this.puck.x) / distToPuck) * sign;
+                const uy = ((n.y - this.puck.y) / distToPuck) * sign;
+                const sx = this.puck.x + ux * (this.puck.radius + 3);
+                const sy = this.puck.y + uy * (this.puck.radius + 3);
+                const ex = sx + ux * len;
+                const ey = sy + uy * len;
                 ctx.beginPath();
-                ctx.moveTo(this.puck.x, this.puck.y);
-                ctx.lineTo(n.x, n.y);
-                ctx.strokeStyle = `rgba(${tint}, 0.5)`;
-                ctx.lineWidth = 2;
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(ex, ey);
+                ctx.strokeStyle = `rgba(${tint}, 0.95)`;
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
                 ctx.stroke();
-                // Force arrow on the puck: toward an opposite pole, away from
-                // a matching one, longer as the pull or push grows.
-                if (!n.destructible && distToPuck > 0.001) {
-                  const accel = poleAcceleration(n, distToPuck, this.getEquippedChassis().magMult);
-                  const len = Math.min(44, Math.max(10, accel / 25));
-                  const sign = attract ? 1 : -1;
-                  const ux = ((n.x - this.puck.x) / distToPuck) * sign;
-                  const uy = ((n.y - this.puck.y) / distToPuck) * sign;
-                  const sx = this.puck.x + ux * (this.puck.radius + 3);
-                  const sy = this.puck.y + uy * (this.puck.radius + 3);
-                  const ex = sx + ux * len;
-                  const ey = sy + uy * len;
-                  ctx.beginPath();
-                  ctx.moveTo(sx, sy);
-                  ctx.lineTo(ex, ey);
-                  ctx.strokeStyle = `rgba(${tint}, 0.95)`;
-                  ctx.lineWidth = 3;
-                  ctx.lineCap = 'round';
-                  ctx.stroke();
-                  ctx.beginPath();
-                  ctx.moveTo(ex + ux * 7, ey + uy * 7);
-                  ctx.lineTo(ex - uy * 6, ey + ux * 6);
-                  ctx.lineTo(ex + uy * 6, ey - ux * 6);
-                  ctx.closePath();
-                  ctx.fillStyle = `rgba(${tint}, 0.95)`;
-                  ctx.fill();
-                }
+                ctx.beginPath();
+                ctx.moveTo(ex + ux * 7, ey + uy * 7);
+                ctx.lineTo(ex - uy * 6, ey + ux * 6);
+                ctx.lineTo(ex + uy * 6, ey - ux * 6);
+                ctx.closePath();
+                ctx.fillStyle = `rgba(${tint}, 0.95)`;
+                ctx.fill();
               }
+              ctx.restore();
+            }
 
+            // Piece bodies.
+            for (const n of this.nodes) {
+              if (n.destroyed) continue;
+              if (n.kind === 'magnet') { drawMagnet(n, t); continue; }
+              if (n.kind === 'block') { drawBlock(n); continue; }
+              if (n.kind === 'weight') { drawWeight(n); continue; }
+              if (n.kind === 'flipper') { drawFlipper(n, t, tau); continue; }
+
+              // Target core: round, glowing, with a white ring.
+              const isNorth = n.polarity === Polarity.NORTH;
               ctx.save();
               ctx.beginPath();
               ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
@@ -2076,19 +3423,13 @@
               ctx.shadowColor = isNorth ? '#ff3b5c' : '#00d2ff';
               ctx.shadowBlur = 16;
               ctx.fill();
+              ctx.shadowBlur = 0;
 
-              if (!n.destructible) {
-                ctx.beginPath();
-                ctx.arc(n.x, n.y, n.radius * 0.48, 0, Math.PI * 2);
-                ctx.fillStyle = '#060913';
-                ctx.fill();
-              } else {
-                ctx.beginPath();
-                ctx.arc(n.x, n.y, n.radius * 0.65, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-              }
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.radius * 0.65, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+              ctx.lineWidth = 2;
+              ctx.stroke();
 
               ctx.fillStyle = '#fff';
               ctx.font = 'bold 13px sans-serif';
@@ -2110,22 +3451,24 @@
             // Curved Magnetic Trajectory Preview
             if (this.state === GameState.AIM_READY && this.isDragging) {
               const drag = this.getDragVector();
-              const isNorth = this.puck.polarity === Polarity.NORTH;
-              const puckColor = isNorth ? '#ff3b5c' : '#00d2ff';
-              const altColor = isNorth ? '#00d2ff' : '#ff3b5c';
+              const poleColor = (pol) => (pol === Polarity.NORTH ? '#ff3b5c' : '#00d2ff');
+              const altPolarity = this.puck.polarity === Polarity.NORTH ? Polarity.SOUTH : Polarity.NORTH;
 
               for (const inf of this.trajectoryInfluences) {
+                const n = inf.node;
+                if (!n || n.destroyed) continue;
                 ctx.save();
                 ctx.beginPath();
                 ctx.moveTo(inf.sampleX, inf.sampleY);
-                ctx.lineTo(inf.node.x, inf.node.y);
+                ctx.lineTo(inf.nodeX, inf.nodeY);
                 ctx.strokeStyle = inf.attract ? 'rgba(52, 211, 153, 0.55)' : 'rgba(251, 191, 36, 0.55)';
                 ctx.lineWidth = 1.5 + inf.strengthRatio * 2.2;
                 ctx.setLineDash(inf.attract ? [4, 4] : [2, 6]);
                 ctx.stroke();
 
                 ctx.beginPath();
-                ctx.arc(inf.node.x, inf.node.y, inf.node.radius + 6 + Math.sin(this.simTime * 10) * 2, 0, Math.PI * 2);
+                const ring = (n.kind === 'magnet' ? n.hw + 8 : n.radius + 6) + Math.sin(t * 10) * 2;
+                ctx.arc(n.x, n.y, ring, 0, Math.PI * 2);
                 ctx.strokeStyle = inf.attract ? '#34d399' : '#fbbf24';
                 ctx.lineWidth = 2;
                 ctx.setLineDash([]);
@@ -2133,12 +3476,16 @@
                 ctx.restore();
               }
 
+              // Ghost curve for the other pole, broken at portals.
               if (this.altTrajectoryDots.length > 1) {
                 ctx.save();
                 ctx.beginPath();
                 ctx.moveTo(this.puck.x, this.puck.y);
-                for (const d of this.altTrajectoryDots) ctx.lineTo(d.x, d.y);
-                ctx.strokeStyle = altColor;
+                for (const d of this.altTrajectoryDots) {
+                  if (d.jump) ctx.moveTo(d.x, d.y);
+                  else ctx.lineTo(d.x, d.y);
+                }
+                ctx.strokeStyle = poleColor(altPolarity);
                 ctx.globalAlpha = 0.24;
                 ctx.lineWidth = 2;
                 ctx.setLineDash([4, 6]);
@@ -2146,15 +3493,25 @@
                 ctx.restore();
               }
 
+              // Main curve: each stretch in the puck's pole at that point, so
+              // a gate or bumper flip shows as a colour change.
               if (this.trajectoryDots.length > 1) {
                 ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(this.puck.x, this.puck.y);
-                for (const d of this.trajectoryDots) ctx.lineTo(d.x, d.y);
-                ctx.strokeStyle = puckColor;
                 ctx.globalAlpha = 0.45;
                 ctx.lineWidth = 2.6;
-                ctx.stroke();
+                let px = this.puck.x;
+                let py = this.puck.y;
+                for (const d of this.trajectoryDots) {
+                  if (!d.jump) {
+                    ctx.beginPath();
+                    ctx.moveTo(px, py);
+                    ctx.lineTo(d.x, d.y);
+                    ctx.strokeStyle = poleColor(d.polarity);
+                    ctx.stroke();
+                  }
+                  px = d.x;
+                  py = d.y;
+                }
                 ctx.restore();
               }
 
@@ -2163,11 +3520,43 @@
                 const alpha = 1 - i / this.trajectoryDots.length;
                 ctx.beginPath();
                 ctx.arc(dot.x, dot.y, 3.4 * alpha + 1.4, 0, Math.PI * 2);
-                ctx.fillStyle = puckColor;
+                ctx.fillStyle = poleColor(dot.polarity);
                 ctx.globalAlpha = alpha * 0.95;
                 ctx.fill();
               }
               ctx.globalAlpha = 1;
+
+              // Markers: pole flips, portal entry / exit, plasma impact.
+              for (const m of this.trajectoryMarks) {
+                ctx.save();
+                if (m.type === 'flip') {
+                  ctx.beginPath();
+                  ctx.arc(m.x, m.y, 9, 0, Math.PI * 2);
+                  ctx.fillStyle = 'rgba(46, 16, 101, 0.85)';
+                  ctx.fill();
+                  ctx.lineWidth = 2;
+                  ctx.strokeStyle = poleColor(m.polarity);
+                  ctx.stroke();
+                  swapArrows(m.x, m.y, 4, '#ffffff');
+                } else if (m.type === 'warp') {
+                  ctx.beginPath();
+                  ctx.arc(m.x, m.y, 8 + Math.sin(t * 8) * 1.5, 0, Math.PI * 2);
+                  ctx.lineWidth = 2;
+                  ctx.strokeStyle = m.color;
+                  ctx.stroke();
+                } else if (m.type === 'hazard') {
+                  ctx.strokeStyle = '#ff3b5c';
+                  ctx.lineWidth = 3;
+                  ctx.lineCap = 'round';
+                  ctx.beginPath();
+                  ctx.moveTo(m.x - 6, m.y - 6);
+                  ctx.lineTo(m.x + 6, m.y + 6);
+                  ctx.moveTo(m.x + 6, m.y - 6);
+                  ctx.lineTo(m.x - 6, m.y + 6);
+                  ctx.stroke();
+                }
+                ctx.restore();
+              }
 
               if (drag.dist > 5) {
                 ctx.beginPath();
@@ -2266,6 +3655,7 @@
 
             // Stage 1 On-Canvas Gesture Hints
             this.renderStage1GestureHints();
+            this.renderIntro();
 
             ctx.restore();
           },
@@ -2321,11 +3711,115 @@
               if (p.life <= 0) this.particles.splice(i, 1);
             }
 
+            const fade = rawDt * 3;
+            for (const n of this.nodes) if (n.flash) n.flash = Math.max(0, n.flash - fade);
+            for (const g of this.gates) if (g.flash) g.flash = Math.max(0, g.flash - fade);
+            for (const pr of this.portals) if (pr.flash) pr.flash = Math.max(0, pr.flash - fade);
+
+            // Pieces on set paths and sliding weights keep moving while the
+            // player aims, so the preview is re-run every frame.
+            if (this.state === GameState.AIM_READY && this.isDragging) this.computeTrajectoryDots();
+
             const speed = this.state === GameState.PUCK_IN_MOTION ? Math.hypot(this.puck.vx, this.puck.vy) : 0;
             SoundEngine.updateHum(speed, this.puck.polarity, this.bulletTimeActive);
 
             this.render();
             requestAnimationFrame((t) => this.loop(t));
+          }
+        };
+
+        // What live flight does when stepWorld reports an event. The aim
+        // preview passes its own handlers, so it never plays sounds or scores.
+        const liveEvents = {
+          wall() {
+            SoundEngine.bounce();
+          },
+
+          hazard() {
+            const p = game.puck;
+            const isParry = (game.simTime - game.lastFlipTime) <= PARRY_WINDOW;
+            if (isParry || p.emergencyShield) {
+              p.emergencyShield = false;
+              p.vy = -p.vy * 1.08;
+              p.y += (p.vy > 0 ? 10 : -10);
+              game.score += 150;
+              game.hitStopTimer = 0.06;
+              game.shakeTimer = 0.18;
+              game.shakeIntensity = 6;
+              SoundEngine.parry();
+              game.showToast('⚡ PARRY DEFLECT! +150');
+              game.spawnParticles(p.x, p.y, '#38bdf8', 18);
+              game.syncHUD();
+              return undefined;
+            }
+            game.spawnParticles(p.x, p.y, '#ff3b5c', 28);
+            SoundEngine.shatter();
+            game.triggerGameOver('PLASMA HAZARD IMPACT');
+            return HALT;
+          },
+
+          coreBreak(n) {
+            const chassis = game.getEquippedChassis();
+            game.hitStopTimer = HIT_STOP_DURATION;
+            game.shakeTimer = 0.16;
+            game.shakeIntensity = 7;
+            economy.flux += Math.round(25 * chassis.fluxBonus);
+            economy.coresDestroyed += 1;
+            saveEconomy();
+            game.score += 250;
+            SoundEngine.shatter();
+            const burstColor = n.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
+            game.spawnParticles(n.x, n.y, burstColor, 26);
+            game.shockwaves.push({ x: n.x, y: n.y, radius: n.radius, maxRadius: 95, alpha: 1, color: burstColor });
+            game.syncHUD();
+          },
+
+          bump(n, hitShield) {
+            SoundEngine.bounce();
+            const spark = hitShield ? '#fbbf24' : (n.kind === 'block' ? '#cbd5e1' : '#ffffff');
+            game.spawnParticles(game.puck.x, game.puck.y, spark, 8);
+          },
+
+          weight(n, impulse) {
+            const heavy = n.tier === 'heavy';
+            SoundEngine.thud(heavy);
+            game.spawnParticles(game.puck.x, game.puck.y, '#94a3b8', heavy ? 12 : 8);
+            if (heavy && impulse > 200) {
+              game.shakeTimer = 0.1;
+              game.shakeIntensity = 4;
+            }
+          },
+
+          // Gates and bumpers flip the puck without counting as the player's
+          // flip, so they don't open a parry window.
+          gate(g) {
+            g.flash = 1;
+            liveEvents.flipped('#c084fc');
+          },
+
+          flipper(n) {
+            n.flash = 1;
+            SoundEngine.bounce();
+            liveEvents.flipped('#e879f9');
+          },
+
+          flipped(sparkColor) {
+            const p = game.puck;
+            SoundEngine.flip(p.polarity);
+            const color = p.polarity === Polarity.NORTH ? '#ff3b5c' : '#00d2ff';
+            game.shockwaves.push({ x: p.x, y: p.y, radius: p.radius, maxRadius: 64, alpha: 0.9, color });
+            game.spawnParticles(p.x, p.y, sparkColor, 12);
+            game.syncHUD();
+          },
+
+          portal(pr, fromX, fromY, toX, toY) {
+            pr.flash = 1;
+            SoundEngine.warp();
+            game.puck.trail = [];
+            for (const [x, y] of [[fromX, fromY], [toX, toY]]) {
+              game.spawnParticles(x, y, pr.color, 14);
+              game.shockwaves.push({ x, y, radius: 10, maxRadius: 58, alpha: 0.9, color: pr.color });
+            }
           }
         };
 
@@ -2357,6 +3851,7 @@
 
           if (game.state === GameState.AIM_READY) {
             game.isDragging = true;
+            game.introHidden = true;
             game.computeTrajectoryDots();
           } else if (game.state === GameState.PUCK_IN_MOTION) {
             clearTimeout(game.holdTimer);
@@ -2400,6 +3895,7 @@
           game.trajectoryDots = [];
           game.altTrajectoryDots = [];
           game.trajectoryInfluences = [];
+          game.trajectoryMarks = [];
           game.activePointerId = null;
         }
 
@@ -2540,6 +4036,9 @@
         }
 
         function renderStageGrid() {
+          const endless = document.getElementById('btn-endless');
+          endless.textContent = `Endless Procedural Arena (Stage ${HANDCRAFTED_STAGES.length + 1}+)`;
+          endless.onclick = () => window.selectStage(HANDCRAFTED_STAGES.length);
           const grid = document.getElementById('stage-grid');
           grid.innerHTML = HANDCRAFTED_STAGES.map((_, idx) => `
             <button type="button" class="stage-cell ${idx === game.stageIndex ? 'current' : ''}" onclick="window.selectStage(${idx})">
@@ -2650,7 +4149,7 @@
           game.started = true;
           game.resizeCanvas();
           game.loadStage(game.stageIndex);
-          game.showToast(`Stage ${game.stageIndex + 1} Ready`);
+          if (!game.intro) game.showToast(`Stage ${game.stageIndex + 1} Ready`);
         };
 
         window.nextWave = function () {
@@ -2658,7 +4157,7 @@
           game.started = true;
           game.resizeCanvas();
           game.loadStage(game.stageIndex + 1);
-          game.showToast(`Stage ${game.stageIndex + 1} Launched`);
+          if (!game.intro) game.showToast(`Stage ${game.stageIndex + 1} Launched`);
         };
 
         window.selectStage = function (idx) {
@@ -2666,7 +4165,7 @@
           game.started = true;
           game.resizeCanvas();
           game.loadStage(idx);
-          game.showToast(`Arena ${idx + 1} Loaded`);
+          if (!game.intro) game.showToast(`Arena ${idx + 1} Loaded`);
         };
 
         window.toggleMute = function () {
