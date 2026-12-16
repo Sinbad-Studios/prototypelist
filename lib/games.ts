@@ -384,6 +384,16 @@ export const GAMES: Game[] = [
     "src": "/games/vanguardduel/index.html",
     "external": false
   },
+  {
+    "slug": "pasada",
+    "title": "Pasada",
+    "author": "jameroluke",
+    "category": "Simulation",
+    "description": "Drive a jeepney through traffic, pick up passengers and count out their change. Drop off at least three riders and reach the terminal to unlock the next route.",
+    "src": "/games/pasada/index.html",
+    "icon": "/games/pasada/assets/pasada.svg",
+    "external": false
+  },
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);
