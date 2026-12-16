@@ -95,6 +95,8 @@ export class Ribbon {
 
 // Projectiles: lofted arrows, flat bolts and bullets, homing orbs.
 const glow = (color, opacity = 1) => new T.MeshBasicMaterial({ color, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false });
+const sheet = (color, opacity = 1) => new T.MeshBasicMaterial({ color, transparent: true, opacity, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+const ease = k => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
 function arrowGeometry(len = .9, head = .024) {
   const parts = [new T.CylinderGeometry(.008, .008, len, 6).rotateZ(Math.PI / 2),
     new T.ConeGeometry(head, .1, 8).rotateZ(-Math.PI / 2).translate(len / 2 + .04, 0, 0)];
@@ -119,19 +121,131 @@ const X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0);
 const beamGeo = new T.CylinderGeometry(.006, .006, 1, 6, 1, true).translate(0, .5, 0);
 beamGeo.userData.keep = true;
 export class Fx3D {
-  constructor(scene) { this.scene = scene; this.particles = new Particles(scene); this.shots = []; this.lasers = new Map(); }
-  // A shot flies from → to over dur scene seconds (already `elapsed` in),
-  // lofted by `arc`, shedding glowing trail particles as it goes.
-  shoot({ kind, from, to, dur, elapsed = 0, arc = 0, color, trail = color }) {
+  constructor(scene) { this.scene = scene; this.particles = new Particles(scene); this.shots = []; this.lasers = new Map(); this.timedFx = []; }
+  // A shot flies from → to over dur scene seconds (already `elapsed` in;
+  // a negative elapsed waits that long before it appears), lofted by `arc`,
+  // shedding glowing trail particles as it goes. v9: `spiral` adds a helix
+  // of particles round the path, `big` a larger glowing head.
+  shoot({ kind, from, to, dur, elapsed = 0, arc = 0, color, trail = color, spiral = null, big = 1 }) {
     const mesh = projectileMesh(kind, color);
+    mesh.scale.setScalar(big);
     this.scene.add(mesh);
-    const s = { kind, mesh, from: from.clone(), to: to.clone(), t: elapsed, dur: Math.max(.04, dur), arc, trail, last: from.clone() };
+    const s = { kind, mesh, from: from.clone(), to: to.clone(), t: elapsed, dur: Math.max(.04, dur), arc, trail, spiral, big, last: from.clone() };
     this.shots.push(s);
     this.place(s);
     return s;
   }
+  // v9 signature effects: meshes that grow and fade over `life` scene
+  // seconds, so slow motion and the hit-stop hold them too.
+  timed(mesh, life, update) {
+    mesh.frustumCulled = false;
+    this.scene.add(mesh);
+    const f = { mesh, life, age: 0, update };
+    this.timedFx.push(f);
+    update(0, mesh);
+    return f;
+  }
+  // Expanding ring: flat on the ground, or upright facing the camera.
+  ring(at, color, { radius = 1.6, life = .5, width = .12, upright = false, delay = 0 } = {}) {
+    const m = new T.Mesh(new T.RingGeometry(1 - width, 1, 56), sheet(color, .9));
+    m.position.copy(at);
+    if (!upright) m.rotation.x = -Math.PI / 2;
+    return this.timed(m, life + delay, (k, mesh) => {
+      const t = Math.max(0, (k * (life + delay) - delay) / life);
+      mesh.visible = k * (life + delay) >= delay;
+      const r = .15 + radius * ease(t);
+      mesh.scale.set(r, r, r);
+      mesh.material.opacity = .9 * (1 - t);
+    });
+  }
+  // A vertical pillar of light, opening then thinning out.
+  beam(at, color, { height = 7, radius = .55, life = .8, delay = 0 } = {}) {
+    const m = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, .5, 0), sheet(color, .7));
+    m.position.copy(at);
+    return this.timed(m, life + delay, (k, mesh) => {
+      const t = Math.max(0, (k * (life + delay) - delay) / life);
+      mesh.visible = k * (life + delay) >= delay;
+      const w = radius * Math.sin(Math.PI * Math.min(1, t * 1.4)) + .02;
+      mesh.scale.set(w, height * ease(t * 3), w);
+      mesh.material.opacity = .75 * (1 - t);
+    });
+  }
+  // Jagged lightning between points, re-cut every frame so it flickers.
+  bolt(points, color, { life = .35, jitter = .22 } = {}) {
+    const n = (points.length - 1) * 8 + 1, pos = new Float32Array(n * 3);
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    const m = new T.Line(g, new T.LineBasicMaterial({ color, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
+    return this.timed(m, life, (k, line) => {
+      let i = 0;
+      for (let s = 0; s < points.length - 1; s++) for (let j = 0; j < (s === points.length - 2 ? 9 : 8); j++) {
+        const a = points[s], b = points[s + 1], u = j / 8, edge = j === 0 || j === 8 ? 0 : jitter;
+        pos[i++] = a.x + (b.x - a.x) * u + (Math.random() - .5) * edge;
+        pos[i++] = a.y + (b.y - a.y) * u + (Math.random() - .5) * edge;
+        pos[i++] = a.z + (b.z - a.z) * u + (Math.random() - .5) * edge;
+      }
+      line.geometry.attributes.position.needsUpdate = true;
+      line.material.opacity = 1 - k * k;
+    });
+  }
+  // Hexagonal energy dome (an icosahedron wireframe) that rises and holds.
+  // Tall enough to cover a hero (about 2.4 m), with a faint fill inside.
+  dome(at, color, { radius = 1.4, life = 1.1 } = {}) {
+    const g = new T.Group();
+    g.add(new T.Mesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ color, wireframe: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false })));
+    g.add(new T.Mesh(new T.IcosahedronGeometry(.98, 2), glow(color, .12)));
+    g.position.copy(at);
+    return this.timed(g, life, (k, group) => {
+      const r = radius * ease(k * 2.5);
+      group.scale.set(r, r * 1.75, r * .8);
+      group.rotation.y = k * 1.2;
+      const fade = Math.min(1, (1 - k) * 2);
+      group.children[0].material.opacity = fade * .85;
+      group.children[1].material.opacity = fade * .12;
+    });
+  }
+  // Jagged earth pillars erupting in a circle, then sinking back.
+  spikes(at, color, { count = 8, radius = 1.1, height = 1, life = .9 } = {}) {
+    const g = new T.Group(), mat = new T.MeshToonMaterial({ color, emissive: color, emissiveIntensity: .35 });
+    for (let i = 0; i < count; i++) {
+      const a = i / count * Math.PI * 2 + Math.sin(i * 7) * .3, h = height * (.7 + (i % 3) * .2);
+      const cone = new T.Mesh(new T.ConeGeometry(.16, h, 5), mat);
+      cone.position.set(Math.cos(a) * radius * (.8 + (i % 2) * .3), h / 2, Math.sin(a) * radius * .55);
+      cone.rotation.z = Math.cos(a) * -.25;
+      cone.rotation.x = Math.sin(a) * .25;
+      g.add(cone);
+    }
+    g.position.copy(at);
+    return this.timed(g, life, (k, group) => {
+      const up = k < .2 ? ease(k / .2) : k > .7 ? 1 - ease((k - .7) / .3) : 1;
+      group.scale.set(1, Math.max(.01, up), 1);
+    });
+  }
+  // A crescent slash (half ring) sweeping out from a point, facing the camera.
+  crescent(at, color, { radius = 1.4, life = .4, tilt = -.6, flip = 1 } = {}) {
+    const m = new T.Mesh(new T.RingGeometry(.82, 1, 40, 1, -Math.PI / 2, Math.PI), sheet(color, 1));
+    m.position.copy(at);
+    m.rotation.z = tilt;
+    m.scale.x = flip;
+    return this.timed(m, life, (k, mesh) => {
+      const r = .4 + radius * ease(k * 1.5);
+      mesh.scale.set(flip * r, r, r);
+      mesh.material.opacity = 1 - k;
+    });
+  }
+  // A glowing sphere: a meteor head, a singularity core, a supernova.
+  sphere(at, color, { radius = .6, life = .6, grow = 1, dark = false } = {}) {
+    const mat = dark ? new T.MeshBasicMaterial({ color: 0x07000f, transparent: true, depthWrite: false }) : glow(color, .8);
+    const m = new T.Mesh(new T.SphereGeometry(1, 24, 16), mat);
+    m.position.copy(at);
+    return this.timed(m, life, (k, mesh) => {
+      const r = radius * (grow >= 1 ? .3 + (grow - .3) * ease(k) : 1 - (1 - grow) * ease(k));
+      mesh.scale.setScalar(Math.max(.01, r));
+      mesh.material.opacity = (dark ? .95 : .8) * (k > .7 ? 1 - (k - .7) / .3 : 1);
+    });
+  }
   place(s) {
-    const k = Math.min(1, s.t / s.dur), p = s.from.clone().lerp(s.to, k);
+    const k = Math.min(1, Math.max(0, s.t) / s.dur), p = s.from.clone().lerp(s.to, k);
     p.y += s.arc * 4 * k * (1 - k);
     const dir = p.clone().sub(s.last);
     if (dir.lengthSq() > 1e-8) s.mesh.quaternion.setFromUnitVectors(X, dir.normalize());
@@ -150,6 +264,7 @@ export class Fx3D {
     }
     m.visible = alpha > .01;
     if (!m.visible) return;
+    m.material.color.set(color);
     const d = to.clone().sub(from), len = d.length();
     m.position.copy(from);
     m.quaternion.setFromUnitVectors(Y, d.normalize());
@@ -159,11 +274,27 @@ export class Fx3D {
   update(dt) {
     for (const s of this.shots) {
       s.t += dt;
+      s.mesh.visible = s.t >= 0;
+      if (s.t < 0) continue;
       const p = this.place(s), big = s.kind === 'orb' || s.kind === 'shell';
-      for (let i = 0; i < (big ? 4 : 3); i++) this.particles.emit(s.last.clone().lerp(p, i / 3), s.trail, { speed: big ? .35 : .12, life: big ? .4 : .26, size: big ? .13 : .065 });
+      for (let i = 0; i < (big ? 4 : 3); i++) this.particles.emit(s.last.clone().lerp(p, i / 3), s.trail, { speed: big ? .35 : .12, life: big ? .4 : .26, size: (big ? .13 : .065) * s.big });
+      if (s.spiral != null) {
+        const a = s.t * 38, off = new T.Vector3(0, Math.cos(a) * .16, Math.sin(a) * .16);
+        this.particles.emit(p.clone().add(off), s.spiral, { speed: .05, life: .35, size: .08 });
+      }
       s.last.copy(p);
       if (s.t >= s.dur) s.done = true;
     }
+    for (const f of this.timedFx) {
+      f.age += dt;
+      f.update(Math.min(1, f.age / f.life), f.mesh);
+      if (f.age >= f.life) f.done = true;
+    }
+    for (const f of this.timedFx) if (f.done) {
+      this.scene.remove(f.mesh);
+      f.mesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
+    }
+    this.timedFx = this.timedFx.filter(f => !f.done);
     for (const s of this.shots) if (s.done) {
       this.scene.remove(s.mesh);
       s.mesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });

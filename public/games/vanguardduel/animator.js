@@ -33,6 +33,8 @@ export const RANGED_LEAD = PACE.draw + PACE.flight;
 // 150 ms hit-stop inside 0.65 s of 0.35× motion with a tighter 1.4× zoom.
 export const SLOW_MO = Object.freeze({ rate: .35, wall: .65, zoom: 1.4, hitstop: .15, crit: 150 });
 export const EXEC_ZOOM = 1.25;
+// v9: a Majestic signature move punches the camera in to 1.35× while it plays.
+export const MAJESTIC_ZOOM = 1.35;
 export const SPEEDS = Object.freeze([1, 1.5]);
 // v7 card deal: milliseconds, wall clock (battle speed does not apply).
 export const DEAL = Object.freeze({ duration: 380, stagger: 90, scale: .35 });
@@ -130,7 +132,10 @@ export function timeline(events) {
       // lets the target recoil (ranged and casts), then breathes.
       const finish = melee ? (strike ? PACE.swing * (1 - PACE.contact) : 0) + PACE.flip : PACE.recoil;
       const tail = last ? finish + PACE.breathe : PACE.gap;
-      const big = cinematic(e, !slowed);
+      // v9: a Majestic play that never strikes (a heal, a shield, a revive)
+      // still gets its slow-motion beat, on its first clip.
+      const big = cinematic(e, !slowed) || (card?.rarity === 'Majestic' && !attacking && first && !slowed);
+      if (big && !attacking) slowed = true;
       if (big && e.type === 'hit' && (card?.rarity === 'Majestic' || e.matchup === 'strong')) slowed = true;
       const ring = !big ? null : e.isKilled ? 'crimson' : 'gold';
       // A hit that soaked shield and left none broke it.
