@@ -23,7 +23,7 @@ export default async function AdminPage() {
   }
 
   const sb = await getSupabaseServer();
-  const [games, demo, quits, players, ratings, history, unique, favorites] = await Promise.all([
+  const [games, demo, quits, players, ratings, history, unique, favorites, top] = await Promise.all([
     sb.from('games').select('slug, status, status_note, updated_at'),
     sb.from('admin_game_demo_stats').select('*'),
     sb.from('admin_quit_points').select('*'),
@@ -36,7 +36,11 @@ export default async function AdminPage() {
     sb.rpc('admin_unique_players'),
     // Added by migration 20261209040000; until it's applied favorites show "–".
     sb.from('admin_game_favorites').select('game_slug, favorites'),
+    // Added by migration 20261216010000; until it's applied the Top toggle is disabled.
+    sb.from('games').select('slug').eq('top', true),
   ]);
+  if (top.error) console.warn('[playtest] games.top', top.error.message);
+  const topSlugs = new Set((top.data ?? []).map((g) => g.slug as string));
   if (unique.error) console.warn('[playtest] admin_unique_players', unique.error.message);
   if (favorites.error) console.warn('[playtest] admin_game_favorites', favorites.error.message);
   const uniqueRow = (unique.data as { registered: number; played: number }[] | null)?.[0];
@@ -50,7 +54,9 @@ export default async function AdminPage() {
       slug: g.slug, title: g.title, author: g.hideStudioBranding && !g.showAuthorCredit ? 'Prototype team' : g.author, external: g.external, icon: g.icon,
       status: (statusBySlug.get(g.slug)?.status as DashboardData['games'][number]['status']) ?? 'testing',
       inDb: statusBySlug.has(g.slug),
+      top: topSlugs.has(g.slug),
     })),
+    topReady: !top.error,
     demo: (demo.data ?? []) as DemoRow[],
     quits: (quits.data ?? []) as QuitRow[],
     uniquePlayers: new Set((players.data ?? []).map((p) => String(p.email).toLowerCase())).size,

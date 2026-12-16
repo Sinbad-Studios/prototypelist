@@ -17,6 +17,17 @@ export async function setGameStatus(slug: string, status: GameStatus, note: stri
   return {};
 }
 
+export async function setTopGame(slug: string, top: boolean): Promise<{ error?: string }> {
+  if ((await checkAdmin()).kind !== 'admin') return { error: 'Not authorized.' };
+  const sb = await getSupabaseServer();
+  const { data, error } = await sb.from('games').update({ top }).eq('slug', slug).select('slug');
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: 'Game not found in the database. Add it to the games table first.' };
+  revalidatePath('/admin');
+  revalidatePath('/');
+  return {};
+}
+
 export async function signOut() {
   const sb = await getSupabaseServer();
   await sb.auth.signOut();

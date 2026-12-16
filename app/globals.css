@@ -204,6 +204,7 @@ body:has(> .sb) {
 .app a:hover, .app a:focus-visible { transform: translateY(-3px); border-color: color-mix(in oklch, var(--a) 58%, var(--line));
   box-shadow: 0 16px 40px color-mix(in oklch, var(--a) 18%, transparent); }
 .app-icon-wrap { position: relative; display: block; }
+.app-top { position: absolute; top: 8px; left: 8px; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--gold, #f2b33d); color: #1a1a1a; }
 .app-fav { position: absolute; top: 8px; right: 8px; color: var(--gold); font-size: 1.1rem; line-height: 1; text-shadow: 0 1px 2px rgb(0 0 0 / .25); }
 .app-icon { width: 96px; height: 96px; border-radius: 22%; display: block; box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 6px 16px color-mix(in oklch, var(--a) 22%, transparent); }
 .app-title { font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; line-height: 1.15; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }

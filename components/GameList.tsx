@@ -1,19 +1,20 @@
 import { AppCard, AppGrid, type AppGame } from '@/components/AppGrid';
 import { StageTabs, type Stage } from '@/components/StageTabs';
 import { STATUSES, type GameStatus } from '@/lib/config';
-import { DEFAULT_STATUS, loadStatuses } from '@/lib/game-status';
+import { DEFAULT_STATUS, loadStatuses, loadTopSlugs } from '@/lib/game-status';
+import { favoritesFirst } from '@/lib/favorites';
 import { GAMES, type Game } from '@/lib/games';
 
 /** The plain fields a tile needs (client components take serializable props). */
-function tileOf(g: Game, withAuthor: boolean): AppGame {
-  return { slug: g.slug, title: g.title, category: g.category, description: g.description, ...(g.icon && { icon: g.icon }), ...(withAuthor && (!g.hideStudioBranding || g.showAuthorCredit) && { author: g.author }) };
+function tileOf(g: Game, withAuthor: boolean, top: ReadonlySet<string>): AppGame {
+  return { slug: g.slug, ...(top.has(g.slug) && { top: true }), title: g.title, category: g.category, description: g.description, ...(g.icon && { icon: g.icon }), ...(withAuthor && (!g.hideStudioBranding || g.showAuthorCredit) && { author: g.author }) };
 }
 
 /** Games grouped into one tab per status, for only the statuses given. */
 export async function GameList({ statuses }: { statuses: readonly GameStatus[] }) {
-  const status = await loadStatuses();
+  const [status, top] = await Promise.all([loadStatuses(), loadTopSlugs()]);
   const stages: Stage[] = STATUSES.filter((s) => statuses.includes(s.key)).map((s) => {
-    const games = GAMES.filter((g) => (status[g.slug] ?? DEFAULT_STATUS) === s.key);
+    const games = favoritesFirst(GAMES.filter((g) => (status[g.slug] ?? DEFAULT_STATUS) === s.key).map((g) => tileOf(g, true, top)), new Set());
     return {
       key: s.key,
       label: s.short,
@@ -23,7 +24,7 @@ export async function GameList({ statuses }: { statuses: readonly GameStatus[] }
           <h2 className="stage-title" id={`stage-${s.key}`}>{s.label} <span className="count">{games.length}</span></h2>
           <p className="stage-blurb">{s.blurb}</p>
           {games.length
-            ? <ul className="apps">{games.map((g) => <AppCard key={g.slug} game={tileOf(g, true)} />)}</ul>
+            ? <ul className="apps">{games.map((g) => <AppCard key={g.slug} game={g} />)}</ul>
             : <p className="empty">No games here yet.</p>}
         </section>
       ),
@@ -34,7 +35,7 @@ export async function GameList({ statuses }: { statuses: readonly GameStatus[] }
 
 /** Every game in the given statuses as app-store tiles with a category filter, and no tabs or status labels. */
 export async function GameGrid({ statuses }: { statuses: readonly GameStatus[] }) {
-  const status = await loadStatuses();
-  const games = GAMES.filter((g) => statuses.includes(status[g.slug] ?? DEFAULT_STATUS)).map((g) => tileOf(g, false));
+  const [status, top] = await Promise.all([loadStatuses(), loadTopSlugs()]);
+  const games = GAMES.filter((g) => statuses.includes(status[g.slug] ?? DEFAULT_STATUS)).map((g) => tileOf(g, false, top));
   return <AppGrid games={games} />;
 }

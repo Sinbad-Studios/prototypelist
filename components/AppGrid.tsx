@@ -5,7 +5,7 @@ import { usePlayer } from '@/components/player/usePlayer';
 import { useFavorites } from '@/components/player/useFavorites';
 import { favoritesFirst } from '@/lib/favorites';
 
-export type AppGame = { slug: string; title: string; category: string; description: string; author?: string; icon?: string };
+export type AppGame = { slug: string; title: string; category: string; description: string; author?: string; icon?: string; top?: boolean };
 
 // Card colour per category, like the coloured cards on sinbadstudios.com.
 const TONES = 6;
@@ -40,6 +40,7 @@ export function AppCard({ game, favorite = false }: { game: AppGame; favorite?: 
           <span className="app-desc" id={descId} role="tooltip">{game.description}</span>
         </span>
         {favorite && <span className="app-fav" title="Favorite"><span aria-hidden="true">★</span><span className="sr-only"> Favorite</span></span>}
+        {game.top && <span className="app-top">Top</span>}
         <span className="app-title">{game.title}</span>
         {game.author && <span className="app-meta">by {game.author}</span>}
         <span className="app-tag">{game.category}</span>
@@ -48,7 +49,7 @@ export function AppCard({ game, favorite = false }: { game: AppGame; favorite?: 
   );
 }
 
-/** Category filter chips above a grid of game tiles; the signed-in player's favorites come first. */
+/** Category filter chips above a grid of game tiles; the signed-in player's favorites come first, then top games. */
 export function AppGrid({ games }: { games: AppGame[] }) {
   const [category, setCategory] = useState<string | null>(null);
   const { state } = usePlayer();

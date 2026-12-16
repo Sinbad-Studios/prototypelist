@@ -74,6 +74,7 @@ ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .admin .adduser label { flex: 1 1 220px; }
 .admin .opt { color: var(--muted); font-weight: 400; }
 .admin .foot { margin: 14px 0 0; }
+.flag.top { background: var(--line); color: var(--fg); text-transform: uppercase; letter-spacing: .04em; }
 .flag.me { background: var(--line); color: var(--fg); }
 /* Bug reports + testers pages */
 .admin input[type="search"] { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-height: 34px; color: inherit; font: inherit; min-width: 240px; }

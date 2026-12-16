@@ -7,11 +7,13 @@ import {
   AGE_BUCKETS, GENDERS, LOW_SAMPLE, METRICS, pct, scores, sum,
   type DemoRow, type MetricKey, type Metrics, type QuitRow,
 } from '@/lib/stats';
-import { setGameStatus, signOut } from './actions';
+import { setGameStatus, setTopGame, signOut } from './actions';
 
 export type DashboardData = {
   email: string | null;
-  games: { slug: string; title: string; author: string; external: boolean; status: GameStatus; inDb: boolean; icon?: string }[];
+  games: { slug: string; title: string; author: string; external: boolean; status: GameStatus; inDb: boolean; top: boolean; icon?: string }[];
+  /** False until the top-games migration is applied. */
+  topReady: boolean;
   demo: DemoRow[];
   quits: QuitRow[];
   uniquePlayers: number;
@@ -169,6 +171,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
                     <td>
                       <img className="game-icon" src={g.icon ?? `/icons/${g.slug}.svg`} alt="" width={28} height={28} loading="lazy" />
                       <span className="name">{g.title}</span>
+                      {g.top && <span className="flag top" title="Tagged as a top game">top</span>}
                       {m.players < LOW_SAMPLE && <span className="flag" title={`Fewer than ${LOW_SAMPLE} players`}>low sample</span>}
                     </td>
                     <td><span className="scorebar" aria-hidden="true"><i style={{ width: `${g.score.toFixed(0)}%` }} /></span>{g.score.toFixed(0)}</td>
@@ -331,6 +334,8 @@ function Detail({ game, data, dark, metric, onClose, onTip, onTipEnd }: {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
+  const [topError, setTopError] = useState('');
+  const [topPending, startTop] = useTransition();
 
   useEffect(() => {
     const d = ref.current;
@@ -355,6 +360,15 @@ function Detail({ game, data, dark, metric, onClose, onTip, onTipEnd }: {
     });
   }
 
+  function toggleTop() {
+    setTopError('');
+    startTop(async () => {
+      const res = await setTopGame(game.slug, !game.top);
+      if (res.error) { setTopError(res.error); return; }
+      router.refresh();
+    });
+  }
+
   return (
     <dialog ref={ref} className="detail" aria-labelledby="d-title" onCancel={(e) => { e.preventDefault(); onClose(); }}>
       <div className="dhead">
@@ -372,6 +386,19 @@ function Detail({ game, data, dark, metric, onClose, onTip, onTipEnd }: {
           <Tile k="Favorites" v={game.favorites == null ? '–' : fmtInt.format(game.favorites)} />
         </div>
         <Link className="btn bugslink" href={`/admin/bugs?game=${encodeURIComponent(game.slug)}&status=all`}>🐞 Bug reports for this game →</Link>
+
+        <section className="panel statusbox">
+          <h2>Top game</h2>
+          <p className="sub">Top games sort right after each player&apos;s favorites on the public list, with a “Top” badge.</p>
+          {!data.topReady && <p className="error">Apply migration 20261216010000_top_games.sql to enable this.</p>}
+          <p className="error" role="alert">{topError}</p>
+          <div>
+            <button className="btn" type="button" aria-pressed={game.top}
+              disabled={topPending || !game.inDb || !data.topReady} onClick={toggleTop}>
+              {topPending ? 'Saving…' : game.top ? '★ Top game (click to remove)' : 'Tag as top game'}
+            </button>
+          </div>
+        </section>
 
         <section className="panel statusbox">
           <h2>Move this game</h2>
