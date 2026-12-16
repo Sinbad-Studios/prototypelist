@@ -5,6 +5,16 @@
 - Between battles heroes regenerate 50 HP a minute or heal for gold, level up to 30 (rarer cards need higher levels) and pick from a four-slot loot draft of new cards and gold pouches. Purchases and ads are simulations; Settings → Debug starts untracked trials.
 - Load the playtest shim and Sinbad splash, report each campaign stage start, win and loss, and add the icon and public.games migration. This replaces the earlier build reverted in d3998df.
 
+## 2026-12-16 - Floor Boss: rebuilt as a blocky office tycoon
+
+- Replace Floor Boss with a new phone-first build in a bright blocky style. Tasks arrive in each department and staff work them by themselves; the boss can take any task, and the boss's knowledge of that department sets how fast. Tapping WORK! speeds it up.
+- Add a main menu with Continue, New Company (with a company name and Easy, Medium, Hard or Nightmare difficulty), How to Play and Settings. Best runs are kept per difficulty.
+- Make the tower endless: build floors from 22 real departments, each with five kinds of work, then branch offices and numbered divisions. Buy other companies for daily profit; some bring a ready-made department, shown below the main tower.
+- Staff now earn XP and level up, expect pay that matches their level, take titles from Junior to Director, and track energy, morale and stress. Underpaid or burned-out staff resign; rivals sometimes try to hire your best people. Coffee, snacks, lunch, raises, bonuses and days off keep them going.
+- Add ways to lose that grow with the company: reputation (fired), 5 PM bills of salaries, rent and tax (bankrupt), quarterly board profit targets (ousted after two misses), and strikes that can end in mass resignation. Add recessions and booms, morning crises that the right departments prevent, and a walking inspector announced 30 seconds ahead.
+- Add a shop with automation helpers, office upgrades, boss outfits and wallpapers, and demo coin packs (no payment is taken). Add synthesised sound effects and music with separate toggles.
+- Add a developer mode (Settings or ?dev=1) with time, money, event and tower tools. Playtest reporting is paused while it is on. The game keeps the playtest shim and reports level starts, level-ups, day ends, new floors, acquisitions and game over.
+
 ## 2026-12-15 - Draw-a-Bridge: boost, menus, marketplace and music
 
 - Add a hold-to-boost nitro button during runs (Shift or Right arrow on PC) with a limited tank, flames and engine rev; it also pushes the car mid-air. Normal driving physics are unchanged, so every level stays solvable without boosting.
