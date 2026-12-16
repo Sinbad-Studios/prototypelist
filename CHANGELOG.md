@@ -1,4 +1,8 @@
 # Change log
+## 2026-12-16 - MagniFlick: -S and +N obstacles act as real poles
+- The -S and +N obstacle magnets now pull an opposite-polarity puck toward their centre and push a matching one away, in live flight (Bullet-Time included) and in the aim preview, which use the same solver. Their field was so weak (8 px/s² at 60 px, against flicks of up to 860 px/s) that a medium or full-power pass bent the path by 1° or less; it is now about 640 px/s² there, fading to zero at the dashed ring, so a full-power pass curves about 10° and a medium one about 25°. Target cores keep their original faint field.
+- The aim preview bounces off the obstacles the way the puck does. A puck pulled onto an obstacle settles against it instead of jittering in place, and a slow puck in a matching field is pushed clear instead of stopping inside it.
+- Obstacle fields show a tinted disc and a brighter ring, and inside a field the puck shows an arrow toward an opposite pole or away from a matching one.
 ## 2026-12-16 - Add Vanguard Duel
 - Add Vanguard Duel, a squad card battler: ten heroes and 180 cards, ten-stage chapters with a branching path, an elite and a boss, star ratings and stage replays, and four 3D arenas with anime-style heroes (three.js r170, vendored) and a 2D fallback.
 - Both squads share energy across a queued hand. Drag a card onto its hero to see arrows and an HP forecast, then both sides resolve in speed order with class matchups (×1.38 strong, ×0.68 weak). Music and effects are synthesized in the browser.
