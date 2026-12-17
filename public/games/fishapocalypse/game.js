@@ -111,65 +111,64 @@
   let gamepadCast = false;
   let adTimer = 0;
   let muted = false;
-  try { muted = localStorage.getItem("fishapocalypse-audio-muted") === "true"; } catch {}
-  let audio;
-  let music;
-  let soundBuffer;
-  let audioRequest;
-  const sounds = {
-    cast: [0, 0.325], catch: [0.345, 0.47], hazard: [0.835, 0.365], reel: [1.22, 0.248],
-    splash: [1.488, 0.445], pistol: [1.953, 0.122], shotgun: [2.095, 0.246], laser: [2.361, 0.082],
-    reload: [2.463, 0.285], coins: [2.768, 0.42], results: [3.208, 0.865],
-  };
+  let musicOff = false;
+  try {
+    muted = localStorage.getItem("fishapocalypse-audio-muted") === "true";
+    musicOff = localStorage.getItem("fishapocalypse-music-muted") === "true";
+  } catch {}
+  let mixer;
+  const musicLevel = .54;
 
-  function enableSound() {
-    if (muted) return;
-    if (!music) {
-      music = new Audio("media/undertow.webm");
-      music.loop = true;
-      music.volume = 0.25;
-    }
-    if (music.paused) music.play().catch(() => {});
-    if (!window.AudioContext) return;
-    audio ??= new AudioContext();
-    if (audio.state !== "running") audio.resume().catch(() => {});
-    if (location.protocol !== "file:") audioRequest ??= loadSounds();
+  function createMixer() {
+    const audio = new AudioContext();
+    const effects = audio.createGain();
+    const music = audio.createGain();
+    const master = audio.createGain();
+    const compressor = audio.createDynamicsCompressor();
+    compressor.threshold.value = -10;
+    compressor.knee.value = 8;
+    compressor.ratio.value = 5;
+    compressor.attack.value = .004;
+    compressor.release.value = .16;
+    effects.gain.value = .76;
+    music.gain.value = musicOff ? 0 : musicLevel;
+    effects.connect(compressor);
+    music.connect(compressor);
+    compressor.connect(master).connect(audio.destination);
+    return { audio, master, music, effect: FishSfx(audio, effects), score: FishMusic(audio, music) };
   }
 
-  async function loadSounds() {
+  function updateScore() {
+    if (!mixer) return;
+    let track = "harbor";
+    if (run && scene.phase !== "results") {
+      if (run.bossCaught || (scene.phase === "descend" && run.inLair)) track = "boss";
+      else track = scene.phase === "descend" ? scene.map.region ?? "coast" : "chase";
+    }
+    mixer.score(muted || musicOff ? null : track);
+  }
+
+  function enableSound() {
+    if (muted || document.hidden || !window.AudioContext) return;
     try {
-      const response = await fetch("media/sounds.wav");
-      if (response.ok) soundBuffer = await audio.decodeAudioData(await response.arrayBuffer());
-    } catch {}
+      mixer ??= createMixer();
+      const { audio, master } = mixer;
+      if (audio.state !== "running") audio.resume().catch(() => {});
+      master.gain.setTargetAtTime(1, audio.currentTime, .012);
+      updateScore();
+    } catch {
+      // A device denying audio output must still be able to play the game.
+    }
   }
 
   function play(name) {
-    if (muted || audio?.state !== "running") return;
-    const volume = audio.createGain();
-    volume.gain.value = name === "laser" ? 0.18 : 0.36;
-    volume.connect(audio.destination);
-    if (soundBuffer) {
-      const sample = audio.createBufferSource();
-      sample.buffer = soundBuffer;
-      sample.connect(volume);
-      sample.start(0, ...sounds[name]);
-      return;
-    }
-    const tone = audio.createOscillator();
-    const now = audio.currentTime;
-    const high = name === "catch" || name === "coins" || name === "results";
-    tone.type = high ? "sine" : "triangle";
-    tone.frequency.setValueAtTime(high ? 490 : 200, now);
-    tone.frequency.exponentialRampToValueAtTime(high ? 740 : 65, now + 0.085);
-    volume.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-    tone.connect(volume);
-    tone.start();
-    tone.stop(now + 0.1);
+    if (!muted && !document.hidden) mixer?.effect(name);
   }
 
   function setSoundLabel() {
-    byId("sound").textContent = muted ? "Sound off" : "Sound on";
     byId("sound").setAttribute("aria-pressed", String(!muted));
+    byId("music").setAttribute("aria-pressed", String(!musicOff && !muted));
+    byId("music").disabled = muted;
   }
 
   function show(name) {
@@ -214,6 +213,7 @@
     dismissLesson();
     run = null;
     scene.phase = "harbor";
+    updateScore();
     scene.camera = harborCamera;
     scene.hookVisible = false;
     scene.encounters = [];
@@ -304,6 +304,13 @@
         marker.className = "map-marker";
         marker.textContent = String(number);
         marker.setAttribute("aria-hidden", "true");
+        if (map.boss) {
+          const portrait = new Image();
+          portrait.src = `media/${map.boss.sprite ?? "crownjaw"}.webp?v=painted`;
+          portrait.alt = "";
+          portrait.draggable = false;
+          marker.append(portrait);
+        }
         const label = document.createElement("span");
         label.className = "map-label";
         const name = document.createElement("strong");
@@ -468,12 +475,13 @@
         width: 4.6, height: 3, hitX: 1.9, hitY: 1.04,
       });
     }
+    // Stagger the animation without drawing another random encounter roll.
+    for (const item of encounters) item.motionOffset = item.d * 2.4 % (2 * Math.PI);
     return encounters.sort((a, b) => a.d - b.d);
   }
 
   function startRun() {
     if ((screen !== "harbor" && screen !== "maps") || debugDialog.open || !progress.isMapUnlocked(selectedMap.id)) return;
-    enableSound();
     const stats = progress.stats();
     run = {
       id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
@@ -483,11 +491,12 @@
       reload: 0, nextShot: 0, seconds: 0, obstacleSide: Math.random() < 0.5 ? -1 : 1,
       settled: false, multiplier: 1,
       level: progress.maps.indexOf(selectedMap) + 1,
-      lineShield: false, currentBrake: 0, powerShot: false,
+      lineShield: false, currentBrake: 0, powerShot: false, inLair: false,
     };
     scene.phase = "descend";
     scene.depth = 0;
     scene.hookX = 0;
+    scene.hookLean = 0;
     scene.hookVisible = true;
     scene.map = selectedMap;
     scene.encounters = planEncounters();
@@ -502,6 +511,7 @@
     show("hud");
     syncHud();
     window.Playtest?.progress(run.level, scene.map.name);
+    enableSound();
     play("cast");
     scheduleFrame();
   }
@@ -518,6 +528,7 @@
 
   function beginReel(reason) {
     scene.phase = "reel";
+    updateScore();
     run.reelReason = reason;
     run.reelElapsed = 0;
     run.reelStartX = scene.hookX;
@@ -536,7 +547,6 @@
     byId("lesson-text").textContent = lessons[id][1];
     byId("lesson-next").hidden = id === "shoot";
     panel.hidden = false;
-    byId("sound").disabled = true;
     if (id !== "shoot") byId("lesson-next").focus({ preventScroll: true });
   }
 
@@ -555,7 +565,6 @@
     lesson = null;
     scene.highlight = null;
     byId("lesson").hidden = true;
-    byId("sound").disabled = false;
     if (document.activeElement === byId("lesson-next")) document.activeElement.blur();
   }
 
@@ -602,12 +611,22 @@
       : Number(keys.has("ArrowRight") || keys.has("KeyD")) - Number(keys.has("ArrowLeft") || keys.has("KeyA")) ||
         ((Math.abs(gamepad?.axes[0] || 0) > 0.17) ? gamepad.axes[0] : 0);
     const dropSpeed = run.lineSpeed ?? lineSpeed;
+    const previousX = scene.hookX;
     // Keep the available lateral movement per meter of descent consistent between regions.
     scene.hookX = clamp(scene.hookX + dt * steerSpeed * (dropSpeed / lineSpeed) * steering, -steerLimit, steerLimit);
+    // Let the grapple trail sideways movement and settle when steering stops.
+    const lean = dt > 0 ? (scene.hookX - previousX) / (dt * steerSpeed) : 0;
+    scene.hookLean += (lean - scene.hookLean) * (1 - Math.exp(-dt * 9));
     const slowedFor = Math.min(dt, run.currentBrake);
     run.currentBrake -= slowedFor;
     scene.depth = Math.min(run.depthLimit, scene.depth + (dt - slowedFor * 0.5) * dropSpeed);
     run.deepest = scene.depth;
+    if (!run.inLair && scene.map.boss && run.depthLimit === scene.map.depth &&
+        scene.depth >= scene.map.depth - bossArenaDepth) {
+      run.inLair = true;
+      updateScore();
+      play("boss");
+    }
     scene.camera += (Math.max(harborCamera, scene.depth + 1.5) - scene.camera) * (1 - Math.exp(-dt / 0.12));
     moveFish(dt);
     if (!progress.tutorialSeen) {
@@ -626,6 +645,7 @@
         if (!run.lineShield) { beginReel("Line damaged"); return; }
         run.lineShield = false;
         item.state = "passed";
+        play("armor");
         feedback(item, "Shield blocked hit", "#acffe7");
         continue;
       }
@@ -635,7 +655,10 @@
       if (item.boss) run.bossCaught = true;
       if (item.kind === "fish") run.count++;
       else run.trash++;
-      play(item.kind === "fish" ? "catch" : "hazard");
+      const full = !item.boss && run.count === run.stats.capacity;
+      play(item.kind !== "fish" ? "hazard" : full ? "full" : "catch");
+      scene.effects.push({ kind: "pickup", x: scene.hookX, d: scene.depth, age: 0,
+        color: item.kind === "fish" ? "#a5ffed" : "#ff9960" });
     }
     if (scene.depth === run.depthLimit) {
       run.reachedBottom = run.depthLimit === scene.map.depth;
@@ -663,6 +686,7 @@
     });
     run.laserHeld = false;
     pointerId = null;
+    scene.effects.push({ kind: "splash", x: 0, d: 0, age: 0 });
     play("splash");
     if (run.count === 0) run.finishIn = 0.48;
   }
@@ -705,13 +729,16 @@
       play("hazard");
       return;
     }
+    item.hitAt = scene.time;
     if (item.ability === "armor" && !item.abilitySpent) {
       item.abilitySpent = true;
+      play("armor");
       feedback(item, "Armor cracked", "#c6f7ff");
       return;
     }
     item.hp -= damage;
     if (item.hp > 0) {
+      play("hit");
       if (item.ability === "dodge" && !item.abilitySpent) {
         item.abilitySpent = true;
         item.dodgeRemaining = 0.25;
@@ -850,6 +877,7 @@
   function useRunItem(id, action) {
     if (!canUseRunItem(action) || !progress.useItem(id)) return;
     action.activate();
+    if (id !== "quick_reload") play("item");
     syncHud();
   }
 
@@ -880,6 +908,15 @@
     syncRunItems();
     const shooting = scene.phase === "shoot";
     const reeling = scene.phase === "reel";
+    scene.shielded = run.lineShield;
+    const hud = byId("hud");
+    if (hud.dataset.phase !== scene.phase) hud.dataset.phase = scene.phase;
+    const depthMeter = byId("depth-meter");
+    const catchMeter = byId("catch-meter");
+    const depthStep = Math.floor(scene.depth) / run.depthLimit;
+    const catchStep = Math.min(1, run.count / run.stats.capacity);
+    if (depthMeter.value !== depthStep) depthMeter.value = depthStep;
+    if (catchMeter.value !== catchStep) catchMeter.value = catchStep;
     const reelButton = byId("reel-in");
     const hideReel = !canReelEarly();
     if (reelButton.hidden !== hideReel) reelButton.hidden = hideReel;
@@ -887,7 +924,6 @@
       ? scene.encounters.filter((item) => item.kind === "fish" && item.state === "airborne").length
       : run.count;
     const airborneBoss = shooting && scene.map.boss && scene.encounters.find((item) => item.boss && item.state === "airborne");
-    const bossNearby = scene.map.boss && run.depthLimit === scene.map.depth && scene.depth >= scene.map.depth - bossArenaDepth;
     const values = {
       "depth-label": shooting ? "Target altitude" : "Depth",
       depth: shooting ? (scene.target ? `${(-scene.target.d).toFixed(1)} m` : "—") :
@@ -900,7 +936,7 @@
         reeling ? "Reeling in" : "Descending",
       hint: airborneBoss ? `${airborneBoss.boss.name} · ${airborneBoss.hp} / ${airborneBoss.maxHp} HP` :
         shooting ? (run.weapon === "laser" ? "Hold to fire · Avoid trash" : "Shoot fish · Avoid trash") :
-        reeling ? run.reelReason : bossNearby ? (run.bossCaught ? `${scene.map.boss.name} hooked` : `Hook ${scene.map.boss.name} near the floor`) :
+        reeling ? run.reelReason : run.inLair ? (run.bossCaught ? `${scene.map.boss.name} hooked` : `Hook ${scene.map.boss.name} near the floor`) :
         run.count >= run.stats.capacity ? "Hook full · Reel in or keep diving" :
         run.trash ? `${run.trash} trash caught · Steer around debris` : "Drag or use A / D to steer",
     };
@@ -945,7 +981,7 @@
     byId("result-caught").textContent = run.count;
     byId("result-shot").textContent = run.shot;
     byId("result-rewards").textContent = fb(run.rewards);
-    byId("result-penalties").textContent = `−${fb(run.penalties)}`;
+    byId("result-penalties").textContent = run.penalties ? `−${fb(run.penalties)}` : fb(0);
     byId("result-depth-bonus-row").hidden = depthBonus === 0;
     byId("result-depth-bonus").textContent = fb(depthBonus);
     byId("result-floor-bonus-row").hidden = floorBonus === 0;
@@ -960,7 +996,8 @@
     byId("next-run").disabled = true;
     show("results");
     byId("settle").focus({ preventScroll: true });
-    play("results");
+    updateScore();
+    play(completed && boss ? "victory" : "results");
   }
 
   function watchDemoAd() {
@@ -1041,6 +1078,7 @@
     if (screen === "harbor" && castPressed && !gamepadCast) startRun();
     gamepadCast = castPressed;
 
+    if (screen === "harbor" && !debugDialog.open) scene.time += dt;
     if (screen === "hud" && !lesson && !debugDialog.open) {
       run.seconds += dt;
       scene.time += dt;
@@ -1242,10 +1280,30 @@
     muted = !muted;
     try { localStorage.setItem("fishapocalypse-audio-muted", String(muted)); } catch {}
     setSoundLabel();
-    if (muted) music?.pause();
+    if (muted && mixer) {
+      mixer.master.gain.setTargetAtTime(0, mixer.audio.currentTime, .008);
+      updateScore();
+    } else enableSound();
+  });
+  byId("music").addEventListener("click", () => {
+    musicOff = !musicOff;
+    try { localStorage.setItem("fishapocalypse-music-muted", String(musicOff)); } catch {}
+    setSoundLabel();
+    enableSound();
+    if (mixer) mixer.music.gain.setTargetAtTime(musicOff ? 0 : musicLevel, mixer.audio.currentTime, .045);
+    play("tap");
+  });
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button || ["sound", "music", "dive", "start-surface"].includes(button.id)) return;
+    if (mixer?.audio.state !== "running") enableSound();
+    if (!button.matches(".buy, .run-item, #reel-in, #settle")) play("tap");
+  }, true);
+  document.addEventListener("visibilitychange", () => {
+    if (!mixer) return;
+    if (document.hidden) mixer.audio.suspend().catch(() => {});
     else enableSound();
   });
-  document.addEventListener("pointerdown", enableSound, { once: true });
   view.ready.then(scheduleFrame);
   setSoundLabel();
   showHarbor();

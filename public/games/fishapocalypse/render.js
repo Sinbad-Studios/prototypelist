@@ -8,9 +8,9 @@ window.FishView = (canvas) => {
   const backgroundWidth = 12.4 * pixelsPerMeter;
   const backgroundLeft = (width - backgroundWidth) / 2;
   const edgeBlend = 1.5 * pixelsPerMeter;
-  const surfaceHorizon = 0.607;
+  // The near wave crosses the sunrise illustration at row 1080 of 1536.
+  const surfaceHorizon = 1080 / 1536;
   const harborWaterline = height * 0.48;
-  const framesPerSprite = 6;
   const maxBackingScale = 2;
   const context = canvas.getContext("2d", { alpha: false });
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -23,59 +23,60 @@ window.FishView = (canvas) => {
   };
   const images = {};
   let renderedScene = null;
-  // Each row records its sprite key, center, and visible size in 256 px frames.
-  // Keep the measured bounds here so file:// and hosted builds use the same scale.
-  const rows = {
-    fish: [
-      ["small_fry_a", 128, 128.5, 204, 163],
-      ["small_fry_b", 128, 127, 204, 176],
-      ["small_fry_c", 128, 127.5, 202, 189],
-      ["small_fry_d", 128, 128.5, 204, 87],
-      ["small_fry_e", 128, 127.5, 204, 159],
-      ["medium_swimmer_a", 128, 129, 204, 166],
-      ["medium_swimmer_b", 128, 128, 204, 190],
-      ["medium_swimmer_c", 128, 128, 204, 132],
-    ],
-    obstacles: [
-      ["old_tire", 127.5, 128, 205, 190],
-      ["paper_scrap", 127.5, 128.5, 205, 175],
-      ["plastic_bag", 128.5, 128, 185, 208],
-      ["tin_can", 128, 128, 144, 206],
-      ["naval_mine", 128, 128, 204, 198],
-      ["reef_wall", 128, 128.5, 204, 171],
-      ["rock_shelf", 128, 128.5, 204, 105],
-    ],
+  // Fish sheets contain three aligned layers per row (tail, body, near fin).
+  // Visible size and joint coordinates are measured in source pixels, so the
+  // renderer never needs to read pixels from a file:// canvas at runtime.
+  const atlas = {
+    small_fry_a: ["fish", 0, 222, 136, 107, 142, 169, 140, 208, 126],
+    small_fry_b: ["fish", 1, 223, 156, 78, 138, 152, 140, 189, 121],
+    small_fry_c: ["fish", 2, 223, 153, 80, 134, 157, 138, 206, 123],
+    small_fry_d: ["fish", 3, 224, 105, 85, 132, 181, 140, 212, 122],
+    small_fry_e: ["fish", 4, 222, 121, 87, 144, 188, 145, 216, 131],
+    medium_swimmer_a: ["fish", 5, 223, 128, 80, 140, 131, 142, 229, 97],
+    medium_swimmer_b: ["fish", 6, 224, 138, 91, 149, 169, 152, 207, 137],
+    medium_swimmer_c: ["fish", 7, 222, 124, 89, 135, 165, 140, 207, 118],
+    ice_darter: ["ice_darter", 0, 224, 90, 92, 133, 177, 137, 159, 122],
+    frostscale: ["frostscale", 0, 223, 166, 73, 142, 168, 148, 151, 116],
+    snowfin: ["snowfin", 0, 223, 160, 84, 139, 176, 147, 159, 125],
+    glacier_ray: ["glacier_ray", 0, 223, 166, 89, 150, 178, 142, 142, 111],
+    prism_fish: ["prism_fish", 0, 224, 138, 92, 145, 180, 149, 159, 110],
+    lantern_fish: ["lantern_fish", 0, 224, 150, 82, 142, 156, 145, 229, 86],
+    ghost_eel: ["ghost_eel", 0, 224, 104, 83, 137, 189, 139, 213, 116],
+    velvet_ray: ["velvet_ray", 0, 223, 177, 89, 136, 171, 132, 151, 144],
+    crownjaw: ["bosses", 0, 448, 256, 180, 269, 306, 278, 424, 158],
+    tidemaw: ["bosses", 1, 448, 258, 178, 270, 327, 278, 314, 161],
+    glacierback: ["bosses", 2, 448, 261, 185, 278, 332, 284, 305, 177],
+    prism_leviathan: ["bosses", 3, 448, 265, 183, 270, 352, 288, 290, 268],
+    old_tire: ["obstacles", 0, 330, 319],
+    paper_scrap: ["obstacles", 1, 350, 235],
+    plastic_bag: ["obstacles", 2, 325, 350],
+    tin_can: ["obstacles", 3, 291, 350],
+    naval_mine: ["obstacles", 4, 350, 328],
+    reef_wall: ["obstacles", 5, 350, 282],
+    rock_shelf: ["obstacles", 6, 350, 176],
   };
-  const atlas = new Map();
+  const sheets = new Set(Object.values(atlas).map(([name]) => name));
   const waterTints = {
     level_01: "rgba(47, 207, 199, .13)",
     level_02: "rgba(16, 79, 118, .23)",
     level_03: "rgba(27, 42, 94, .39)",
   };
   const environments = {
-    frost: { water: "frost-reef", skyTint: "rgba(75,162,222,.79)", floor: "#213e61", edge: "#64adca" },
-    glow: { water: "lumen-caves", skyTint: "rgba(62,32,120,.73)", floor: "#271941", edge: "#8769ae" },
+    frost: { water: "frost-reef", sky: ["#317bc0", "#75ceec", "#ffedc2"], skyTint: "#428bd0a6", floor: "#213e61", edge: "#64adca" },
+    glow: { water: "lumen-caves", sky: ["#241b67", "#6562c2", "#ff9c95"], skyTint: "#41277db0", floor: "#271941", edge: "#8769ae" },
   };
-  const campaignSprites = [
-    "ice_darter", "frostscale", "snowfin", "glacier_ray",
-    "prism_fish", "lantern_fish", "ghost_eel", "velvet_ray",
-    "tidemaw", "glacierback", "prism_leviathan",
-  ];
   const abilityBadges = {
     dash: ["!", "#ffdb7c"], armor: ["◇", "#adf1ff"], dodge: ["↔", "#ffd993"], regen: ["+", "#a3ffcc"],
   };
 
   const ready = Promise.all([
-    loadImage("sky", makeLoop),
-    loadImage("underwater", makeLoop),
-    loadImage("surface", fadeSurfaceEdges),
+    loadImage("coral-shoals", makeLoop),
+    loadImage("sunrise-bay", fadeSurfaceEdges),
+    loadImage("golden-sky"),
     loadImage("harbor-boat"),
     loadImage("hook"),
-    loadImage("crownjaw"),
-    loadImage("fish", registerAtlas),
-    loadImage("obstacles", registerAtlas),
+    ...[...sheets].map((name) => loadImage(name)),
     ...Object.values(environments).map(({ water }) => loadImage(water, makeLoop)),
-    ...campaignSprites.map((sprite) => loadImage(sprite)),
   ]);
 
   new ResizeObserver(resizeCanvas).observe(canvas);
@@ -102,7 +103,8 @@ window.FishView = (canvas) => {
         resolve();
       };
       image.onerror = () => resolve();
-      image.src = "media/" + name + ".webp";
+      const version = name === "harbor-boat" || name === "hook" ? "?v=skipper" : sheets.has(name) ? "?v=painted" : "";
+      image.src = "media/" + name + ".webp" + version;
     });
   }
 
@@ -149,22 +151,7 @@ window.FishView = (canvas) => {
     return surface;
   }
 
-  function registerAtlas(image, name) {
-    const cell = image.width / framesPerSprite;
-    rows[name].forEach(([key, centerX, centerY, spanX, spanY], row) => {
-      atlas.set(key, {
-        image,
-        cell,
-        frameY: row * cell,
-        spanX,
-        spanY,
-        centerX,
-        centerY,
-        fps: name === "fish" ? 10 : (key === "reef_wall" || key === "rock_shelf") ? 4 : 6,
-      });
-    });
-    return image;
-  }
+
 
   function draw(scene) {
     renderedScene = scene;
@@ -172,15 +159,18 @@ window.FishView = (canvas) => {
     const surfaceY = harbor ? harborWaterline : screenY(0, scene);
     context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     drawBackdrop(scene, surfaceY);
-    if (harbor && images["harbor-boat"]) drawHarborBoat(images["harbor-boat"], surfaceY);
     if (scene.map?.boss && (scene.phase === "descend" || scene.phase === "reel")) drawLairFloor(scene);
     const hookVisible = scene.hookVisible ?? (
       scene.phase === "harbor" || scene.phase === "descend" || scene.phase === "reel"
     );
 
-    if (hookVisible) drawLine(scene, surfaceY);
+    if ((harbor || hookVisible) && surfaceY > -20 && images["harbor-boat"]) {
+      drawBoat(images["harbor-boat"], surfaceY, scene);
+    }
+    const angle = hookVisible ? hookAngle(scene) : 0;
+    if (hookVisible) drawLine(scene, surfaceY, angle);
     for (const item of scene.encounters) drawEncounter(item, scene);
-    if (hookVisible) drawHook(scene);
+    if (hookVisible) drawHook(scene, angle);
     if (scene.highlight) drawHighlight(scene.highlight, scene);
     for (const effect of scene.effects) drawEffect(effect, scene);
     if (scene.aim) drawAim(scene.aim, scene);
@@ -259,24 +249,29 @@ window.FishView = (canvas) => {
 
   function drawBackground(scene, surfaceY) {
     const waterStart = Math.max(0, Math.min(height, surfaceY));
-    const surface = images.surface;
+    const surface = images["sunrise-bay"];
     const surfaceHeight = surface ? backgroundWidth * surface.height / surface.width : backgroundWidth;
     const top = surfaceY - surfaceHeight * surfaceHorizon;
     const bottom = top + surfaceHeight;
     const environment = scene.phase === "harbor" ? null : environments[scene.map?.region];
-    context.fillStyle = "#fa905e";
-    context.fillRect(0, 0, width, waterStart);
+    const time = reducedMotion?.matches ? 0 : scene.time;
+    if (waterStart) drawSky(environment, top, time);
     context.fillStyle = "#0d6091";
     context.fillRect(0, waterStart, width, height - waterStart);
-    drawLoop(images.sky, top, 0, Math.min(height, top + edgeBlend));
-    drawLoop(images[environment?.water] ?? images.underwater, bottom, Math.max(0, bottom - edgeBlend), height);
+    // The reef is well behind the playable lane. Scroll it more slowly than the fish.
+    const anchor = bottom - Math.min(0, surfaceY) * .64;
+    drawLoop(images[environment?.water ?? "coral-shoals"], anchor, Math.max(0, bottom - edgeBlend), height);
     if (surface && top < height && bottom > 0) {
-      context.drawImage(surface, backgroundLeft, top, backgroundWidth, surfaceHeight);
-    }
-
-    if (environment && waterStart > 0) {
-      context.fillStyle = environment.skyTint;
-      context.fillRect(0, 0, width, waterStart);
+      context.drawImage(surface, 0, top, width, surfaceHeight);
+      if (environment && waterStart > 0) {
+        const wash = context.createLinearGradient(0, top, 0, surfaceY + 50);
+        wash.addColorStop(0, "transparent");
+        wash.addColorStop(.15, environment.skyTint);
+        wash.addColorStop(.93, environment.skyTint);
+        wash.addColorStop(1, "transparent");
+        context.fillStyle = wash;
+        context.fillRect(0, top, width, surfaceY + 50 - top);
+      }
     }
 
     const tint = waterTints[scene.map?.id] ?? scene.map?.tint;
@@ -287,14 +282,103 @@ window.FishView = (canvas) => {
       context.fillStyle = fade;
       context.fillRect(0, waterStart, width, height - waterStart);
     }
+    if (waterStart < height) drawWater(scene, waterStart, time);
+  }
+
+  function drawSky(environment, top, time) {
+    const clouds = images["golden-sky"];
+    if (top <= -edgeBlend && images["sunrise-bay"]) return;
+    context.save();
+    const drift = reducedMotion?.matches ? 0 : Math.min(160, Math.max(0, top * .025));
+    if (clouds) {
+      context.drawImage(clouds, -18 + Math.sin(time * .17) * 16, drift - 160, width + 36, height + 160);
+    }
+    if (environment || !clouds) {
+      const colors = environment?.sky ?? ["#557fc6", "#f88c78", "#ffdc80"];
+      const sky = context.createLinearGradient(0, 0, 0, height);
+      sky.addColorStop(0, colors[0]);
+      sky.addColorStop(.6, colors[1]);
+      sky.addColorStop(1, colors[2]);
+      context.globalAlpha = !clouds ? 1 : environment === environments.glow ? .76 : .63;
+      context.fillStyle = sky;
+      context.fillRect(0, 0, width, height);
+    }
+    if (environment === environments.glow) {
+      for (let i = 0; i < 42; i++) {
+        const x = (i * 149) % width;
+        const y = (i * 317 + drift) % height;
+        context.fillStyle = "#f8ecff";
+        context.globalAlpha = .53 + .35 * Math.sin(time * 2 + i);
+        context.fillRect(x, y, i % 3 + 1, i % 3 + 1);
+      }
+    }
+    context.restore();
+  }
+
+  function drawWater(scene, waterStart, time) {
+    const glow = scene.phase !== "harbor" && scene.map?.region === "glow";
+    const depth = scene.phase === "harbor" ? 0 : Math.max(0, Math.min(1, scene.camera / scene.map.depth));
+    context.save();
+    context.beginPath();
+    context.rect(0, waterStart, width, height - waterStart);
+    context.clip();
+    const shade = context.createLinearGradient(0, waterStart, 0, height);
+    shade.addColorStop(0, "rgba(4,32,74," + depth * .24 + ")");
+    shade.addColorStop(1, "rgba(3,20,58," + (.2 + depth * .3) + ")");
+    context.fillStyle = shade;
+    context.fillRect(0, waterStart, width, height - waterStart);
+    const light = context.createLinearGradient(0, waterStart, 0, height);
+    light.addColorStop(0, glow ? "#83fffa3b" : "#ddffff4d");
+    light.addColorStop(1, "#c5ffff00");
+    context.fillStyle = light;
+    for (let i = 0; i < 5; i++) {
+      const x = 50 + i * 115 + Math.sin(time * .39 + i * 8) * 48;
+      const slope = (x - width * .34) * .7;
+      context.globalAlpha = (.32 + .2 * Math.sin(time * .64 + i)) * (1 - depth * .8);
+      context.beginPath();
+      context.moveTo(x, waterStart);
+      context.lineTo(x + 12 + i % 2 * 28, waterStart);
+      context.lineTo(x + slope + 100, height);
+      context.lineTo(x + slope, height);
+      context.fill();
+    }
+    if (!reducedMotion?.matches) {
+      for (let i = 0; i < 32; i++) {
+        const x = (i * 157 % width) + Math.sin(i + time * .87) * 13;
+        const drift = scene.camera * (18 + i % 3 * 8) + time * (15 + i % 5 * 5);
+        const period = height + 24;
+        const y = height + 12 - (i * 311 + drift + period) % period;
+        if (y < waterStart) continue;
+        context.globalAlpha = .44 + Math.sin(i * 23 + time * 1.8) * .22;
+        bubble(x, y, 1.5 + i % 5, glow ? "#a3fff8" : "#edffff");
+      }
+    }
+    context.restore();
+  }
+
+  function bubble(x, y, r, color) {
+    context.strokeStyle = color;
+    context.fillStyle = color;
+    context.lineWidth = 1;
+    context.beginPath();
+    context.arc(x, y, r, 0, Math.PI * 2);
+    context.stroke();
+    context.beginPath();
+    context.arc(x - r * .35, y - r * .37, r * .26, 0, Math.PI * 2);
+    context.fill();
   }
 
   function drawLairFloor(scene) {
     const floor = screenY(scene.map.depth, scene);
     if (floor - 28 > height) return;
     const environment = environments[scene.map.region];
-    context.fillStyle = environment?.floor ?? "#182440";
-    context.strokeStyle = environment?.edge ?? "#434b6b";
+    const edge = environment?.edge ?? "#66a7b1";
+    const gradient = context.createLinearGradient(0, floor - 42, 0, floor + 270);
+    gradient.addColorStop(0, edge);
+    gradient.addColorStop(.29, environment?.floor ?? "#182440");
+    gradient.addColorStop(1, "#090f2e");
+    context.fillStyle = gradient;
+    context.strokeStyle = edge;
     context.lineWidth = 3;
     context.beginPath();
     context.moveTo(0, floor - 28);
@@ -305,19 +389,117 @@ window.FishView = (canvas) => {
     context.closePath();
     context.fill();
     context.stroke();
+    // Offset shelves and illuminated facets below the playable floor.
+    for (let i = 0; i < 28; i++) {
+      const x = (i * 179) % (width + 100) - 42;
+      const y = floor + 55 + i * 14 - Math.abs(x - width / 2) * .18;
+      const size = 23 + (i * 47) % 68;
+      context.fillStyle = edge;
+      context.globalAlpha = .32;
+      context.beginPath();
+      context.ellipse(x, y, size, size * .42, Math.sin(i) * .22, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "#070e27";
+      context.globalAlpha = .66;
+      context.beginPath();
+      context.ellipse(x, y + 6, size, size * .43, Math.sin(i) * .22, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.globalAlpha = 1;
   }
 
-  function drawHarborBoat(boat, surfaceY) {
-    const boatWidth = 320;
-    const boatHeight = boatWidth * boat.height / boat.width;
-    const keel = surfaceY + 16;
+  // All seven painted parts share a sheet. Pivots are in sheet pixels.
+  function drawSkipper(sheet, crank, time) {
+    const lean = .062 * Math.cos(crank) + .018 * Math.sin(time * 2);
     context.save();
-    context.strokeStyle = "#b9faf3a8";
-    context.lineWidth = 2.5;
+    context.translate(-41, -46);
+    context.rotate(lean);
+    context.drawImage(sheet, 400, 12, 338, 332, -34, -75, 84.5, 83);
+    context.save();
+    context.translate(0, -69);
+    context.rotate(.045 * Math.sin(time * 2.6) - lean * .55);
+    context.drawImage(sheet, 22, 8, 364, 296, -54, -69, 105.56, 85.84);
+    glint(-24, -52, 7 * Math.max(0, Math.sin(time * 2)) ** 10);
+    context.restore();
+    context.restore();
+
+    // Mirror the drum so its drive wheel is closest to the skipper.
+    context.save();
+    context.translate(22, -86);
+    context.scale(-.3, .3);
+    context.drawImage(sheet, 44, 762, 368, 250, -273, -114, 368, 250);
+    context.restore();
+
+    const handX = 22 + 19 * Math.cos(crank);
+    const handY = -86 + 19 * Math.sin(crank);
+    context.lineCap = "round";
     context.beginPath();
-    context.ellipse(width / 2, keel, 165, 13, 0, 0, Math.PI * 2);
+    context.moveTo(22, -86);
+    context.lineTo(handX, handY);
+    context.strokeStyle = "#103c4b";
+    context.lineWidth = 9;
     context.stroke();
-    context.drawImage(boat, (width - boatWidth) / 2, keel - boatHeight, boatWidth, boatHeight);
+    context.strokeStyle = "#ffbc3d";
+    context.lineWidth = 5;
+    context.stroke();
+
+    // Two equal arm segments. Solve for the lower elbow so the grip stays
+    // on the handle while the shoulder moves with the coat.
+    const shoulderX = -41 - 18 * Math.cos(lean) + 50 * Math.sin(lean);
+    const shoulderY = -46 - 18 * Math.sin(lean) - 50 * Math.cos(lean);
+    const dx = handX - shoulderX;
+    const dy = handY - shoulderY;
+    const bend = Math.acos(Math.min(1, Math.hypot(dx, dy) / 104));
+    const reach = Math.atan2(dy, dx);
+    context.save();
+    context.translate(shoulderX, shoulderY);
+    context.rotate(reach + bend - .14);
+    context.drawImage(sheet, 54, 334, 254, 168, -15, -18.9, 76.2, 50.4);
+    context.restore();
+    context.save();
+    context.translate(handX, handY);
+    context.rotate(reach - bend);
+    context.drawImage(sheet, 396, 356, 324, 124, -64, -19, 90, 34.45);
+    context.restore();
+  }
+
+  function drawBoat(sheet, surfaceY, scene) {
+    const time = reducedMotion?.matches ? 0 : scene.time;
+    const harbor = scene.phase === "harbor";
+    const scale = harbor ? 1 : .66;
+    const crank = time * 2.3 + (harbor || reducedMotion?.matches ? 0 : scene.depth * .48);
+    context.save();
+    context.translate(screenX(scene.surfaceX ?? 0), surfaceY + scale * (7 + Math.sin(time * 1.83) * 4));
+    context.scale(scale, scale);
+    context.fillStyle = "#054a6887";
+    context.beginPath();
+    context.ellipse(0, 0, 133, 11, 0, 0, Math.PI * 2);
+    context.fill();
+    for (let i = 0; i < 3; i++) {
+      const p = (time * .43 + i / 3) % 1;
+      context.strokeStyle = "#f6ffed";
+      context.globalAlpha = .87 * (1 - p);
+      context.lineWidth = 3 - p * 2;
+      context.beginPath();
+      context.ellipse(0, 0, 126 + p * 90, 8 + p * 23, 0, .25, 2.87);
+      context.stroke();
+    }
+    context.globalAlpha = 1;
+    context.rotate(Math.sin(time * 1.6) * .03);
+    // The cloth swings around its ties while the post stays planted.
+    context.save();
+    context.translate(-119, -101);
+    context.rotate(.1 * Math.sin(time * 4) + .05 * Math.sin(time * 7));
+    context.drawImage(sheet, 430, 772, 241, 234, -77, -31, 77.12, 74.88);
+    context.restore();
+    context.drawImage(sheet, 668, 772, 48, 234, -120, -132, 15.36, 74.88);
+    drawSkipper(sheet, crank, time);
+    context.drawImage(sheet, 10, 526, 756, 210, -170, -91, 340, 94.44);
+    glint(119, -65, 8 * Math.max(0, Math.sin(time * 2.5)) ** 7);
+    for (let i = 0; i < 9; i++) {
+      const x = (i % 2 ? 1 : -1) * (135 + (i * 23) % 115);
+      glint(x, (i * 79) % 44 - 20, Math.max(0, Math.sin(time * 2.5 + i * 31)) ** 4 * 7);
+    }
     context.restore();
   }
 
@@ -335,15 +517,25 @@ window.FishView = (canvas) => {
     context.restore();
   }
 
-  function drawLine(scene, surfaceY) {
+  function hookAngle(scene) {
+    if (reducedMotion?.matches) return 0;
+    const reel = scene.phase === "reel";
+    const tilt = reel ? .045 * Math.sin(scene.time * 11) : (scene.hookLean || 0) * .2;
+    return tilt + .085 * Math.sin(scene.time * 3.2);
+  }
+
+  function drawLine(scene, surfaceY, angle) {
     const anchor = screenX(scene.surfaceX ?? 0);
-    const endX = screenX(scene.hookX);
-    const endY = screenY(scene.depth, scene) - 16;
+    // Follow the painted eye as the hook rotates about the collision center.
+    const endX = screenX(scene.hookX) + Math.sin(angle) * 18;
+    const endY = screenY(scene.depth, scene) - Math.cos(angle) * 18;
+    const time = reducedMotion?.matches ? 0 : scene.time;
     if (endY < -24 || surfaceY > height + 32) return;
     context.save();
     context.lineCap = "round";
     context.beginPath();
-    context.moveTo(anchor, surfaceY);
+    context.moveTo(anchor, surfaceY - 34);
+    if (endY > surfaceY) context.lineTo(anchor, surfaceY);
     context.lineTo(endX, endY);
     context.strokeStyle = "#27546c";
     context.lineWidth = 4.5;
@@ -351,9 +543,9 @@ window.FishView = (canvas) => {
     context.strokeStyle = "#fff0bd";
     context.lineWidth = 2.2;
     context.stroke();
-    if (surfaceY >= 0 && surfaceY <= height && scene.phase !== "harbor") {
+    if (surfaceY >= 0 && surfaceY <= height && scene.phase !== "harbor" && endY > surfaceY) {
       context.beginPath();
-      context.ellipse(anchor, surfaceY, 12 + Math.sin(scene.time * 3) * 2, 3.5, 0, 0, 2 * Math.PI);
+      context.ellipse(anchor, surfaceY, 12 + Math.sin(time * 3) * 2, 3.5, 0, 0, 2 * Math.PI);
       context.strokeStyle = "rgba(201, 246, 252, .64)";
       context.lineWidth = 1.2;
       context.stroke();
@@ -361,16 +553,49 @@ window.FishView = (canvas) => {
     context.restore();
   }
 
-  function drawHook(scene) {
+  function drawHook(scene, angle) {
     const x = screenX(scene.hookX);
     const y = screenY(scene.depth, scene);
     if (y < -35 || y > height + 35) return;
     const hook = images.hook;
+    context.save();
+    const light = context.createRadialGradient(x, y, 10, x, y, 45);
+    light.addColorStop(0, scene.shielded ? "#5effe798" : "#ffde7459");
+    light.addColorStop(1, "#ffeda000");
+    context.fillStyle = light;
+    context.fillRect(x - 45, y - 45, 90, 90);
+    if (scene.shielded) {
+      context.lineWidth = 2.5;
+      context.strokeStyle = "#89fff6";
+      context.beginPath();
+      context.arc(x, y, 34, 0, Math.PI * 2);
+      context.stroke();
+      context.lineWidth = 4;
+      context.strokeStyle = "white";
+      context.beginPath();
+      context.arc(x, y, 28, 3.7, 4.25);
+      context.stroke();
+    }
+    context.restore();
     if (hook) {
-      const size = 55;
-      const scale = size / Math.max(hook.width, hook.height);
-      context.drawImage(hook, x - hook.width * scale / 2, y - hook.height * scale / 2,
-        hook.width * scale, hook.height * scale);
+      context.save();
+      context.translate(x, y);
+      const moving = !reducedMotion?.matches;
+      if (moving && scene.depth > 2) {
+        const reel = scene.phase === "reel";
+        context.save();
+        if (reel) context.rotate(Math.PI);
+        drawBubbles(-14, -5, scene.time * (reel ? 3 : 1.4), .62);
+        drawBubbles(17, -1, scene.time * (reel ? 3 : 1.4) + .42, .46);
+        context.restore();
+      }
+      context.rotate(angle);
+      context.drawImage(hook, -28, -28, 56, 56);
+      if (moving) {
+        glint(-19, 9, 7 * Math.max(0, Math.sin(scene.time * 3)) ** 10);
+        glint(18, 7, 6 * Math.max(0, Math.sin(scene.time * 3 - .9)) ** 10);
+      }
+      context.restore();
       return;
     }
     context.save();
@@ -399,31 +624,161 @@ window.FishView = (canvas) => {
     const h = size * item.height * pixelsPerMeter;
     const extent = Math.max(w, h);
     if (y < -extent || y > height + extent) return;
-    const sprite = atlas.get(item.sprite);
-    const still = images[item.sprite];
+    const sprite = atlas[item.sprite];
+    const image = sprite && images[sprite[0]];
+    const time = reducedMotion?.matches ? 0 : scene.time;
     context.save();
     context.translate(x, y);
+    if (item.boss && item.state === "swim") {
+      const color = item.sprite === "glacierback" ? "#69eaff" :
+        item.sprite === "prism_leviathan" ? "#ec7aff" : "#ffae54";
+      glowAt(0, 0, w * (.76 + .045 * Math.sin(time * 3)), color);
+    }
     context.rotate(item.angle || 0);
     context.scale(item.facing < 0 ? -1 : 1, 1);
-    if (sprite) {
-      const frame = ((item.frame ?? Math.floor(scene.time * sprite.fps))
-        % framesPerSprite + framesPerSprite) % framesPerSprite;
-      const ratio = Math.min(w / sprite.spanX, h / sprite.spanY);
-      context.drawImage(sprite.image, frame * sprite.cell, sprite.frameY, sprite.cell, sprite.cell,
-        -sprite.centerX * ratio, -sprite.centerY * ratio, sprite.cell * ratio, sprite.cell * ratio);
-    } else if (still) {
-      const ratio = Math.min(w / still.width, h / still.height);
-      const displayWidth = still.width * ratio;
-      const displayHeight = still.height * ratio;
-      context.drawImage(still, -displayWidth / 2, -displayHeight / 2, displayWidth, displayHeight);
+    if (image) {
+      const scale = Math.min(w / sprite[2], h / sprite[3]);
+      context.scale(scale, scale);
+      if (item.kind === "fish") drawFish(item, image, sprite, time);
+      else drawHazard(item, image, sprite, time);
     } else {
       drawFallbackItem(item, w, h);
     }
     context.restore();
     if (item.state === "airborne" && item.kind === "fish" && item.maxHp > 1) {
-      drawHealth(item, x, y - h / 2 - 8);
+      const top = Math.hypot(w * Math.sin(item.angle), h * Math.cos(item.angle)) / 2;
+      drawHealth(item, x, y - top - 8);
     }
     drawAbilityBadge(item, x + w * .4, y - h * .43);
+  }
+
+  function glowAt(x, y, radius, color) {
+    const light = context.createRadialGradient(x, y, 0, x, y, radius);
+    light.addColorStop(0, color + "bb");
+    light.addColorStop(1, color + "00");
+    context.fillStyle = light;
+    context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function glint(x, y, size) {
+    if (size < 1) return;
+    context.fillStyle = "#ffffef";
+    context.beginPath();
+    context.moveTo(x, y - size);
+    context.quadraticCurveTo(x + 1, y - 1, x + size * .8, y);
+    context.quadraticCurveTo(x + 1, y + 1, x, y + size);
+    context.quadraticCurveTo(x - 1, y + 1, x - size * .8, y);
+    context.quadraticCurveTo(x - 1, y - 1, x, y - size);
+    context.fill();
+  }
+
+  // All three layers share a registration point. Rotate each fin about its
+  // attachment, independently of the torso and the physics-driven air spin.
+  function drawFin(image, cell, row, column, x, y, angle) {
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle);
+    context.drawImage(image, column * cell, row * cell, cell, cell, -x, -y, cell, cell);
+    context.restore();
+  }
+
+  function drawFish(item, image, sprite, time) {
+    const [, row, , , tailX, tailY, finX, finY, accentX, accentY] = sprite;
+    const cell = image.width / 3;
+    const swimming = item.state === "swim";
+    const ray = item.sprite === "glacier_ray" || item.sprite === "velvet_ray";
+    const speed = item.boss ? 4 : ray ? 5 : 6 + item.speed * 2;
+    const offset = item.motionOffset ?? 0;
+    const dash = item.dashRemaining > 0 ? (1 - item.dashRemaining / .34) * 2 * Math.PI : 0;
+    const beat = time * (swimming ? speed : speed * 1.52) + offset + dash;
+    const moving = !reducedMotion?.matches;
+    const wave = moving ? Math.sin(beat) : 0;
+    const struggle = swimming ? 0 : Math.max(0, Math.sin(4 * time + offset));
+    const recoil = moving && item.hitAt != null ? Math.max(0, 1 - (time - item.hitAt) / .16) : 0;
+    const sweep = item.boss ? .17 : ray ? .21 : .28;
+    const paddle = moving ? Math.sin(beat - 1.05) * (ray ? .5 : .31) : 0;
+    if (moving && swimming) context.translate(0, Math.sin(time * 3 + offset) * cell * .019);
+    context.rotate(wave * (.048 + struggle * .085) - recoil * .13);
+    context.translate(-cell / 2, -cell / 2);
+    drawFin(image, cell, row, 0, tailX, tailY, wave * (sweep + struggle * .16));
+    context.drawImage(image, cell, row * cell, cell, cell, 0, 0, cell, cell);
+    drawFin(image, cell, row, 2, finX, finY, paddle - struggle * .12);
+    if (item.state === "caught") return;
+
+    const pulse = .5 + .5 * Math.sin(time * 4 + offset);
+    if (item.sprite === "lantern_fish" || item.sprite === "medium_swimmer_a") {
+      glowAt(accentX, accentY, 26 + pulse * 22, "#ffe462");
+      glint(accentX, accentY, 11 + pulse * 9);
+    } else if (item.boss || item.ability === "armor" || item.ability === "dodge") {
+      const shine = Math.max(0, Math.sin(time * 3 + offset)) ** 5;
+      if (item.sprite === "prism_leviathan") {
+        // A ripple of light follows the gold scales from the tail to the jaw.
+        for (let i = 0; i < 5; i++) {
+          const flash = Math.max(0, Math.sin(time * 5 - i * .85)) ** 3;
+          glint(accentX + (i - 2) * 26, accentY, 22 * flash);
+        }
+      } else if (item.sprite === "tidemaw") {
+        if (swimming && moving) drawBubbles(accentX, accentY, time, 1.6);
+      } else if (!item.abilitySpent) {
+        glint(accentX, accentY, (item.boss ? 39 : 23) * shine);
+      }
+    }
+    if (swimming && moving && (item.boss || item.dashRemaining > 0)) {
+      drawBubbles(39, tailY, time + offset, item.boss ? 1.8 : 1);
+    }
+  }
+
+  function drawBubbles(x, y, time, size) {
+    context.save();
+    for (let i = 0; i < 4; i++) {
+      const p = (time * .82 + i * .25) % 1;
+      context.globalAlpha = .78 * Math.sin(p * Math.PI);
+      bubble(x + size * (Math.sin(7 * p + i * 2) * 10 - p * 15),
+        y - size * p * 74, (3 + i) * size, "#ddffff");
+    }
+    context.restore();
+  }
+
+  function drawHazard(item, image, sprite, time) {
+    const cell = image.width;
+    const moving = !reducedMotion?.matches;
+    const phase = moving ? time + (item.motionOffset ?? 0) : 0;
+    const mine = item.sprite === "naval_mine";
+    const debris = item.kind === "trash";
+    if (debris || mine) {
+      const light = item.sprite === "plastic_bag" || item.sprite === "paper_scrap";
+      const roll = mine ? .045 : light ? .19 : .11;
+      if (item.state === "swim") context.translate(0, Math.sin(phase * 2) * (light ? 18 : 8));
+      context.rotate(roll * Math.sin(phase * (light ? 3.5 : 2.3)));
+    }
+    context.drawImage(image, 0, sprite[1] * cell, cell, cell, -cell / 2, -cell / 2, cell, cell);
+    if (mine) {
+      const pulse = (.5 + .5 * Math.cos(phase * 5)) ** 3;
+      glowAt(0, 4, 48 + pulse * 98, "#ff451d");
+      glowAt(0, 4, 16 + pulse * 29, "#fff787");
+    } else if (debris) {
+      if (item.sprite === "tin_can") glint(95, -118, 52 * Math.max(0, Math.sin(phase * 3)) ** 4);
+      if (moving && item.state === "swim") drawBubbles(-50, -87, phase, 1.4);
+    } else if (moving) {
+      const shelf = item.sprite === "rock_shelf";
+      drawBubbles(shelf ? 98 : -88, shelf ? -48 : -84, phase, .95);
+      drawKelp(shelf ? -84 : -55, shelf ? 75 : 112, phase);
+    }
+  }
+
+  // The rocks stay aligned with their hitboxes. Only the fronds move in the current.
+  function drawKelp(x, y, time) {
+    for (let i = -1; i <= 1; i++) {
+      const sway = Math.sin(time * 2.6 + i) * 11;
+      const tip = x + i * 24 + sway;
+      const top = y - (i ? 41 : 64);
+      context.beginPath();
+      context.moveTo(x - 6, y);
+      context.bezierCurveTo(x - 12, y - 30, tip - 11, top + 19, tip, top);
+      context.bezierCurveTo(tip + 2, top + 21, x + 16, y - 25, x + 5, y);
+      context.fillStyle = i === 0 ? "#8cc127" : "#459528";
+      context.fill();
+    }
   }
 
   function drawAbilityBadge(item, x, y) {
@@ -473,12 +828,17 @@ window.FishView = (canvas) => {
   }
 
   function drawHealth(item, x, y) {
-    const barWidth = item.boss ? 104 : 29;
-    const barHeight = item.boss ? 6 : 3;
+    const barWidth = item.boss ? 116 : 31;
+    const barHeight = item.boss ? 8 : 4;
+    const left = x - barWidth / 2;
     context.fillStyle = "#143248";
-    context.fillRect(x - barWidth / 2 - 1, y - 1, barWidth + 2, barHeight + 2);
-    context.fillStyle = "#e99f39";
-    context.fillRect(x - barWidth / 2, y, barWidth * item.hp / item.maxHp, barHeight);
+    context.beginPath();
+    context.roundRect(left - 2, y - 2, barWidth + 4, barHeight + 4, barHeight);
+    context.fill();
+    context.fillStyle = item.hp / item.maxHp <= .3 ? "#ff805d" : "#ffdf63";
+    context.beginPath();
+    context.roundRect(left, y, barWidth * item.hp / item.maxHp, barHeight, barHeight / 2);
+    context.fill();
   }
 
   function drawHighlight(item, scene) {
@@ -746,12 +1106,38 @@ window.FishView = (canvas) => {
     context.restore();
   }
 
+  function drawSpray(effect, x, y) {
+    if (reducedMotion?.matches) return;
+    const splash = effect.kind === "splash";
+    const p = effect.age / (splash ? .65 : .38);
+    if (p >= 1) return;
+    context.save();
+    context.globalAlpha = (1 - p) ** 1.4;
+    const color = effect.color ?? "#e4ffff";
+    context.strokeStyle = color;
+    context.lineWidth = splash ? 7 : 3;
+    context.beginPath();
+    context.ellipse(x, y, splash ? 40 + p * 230 : 11 + p * 42, 8 + p * 39, 0, 0, Math.PI * 2);
+    context.stroke();
+    for (let i = 0; i < (splash ? 24 : 9); i++) {
+      const angle = i * 2.4;
+      const dx = Math.cos(angle) * (splash ? 238 : 62) * p;
+      const dy = splash ? -p * (254 + i % 7 * 64) + p * p * 585 : p * (Math.sin(angle) * 52 - 22);
+      bubble(x + dx, y + dy, (splash ? 4 : 2) + i % 5, color);
+    }
+    context.restore();
+  }
+
   function drawEffect(effect, scene) {
     if (effect.kind === "damage" && effect.target.state === "gone") return;
     const position = effect.target?.state === "airborne" ? effect.target : effect;
     const x = screenX(position.x);
     // A defeat burst stays at the point of impact when the camera picks its next target.
     const y = screenY(position.d, scene, effect.cameraAtDefeat ?? scene.camera);
+    if (effect.kind === "pickup" || effect.kind === "splash") {
+      drawSpray(effect, x, y);
+      return;
+    }
     if (effect.kind === "shot") {
       drawShot(effect, x, y);
       return;
