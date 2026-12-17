@@ -3,23 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffe4ab">
+  <meta name="theme-color" content="#092b46">
   <meta name="description" content="Dive for fish, reel them in, and blast your catch in Fishapocalypse.">
   <title>Fishapocalypse</title>
   <link rel="icon" href="media/hook.webp" type="image/webp">
-  <link rel="stylesheet" href="game.css?v=three-regions">
+  <link rel="stylesheet" href="game.css?v=sunrise">
   <script src="/playtest/shim.js" data-game="fishapocalypse"></script>
   <script src="/brand/splash.js"></script>
   <script defer src="progression.js?v=three-regions"></script>
-  <script defer src="render.js?v=three-regions"></script>
-  <script defer src="game.js?v=three-regions"></script>
+  <script defer src="sfx.js?v=sunrise"></script>
+  <script defer src="music.js?v=sunrise"></script>
+  <script defer src="render.js?v=skipper"></script>
+  <script defer src="game.js?v=skipper"></script>
 </head>
 <body>
   <main id="game" aria-label="Fishapocalypse">
     <canvas id="ocean" width="540" height="960" aria-label="Fishing and shootout playfield"></canvas>
 
     <header class="topbar">
-      <button id="sound" class="sound" type="button" aria-pressed="false" title="Toggle sound">Sound on</button>
+      <div class="audio-buttons">
+        <button id="sound" class="sound" type="button" aria-label="All sound" aria-pressed="true" title="Toggle all sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/>
+            <path d="M16 8.5q3 3.5 0 7m3-10q5.5 6.5 0 13"/>
+          </svg>
+        </button>
+        <button id="music" class="sound" type="button" aria-label="Background music" aria-pressed="true" title="Toggle music">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 17V6l12-2v11M8 10l12-2V4L8 6Z" fill="currentColor"/>
+            <ellipse cx="5.5" cy="17.5" rx="3" ry="2.5" fill="currentColor"/>
+            <ellipse cx="17.5" cy="15.5" rx="3" ry="2.5" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
       <div class="wallet" aria-label="Fish Bucks in your wallet"><span class="coin" aria-hidden="true">F</span><span id="wallet">0 FB</span></div>
       <button id="debug" class="debug" type="button" aria-haspopup="dialog" aria-controls="debug-menu">Debug</button>
     </header>
@@ -31,10 +47,28 @@
         <p id="start-prompt" class="start-prompt">Tap to Start</p>
         <div class="harbor-actions">
           <button id="select-map" type="button" class="button secondary map-picker" aria-labelledby="select-map-label" aria-describedby="start-map">
-            <span id="select-map-label">Map Selection</span>
-            <span id="start-map" class="start-map"></span>
+            <svg class="dock-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <g stroke="#174464" stroke-linejoin="round" stroke-width="2.6">
+                <path d="M3 12 17 7l14 5 13-5v30l-13 5-14-5-14 5Z" fill="#ffe299"/>
+                <path d="M17 7v30l14 5V12Z" fill="#ffbe52"/>
+                <path d="M7 33Q15 17 22 27T35 20" fill="none" stroke-dasharray="4 3"/>
+                <path d="M35 22S26 14 26 9a9 9 0 1 1 18 0q0 5-9 13Z" fill="#ff7054"/>
+              </g>
+              <circle cx="35" cy="9" r="3.5" fill="#fff7dc"/>
+            </svg>
+            <span><span id="select-map-label">Map Selection</span><span id="start-map" class="start-map"></span></span>
           </button>
-          <button id="open-shop" type="button" class="button secondary">Harbor Shop</button>
+          <button id="open-shop" type="button" class="button secondary">
+            <svg class="dock-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <g stroke="#174464" stroke-linejoin="round" stroke-width="2.6">
+                <path fill="#ffcf69" d="M6 16h36v25H6Z"/>
+                <path fill="#499baf" d="M11 25h10v16H11zm15 0h11v9H26Z"/>
+                <path fill="#fff7d1" d="M3 16 9 6h30l6 10a5.25 5.25 0 0 1-10.5 0A5.25 5.25 0 0 1 24 16a5.25 5.25 0 0 1-10.5 0A5.25 5.25 0 0 1 3 16Z"/>
+              </g>
+              <path fill="#ff7050" d="M10 7h6l-3.5 9a4 4 0 0 1-8 0Zm14 0h6l3 9a4 4 0 0 1-8 0Z"/>
+            </svg>
+            Harbor Shop
+          </button>
         </div>
         <div class="section-label">Equip a weapon</div>
         <div id="weapons" class="weapons" aria-label="Weapons"></div>
@@ -71,8 +105,8 @@
 
     <section id="hud" class="screen hud" aria-label="Run stats" hidden>
       <div class="hud-top">
-        <div class="stat"><span id="depth-label">Depth</span><strong id="depth">0 / 100 m</strong></div>
-        <div class="stat"><span id="catch-label">Catch</span><strong id="catch">0 / 30</strong></div>
+        <div class="stat"><span id="depth-label">Depth</span><strong id="depth">0 / 100 m</strong><progress id="depth-meter" max="1" value="0" aria-labelledby="depth-label"></progress></div>
+        <div class="stat"><span id="catch-label">Catch</span><strong id="catch">0 / 30</strong><progress id="catch-meter" max="1" value="0" aria-labelledby="catch-label"></progress></div>
         <div class="stat"><span>Run earnings</span><strong id="earnings">0 FB</strong></div>
       </div>
       <div id="debug-status" class="debug-status" hidden></div>
