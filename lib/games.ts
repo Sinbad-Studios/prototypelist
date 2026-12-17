@@ -352,7 +352,7 @@ export const GAMES: Game[] = [
     "hideStudioBranding": true,
     "category": "Strategy",
     "description": "Ride through thirty woodland missions, defend villages, restore beacons and earn permanent improvements. Explore three chapter maps and unlock offline Daily challenges and contracts.",
-    "notes": "Authored TypeScript browser journey with thirty finite missions, local IndexedDB saves, story, mastery, village upgrades and offline challenges. Ads, purchases and Remove Ads are clearly labelled local simulations with no charge or live game service. Original generated runtime worlds, cast, equipment, HUD and audio replace converted reference media; full campaign/quality acceptance remains open. Client ratings/session tracking and actual mission progress events are integrated.",
+    "notes": "Authored TypeScript browser journey with thirty finite missions, connected camp and capture territories, retained defenders, build/staff/assault stages, local IndexedDB saves, story, mastery, village upgrades and offline challenges. Ads, purchases and Remove Ads are clearly labelled local simulations with no charge or live game service. Original generated runtime worlds, cast, equipment, HUD and audio replace converted reference media; full campaign/quality acceptance remains open. Client ratings/session tracking and actual mission progress events are integrated.",
     "src": "/games/crownwood-campaign/index.html",
     "external": false,
     "progressTracking": "levels",

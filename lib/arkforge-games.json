@@ -393,8 +393,8 @@
     "title": "Critter Defense",
     "author": "Anthony Castor",
     "category": "Strategy",
-    "description": "Build and merge an anime defender team against dense enemy swarms. Choose commanders, routes and relics through a three-region roguelite with mini-bosses, bosses and visible commander magic.",
-    "notes": "Current authored TypeScript/Pixi normal-1x browser build: entrance-only dense waves, stage-specific enemy tactics, warned short blinks and temporary weapon immunity, new sound palette, placement feedback, stage contribution results, skin collections and fitted browser layouts. Seven topology families across 21 stage maps in three regions, 2/3/4 independent attack corridors, matching previews and migrated local saves, commander skills and relics. Ads/purchases/account features remain local simulations without real billing or remote game services. The LAN-only balance recorder is excluded. Native/store readiness is not claimed. Client ratings/session integration remains; per-stage telemetry is not instrumented.",
+    "description": "Build and merge a chibi defender team against dense enemy swarms. Choose commanders, routes and relics through a three-region roguelite with mini-bosses, bosses and visible commander magic.",
+    "notes": "Current authored TypeScript/Pixi normal-1x browser build: entrance-only dense waves, stage-specific enemy tactics, warned short blinks and temporary weapon immunity, new sound palette, placement feedback, stage contribution results, skin collections, all48 chibi hero/outfit tiers and automatic fitted portrait presentation on desktop and mobile. Seven topology families across 21 stage maps in three regions, 2/3/4 independent attack corridors, matching previews and migrated local saves, commander skills and relics. Ads/purchases/account features remain local simulations without real billing or remote game services. The LAN-only balance recorder is excluded. Native/store readiness is not claimed. Client ratings/session integration remains; per-stage telemetry is not instrumented.",
     "src": "/games/critter-defense/index.html",
     "external": false,
     "reference": {
@@ -410,11 +410,11 @@
       "identityNote": "Play Store package identity checked against the recorded reference.",
       "comparisonScope": "Qualitative implementation disclosure. No measured percentage of similarity or full commercial-game parity is claimed.",
       "preserved": [
-        "Approved anime hero/enemy artwork and coherent weapon silhouettes, animation/size envelopes and merging-defense concept from the supplied reference."
+        "Approved hero identities, enemy artwork, coherent weapon silhouettes, animation/size envelopes and merging-defense concept from the supplied reference."
       ],
       "modified": [
         "Authored TypeScript combat, economy, progression, save handling and Pixi presentation replace the supplied compiled gameplay runtime.",
-        "Three-region roguelite journey with 21 stages and camps, route choices, relics, commander abilities, local service simulations and compact image-backed controls."
+        "Three-region roguelite journey with 21 stages and camps, chibi hero artwork, portrait viewport, route choices, relics, commander abilities, local service simulations and compact image-backed controls."
       ],
       "notReplicatedOrUnverified": [
         "Authored content is not a recovered complete commercial campaign or a measured percentage of copying.",
@@ -436,8 +436,8 @@
     "title": "Toy Tide Workshop",
     "author": "Anthony Castor",
     "category": "Simulation",
-    "description": "Run five toy workshops: recycle robot fish into materials, craft and sell toys, hire helpers and complete fifty missions plus repeatable contracts.",
-    "notes": "Current authored TypeScript/Three browser game: movement-only work, improvements, recruitment, travel and next-order progression, with no required action or Continue buttons; smooth eased camera motion at fixed visual quality. Buyer-demand recipes, graphical station/item icons and helpers, fifty service shifts/five workshops, shipping finales, replay/contracts and local IndexedDB saves. Includes robot-fish recycling into real recipe materials, collector hauling and separate standby positions, a persistent compact recipe strip, optional URL sharing and rendering optimizations without lowering artwork quality. Current real-time opening-shift evidence is scoped; heavy-load performance acceptance remains open. This is a client test build, not universal mobile-performance acceptance. Ads/purchases/restore remain labelled local simulations. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client ratings/session integration remains; per-mission telemetry is not instrumented.",
+    "description": "Run five sushi kitchens: catch seafood, prepare dishes, serve exact customer orders, hire staff and complete fifty services plus repeatable contracts.",
+    "notes": "Current authored TypeScript/Three browser game: movement-only work, improvements, recruitment, travel and next-order progression, with no required action or Continue buttons; smooth eased camera motion at fixed visual quality. Exact seafood and pantry recipes, illustrated item/station information and staff roles, fifty service shifts/five kitchens, shipping finales, replay/contracts and local IndexedDB saves. Includes sushi-kitchen 3D artwork, real runner/cook cargo handoffs, automatic enabled-staff start, whole-pier standing/tap fishing, smoothly following camera and visible river fish, a persistent compact recipe strip and optional URL sharing without lowering artwork quality. Current real-time opening-shift evidence is scoped; heavy-load performance acceptance remains open. This is a client test build, not universal mobile-performance acceptance. Ads/purchases/restore remain labelled local simulations. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client ratings/session integration remains; per-mission telemetry is not instrumented.",
     "src": "/games/supermarket-tycoon/index.html",
     "external": false,
     "reference": {
@@ -456,8 +456,8 @@
         "Catch, process, carry, stock, sell and upgrade gameplay inspiration; original camera perspective and coherent preserved staff/workshop models, UVs, rigs and animations."
       ],
       "modified": [
-        "Authored TypeScript game rules, economy, fifty missions across five workshops, helpers, conveyor routing, finale and contracts replace supplied compiled gameplay.",
-        "Toy Tide Workshop glossy UI, generated toy materials, illustrated directions, local persistence, feedback/audio and clearly labelled local purchase/ad simulations."
+        "Authored TypeScript game rules, seafood preparation and pantry recipes, economy, fifty services across five kitchens, staff cargo reservations, finale and contracts replace supplied compiled gameplay.",
+        "Toy Tide Workshop sushi-kitchen artwork and cooking loop, illustrated directions, local persistence, feedback/audio and clearly labelled local purchase/ad simulations."
       ],
       "notReplicatedOrUnverified": [
         "Authored content is not a recovered complete commercial campaign or a measured percentage of copying.",

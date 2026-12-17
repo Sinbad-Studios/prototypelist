@@ -51708,13 +51708,14 @@ function shopComparison(family, tier, skinId = "cosmetic") {
 // projects/critter-defense/src/game/ui/DialogScroll.ts
 function attachDialogScroll(frame2, content) {
   content.tabIndex = 0;
+  const displayScale = () => frame2.getBoundingClientRect().height / Math.max(1, frame2.offsetHeight);
   let borderTouchY = null;
   const isControl = (target) => target instanceof Element && Boolean(target.closest("button,input,select,textarea,a"));
   frame2.addEventListener("wheel", (event) => {
     if (content.contains(event.target) || isControl(event.target)) return;
     if (content.scrollHeight <= content.clientHeight) return;
     event.preventDefault();
-    content.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+    content.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1) / displayScale();
   }, { passive: false });
   frame2.addEventListener("touchstart", (event) => {
     borderTouchY = event.touches.length === 1 && !content.contains(event.target) && !isControl(event.target) ? event.touches[0].clientY : null;
@@ -51725,7 +51726,7 @@ function attachDialogScroll(frame2, content) {
     borderTouchY = y2;
     if (content.scrollHeight > content.clientHeight) {
       if (event.cancelable) event.preventDefault();
-      content.scrollTop += delta;
+      content.scrollTop += delta / displayScale();
     }
   }, { passive: false });
   const end = () => {
@@ -56826,9 +56827,14 @@ var BattleView = class {
   modelPoint(clientX, clientY) {
     const r2 = this.app.canvas.getBoundingClientRect();
     return {
-      x: (clientX - r2.left - this.ox) / this.scale,
-      y: -(clientY - r2.top - this.oy) / this.scale
+      x: ((clientX - r2.left) * this.app.screen.width / r2.width - this.ox) / this.scale,
+      y: -((clientY - r2.top) * this.app.screen.height / r2.height - this.oy) / this.scale
     };
+  }
+  /** Physical browser-pixel offset for pointer QA; drawing remains logical. */
+  clientOffset(p2) {
+    const point = this.screenPoint(p2), r2 = this.app.canvas.getBoundingClientRect();
+    return { x: point.x * r2.width / this.app.screen.width, y: point.y * r2.height / this.app.screen.height };
   }
   nearestCell(point, unitId) {
     const cells = unitId ? availableCells(this.battle.room.grid) : this.battle.legalCells();
@@ -56850,6 +56856,9 @@ var BattleView = class {
   render(reducedEffects = false, reducedText = true) {
     const width = this.host.clientWidth, height = this.host.clientHeight;
     if (width < 1 || height < 1) return;
+    const displayScale = Number(this.host.parentElement?.dataset.viewportScale ?? 1);
+    const resolution = Math.min(2, devicePixelRatio * Math.max(1, displayScale));
+    if (Math.abs(this.app.renderer.resolution - resolution) > 0.01) this.app.renderer.resolution = resolution;
     this.bossStatus?.update(this.world.visible ? this.battle : null, width, height);
     if (this.app.screen.width !== width || this.app.screen.height !== height)
       this.app.renderer.resize(width, height);
@@ -57858,15 +57867,15 @@ var Game = class {
       units: battle ? Object.fromEntries(
         battle.state.roster.filter((u2) => u2.cell).map((u2) => [
           u2.id,
-          this.view.screenPoint(this.view.unitCenter(u2))
+          this.view.clientOffset(this.view.unitCenter(u2))
         ])
       ) : {},
       feet: battle ? Object.fromEntries(
-        battle.state.roster.filter((u2) => u2.cell).map((u2) => [u2.id, this.view.screenPoint(battle.unitPoint(u2))])
+        battle.state.roster.filter((u2) => u2.cell).map((u2) => [u2.id, this.view.clientOffset(battle.unitPoint(u2))])
       ) : {},
       cells: battle ? battle.legalCells().map((cell) => ({
         cell,
-        point: this.view.screenPoint(cellPoint(cell))
+        point: this.view.clientOffset(cellPoint(cell))
       })) : []
     };
   }
@@ -58285,14 +58294,12 @@ var Game = class {
   layoutBattle() {
     if (this.screen !== "battle" || this.input?.gestureActive || this.hud.classList.contains("hidden") || this.footer.classList.contains("hidden"))
       return;
-    if (matchMedia("(max-height: 520px) and (min-width: 500px)").matches) {
-      this.stage.style.removeProperty("top");
-      this.stage.style.removeProperty("bottom");
-    } else {
+    {
       const bounds = this.root.getBoundingClientRect();
-      this.root.style.setProperty("--battle-controls-height", Math.ceil(bounds.bottom - this.footer.getBoundingClientRect().top) + "px");
-      this.stage.style.top = Math.max(68, this.hud.getBoundingClientRect().bottom - bounds.top + 8) + "px";
-      this.stage.style.bottom = Math.ceil(bounds.bottom - this.footer.getBoundingClientRect().top + 8) + "px";
+      const displayScale = bounds.width / this.root.clientWidth;
+      this.root.style.setProperty("--battle-controls-height", Math.ceil((bounds.bottom - this.footer.getBoundingClientRect().top) / displayScale) + "px");
+      this.stage.style.top = Math.max(68, (this.hud.getBoundingClientRect().bottom - bounds.top) / displayScale + 8) + "px";
+      this.stage.style.bottom = Math.ceil((bounds.bottom - this.footer.getBoundingClientRect().top) / displayScale + 8) + "px";
     }
     this.view.render(
       this.settingsCache.reducedEffects,
@@ -59479,6 +59486,12 @@ async function initializePlatform() {
 }
 
 // projects/critter-defense/src/game/ui/Viewport.ts
+function portraitDimensions(width, height) {
+  const physicalWidth = Math.min(width, height * 9 / 16);
+  const logicalWidth = Math.max(320, Math.min(430, physicalWidth));
+  const scale = physicalWidth / logicalWidth;
+  return { width: logicalWidth, height: height / scale, scale, left: (width - physicalWidth) / 2, top: 0 };
+}
 function followViewport(root2) {
   let pending2 = 0, previous = "";
   const update = () => {
@@ -59490,8 +59503,14 @@ function followViewport(root2) {
     const key = width + "x" + height;
     if (width <= 0 || height <= 0 || key === previous) return;
     previous = key;
-    root2.style.setProperty("--game-viewport-width", width + "px");
-    root2.style.setProperty("--game-viewport-height", height + "px");
+    const portrait = portraitDimensions(width, height);
+    root2.style.setProperty("--game-viewport-width", portrait.width + "px");
+    root2.style.setProperty("--game-viewport-height", portrait.height + "px");
+    root2.style.left = portrait.left + "px";
+    root2.style.top = portrait.top + "px";
+    root2.style.transform = `scale(${portrait.scale})`;
+    root2.dataset.viewportScale = String(portrait.scale);
+    root2.dataset.orientation = "portrait";
     root2.dispatchEvent(new Event("game-viewport-resize"));
   };
   const schedule2 = () => {
