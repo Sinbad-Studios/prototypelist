@@ -433,11 +433,11 @@
   },
   {
     "slug": "supermarket-tycoon",
-    "title": "Toy Tide Workshop",
+    "title": "Little Sushi Harbor",
     "author": "Anthony Castor",
     "category": "Simulation",
     "description": "Run five sushi kitchens: catch seafood, prepare dishes, serve exact customer orders, hire staff and complete fifty services plus repeatable contracts.",
-    "notes": "Current authored TypeScript/Three browser game: movement-only work, improvements, recruitment, travel and next-order progression, with no required action or Continue buttons; smooth eased camera motion at fixed visual quality. Exact seafood and pantry recipes, illustrated item/station information and staff roles, fifty service shifts/five kitchens, shipping finales, replay/contracts and local IndexedDB saves. Includes sushi-kitchen 3D artwork, real runner/cook cargo handoffs, automatic enabled-staff start, whole-pier standing/tap fishing, smoothly following camera and visible river fish, a persistent compact recipe strip and optional URL sharing without lowering artwork quality. Current real-time opening-shift evidence is scoped; heavy-load performance acceptance remains open. This is a client test build, not universal mobile-performance acceptance. Ads/purchases/restore remain labelled local simulations. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client ratings/session integration remains; per-mission telemetry is not instrumented.",
+    "notes": "Current authored TypeScript/Three browser game: movement-based catching/preparation/cooking/serving, with clear image-backed modals for Next/Retry, upgrades, recipes and travel; smooth eased camera motion at fixed visual quality. Exact seafood and pantry recipes, illustrated item/station information and staff roles, fifty service shifts/five kitchens, shipping finales, replay/contracts and local IndexedDB saves. Includes sushi-kitchen 3D artwork, real runner/cook cargo handoffs, automatic enabled-staff start, whole-pier standing/tap fishing, smoothly following camera and visible river fish, a persistent compact recipe strip and optional URL sharing without lowering artwork quality. Actual diner orders remain active alongside delivery contracts; visible pickup motion follows real shipments and once-only arrival payment. Current desktop CPU-stress evidence is scoped and does not establish universal phone performance. This is a client test build, not universal mobile-performance acceptance. Ads/purchases/restore remain labelled local simulations. Supplied compiled gameplay is excluded; native/store readiness is not claimed. Client ratings/session integration remains; per-mission telemetry is not instrumented.",
     "src": "/games/supermarket-tycoon/index.html",
     "external": false,
     "reference": {
@@ -457,7 +457,7 @@
       ],
       "modified": [
         "Authored TypeScript game rules, seafood preparation and pantry recipes, economy, fifty services across five kitchens, staff cargo reservations, finale and contracts replace supplied compiled gameplay.",
-        "Toy Tide Workshop sushi-kitchen artwork and cooking loop, illustrated directions, local persistence, feedback/audio and clearly labelled local purchase/ad simulations."
+        "Little Sushi Harbor sushi-kitchen artwork and cooking loop, illustrated directions, local persistence, feedback/audio and clearly labelled local purchase/ad simulations."
       ],
       "notReplicatedOrUnverified": [
         "Authored content is not a recovered complete commercial campaign or a measured percentage of copying.",
