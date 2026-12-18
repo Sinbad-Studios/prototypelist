@@ -1,4 +1,4 @@
-import { CHAPTERS, EDGES, ENEMIES, ROOMS, SIZE } from './config.js?v=4';
+import { CHAPTERS, EDGES, ENEMIES, ROOMS, SIZE } from './config.js?v=8';
 import { at, distance, neighbors, position, reachable, same, shuffled } from './grid.js';
 
 const TEMPLATES = [
@@ -27,34 +27,30 @@ const BOSS_TEMPLATES = {
   'hollow-crypt': [[1, 1], [5, 1], [2, 3], [4, 3], [1, 5], [5, 5]],
 };
 
-function destinations(next, random) {
+export function roomTypes(chapter, next) {
+  if (!Number.isInteger(next) || next < 1 || next > chapter.rooms) return [];
+  if (next === chapter.rooms) return ['boss'];
+  if (next === 1) return ['battle'];
+  if (chapter.exits) return chapter.exits[next - 2];
   if (next === 2 || next === 4 || next === 7) return ['battle'];
   if (next === 3) return ['battle', 'treasure'];
   if (next === 8) return ['battle', 'elite'];
   if (next === 9) return ['elite', 'healing'];
-  return shuffled(['battle', 'treasure', 'healing', 'elite'], random).slice(0, 3);
+  return ['battle', 'treasure', 'healing', 'elite'];
 }
 
 function encounter(number, type, random, chapter) {
   if (type === 'boss') return [chapter.boss];
   if (type === 'healing') return [];
-  if (chapter.encounter) {
-    const { opening, pool, treasure, elite } = chapter.encounter;
-    if (type === 'treasure') return [treasure];
-    if (number === 1) return opening;
-    const count = type === 'elite' ? 5 : number >= Math.ceil(chapter.rooms / 2) ? 4 : 3;
-    const types = Array.from({ length: count }, () => pool[Math.floor(random() * pool.length)]);
-    if (type === 'elite') types[0] = elite;
-    return types;
-  }
-  if (type === 'treasure') return number < 4 ? [] : [random() < 0.5 ? 'slime' : 'bomb'];
-  if (number <= 2) return Array(number + 1).fill('slime');
-  if (number === 4) return ['slime', 'bomb', 'bomb'];
-  const pool = ['slime', 'slime', 'bomb', 'bomb', ...(number >= 7 ? ['charger'] : [])];
-  const count = type === 'elite' ? 5 : number >= 8 ? 4 : 3;
-  const types = Array.from({ length: count }, () => pool[Math.floor(random() * pool.length)]);
-  if (number === 3) return types.map(() => 'slime');
-  if (number === 7 || (type === 'elite' && number >= 7)) types[0] = 'charger';
+  const [basic, flanker, specialist] = chapter.roster;
+  if (type === 'treasure') return chapter.id === CHAPTERS[0].id && number < 4 ? [] : [flanker];
+  if (number === 1) return [basic, flanker];
+
+  // Introduce the specialist on the first full battle. Never stack healers.
+  const count = type === 'elite' ? 5 : number >= Math.ceil(chapter.rooms / 2) ? 4 : 3;
+  const types = [basic, flanker];
+  if (number <= 3 || type === 'elite' || random() < .7) types.push(specialist);
+  while (types.length < count) types.push(random() < .5 ? basic : flanker);
   return types;
 }
 
@@ -65,8 +61,8 @@ export function createEnemy(type, point, id, summoned = false) {
 
 export function generateRoom(number, type, entranceEdge, random = Math.random, chapter = CHAPTERS[0]) {
   const start = entranceEdge === null ? { x: 3, y: 3 } : EDGES[entranceEdge];
-  const exits = number === chapter.rooms ? ['victory'] : number + 1 === chapter.rooms
-    ? ['boss'] : chapter.exits?.[number - 1] ?? destinations(number + 1, random);
+  const options = number === chapter.rooms ? ['victory'] : roomTypes(chapter, number + 1);
+  const exits = options.length > 3 ? shuffled(options, random).slice(0, 3) : options;
   const edges = shuffled(EDGES.map((_, index) => index).filter(index => index !== entranceEdge), random);
   const doors = exits.map((destination, index) => ({
     ...EDGES[edges[index]], edge: edges[index], destination, locked: type === 'boss',

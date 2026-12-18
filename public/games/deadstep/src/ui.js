@@ -1,9 +1,10 @@
 import {
   BONUS_CHOICES, CHAPTERS, COMBOS, DIRECTIONS, ENEMIES, EXCHANGES, GEM_REROLL_COST,
   ROOMS, SIZE, TALENTS, UPGRADES, chapterFor, chapterUnlocked, latestChapter, xpRequired,
-} from './config.js?v=4';
+} from './config.js?v=8';
 import { at, same } from './grid.js';
-import { talentCost } from './save.js?v=4';
+import { talentCost } from './save.js?v=8';
+import { roomTypes } from './rooms.js?v=9';
 
 // Cell order in the six-column, five-row UI icon sheet.
 const icons = [
@@ -32,31 +33,58 @@ const back = () => button(icon('back'), 'menu', { style: 'square secondary', ari
 const bar = (type, value, max, label) =>
   `<progress class="meter meter-${type}" value="${value}" max="${max}" aria-label="${label}"></progress>`;
 
-export function renderMenu(profile) {
-  const chapter = latestChapter(profile);
-  return `<section class="menu-screen" aria-labelledby="wordmark">
-    <div class="cover-art" role="img" aria-label="A silver knight and a green slime stand beneath a torchlit stone arch"></div>
+export function renderMenu(profile, chapter = latestChapter(profile)) {
+  const index = CHAPTERS.indexOf(chapter);
+  const unlocked = chapterUnlocked(profile, index);
+  const cleared = profile.completedChapters.includes(chapter.id);
+  const best = profile.bestRooms[chapter.id];
+  const progress = !unlocked ? `Clear ${CHAPTERS[index - 1].name} to unlock`
+    : cleared ? `${icon('check')} Cleared · ${chapter.rooms} rooms`
+      : best ? `Best room ${best} / ${chapter.rooms}` : `${chapter.rooms} rooms · ${ENEMIES[chapter.boss].name}`;
+  const sparks = Array.from({ length: 18 }, (_, i) =>
+    `<i style="left:${(i * 43 + 7) % 100}%;--time:${5 + i % 5}s;--start:-${i * 1.37}s"></i>`).join('');
+  return `<section class="menu-screen" data-chapter="${chapter.id}" aria-labelledby="wordmark">
+    <div class="cover-art" aria-hidden="true"><div class="menu-mist"></div><div class="embers">${sparks}</div></div>
     <header class="menu-header">
       ${wallet(profile)}
       ${button(icon('gear'), 'settings', { style: 'square secondary', aria: 'Settings' })}
     </header>
-    <div class="title-lockup">
-      <h1 id="wordmark">Deadstep</h1>
-    </div>
+    <div class="title-lockup"><h1 id="wordmark">Deadstep</h1></div>
     <div class="menu-actions">
-      <div class="chapter-card parchment">
-        <div class="chapter-crest">${icon(chapter.icon)}</div>
-        <div class="chapter-name"><p>Chapter ${chapter.numeral}</p><h2>${chapter.name}</h2></div>
-        <div class="chapter-record"><span>Best room</span><strong>${profile.bestRooms[chapter.id] || '—'} / ${chapter.rooms}</strong></div>
+      <div class="chapter-picker" aria-label="Choose a chapter" role="group">
+        ${button(icon('left'), 'cycle', { id: -1, style: 'browse', aria: 'Previous chapter' })}
+        <div class="chapter-name" aria-live="polite" aria-atomic="true">
+          <p class="eyebrow">Chapter ${chapter.numeral}</p><h2>${chapter.name}</h2>
+          <span>${progress}</span>
+        </div>
+        ${button(icon('right'), 'cycle', { id: 1, style: 'browse', aria: 'Next chapter' })}
       </div>
-      ${button(`Enter Dungeon ${icon('right')}`, 'play', { id: chapter.id, style: 'primary play-button' })}
+      ${button(unlocked ? `${icon('swords')} Enter Dungeon` : `${icon('shield')} Chapter Locked`, 'play',
+        { id: chapter.id, style: 'primary play-button', off: !unlocked })}
       <nav class="menu-secondary" aria-label="Main menu">
-        ${button(`${icon('book')} Chapters`, 'chapters', { style: 'secondary' })}
-        ${button(`${icon('shield')} Talents`, 'talents', { style: 'secondary' })}
-        ${button(`${icon('shop')} Shop`, 'shop', { style: 'secondary' })}
+        ${['Chapters', 'Bestiary', 'Talents', 'Shop'].map(label =>
+          button(`<i aria-hidden="true"></i>${label}`, label.toLowerCase())).join('')}
       </nav>
     </div>
   </section>`;
+}
+
+function guide(chapter) {
+  return [...chapter.roster, chapter.boss].map(type => {
+    const enemy = ENEMIES[type];
+    return `<article class="guide-entry">
+      <div class="guide-portrait" aria-hidden="true">${sprite(type)}</div>
+      <div><h3>${enemy.name} <small>${enemy.hp} HP</small></h3>
+      <p>${enemy.tip ?? chapter.bossHint}</p></div>
+    </article>`;
+  }).join('');
+}
+
+export function renderBestiary(profile) {
+  return subpage('Bestiary', profile, CHAPTERS.map(chapter => `
+    <section class="guide-chapter" data-chapter="${chapter.id}">
+      <h2>${chapter.name}</h2>${guide(chapter)}
+    </section>`).join(''));
 }
 
 function subpage(title, profile, content) {
@@ -71,7 +99,7 @@ export function renderChapters(profile) {
     const unlocked = chapterUnlocked(profile, index);
     const cleared = profile.completedChapters.includes(chapter.id);
     const best = profile.bestRooms[chapter.id] ?? 0;
-    return `<article class="campaign-card">
+    return `<article class="campaign-card" data-chapter="${chapter.id}">
       <div class="campaign-heading">
         <div class="card-icon">${icon(unlocked ? chapter.icon : 'shield')}</div>
         <div class="campaign-title"><p>Chapter ${chapter.numeral} · ${chapter.rooms} rooms</p><h2>${chapter.name}</h2></div>
@@ -165,16 +193,30 @@ function simulationControls(simulation, busy) {
   </div>`;
 }
 
+const unlockRow = (profile, busy) => settingRow('unlockAll', 'Unlock All Chapters',
+  profile.settings.unlockAll, busy, 'Preview and play any chapter while Debug Mode is on. No clear rewards granted by this switch.');
+
 export function renderSettings(profile, simulation, busy) {
   const settings = [
     ['music', 'Music', profile.settings.music],
     ['sound', 'Sound Effects', profile.settings.sound],
     ['shake', 'Screen Shake', profile.settings.shake],
-    ['debug', 'Debug Mode', Boolean(simulation), 'Test simulated ads, purchases, and run skills.'],
+    ['debug', 'Debug Mode', Boolean(simulation), 'Unlock chapters and test enemies, skills, ads and purchases.'],
   ];
-  const rows = settings.map(([id, label, checked, description]) => settingRow(id, label, checked, busy, description)).join('');
+  const rows = settings.map(([id, label, checked, description]) => {
+    const row = settingRow(id, label, checked, busy, description);
+    if (id !== 'sound' && id !== 'music') return row;
+    const key = id + 'Volume';
+    const volume = profile.settings[key];
+    return `<div class="audio-setting">${row}
+      <div class="volume">
+        <input type="range" id="${key}" data-volume="${key}" aria-label="${label} volume" min="0" max="100" value="${volume}"${disabled(busy || !checked)}>
+        <output for="${key}">${volume}%</output>
+      </div>
+    </div>`;
+  }).join('');
   return subpage('Settings', profile, `${rows}
-    ${simulation ? `<section><h2 class="section-title">Simulation Test Controls</h2>${simulationControls(simulation, busy)}</section>` : ''}
+    ${simulation ? `${unlockRow(profile, busy)}<section><h2 class="section-title">Simulation Test Controls</h2>${simulationControls(simulation, busy)}</section>` : ''}
     ${button('How to Play', 'help', { style: 'secondary wide restore' })}
   `);
 }
@@ -195,21 +237,44 @@ function renderTile(tile, run, warning, torch) {
     gold: '<span class="loot loot-gold" aria-hidden="true"></span>',
     potion: '<span class="loot loot-potion" aria-hidden="true"></span>',
     entrance: '<span class="entrance-mark" aria-hidden="true"></span>',
-    wall: torch ? '<span class="wall-torch" aria-hidden="true"></span>' : '',
+    wall: torch ? '<span class="wall-torch" aria-hidden="true"><i></i></span>' : '',
   }[tile.kind] ?? '';
-  return `<div role="gridcell" class="tile tile-${tile.kind} ${room ? `door-${tile.destination === 'victory' ? 'boss' : tile.destination}` : ''}${tile.locked ? ' locked' : ''}${warning ? ` warning warning-${warning}` : ''}${fire ? ' burning' : ''}" aria-label="${[label, hero ? 'Knight' : enemy?.name, warning ? 'Attack incoming' : '', fire ? 'Fire' : ''].filter(Boolean).join(', ')}" title="${label}">${content}</div>`;
+  return `<div role="gridcell" class="tile tile-${tile.kind} ${room ? `door-${tile.destination === 'victory' ? 'boss' : tile.destination}` : ''}${tile.locked ? ' locked' : ''}${warning ? ` warning warning-${warning}` : ''}${fire ? ' burning' : ''}" aria-label="${[label, hero ? 'Knight' : enemy?.name, warning ? 'Attack incoming' : '', fire ? 'Fire' : ''].filter(Boolean).join(', ')}" title="${label}">${content}${fire ? icon('flame') : ''}</div>`;
 }
 
-function entitySprite(actor, events, animate) {
+function sprite(kind) {
+  const crown = kind === 'king' ? `<span class="king-crown">${icon('crown')}</span>` : '';
+  return `<span class="sprite sprite-${kind}">${crown}</span>`;
+}
+
+function entitySprite(actor, player, events) {
   const kind = actor.type ?? 'knight';
   const boss = ENEMIES[kind]?.boss;
-  const move = animate && events.find(event => event.type === 'move' && event.entity === actor.id);
-  const attack = animate && events.find(event => event.type === 'attack' && event.entity === actor.id);
-  const hit = animate && events.some(event => event.type === 'damage' && event.target === actor.id);
-  const motion = move ? `;--dx:${move.from.x - actor.x};--dy:${move.from.y - actor.y}` : attack ? `;--dx:${attack.direction.x};--dy:${attack.direction.y}` : '';
-  return `<span class="entity entity-${kind}${boss ? ' entity-boss' : ''}${move ? ' moving' : attack ? ' attacking' : ''}${hit ? ' hit' : ''}" style="${coordinates(actor)}${motion}">
-    ${kind === 'king' ? `<span class="king-crown">${icon('crown')}</span>` : ''}
-    <img src="./assets/${kind === 'king' ? 'slime' : kind}.png" alt="" draggable="false">
+  const moves = events.filter(event => event.type === 'move' && event.entity === actor.id);
+  const attack = events.find(event => event.type === 'attack' && event.entity === actor.id);
+  const cast = events.find(event => ['slam', 'charge', 'fireball', 'smash', 'mend'].includes(event.type) && event.entity === actor.id);
+  const hit = events.some(event => event.type === 'damage' && event.target === actor.id);
+  const phase = events.some(event => event.type === 'phase' && event.entity === actor.id);
+  const styles = [coordinates(actor)];
+  const classes = ['entity', 'entity-' + kind];
+  if (boss) classes.push('entity-boss');
+  if (actor.warning) classes.push('primed');
+  if (hit) classes.push('hit');
+  if (attack || cast) classes.push('swing');
+  if (moves.length) {
+    const { from, point } = moves[0];
+    classes.push(phase ? 'phasing' : moves.length > 1 ? 'pushed' : 'moving');
+    styles.push(`--dx:${from.x - actor.x};--dy:${from.y - actor.y}`);
+    if (moves.length > 1) styles.push(`--via-x:${point.x - actor.x};--via-y:${point.y - actor.y}`);
+  } else if (attack) {
+    classes.push('attacking');
+    styles.push(`--dx:${attack.direction.x};--dy:${attack.direction.y}`);
+  }
+  const lookX = actor === player ? actor.facing : (cast?.point ?? cast?.points?.[0] ?? player).x - actor.x;
+  if (lookX > 0) classes.push('right-facing');
+  if (actor.type) styles.push(`--offset:-${(actor.id + 1) * .37}s`);
+  return `<span class="${classes.join(' ')}" style="${styles.join(';')}">
+    <span class="actor-pose">${sprite(kind)}</span>
     ${actor.warning ? '<span class="warning-mark">!</span>' : ''}
     ${actor.type && actor.maxHp > 1 && !boss ? `<span class="enemy-life"><span style="width:${100 * actor.hp / actor.maxHp}%"></span></span>` : ''}
   </span>`;
@@ -218,18 +283,34 @@ function entitySprite(actor, events, animate) {
 function effects(events) {
   const result = [];
   const coordinateStack = new Map();
+  const strike = events.find(event => event.type === 'attack' && event.entity === 'player');
+  if (strike) {
+    const hit = events.find(event => event.type === 'damage' && event.target !== 'player');
+    const angle = Math.atan2(strike.direction.y, strike.direction.x);
+    if (hit) result.push(`<span class="effect effect-hit" style="${coordinates(hit.point)};--angle:${angle}rad"></span>`);
+  }
   for (const event of events) {
     if (['damage', 'heal', 'gold'].includes(event.type)) {
       const key = at(event.point);
       const index = coordinateStack.get(key) ?? 0;
       coordinateStack.set(key, index + 1);
       const label = event.type === 'damage' ? `−${event.amount}` : `+${event.amount}${event.type === 'gold' ? ' ●' : ''}`;
+      if (event.target === 'player' || event.type === 'heal' || (event.type === 'gold' && index === 0)) {
+        const kind = event.type === 'damage' ? 'hurt' : event.type;
+        result.push(`<span class="effect effect-${kind}" style="${coordinates(event.point)}"></span>`);
+      }
       result.push(`<span class="effect float float-${event.type}" style="${coordinates(event.point)};--stack:${index}">${label}</span>`);
+    } else if (event.type === 'dash' || event.type === 'whirlwind') {
+      result.push(`<span class="effect effect-${event.type}" style="${coordinates(event.point)};--angle:${event.direction?.y ? 90 : 0}deg"></span>`);
     } else if (event.type === 'death') {
-      result.push(`<span class="effect fade-death" style="${coordinates(event.point)}"><img src="./assets/${event.enemy === 'king' ? 'slime' : event.enemy}.png" alt=""></span>`);
-    } else if (['blast', 'spark', 'spikes', 'charge', 'slam'].includes(event.type)) {
+      result.push(`<span class="effect fade-death" style="${coordinates(event.point)}">${sprite(event.enemy)}</span>`);
+    } else if (event.type === 'fireball' || event.type === 'mend') {
+      const target = event.point ?? event.points[0];
+      result.push(`<span class="effect missile effect-${event.type}" style="${coordinates(target)};--dx:${event.from.x - target.x};--dy:${event.from.y - target.y}"></span>`);
+    } else if (['blast', 'spark', 'spikes', 'charge', 'slam', 'smash'].includes(event.type)) {
       for (const point of event.points ?? [event.point]) {
-        result.push(`<span class="effect effect-${event.type}" style="${coordinates(point)}"></span>`);
+        const horizontal = event.type === 'charge' && event.points[0].y === event.points.at(-1).y;
+        result.push(`<span class="effect effect-${event.type === 'smash' ? 'slam' : event.type}${horizontal ? ' horizontal' : ''}" style="${coordinates(point)}"></span>`);
       }
     }
   }
@@ -240,7 +321,7 @@ function renderBoard(run, animate, shake, warnings) {
   const events = animate ? run.events : [];
   const combo = events.find(event => event.type === 'combo');
   const cleared = events.some(event => event.type === 'clear');
-  const shaking = shake && events.some(event => ['blast', 'slam', 'charge'].includes(event.type) || event.target === 'player');
+  const shaking = shake && events.some(event => ['blast', 'slam', 'smash', 'charge'].includes(event.type) || event.target === 'player');
   const entering = events.some(event => event.type === 'room');
   return `<div class="board-shell${shaking ? ' shake' : ''}${entering ? ' entering' : ''}" id="swipe-board">
     <div class="board" role="grid" aria-label="Dungeon board" aria-rowcount="${SIZE}" aria-colcount="${SIZE}">
@@ -252,7 +333,7 @@ function renderBoard(run, animate, shake, warnings) {
       }).join('')}</div>`).join('')}
     </div>
     <div class="entity-layer" aria-hidden="true">
-      ${[...run.room.enemies, run.player].map(actor => entitySprite(actor, events, animate)).join('')}
+      ${[...run.room.enemies, run.player].map(actor => entitySprite(actor, run.player, events)).join('')}
       ${effects(events)}
     </div>
     ${combo || cleared ? `<div class="combat-message" role="status">${combo ? `<strong>${combo.label}</strong><span>${combo.multiplier}× kill gold</span>` : '<strong>Room Cleared</strong>'}${combo && cleared ? '<span>Room cleared</span>' : ''}</div>` : ''}
@@ -260,21 +341,22 @@ function renderBoard(run, animate, shake, warnings) {
 }
 
 function roomHint(run, warnings) {
+  if (warnings.size === 1 && [...warnings.values()][0] === 'fireball') return 'Fireball incoming! Move off the marked tile.';
   if (warnings.size) return 'Marked tiles will be hit next turn.';
   if (run.room.type === 'boss') return run.chapter.bossHint;
   if (run.chapterId === CHAPTERS[0].id && run.room.number === 1) {
     if (run.turn === 0) return 'Swipe the board or tap an arrow to move.';
-    if (!run.room.cleared) return 'Step toward a slime to attack it.';
+    if (!run.room.cleared) return 'Step toward an enemy to attack it.';
     return 'Step onto a door to enter the next room.';
   }
-  if (run.room.number === 4 && run.room.enemies.some(enemy => enemy.type === 'bomb')) return 'Bomb Slimes explode when defeated or after they flash.';
-  if (run.room.number === 7 && run.room.enemies.some(enemy => enemy.type === 'charger')) return 'Chargers warn you before they attack in a straight line.';
+  const enemy = run.room.enemies.at(-1);
+  if (enemy && run.room.number <= 3) return `${enemy.name} · ${ENEMIES[enemy.type].tip}`;
   return 'Step onto a door to advance. You can leave enemies behind.';
 }
 
 export function renderGame(run, profile, { animate = false, locked = false } = {}) {
   const chapter = run.chapter;
-  const boss = run.room.enemies.find(enemy => enemy.type === chapter.boss);
+  const boss = run.room.enemies.find(enemy => ENEMIES[enemy.type].boss);
   const doors = [...run.room.doors].sort((first, second) => first.edge - second.edge);
   const upgrades = Object.entries(run.upgrades);
   const warnings = run.telegraphs();
@@ -282,19 +364,19 @@ export function renderGame(run, profile, { animate = false, locked = false } = {
     <div class="game-top">
       <header class="game-header">
         <div class="hero-portrait" aria-hidden="true"><img src="./assets/knight.png" alt="" draggable="false"></div>
-        <div class="game-location"><h1>${chapter.name}</h1><p class="room-count">Room <strong>${run.room.number} <span>/ ${chapter.rooms}</span></strong></p></div>
+        <div class="game-location"><h1>${chapter.name}</h1><p class="room-count">Room <strong>${run.room.number} <span>/ ${chapter.rooms}</span></strong> · ${run.room.name}</p></div>
         ${button(icon('pause'), 'pause', { style: 'square secondary', aria: 'Pause', off: locked })}
       </header>
       <div class="run-hud">
-        <div class="hud-health"><span>${icon('heart')} <strong>${run.player.hp}<span>/${run.player.maxHp}</span></strong></span>
+        <div class="hud-health"><span>${icon('heart')} <strong>${run.player.hp}<span>/${run.player.maxHp}</span></strong>${run.godMode ? ' <b class="god-badge">God Mode</b>' : ''}</span>
           ${bar('hp', run.player.hp, run.player.maxHp, `Health ${run.player.hp} of ${run.player.maxHp}`)}</div>
-        <div class="hud-xp"><span>Level <strong>${run.level}</strong></span>${bar('xp', run.xp, xpRequired(run.level), 'Experience')}</div>
+        <div class="hud-xp"><span>Level <strong>${run.level}</strong> <small>${run.xp}/${xpRequired(run.level)} XP</small></span>${bar('xp', run.xp, xpRequired(run.level), 'Experience')}</div>
         <div class="run-wallet" aria-label="${amount(run.gold)} run gold">${icon('coin')} <strong>${amount(run.gold)}</strong></div>
       </div>
     </div>
     <div class="game-stage">
       ${boss ? `<div class="boss-banner">${icon('crown')} <strong>${boss.name}</strong> ${bar('boss', boss.hp, boss.maxHp, `${boss.name} health`)} <span>${boss.hp}/${boss.maxHp}</span></div>` : ''}
-      ${renderBoard(run, animate, profile.settings.shake, warnings)}
+      <div class="board-space">${renderBoard(run, animate, profile.settings.shake, warnings)}</div>
       <div class="room-meta${warnings.size ? ' room-danger' : ''}">
         <p class="room-hint">${roomHint(run, warnings)}</p>
         <div class="door-legend" aria-label="Doors">${doors.map(door => {
@@ -309,7 +391,11 @@ export function renderGame(run, profile, { animate = false, locked = false } = {
       <nav class="move-controls" aria-label="Movement">${['up', 'right', 'down', 'left'].map((symbol, id) =>
         button(icon(symbol), 'move', { id, style: 'secondary move-key', aria: `Move ${DIRECTIONS[id].name.toLowerCase()}` })).join('')}</nav>
       <div class="run-details">
-        <div class="turn-stat"><span class="eyebrow">Turn</span><strong>${run.turn}</strong></div>
+        <div class="turn-stat"><span class="eyebrow">Turn</span><strong>${run.turn}</strong>
+          <span aria-label="Attack ${run.player.attack}" title="Attack">${icon('swords')} ${run.player.attack}</span>
+          <span aria-label="Defense ${run.player.defense}" title="Defense">${icon('shield')} ${run.player.defense}</span>
+        </div>
+        ${!upgrades.length ? `<p class="kill-count">${icon('skull')} ${run.kills} defeated</p>` : ''}
         ${upgrades.length ? `<div class="upgrade-strip"><span class="eyebrow">Active upgrades</span>
           <div class="upgrade-chips">${upgrades.map(([id, level]) => `<span title="${UPGRADES[id].text}">${icon(UPGRADES[id].icon)} ${UPGRADES[id].name} <b>${level}</b></span>`).join('')}</div>
         </div>` : ''}
@@ -358,6 +444,22 @@ const modal = (title, content, symbol) => `<div class="dialog-body">
   </header>
   ${content}</div>`;
 
+function roomPicker(profile, run, destination) {
+  const groups = CHAPTERS.map((chapter, index) => {
+    if (chapter.id !== run.chapterId && !chapterUnlocked(profile, index)) return '';
+    const options = [];
+    for (let number = 1; number <= chapter.rooms; number++) {
+      for (const type of roomTypes(chapter, number)) {
+        const key = `${chapter.id}/${number}/${type}`;
+        const label = type === 'boss' ? ENEMIES[chapter.boss].name : ROOMS[type].name;
+        options.push(`<option value="${key}"${key === destination ? ' selected' : ''}>${chapter.numeral} · Room ${number} · ${label}</option>`);
+      }
+    }
+    return `<optgroup label="${chapter.name}">${options.join('')}</optgroup>`;
+  });
+  return `<select id="debug-room">${groups.join('')}</select>`;
+}
+
 export function renderDialog(state, store, run, ad, busy, simulation) {
   switch (state.type) {
     case 'levelUp': {
@@ -393,9 +495,28 @@ export function renderDialog(state, store, run, ad, busy, simulation) {
       const maxed = rank >= skill.max;
       const choices = Object.entries(UPGRADES).map(([id, upgrade]) =>
         `<option value="${id}"${id === state.skill ? ' selected' : ''}>${upgrade.name} · ${run.upgrades[id] ?? 0}/${upgrade.max}</option>`).join('');
+      const enemies = CHAPTERS.map(chapter => `<optgroup label="${chapter.name}">${[...chapter.roster, chapter.boss].map(id =>
+        `<option value="${id}"${state.enemy === id ? ' selected' : ''}>${ENEMIES[id].name}${ENEMIES[id].boss ? ' · Boss' : ''}</option>`).join('')}</optgroup>`).join('');
       return modal('Run Debug', `<div class="debug-skills parchment">
-        ${settingRow('debug', 'Debug Mode', Boolean(simulation), busy, 'Enable skill and simulation controls.')}
-        ${simulation ? `<div class="debug-skill-picker">
+        ${settingRow('debug', 'Debug Mode', Boolean(simulation), busy)}
+        ${simulation ? `${settingRow('godMode', 'God Mode', run.godMode, busy, 'Block all damage to the knight for this run.')}
+        ${unlockRow(store.profile, busy)}
+        <div class="debug-skill-picker">
+          <label for="debug-room">Jump to room</label>
+          ${roomPicker(store.profile, run, state.destination ?? `${run.chapterId}/${run.chapter.rooms}/boss`)}
+          ${button('Go to Room', 'debugJump', { style: 'primary wide', off: busy })}
+          <p class="debug-skill-description">Replaces this room and keeps your skills, HP and gold.</p>
+        </div>
+        <div class="debug-skill-picker">
+          <label for="debug-enemy">Enemy</label>
+          <div class="spawn-options">
+            <select id="debug-enemy">${enemies}</select>
+            <select aria-label="Spawn distance" id="debug-distance"><option value="near">Near</option><option value="far"${state.far ? ' selected' : ''}>Far</option></select>
+          </div>
+          ${button('Spawn Enemy', 'debugSpawn', { style: 'secondary wide', off: busy })}
+          <p class="debug-rank" role="status">${state.spawnMessage ?? 'Spawning costs no turns.'}</p>
+        </div>
+        <div class="debug-skill-picker">
           <label for="debug-skill">Skill</label>
           <select id="debug-skill"${disabled(busy)}>${choices}</select>
           <p class="debug-rank" role="status">Rank ${rank} of ${skill.max}</p>
@@ -415,10 +536,11 @@ export function renderDialog(state, store, run, ad, busy, simulation) {
       return modal('How to Play', `<ul class="help-list">
         <li>Swipe or drag on the board, press WASD or the arrow keys, or use the movement buttons.</li>
         <li>Step toward a monster to attack. Enemies act after each move or attack.</li>
-        <li>Watch marked tiles. Bomb Slimes explode around themselves, and Chargers attack along a fixed line. Both can hit other monsters.</li>
+        <li>Leave marked tiles before the next turn. Lure enemies into each other’s attacks.</li>
         <li>Collect gold and potions. Spikes hurt any character that steps onto them.</li>
         <li>Choose a door to advance. You can leave standard rooms while enemies are alive.</li>
-      </ul>${button('Back', 'closeHelp', { style: 'primary wide' })}`, 'book');
+      </ul>${run ? `<details class="field-guide parchment"><summary>${run.chapter.name} bestiary</summary>${guide(run.chapter)}</details>` : ''}
+      ${button('Back', 'closeHelp', { style: 'primary wide' })}`, 'book');
     case 'ad':
       return modal('Simulated Advertisement', `<p>${state.label}</p>
         <div class="ad-art" aria-hidden="true"><img src="./assets/slime.png" alt=""><span>✧</span></div>

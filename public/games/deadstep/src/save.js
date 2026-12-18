@@ -1,4 +1,4 @@
-import { CHAPTERS, EXCHANGES, TALENTS, chapterFor } from './config.js?v=4';
+import { CHAPTERS, EXCHANGES, TALENTS, chapterFor } from './config.js?v=8';
 
 export const SAVE_KEY = 'deadstep.profile';
 export const SAVE_VERSION = 2;
@@ -11,11 +11,12 @@ export function defaultProfile() {
     completedChapters: [], bestRooms: {}, completedRuns: 0, claimedRunIds: [], pendingRuns: [],
     ads: { goldDate: '', gemsDate: '', interstitialCounter: 0 },
     purchases: { removeAds: false, starterPack: false, processedIds: [], history: [] },
-    settings: { music: true, sound: true, shake: true, debug: null },
+    settings: { music: true, sound: true, musicVolume: 65, soundVolume: 80, shake: true, debug: null, unlockAll: false },
   };
 }
 
 const natural = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+const validVolume = value => Number.isInteger(value) && value >= 0 && value <= 100;
 const stringList = values => Array.isArray(values) ? [...new Set(values.filter(value => typeof value === 'string'))] : [];
 const localDate = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-');
 const dateValue = value => typeof value === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(value) ? value : '';
@@ -75,8 +76,12 @@ function parseProfile(raw) {
     processedIds: stringList(stored.purchases?.processedIds),
     history: purchaseHistory(stored.purchases?.history),
   };
-  for (const key of Object.keys(profile.settings)) {
+  for (const key of ['music', 'sound', 'shake', 'debug', 'unlockAll']) {
     if (typeof stored.settings?.[key] === 'boolean') profile.settings[key] = stored.settings[key];
+  }
+  for (const key of ['musicVolume', 'soundVolume']) {
+    const volume = stored.settings?.[key];
+    if (validVolume(volume)) profile.settings[key] = volume;
   }
   return profile;
 }
@@ -186,10 +191,19 @@ export class ProfileStore {
     });
   }
 
+  setVolume(id, volume) {
+    return this.update(profile => {
+      if (!['musicVolume', 'soundVolume'].includes(id) || !validVolume(volume)) return false;
+      profile.settings[id] = volume;
+      return true;
+    });
+  }
+
   toggleSetting(id, fallback = false) {
     return this.update(profile => {
-      if (!Object.hasOwn(profile.settings, id)) return false;
+      if (!Object.hasOwn(profile.settings, id) || typeof profile.settings[id] === 'number') return false;
       profile.settings[id] = !(profile.settings[id] ?? fallback);
+      if (id === 'unlockAll' && profile.settings.unlockAll) profile.settings.debug = true;
       return true;
     });
   }
