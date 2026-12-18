@@ -3,34 +3,36 @@ export const SIZE = 7;
 export const CHAPTERS = [
   {
     id: 'forgotten-ruins', name: 'Forgotten Ruins', numeral: 'I', rooms: 10, boss: 'king',
-    icon: 'swords', firstClearGems: 50, description: 'Old stone halls ruled by the Slime King.',
+    icon: 'swords', firstClearGems: 50, description: 'Cave Bats swoop between the Slime King’s stone guards.',
+    roster: ['slime', 'bat', 'golem'],
     bossHint: 'Step out of the Slime King’s marked slam area.',
   },
   {
     id: 'ashen-foundry', name: 'Ashen Foundry', numeral: 'II', rooms: 8, boss: 'warden',
-    icon: 'flame', firstClearGems: 75, description: 'Bomb Slimes crowd the furnace halls.',
+    icon: 'flame', firstClearGems: 75, description: 'Dodge fireballs and steer the foundry’s brawlers into bombs.',
     bossHint: 'Step out of the Forge Warden’s row and column when they light up.',
     exits: [
       ['battle', 'healing'], ['battle'], ['treasure', 'elite'],
       ['battle', 'healing'], ['battle', 'elite'], ['healing', 'elite'],
     ],
-    encounter: { opening: ['slime', 'bomb'], pool: ['slime', 'bomb', 'bomb', 'charger'], treasure: 'bomb', elite: 'bomb' },
+    roster: ['bomb', 'imp', 'boxer'],
     extraTraps: 1,
   },
   {
     id: 'hollow-crypt', name: 'Hollow Crypt', numeral: 'III', rooms: 10, boss: 'regent',
-    icon: 'moon', firstClearGems: 100, description: 'Chargers patrol the tombs and guard the Regent.',
+    icon: 'moon', firstClearGems: 100, description: 'Wraiths slip through walls as the Regent’s priests mend their allies.',
     bossHint: 'Change rows when the Crypt Regent marks the one you’re standing on.',
     exits: [
       ['battle', 'treasure'], ['healing', 'elite'], ['battle', 'treasure'], ['elite'],
       ['healing', 'treasure'], ['battle', 'elite'], ['treasure', 'elite'], ['healing', 'elite'],
     ],
-    encounter: { opening: ['slime', 'slime', 'charger'], pool: ['slime', 'bomb', 'charger', 'charger'], treasure: 'charger', elite: 'charger' },
+    roster: ['charger', 'wraith', 'priest'],
     extraTraps: 2,
   },
 ];
 export const chapterFor = id => CHAPTERS.find(chapter => chapter.id === id) ?? CHAPTERS[0];
-export const chapterUnlocked = (profile, index) => index === 0 || profile.completedChapters.includes(CHAPTERS[index - 1]?.id);
+export const chapterUnlocked = (profile, index) => Boolean(CHAPTERS[index]) && (index === 0 ||
+  (profile.settings?.debug && profile.settings.unlockAll) || profile.completedChapters.includes(CHAPTERS[index - 1]?.id));
 export const latestChapter = profile => CHAPTERS.findLast((_, index) => chapterUnlocked(profile, index));
 
 export const DIRECTIONS = [
@@ -53,9 +55,24 @@ export const ROOMS = {
 };
 
 export const ENEMIES = {
-  slime: { name: 'Slime', hp: 1, attack: 1, xp: 2, gold: 5 },
-  bomb: { name: 'Bomb Slime', hp: 1, attack: 2, xp: 3, gold: 8 },
-  charger: { name: 'Charger', hp: 3, attack: 3, xp: 4, gold: 12 },
+  slime: { name: 'Slime', hp: 1, attack: 1, xp: 2, gold: 5,
+    tip: 'Hops one tile at a time. Strike when it moves next to you.' },
+  bat: { name: 'Cave Bat', hp: 1, attack: 1, xp: 2, gold: 6,
+    tip: 'Flies diagonally but can only bite from the four adjacent tiles.' },
+  golem: { name: 'Moss Golem', hp: 2, attack: 2, xp: 3, gold: 9,
+    tip: 'Raises its fists, then smashes the four neighboring tiles.' },
+  bomb: { name: 'Bomb Slime', hp: 1, attack: 2, xp: 3, gold: 8,
+    tip: 'Explodes around itself when defeated or one turn after its fuse lights.' },
+  imp: { name: 'Cinder Imp', hp: 1, attack: 2, xp: 3, gold: 8,
+    tip: 'Marks your tile for a fireball. Move away or lure another enemy onto it.' },
+  boxer: { name: 'Piston Boxer', hp: 2, attack: 1, xp: 4, gold: 11,
+    tip: 'Punches you back one tile. Keep spikes away from your heels.' },
+  charger: { name: 'Charger', hp: 3, attack: 3, xp: 4, gold: 12,
+    tip: 'Rushes down the marked lane and hits everything in its path.' },
+  wraith: { name: 'Veil Wraith', hp: 2, attack: 1, xp: 3, gold: 9,
+    tip: 'Slips through a wall when the landing tile brings it closer.' },
+  priest: { name: 'Lantern Priest', hp: 2, attack: 1, xp: 4, gold: 12,
+    tip: 'Restores 1 HP to a wounded ally within three tiles. Needs two turns to recharge.' },
   king: { name: 'Slime King', hp: 15, attack: 2, xp: 12, gold: 40,
     boss: { damage: 2, interval: 4, pattern: 'ring', summons: ['slime', 'slime'] } },
   warden: { name: 'Forge Warden', hp: 18, attack: 3, xp: 15, gold: 55,
@@ -65,6 +82,9 @@ export const ENEMIES = {
 };
 
 export const UPGRADES = {
+  dash: { name: 'Knife Dash', icon: 'push', max: 3, text: 'Dash through your target onto clear floor and deal +1 damage per rank. Otherwise attack normally.' },
+  thorns: { name: 'Thorn Armor', icon: 'shield', max: 3, text: 'Reflect 1 damage per rank back at enemies that hit you in melee.' },
+  whirlwind: { name: 'Whirlwind', icon: 'burst', max: 3, text: 'Every third attack hits all eight tiles around your starting position for 1 extra damage per rank.' },
   power: { name: 'Power Strike', icon: 'swords', max: 5, text: '+1 attack damage per level.' },
   vitality: { name: 'Vitality', icon: 'heart', max: 5, text: '+2 maximum and current HP per level.' },
   iron: { name: 'Iron Skin', icon: 'shield', max: 3, text: '+1 defense per level.' },
