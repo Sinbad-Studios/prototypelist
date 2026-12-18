@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "sourceGenerationSha256": "6b940fd6a4710cd9f09b4e7a990cca6bd0065e9ee8216f4ce110d8d90cfbd71e",
+  "high": [
+    {
+      "asset": "generated-scout",
+      "path": "models/generated-scout.glb",
+      "sha256": "45904bee29b09b3dda1e494059d2b94f14d294709b5dc3accccddbf8cad146b0",
+      "bytes": 316060
+    },
+    {
+      "asset": "generated-guard",
+      "path": "models/generated-guard.glb",
+      "sha256": "814c484bf2ebdbe810f8a959a17a51178b40ad857bdff3ef1282dee5775deae6",
+      "bytes": 341380
+    },
+    {
+      "asset": "generated-elite",
+      "path": "models/generated-elite.glb",
+      "sha256": "5a85059d4bf843e27033a47697a9fd6d13ba184a95080c60be2c58700f790ad4",
+      "bytes": 340444
+    },
+    {
+      "asset": "generated-fox",
+      "path": "models/generated-fox.glb",
+      "sha256": "84b1c9b843d2de2bcf4db12c11f1a77dd890a164725b276cbac0961838aade11",
+      "bytes": 227588
+    }
+  ],
+  "profiles": [
+    {
+      "asset": "generated-scout",
+      "detail": "medium",
+      "path": "models/actor-details/medium/generated-scout.glb",
+      "relativePath": "medium/generated-scout.glb",
+      "sha256": "0d61d51458cdc41dbc81e0eda292d78fc903533aad82e8c54e289d5925da64c2",
+      "bytes": 211224
+    },
+    {
+      "asset": "generated-scout",
+      "detail": "low",
+      "path": "models/actor-details/low/generated-scout.glb",
+      "relativePath": "low/generated-scout.glb",
+      "sha256": "5c0389e0845990510d991048206a037b83c031fa8935eca9043d6689e65efe3e",
+      "bytes": 133488
+    },
+    {
+      "asset": "generated-guard",
+      "detail": "medium",
+      "path": "models/actor-details/medium/generated-guard.glb",
+      "relativePath": "medium/generated-guard.glb",
+      "sha256": "aa9febc97f92fce2f41af7cae703f99fb443f62c8bdbede59098959124bf8357",
+      "bytes": 218740
+    },
+    {
+      "asset": "generated-guard",
+      "detail": "low",
+      "path": "models/actor-details/low/generated-guard.glb",
+      "relativePath": "low/generated-guard.glb",
+      "sha256": "4d63a66e070bd75f9971783f74f5a1608cf3594d9b871977f1407cc99f5cf52b",
+      "bytes": 128328
+    },
+    {
+      "asset": "generated-elite",
+      "detail": "medium",
+      "path": "models/actor-details/medium/generated-elite.glb",
+      "relativePath": "medium/generated-elite.glb",
+      "sha256": "3bc305d5884aed5741c1a979abe6c4f2ac3e9eb50e7478605e5be7e223049b5f",
+      "bytes": 223924
+    },
+    {
+      "asset": "generated-elite",
+      "detail": "low",
+      "path": "models/actor-details/low/generated-elite.glb",
+      "relativePath": "low/generated-elite.glb",
+      "sha256": "a5163371b220787a95a2093665388fa9849d5ec4d19da6fd656e4b025cf04fdf",
+      "bytes": 144864
+    },
+    {
+      "asset": "generated-fox",
+      "detail": "medium",
+      "path": "models/actor-details/medium/generated-fox.glb",
+      "relativePath": "medium/generated-fox.glb",
+      "sha256": "a738714977c54b925a0008707b1b1cb67f1dcc32c582d0c7c659870a5b7c633d",
+      "bytes": 149380
+    },
+    {
+      "asset": "generated-fox",
+      "detail": "low",
+      "path": "models/actor-details/low/generated-fox.glb",
+      "relativePath": "low/generated-fox.glb",
+      "sha256": "304000cc0f2c4b9ea762b1866ad52d4ecdca22e67c085a629855451215c7c0fa",
+      "bytes": 86324
+    }
+  ]
+}

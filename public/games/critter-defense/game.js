@@ -48130,6 +48130,91 @@ function seedFrom(text) {
   return n2 >>> 0 || 1;
 }
 
+// projects/critter-defense/src/game/model/Routes.ts
+function routeFor(room, index = 0) {
+  return room.routes?.[index] ?? room.route;
+}
+function oldTwinRoads(room) {
+  const left = room.route.map((p2) => ({ x: -380 + p2.x * 0.13, y: p2.y }));
+  left[left.length - 1] = { x: -430, y: -320 };
+  const routes2 = [left, left.map((p2) => ({ x: -p2.x, y: p2.y }))];
+  return { ...room, route: left, routes: routes2, travelSpeedFactor: routeLength(left) / routeLength(room.route) };
+}
+function savedRouteRoom(room, revision) {
+  if (revision === 3) return withMultipleRoutes(room, 3);
+  return revision === 2 || revision === 1 && room.stage >= 3 ? oldTwinRoads(room) : room;
+}
+function withMultipleRoutes(room, revision = 3) {
+  if (revision !== 3) return revision === 1 || revision === 2 ? oldTwinRoads(room) : room;
+  const local = (room.stage - 1) % 7, region = Math.floor((room.stage - 1) / 7);
+  const variantIndex = Number(room.id.split("-battle-")[0].split("-").at(-1)) || 0;
+  const pattern = room.boss ? 6 : (local + (variantIndex % 2 ? 0 : 2)) % 7, count2 = [2, 3, 2, 3, 4, 3, 4][pattern];
+  const names3 = ["Split Orchard", "Three Currents", "Crossing Watch", "Forked Terraces", "Four Fronts", "Braided Crossing", "Citadel Siege"];
+  const gates = count2 === 2 ? [-440, 440] : count2 === 3 ? [-440, 0, 440] : [-480, -160, 160, 480];
+  const variant = room.route[0].x / 440;
+  const routes2 = gates.map((gate, i2) => {
+    const side = i2 < count2 / 2 ? -1 : 1;
+    const other = gates[count2 - 1 - i2];
+    let xs;
+    switch (pattern) {
+      case 0:
+        xs = [gate, gate - side * 190, gate + side * 20, gate];
+        break;
+      case 1:
+        xs = [gate, gate + side * 85, gate - side * 95, gate];
+        break;
+      case 2:
+        xs = [gate, other * 0.62, other * 0.62, gate];
+        break;
+      case 3:
+        xs = [gate, gate * 0.45 + (i2 === 1 ? 220 : 0), gate * 0.9 - (i2 === 1 ? 220 : 0), gate];
+        break;
+      case 4:
+        xs = [gate, gates[[2, 0, 3, 1][i2]], gates[[1, 3, 0, 2][i2]] * 0.8, gate];
+        break;
+      case 5:
+        xs = [gate, i2 === 1 ? 300 : gate, i2 === 1 ? -300 : 0, gate];
+        break;
+      default:
+        xs = [gate, gates[(i2 + 1) % count2] * 0.85, gates[(i2 + 3) % count2] * 0.85, gate];
+    }
+    return xs.map((x2, j2) => ({ x: j2 === 0 || j2 === 3 ? x2 : Math.max(-500, Math.min(500, x2 + (region - 1) * 38 * (j2 === 1 ? 1 : -1) + variant * 25)), y: [790, 535 - region * 20 + local * 5, 130 + region * 30 - local * 5, -320][j2] }));
+  });
+  const grid = makeGrid(routes2[0]).map((row, r2) => row.map((value, c2) => value === 0 && routes2.slice(1).some((path2) => closestSegment(cellPoint({ row: r2, column: c2 }), path2).distance < 62) ? -1 : value));
+  const factors = routes2.map((path2) => routeLength(path2) / routeLength(room.route));
+  const prefix = room.region === "lantern-garden" ? "Garden" : room.region === "crystal-tide" ? "Lagoon" : "Citadel";
+  const scenery = local === 0 || local === 3 ? room.region + "-frontier.png" : room.region + (local === 6 ? "-sanctum" : local === 2 || local === 4 ? "-depths" : "") + ".png";
+  return {
+    ...room,
+    name: prefix + " \xB7 " + names3[pattern],
+    route: routes2[0],
+    routes: routes2,
+    grid,
+    scenery,
+    travelSpeedFactor: factors[0],
+    routeSpeedFactors: factors,
+    briefing: room.briefing + ` ${count2} attack routes, ${count2} gates. The strongest wave corridor rotates; cover the exposed exits.`,
+    waves: room.waves.map((wave, w2) => wave.map((spawn, i2) => {
+      const heavy = w2 % count2, slot = i2 % 10, heavySlots = count2 === 2 ? 7 : count2 === 3 ? 6 : 4;
+      return { ...spawn, routeIndex: slot < heavySlots ? heavy : (heavy + 1 + (slot - heavySlots) % (count2 - 1)) % count2 };
+    }))
+  };
+}
+function remapRoadPoint(point, from, to) {
+  let closest = Infinity, along = 0, offset = 0;
+  for (let i2 = 0; i2 < from.length - 1; i2++) {
+    const a2 = from[i2], b2 = from[i2 + 1], length2 = distance(a2, b2), dx = b2.x - a2.x, dy = b2.y - a2.y;
+    const t2 = Math.max(0, Math.min(1, ((point.x - a2.x) * dx + (point.y - a2.y) * dy) / (length2 * length2)));
+    const d2 = distance(point, { x: a2.x + t2 * dx, y: a2.y + t2 * dy });
+    if (d2 < closest) {
+      closest = d2;
+      along = offset + t2 * length2;
+    }
+    offset += length2;
+  }
+  return routePoint(to, along / routeLength(from) * routeLength(to));
+}
+
 // projects/critter-defense/src/game/content/Enemies.ts
 var LEGACY_ENEMIES = [
   {
@@ -48438,7 +48523,7 @@ var REGIONS = [
   {
     id: "lantern-garden",
     name: "Lantern Garden",
-    description: "Learn to recruit, merge and cover the winding garden road.",
+    description: "Recruit, merge and reposition across split orchards and crossing garden routes.",
     ending: "The Briar Regent yields. A bridge of petals opens toward the crystal sanctuary."
   },
   {
@@ -48603,7 +48688,7 @@ function makeRoom(region, battle, variant, endless = 0, leg = 0) {
     region: layout.region,
     name: profile.name,
     stage: region * 7 + encounter + 1,
-    briefing: profile.briefing + " " + stageTactics(region, encounter) + (encounter >= 1 ? " Heavy reinforcements enter from the main entrance; cover the bends as they advance." : "") + (encounter === 2 || encounter === 5 ? " Mini-boss incoming in the last wave: interrupt its wind-up with an ability and react to marked zones." : ""),
+    briefing: profile.briefing + " " + stageTactics(region, encounter) + (encounter >= 1 ? " Heavy reinforcements enter through the marked corridors; reposition to cover their advance." : "") + (encounter === 2 || encounter === 5 ? " Mini-boss incoming in the last wave: interrupt its wind-up with an ability and react to marked zones." : ""),
     boss: battle === 3,
     route: layout.route.map((p2) => ({ ...p2 })),
     grid: layout.grid.map((r2) => [...r2]),
@@ -48677,8 +48762,8 @@ function newUnit(run, family, tier = 0) {
     attackHits: 0
   };
 }
-function newRun(commander, mode, seed, tutorial2, id = "run-" + Date.now(), balanceRevision2 = 0, challenge = "none") {
-  const room = makeRoom(0, 0, seed % 6);
+function newRun(commander, mode, seed, tutorial2, id = "run-" + Date.now(), balanceRevision2 = 0, challenge = "none", routeRevision = 3) {
+  const room = withMultipleRoutes(makeRoom(0, 0, seed % 6), routeRevision);
   const run = {
     schema: 1,
     id,
@@ -48701,6 +48786,7 @@ function newRun(commander, mode, seed, tutorial2, id = "run-" + Date.now(), bala
     roomContributions: {},
     balanceRevision: balanceRevision2,
     challenge,
+    routeRevision,
     swarmRevision: 5,
     roomId: room.id,
     wave: 0,
@@ -49246,29 +49332,29 @@ function weaponBearing(tier, phase, blade) {
 
 // projects/critter-defense/src/game/model/PhaseEnemy.ts
 var BLINK_RULES = { jump: 240, minJump: 80, exitRoadBuffer: 520, exitWorldBuffer: 280, windup: 1.4, recovery: 0.7, cooldown: 10.5, maxBlinks: 2 };
-function lanePoint(room, along, lane) {
-  const p2 = routePoint(room.route, along), heading2 = routeHeading(room.route, along);
+function lanePoint(room, along, lane, index = 0) {
+  const route = routeFor(room, index), p2 = routePoint(route, along), heading2 = routeHeading(route, along);
   return { x: p2.x - Math.sin(heading2) * lane, y: p2.y + Math.cos(heading2) * lane };
 }
-var exitRoadBuffer = (room) => Math.max(BLINK_RULES.exitRoadBuffer, routeLength(room.route) * 0.18);
+var exitRoadBuffer = (room, index = 0) => Math.max(BLINK_RULES.exitRoadBuffer, routeLength(routeFor(room, index)) * 0.18);
 function validBlinkLanding(room, enemy, foes, along, lane) {
-  const length2 = routeLength(room.route);
+  const route = routeFor(room, enemy.routeIndex), length2 = routeLength(route);
   if (!Number.isFinite(along) || !Number.isFinite(lane) || ![-34, -17, 0, 17, 34].includes(lane)) return false;
-  if (along < enemy.distance + BLINK_RULES.minJump || along > enemy.distance + BLINK_RULES.jump + 1e-3 || along > length2 - exitRoadBuffer(room)) return false;
-  const point = lanePoint(room, along, lane);
-  if (distance(point, room.route.at(-1)) < BLINK_RULES.exitWorldBuffer) return false;
+  if (along < enemy.distance + BLINK_RULES.minJump || along > enemy.distance + BLINK_RULES.jump + 1e-3 || along > length2 - exitRoadBuffer(room, enemy.routeIndex)) return false;
+  const point = lanePoint(room, along, lane, enemy.routeIndex);
+  if ((room.routes ?? [route]).some((path2) => distance(point, path2.at(-1)) < BLINK_RULES.exitWorldBuffer)) return false;
   return !foes.some((other) => {
     if (other === enemy || other.id === enemy.id || other.hp <= 0) return false;
     const otherLane = other.crowd ? other.laneOffset ?? (Number(other.id.slice(1)) % 5 - 2) * 17 : 0;
-    return distance(point, lanePoint(room, other.distance, otherLane)) < 30 || Math.abs(other.distance - along) < 40 && Math.abs(otherLane - lane) < 10;
+    return distance(point, lanePoint(room, other.distance, otherLane, other.routeIndex)) < 30 || (other.routeIndex ?? 0) === (enemy.routeIndex ?? 0) && Math.abs(other.distance - along) < 40 && Math.abs(otherLane - lane) < 10;
   });
 }
 function planBlink(room, enemy, foes) {
   if ((enemy.blinks ?? 0) >= BLINK_RULES.maxBlinks) return null;
-  const max = Math.min(enemy.distance + BLINK_RULES.jump, routeLength(room.route) - exitRoadBuffer(room));
+  const max = Math.min(enemy.distance + BLINK_RULES.jump, routeLength(routeFor(room, enemy.routeIndex)) - exitRoadBuffer(room, enemy.routeIndex));
   const lanes = enemy.crowd ? [enemy.laneOffset ?? 0, -34, -17, 0, 17, 34] : [0];
   for (let along = max; along >= enemy.distance + BLINK_RULES.minJump + 45; along -= 20) for (const lane of [...new Set(lanes)])
-    if (validBlinkLanding(room, enemy, foes, along, lane)) return { distance: along, lane, point: lanePoint(room, along, lane) };
+    if (validBlinkLanding(room, enemy, foes, along, lane)) return { distance: along, lane, point: lanePoint(room, along, lane, enemy.routeIndex) };
   return null;
 }
 var weaponImmune = (enemy, time) => enemy.kind === "aegis-warden" && (enemy.immuneUntil ?? 0) > time;
@@ -49338,7 +49424,51 @@ var Battle = class _Battle {
   }
   constructor(state) {
     this.state = state;
-    this.room = this.resolveRoom();
+    const original = this.resolveRoom(), former = savedRouteRoom(original, state.routeRevision);
+    const upgrade = state.routeRevision !== 3;
+    this.room = withMultipleRoutes(original, 3);
+    if (upgrade) {
+      const count2 = this.room.routes.length;
+      const side = (id) => {
+        let value = 0;
+        for (const char of id) value = value * 31 + char.charCodeAt(0) >>> 0;
+        return value % count2;
+      };
+      const previous = new Map(state.enemies.map((e3) => [e3.id, e3.routeIndex ?? 0]));
+      for (const enemy of state.enemies) {
+        const from = routeFor(former, enemy.routeIndex);
+        enemy.routeIndex = side(enemy.id);
+        const to = routeFor(this.room, enemy.routeIndex);
+        const ratio = routeLength(to) / routeLength(from);
+        enemy.distance *= ratio;
+        enemy.speed *= ratio;
+        if (enemy.blinkFrom) enemy.blinkFrom = remapRoadPoint(enemy.blinkFrom, from, to);
+      }
+      for (const spawn of state.delayedSpawns) {
+        const from = routeFor(former, spawn.routeIndex ?? previous.get(spawn.ownerId ?? ""));
+        spawn.routeIndex = state.enemies.find((e3) => e3.id === spawn.ownerId)?.routeIndex ?? side(spawn.kind + spawn.at);
+        if (spawn.distance !== void 0) spawn.distance *= routeLength(routeFor(this.room, spawn.routeIndex)) / routeLength(from);
+      }
+      for (const warning of state.telegraphs) {
+        const id = warning.ownerId ?? warning.followId ?? "", from = routeFor(former, warning.routeIndex ?? previous.get(id));
+        warning.routeIndex = state.enemies.find((e3) => e3.id === id)?.routeIndex ?? side(warning.id);
+        const to = routeFor(this.room, warning.routeIndex);
+        warning.point = remapRoadPoint(warning.point, from, to);
+        if (warning.destinationDistance !== void 0) warning.destinationDistance *= routeLength(to) / routeLength(from);
+      }
+      const occupied = /* @__PURE__ */ new Set();
+      const claim = (cell) => {
+        const free = availableCells(this.room.grid).filter((c2) => !occupied.has(c2.row + ":" + c2.column));
+        const target = free.find((c2) => sameCell(c2, cell)) ?? free.sort((a2, b2) => distance(cellPoint(a2), cellPoint(cell)) - distance(cellPoint(b2), cellPoint(cell)))[0];
+        if (!target) throw Error("No placement cell during road migration");
+        occupied.add(target.row + ":" + target.column);
+        return target;
+      };
+      for (const unit of state.roster) if (unit.cell) unit.cell = claim(unit.cell);
+      if (state.crystal) state.crystal.cell = claim(state.crystal.cell);
+    }
+    state.routeRevision = 3;
+    delete state.pendingRouteRevision;
     if (!state.crystal && state.recruitRemaining > 0 && state.phase === "preparation")
       this.placeCrystal();
     this.upgradeSavedCrowd();
@@ -49396,11 +49526,12 @@ var Battle = class _Battle {
     return this.state.enemies.some((e3) => e3.hp > 0 && distance(p2, this.enemyPoint(e3)) <= range + e3.radius) || !!this.state.crystal && distance(p2, cellPoint(this.state.crystal.cell)) <= range + 35;
   }
   enemyPoint(enemy) {
-    const entry = this.room.route[0], entryHeading = routeHeading(this.room.route, 0);
-    const point = enemy.distance < 0 ? { x: entry.x + Math.cos(entryHeading) * enemy.distance, y: entry.y + Math.sin(entryHeading) * enemy.distance } : routePoint(this.room.route, enemy.distance);
+    const route = routeFor(this.room, enemy.routeIndex);
+    const entry = route[0], entryHeading = routeHeading(route, 0);
+    const point = enemy.distance < 0 ? { x: entry.x + Math.cos(entryHeading) * enemy.distance, y: entry.y + Math.sin(entryHeading) * enemy.distance } : routePoint(route, enemy.distance);
     if (!enemy.crowd) return point;
     const lane = enemy.laneOffset ?? (Number(enemy.id.slice(1)) % 5 - 2) * 17;
-    const heading2 = routeHeading(this.room.route, enemy.distance);
+    const heading2 = routeHeading(route, enemy.distance);
     return { x: point.x - Math.sin(heading2) * lane, y: point.y + Math.cos(heading2) * lane };
   }
   legalCells(unitId) {
@@ -49436,7 +49567,10 @@ var Battle = class _Battle {
       delete s2.autoWaveIn;
       s2.waveStarted = true;
       s2.waveTime = 0;
-      if (!s2.enemies.length) s2.spawnIndex = 0;
+      if (!s2.enemies.length) {
+        s2.spawnIndex = 0;
+        delete s2.arrivedSpawnIndices;
+      }
       s2.tutorialStep = Math.max(s2.tutorialStep, 1);
       this.emit("wave", void 0, s2.wave + 1);
       return { ok: true };
@@ -49773,6 +49907,8 @@ var Battle = class _Battle {
   }
   enterRoom(branch) {
     const s2 = this.state;
+    s2.routeRevision = 3;
+    delete s2.pendingRouteRevision;
     if (s2.campaignRevision !== 2) s2.legacyCampaign = true;
     s2.campaignRevision = 2;
     const variant = (s2.seed + s2.region * 11 + s2.node * 2 + (s2.encounterLeg ?? 0) + Math.abs(Math.floor(branch))) % 6;
@@ -49784,12 +49920,14 @@ var Battle = class _Battle {
       s2.encounterLeg ?? 0
     );
     s2.roomId = this.room.id;
+    this.room = withMultipleRoutes(this.room, s2.routeRevision);
     s2.phase = "preparation";
     s2.wave = 0;
     s2.waveTime = 0;
     s2.waveStarted = false;
     delete s2.autoWaveIn;
     s2.spawnIndex = 0;
+    delete s2.arrivedSpawnIndices;
     s2.enemies = [];
     s2.delayedSpawns = [];
     s2.texts = [];
@@ -49829,6 +49967,7 @@ var Battle = class _Battle {
     if (s2.phase === "preparation") {
       s2.enemies = [];
       s2.spawnIndex = 0;
+      delete s2.arrivedSpawnIndices;
     } else {
       const occupied = [];
       for (const enemy of s2.enemies) if (enemy.crowd && enemy.distance > enemy.speed * 1.15 * Math.max(0, s2.time - enemy.bornAt) + 3) {
@@ -49846,12 +49985,12 @@ var Battle = class _Battle {
     }
     s2.swarmRevision = 5;
   }
-  spawn(kind, scale, along = 0, hp, maxHp, speedMultiplier = 1, crowd = false) {
+  spawn(kind, scale, along = 0, hp, maxHp, speedMultiplier = 1, crowd = false, routeIndex = 0) {
     const s2 = this.state;
     if (s2.enemies.length >= 144) return false;
     let laneOffset;
     if (crowd && along === 0) {
-      const blocked = s2.enemies.filter((e3) => e3.crowd && e3.distance < 38).map((e3) => e3.laneOffset ?? (Number(e3.id.slice(1)) % 5 - 2) * 17);
+      const blocked = s2.enemies.filter((e3) => e3.crowd && e3.distance < 38 && (e3.routeIndex ?? 0) === routeIndex).map((e3) => e3.laneOffset ?? (Number(e3.id.slice(1)) % 5 - 2) * 17);
       laneOffset = [-34, -17, 0, 17, 34].find((offset) => !blocked.includes(offset));
       if (laneOffset === void 0) return false;
     }
@@ -49860,12 +49999,13 @@ var Battle = class _Battle {
     const pressure = specialistPressure(kind, !!crowd, this.room.stage, s2.balanceRevision);
     const freshHp = Math.max(d2.hp * scale * bossScale * pressure.health, encounterHealthFloor(this.room, kind, s2.balanceRevision));
     s2.enemies.push({
+      ...this.room.routes ? { routeIndex } : {},
       id: "e" + ++s2.serial,
       kind,
       hp: hp ?? freshHp,
       maxHp: maxHp ?? freshHp,
       distance: along,
-      speed: d2.speed * speedMultiplier * pressure.speed * (s2.challenge === "swift-invaders" ? 1.12 : 1),
+      speed: d2.speed * speedMultiplier * pressure.speed * (s2.challenge === "swift-invaders" ? 1.12 : 1) * (this.room.routeSpeedFactors?.[routeIndex] ?? this.room.travelSpeedFactor ?? 1),
       reward: d2.reward * (crowd ? 0.25 : 1),
       coreDamage: crowd ? Math.max(8, d2.coreDamage) : d2.coreDamage,
       radius: d2.radius,
@@ -49895,7 +50035,7 @@ var Battle = class _Battle {
     if (this.effect("ward") && s2.roomDamage === 0) amount = 0;
     s2.roomDamage++;
     s2.health = Math.max(0, s2.health - amount);
-    this.emit("warning", this.room.route.at(-1), amount, "Core hit");
+    this.emit("warning", routeFor(this.room, enemy.routeIndex).at(-1), amount, "Core hit");
     this.enemySound(enemy, "attack");
     if (this.effect("thorns"))
       for (const e3 of s2.enemies) {
@@ -49952,20 +50092,30 @@ var Battle = class _Battle {
     const wave = this.room.waves[s2.wave];
     if (!s2.enemies.length && !s2.delayedSpawns.length && s2.spawnIndex < wave.length)
       s2.waveTime = Math.max(s2.waveTime, wave[s2.spawnIndex].at - 0.9);
-    while (s2.spawnIndex < wave.length && wave[s2.spawnIndex].at <= s2.waveTime) {
-      const spawn = wave[s2.spawnIndex];
+    const arrived = new Set(s2.arrivedSpawnIndices ?? []), blockedRoutes = /* @__PURE__ */ new Set();
+    for (let index = s2.spawnIndex; index < wave.length && wave[index].at <= s2.waveTime; index++) {
+      if (arrived.has(index)) continue;
+      if (s2.enemies.length >= 144) break;
+      const spawn = wave[index], road = spawn.routeIndex ?? 0;
+      if (blockedRoutes.has(road)) continue;
       if (spawn.flankFraction !== void 0) {
-        const along = routeLength(this.room.route) * spawn.flankFraction;
-        s2.delayedSpawns.push({ at: s2.time + 2, kind: spawn.kind, scale: spawn.hpMultiplier, distance: along, ownerId: null });
-        s2.telegraphs.push({ id: "flank-" + ++s2.serial, point: routePoint(this.room.route, along), radius: 130, remaining: 2, kind: "summon" });
-        if (s2.spawnIndex === 0 || wave[s2.spawnIndex - 1].flankFraction === void 0)
+        const path2 = routeFor(this.room, spawn.routeIndex), along = routeLength(path2) * spawn.flankFraction;
+        s2.delayedSpawns.push({ at: s2.time + 2, kind: spawn.kind, scale: spawn.hpMultiplier, distance: along, ownerId: null, routeIndex: spawn.routeIndex });
+        s2.telegraphs.push({ id: "flank-" + ++s2.serial, point: routePoint(path2, along), radius: 130, remaining: 2, kind: "summon" });
+        if (index === 0 || wave[index - 1].flankFraction === void 0)
           this.emit("warning", void 0, void 0, "Danger: flank arrival on the middle road! Split your coverage.");
-        s2.spawnIndex++;
+        arrived.add(index);
         continue;
       }
-      if (!this.spawn(spawn.kind, spawn.hpMultiplier, routeLength(this.room.route) * (spawn.startFraction ?? 0), void 0, void 0, spawn.speedMultiplier, spawn.crowd)) break;
-      s2.spawnIndex++;
+      if (!this.spawn(spawn.kind, spawn.hpMultiplier, routeLength(routeFor(this.room, spawn.routeIndex)) * (spawn.startFraction ?? 0), void 0, void 0, spawn.speedMultiplier, spawn.crowd, spawn.routeIndex)) {
+        blockedRoutes.add(road);
+        continue;
+      }
+      arrived.add(index);
     }
+    while (arrived.delete(s2.spawnIndex)) s2.spawnIndex++;
+    if (arrived.size) s2.arrivedSpawnIndices = [...arrived];
+    else delete s2.arrivedSpawnIndices;
     s2.delayedSpawns = s2.delayedSpawns.filter((spawn) => {
       if (spawn.at > s2.time) return true;
       if (spawn.ownerId && !s2.enemies.some((e3) => e3.id === spawn.ownerId))
@@ -49975,11 +50125,15 @@ var Battle = class _Battle {
         spawn.scale,
         spawn.distance,
         spawn.hp,
-        spawn.maxHp
+        spawn.maxHp,
+        void 0,
+        false,
+        spawn.routeIndex
       );
     });
     const crowdLeaders = /* @__PURE__ */ new Map();
     for (const enemy of [...s2.enemies].sort((a2, b2) => b2.distance - a2.distance)) {
+      const route = routeFor(this.room, enemy.routeIndex);
       if (!this.running()) break;
       if (enemy.hp <= 0) continue;
       if (enemy.burnUntil > s2.time) {
@@ -49992,15 +50146,16 @@ var Battle = class _Battle {
       ), speed = (1 - (enemy.slowUntil > s2.time ? Math.min(enemy.slow, specialistPressure(enemy.kind, !!enemy.crowd, this.room.stage, s2.balanceRevision).slowCap) : 0)) * (captain ? 1.15 : 1) * ((enemy.blinkRecoveryUntil ?? 0) > s2.time ? 0 : (enemy.chargingUntil ?? 0) > s2.time ? 0.3 : (enemy.rushUntil ?? 0) > s2.time ? 2.6 : 1) * ((enemy.fusedUntil ?? 0) > s2.time ? 1.45 : 1) * (enemy.kind === "ember-shogun" && enemy.hp < enemy.maxHp * 0.5 ? 1.6 : 1);
       enemy.distance += enemy.speed * speed * dt;
       if (enemy.crowd) {
-        const lane = enemy.laneOffset ?? (Number(enemy.id.slice(1)) % 5 - 2) * 17;
+        const lane = (enemy.laneOffset ?? (Number(enemy.id.slice(1)) % 5 - 2) * 17) + (enemy.routeIndex ?? 0) * 1e3;
         const leader = crowdLeaders.get(lane);
         if (leader !== void 0) enemy.distance = Math.min(enemy.distance, leader - 32);
         crowdLeaders.set(lane, enemy.distance);
       }
-      if (enemy.distance >= routeLength(this.room.route)) {
+      if (enemy.distance >= routeLength(route)) {
         this.hitCore(enemy);
         if (this.running() && BOSSES.includes(enemy.kind) && enemy.hp > 0) {
           s2.delayedSpawns.push({
+            routeIndex: enemy.routeIndex,
             at: s2.time + 3,
             kind: enemy.kind,
             distance: 0,
@@ -50011,14 +50166,14 @@ var Battle = class _Battle {
           });
           s2.telegraphs.push({
             id: "return" + ++s2.serial,
-            point: this.room.route[0],
+            point: route[0],
             radius: 120,
             remaining: 3,
             kind: "rush"
           });
           this.emit(
             "warning",
-            this.room.route[0],
+            route[0],
             void 0,
             "The boss returns in three seconds. Its remaining health is kept."
           );
@@ -50044,6 +50199,7 @@ var Battle = class _Battle {
         s2.autoWaveIn = 2.5;
         s2.waveTime = 0;
         s2.spawnIndex = 0;
+        delete s2.arrivedSpawnIndices;
         for (const u2 of s2.roster) u2.hitTimes = {};
         this.emit(
           "wave",
@@ -50094,6 +50250,7 @@ var Battle = class _Battle {
   }
   enemySkill(e3) {
     const s2 = this.state;
+    const route = routeFor(this.room, e3.routeIndex);
     if (balanceRevision(s2.balanceRevision) === 1 && BOSSES.includes(e3.kind) && s2.telegraphs.some((t2) => t2.ownerId === e3.id && t2.action)) return;
     if (s2.time < e3.skillAt) return;
     const p2 = this.enemyPoint(e3);
@@ -50101,7 +50258,7 @@ var Battle = class _Battle {
     const heroDistance = nearbyHero ? distance(this.unitPoint(nearbyHero), p2) : Infinity;
     if (e3.kind === "blink-stalker") {
       e3.skillAt = s2.time + 0.8;
-      if (e3.distance > 200 && (e3.blinks ?? 0) < BLINK_RULES.maxBlinks && (s2.enemyBlinkReadyAt ?? 0) <= s2.time && !s2.telegraphs.some((t2) => t2.action === "blink") && (heroDistance < 300 || e3.distance > routeLength(this.room.route) * 0.3)) {
+      if (e3.distance > 200 && (e3.blinks ?? 0) < BLINK_RULES.maxBlinks && (s2.enemyBlinkReadyAt ?? 0) <= s2.time && !s2.telegraphs.some((t2) => t2.action === "blink") && (heroDistance < 300 || e3.distance > routeLength(route) * 0.3)) {
         const landing = planBlink(this.room, e3, s2.enemies);
         if (landing) {
           s2.enemyBlinkReadyAt = s2.time + 2.8;
@@ -50121,7 +50278,7 @@ var Battle = class _Battle {
     }
     if (e3.kind === "runner") {
       e3.skillAt = s2.time + 0.8;
-      if (this.room.stage >= 2 && (heroDistance < 260 || e3.distance > routeLength(this.room.route) * 0.45))
+      if (this.room.stage >= 2 && (heroDistance < 260 || e3.distance > routeLength(route) * 0.45))
         this.queueEnemyCast(e3, "charge", p2, 85, 0.85, 9, true, "Runner sprint! Slow or interrupt the dash; cover the next bend.");
       return;
     }
@@ -50153,7 +50310,7 @@ var Battle = class _Battle {
     }
     if (e3.kind === "sapper") {
       e3.skillAt = s2.time + 0.8;
-      if (e3.distance > routeLength(this.room.route) * 0.65 && (e3.fusedUntil ?? 0) <= s2.time)
+      if (e3.distance > routeLength(route) * 0.65 && (e3.fusedUntil ?? 0) <= s2.time)
         this.queueEnemyCast(e3, "fuse", p2, 80, 1.5, 14, true, "Sapper fuse! Stop or interrupt it before its boosted gate breach.");
       return;
     }
@@ -50169,6 +50326,7 @@ var Battle = class _Battle {
         id: "danger-" + ++s2.serial,
         action,
         ownerId: e3.id,
+        routeIndex: e3.routeIndex,
         point: { ...point },
         radius: action === "slam" ? 165 : 100,
         remaining: delay,
@@ -50216,7 +50374,8 @@ var Battle = class _Battle {
           kind: e3.kind === "ember-shogun" ? "runner" : "swarm",
           distance: Math.max(0, e3.distance - i2 * 45),
           scale: [1, 2.35, 5.4][s2.region],
-          ownerId: e3.id
+          ownerId: e3.id,
+          routeIndex: e3.routeIndex
         });
     }
   }
@@ -50275,7 +50434,7 @@ var Battle = class _Battle {
     if (warning.action === "charge") owner.rushUntil = s2.time + 3;
     else if (warning.action === "volley") {
       this.hitCore(owner, 12);
-      s2.telegraphs.push({ id: "impact-" + ++s2.serial, point: { ...this.room.route.at(-1) }, radius: 115, remaining: 0.6, kind: "rush" });
+      s2.telegraphs.push({ id: "impact-" + ++s2.serial, point: { ...routeFor(this.room, owner.routeIndex).at(-1) }, radius: 115, remaining: 0.6, kind: "rush" });
       this.emit("warning", void 0, void 0, "Danger: gate volley impact! Protect the core.");
     } else {
       const duration = warning.action === "slam" ? 2.5 : warning.action === "stomp" ? 0.8 + s2.region * 0.15 : 1.5;
@@ -50348,7 +50507,7 @@ var Battle = class _Battle {
           if ((enemy.chargingUntil ?? 0) > s2.time && enemy.kind === "thorn-vanguard") amount *= 0.45;
           if (s2.enemies.some((moth) => moth.kind === "banner-moth" && moth !== enemy && moth.hp > 0 && distance(this.enemyPoint(moth), target.point) < 170)) amount *= 0.65;
           if (enemy.kind === "shield" && Math.cos(
-            Math.atan2(p2.y - target.point.y, p2.x - target.point.x) - routeHeading(this.room.route, enemy.distance)
+            Math.atan2(p2.y - target.point.y, p2.x - target.point.x) - routeHeading(routeFor(this.room, enemy.routeIndex), enemy.distance)
           ) > 0.2)
             amount *= (enemy.guardUntil ?? 0) > s2.time ? 0.2 : 0.45;
           if (enemy.kind === "wisp" && (s2.time - enemy.bornAt) % 6 < 2)
@@ -50449,6 +50608,7 @@ var Battle = class _Battle {
             kind: "scout",
             distance: Math.max(0, e3.distance - i2 * 30),
             scale: [0.65, 1.5, 3.5][s2.region],
+            routeIndex: e3.routeIndex,
             ownerId: null
           });
       }
@@ -51548,13 +51708,14 @@ function shopComparison(family, tier, skinId = "cosmetic") {
 // projects/critter-defense/src/game/ui/DialogScroll.ts
 function attachDialogScroll(frame2, content) {
   content.tabIndex = 0;
+  const displayScale = () => frame2.getBoundingClientRect().height / Math.max(1, frame2.offsetHeight);
   let borderTouchY = null;
   const isControl = (target) => target instanceof Element && Boolean(target.closest("button,input,select,textarea,a"));
   frame2.addEventListener("wheel", (event) => {
     if (content.contains(event.target) || isControl(event.target)) return;
     if (content.scrollHeight <= content.clientHeight) return;
     event.preventDefault();
-    content.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1);
+    content.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1) / displayScale();
   }, { passive: false });
   frame2.addEventListener("touchstart", (event) => {
     borderTouchY = event.touches.length === 1 && !content.contains(event.target) && !isControl(event.target) ? event.touches[0].clientY : null;
@@ -51565,7 +51726,7 @@ function attachDialogScroll(frame2, content) {
     borderTouchY = y2;
     if (content.scrollHeight > content.clientHeight) {
       if (event.cancelable) event.preventDefault();
-      content.scrollTop += delta;
+      content.scrollTop += delta / displayScale();
     }
   }, { passive: false });
   const end = () => {
@@ -51578,10 +51739,12 @@ function attachDialogScroll(frame2, content) {
 // projects/critter-defense/src/game/render/Terrain.ts
 function terrainStamps(room, gate) {
   const stamps = [];
-  const length2 = routeLength(room.route);
-  for (let d2 = 0; d2 <= length2; d2 += 50) stamps.push({ file: room.region + "-road.png", point: routePoint(room.route, d2), width: 105, height: 70, alpha: 1 });
+  for (const route of room.routes ?? [room.route]) {
+    const length2 = routeLength(route);
+    for (let d2 = 0; d2 <= length2; d2 += 34) stamps.push({ file: room.region + "-road.png", point: routePoint(route, d2), width: 105, height: 70, alpha: 1 });
+  }
   for (const cell of availableCells(room.grid)) stamps.push({ file: room.region + "-floor.png", point: cellPoint(cell), width: 148, height: 70, alpha: 0.58 });
-  stamps.push({ file: gate, point: room.route.at(-1), width: 140, height: 170, alpha: 1 });
+  for (const [i2, route] of (room.routes ?? [room.route]).entries()) stamps.push({ file: gate, point: route.at(-1), width: 140, height: 170, alpha: 1, label: room.routes ? String.fromCharCode(65 + i2) : void 0 });
   return stamps;
 }
 
@@ -51605,11 +51768,12 @@ function routePreview(room, gate, label) {
   canvas2.width = 480;
   canvas2.height = 600;
   canvas2.setAttribute("role", "img");
-  canvas2.setAttribute("aria-label", label + ": actual road and hero placement tiles, entrance at top and blue gate at end");
+  canvas2.setAttribute("aria-label", label + (room.routes ? `: ${room.routes.length} attack routes and gates, with hero placement tiles` : ": actual road and hero placement tiles, entrance at top and blue gate at end"));
   figure.dataset.room = room.id;
   figure.dataset.route = JSON.stringify(room.route);
   figure.dataset.ready = "loading";
-  const caption = el("figcaption", "small", "Entrance at top \xB7 defend the blue gate at the end.");
+  figure.dataset.routes = JSON.stringify(room.routes ?? [room.route]);
+  const caption = el("figcaption", "small", room.routes ? `${room.name} \xB7 ${room.routes.length} routes. Defend every gate.` : "Entrance at top \xB7 defend the blue gate at the end.");
   figure.append(canvas2, caption);
   const stamps = terrainStamps(room, gate);
   void Promise.all([.../* @__PURE__ */ new Set([room.scenery, ...stamps.map((s2) => s2.file)])].map(async (file) => [file, await load(file)])).then((entries) => {
@@ -51622,6 +51786,18 @@ function routePreview(room, gate, label) {
       const img = art.get(stamp.file), size = Math.min(stamp.width / img.width, stamp.height / img.height) * scale, w2 = img.width * size, h2 = img.height * size;
       ctx.globalAlpha = stamp.alpha;
       ctx.drawImage(img, 240 + stamp.point.x * scale - w2 / 2, originY - stamp.point.y * scale - h2 / 2, w2, h2);
+      if (stamp.label) {
+        ctx.globalAlpha = 1;
+        ctx.font = `900 ${36 * scale}px Nunito`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 3 * scale;
+        ctx.strokeStyle = "#30213e";
+        ctx.fillStyle = "#ffffff";
+        const x2 = 240 + stamp.point.x * scale, y2 = originY - (stamp.point.y + 83) * scale;
+        ctx.strokeText(stamp.label, x2, y2);
+        ctx.fillText(stamp.label, x2, y2);
+      }
     }
     ctx.globalAlpha = 1;
     figure.dataset.ready = "true";
@@ -56440,7 +56616,13 @@ var BattleView = class {
     let loaded = 0;
     await Promise.all(
       [...files].map(async (file) => {
-        this.textures.set(file, await Assets.load(assetUrl(file)));
+        const texture = await Assets.load(assetUrl(file));
+        if (/-(road|floor)\.png$/.test(file)) {
+          texture.source.autoGenerateMipmaps = true;
+          texture.source.scaleMode = "linear";
+          texture.source.updateMipmaps();
+        }
+        this.textures.set(file, texture);
         onProgress?.(++loaded, files.size);
       })
     );
@@ -56575,8 +56757,18 @@ var BattleView = class {
     const battle = this.battle;
     this.ground.removeChildren().forEach((c2) => c2.destroy());
     this.roomId = battle.state.roomId;
-    for (const stamp of terrainStamps(battle.room, this.catalogue.ui.gate))
+    for (const stamp of terrainStamps(battle.room, this.catalogue.ui.gate)) {
       this.tile(stamp.file, stamp.point, stamp.width, stamp.height).alpha = stamp.alpha;
+      if (stamp.label) {
+        const text = battleText();
+        text.text = stamp.label;
+        text.style.fontSize = 36;
+        text.anchor.set(0.5);
+        text.scale.y = -1;
+        text.position.set(stamp.point.x, stamp.point.y + 83);
+        this.ground.addChild(text);
+      }
+    }
   }
   figure(key, layer = this.actors) {
     const frames = this.frames.get(key);
@@ -56635,9 +56827,14 @@ var BattleView = class {
   modelPoint(clientX, clientY) {
     const r2 = this.app.canvas.getBoundingClientRect();
     return {
-      x: (clientX - r2.left - this.ox) / this.scale,
-      y: -(clientY - r2.top - this.oy) / this.scale
+      x: ((clientX - r2.left) * this.app.screen.width / r2.width - this.ox) / this.scale,
+      y: -((clientY - r2.top) * this.app.screen.height / r2.height - this.oy) / this.scale
     };
+  }
+  /** Physical browser-pixel offset for pointer QA; drawing remains logical. */
+  clientOffset(p2) {
+    const point = this.screenPoint(p2), r2 = this.app.canvas.getBoundingClientRect();
+    return { x: point.x * r2.width / this.app.screen.width, y: point.y * r2.height / this.app.screen.height };
   }
   nearestCell(point, unitId) {
     const cells = unitId ? availableCells(this.battle.room.grid) : this.battle.legalCells();
@@ -56659,10 +56856,13 @@ var BattleView = class {
   render(reducedEffects = false, reducedText = true) {
     const width = this.host.clientWidth, height = this.host.clientHeight;
     if (width < 1 || height < 1) return;
+    const displayScale = Number(this.host.parentElement?.dataset.viewportScale ?? 1);
+    const resolution = Math.min(2, devicePixelRatio * Math.max(1, displayScale));
+    if (Math.abs(this.app.renderer.resolution - resolution) > 0.01) this.app.renderer.resolution = resolution;
     this.bossStatus?.update(this.world.visible ? this.battle : null, width, height);
     if (this.app.screen.width !== width || this.app.screen.height !== height)
       this.app.renderer.resize(width, height);
-    const route = this.battle?.room.route ?? [{ x: 440, y: 790 }];
+    const route = this.battle?.room.routes?.flat() ?? this.battle?.room.route ?? [{ x: 440, y: 790 }];
     const bossFrames = BOSSES.map((kind) => {
       const key = enemyDefinition(kind).asset;
       return { texture: this.frames.get(key)[1], foot: this.catalogue.sheets[key].foot };
@@ -56932,7 +57132,7 @@ var BattleView = class {
         this.threats.blinkWindups++;
         const owner = state.enemies.find((e3) => e3.id === t2.ownerId);
         if (owner && t2.destinationDistance !== void 0) for (let step = 1; step <= 4; step++) {
-          const point = lanePoint(battle.room, owner.distance + (t2.destinationDistance - owner.distance) * step / 5, t2.destinationLane ?? 0);
+          const point = lanePoint(battle.room, owner.distance + (t2.destinationDistance - owner.distance) * step / 5, t2.destinationLane ?? 0, owner.routeIndex);
           const trail = this.hint(this.catalogue.ui.star, point, 7 / this.scale, 7 / this.scale);
           trail.label = "blink-path-" + owner.id;
           trail.alpha = 0.85;
@@ -57361,7 +57561,7 @@ var PointerInput = class {
 // projects/critter-defense/src/game/Game.ts
 var tutorial = [
   "Select your hero, then tap a clear stone tile beside the road. Dragging also works with tap-only mode off. Stay near the pink recruit crystal so the rotating weapon breaks it.",
-  "Defend the gate. Place your hero beside the recruit crystal while fighting; its health falls only when a rotating weapon reaches it.",
+  "Defend every gate. Place your hero beside the recruit crystal while fighting; its health falls only when a rotating weapon reaches it.",
   "Select a hero, then tap a matching hero of the same tier to merge. Dragging also works with tap-only mode off. Merging gives stronger weapons.",
   "Use your commander ability during combat. Keep enemies within the rotating weapons and reposition whenever the road turns.",
   "Choose a relic after each room. Relics stack through the run; read their effects before choosing.",
@@ -57407,7 +57607,7 @@ var Game = class {
   returnScreen = "home";
   screenBeforeSettings = "home";
   mode = "adventure";
-  balanceChoice = 0;
+  balanceChoice = 1;
   challengeChoice = "none";
   modalOverride = false;
   busy = false;
@@ -57667,15 +57867,15 @@ var Game = class {
       units: battle ? Object.fromEntries(
         battle.state.roster.filter((u2) => u2.cell).map((u2) => [
           u2.id,
-          this.view.screenPoint(this.view.unitCenter(u2))
+          this.view.clientOffset(this.view.unitCenter(u2))
         ])
       ) : {},
       feet: battle ? Object.fromEntries(
-        battle.state.roster.filter((u2) => u2.cell).map((u2) => [u2.id, this.view.screenPoint(battle.unitPoint(u2))])
+        battle.state.roster.filter((u2) => u2.cell).map((u2) => [u2.id, this.view.clientOffset(battle.unitPoint(u2))])
       ) : {},
       cells: battle ? battle.legalCells().map((cell) => ({
         cell,
-        point: this.view.screenPoint(cellPoint(cell))
+        point: this.view.clientOffset(cellPoint(cell))
       })) : []
     };
   }
@@ -57928,7 +58128,7 @@ var Game = class {
     for (const [index, region] of REGIONS.entries()) {
       const section = el("section", "journey-region");
       section.dataset.region = region.id;
-      section.append(image(region.id + ".png", region.name, "journey-scenery"));
+      section.append(image(region.id + "-frontier.png", region.name, "journey-scenery"));
       section.append(article(region.name, region.description));
       const list = el("ol", "journey-stops");
       for (const stop of stops.filter((item) => item.region === index)) {
@@ -57946,12 +58146,25 @@ var Game = class {
           el("span", "", stop.name),
           el("span", "small", label)
         );
+        if (stop.kind !== "camp") {
+          const preview = button("Preview map", () => this.previewJourneyMap(stop.region, stop.node, stop.leg), { id: `preview-map-${stop.region}-${stop.node}-${stop.leg}` });
+          preview.classList.add("journey-map-button");
+          row.append(preview);
+        }
         list.append(row);
       }
       section.append(list);
       content.append(section);
     }
     this.back(content);
+  }
+  previewJourneyMap(region, node, leg) {
+    const current = this.battle?.state;
+    const room = current && current.region === region && current.node === node && (current.encounterLeg ?? 0) === leg ? this.battle.room : withMultipleRoutes(makeRoom(region, node === 4 ? 3 : node, 1, 0, leg), 3);
+    const content = this.panel(room.name, `Stage ${room.stage}/${CAMPAIGN_FIGHTS} \xB7 ${room.routes.length} attack routes. Previewing does not change your journey. Future maps show one option; your map choices can change the layout.`);
+    content.dataset.screen = "map-preview";
+    content.dataset.stage = String(room.stage);
+    content.append(routePreview(room, this.view.assets.ui.gate, room.name), article("Defend every corridor", room.briefing), button("Back to journey", () => this.journey(), { id: "map-preview-back" }));
   }
   commanders() {
     const content = this.panel(
@@ -57960,10 +58173,14 @@ var Game = class {
     ), cards = el("div", "choices");
     if (this.mode !== "daily") {
       const difficulty = el("div", "row");
-      for (const [label, revision] of [["Classic", 0], ["Veteran", 1]]) difficulty.append(button(label, () => {
-        this.balanceChoice = revision;
-        this.render();
-      }, { id: "difficulty-" + revision, kind: this.balanceChoice === revision ? "primary" : "secondary" }));
+      for (const [label, revision] of [["Classic", 0], ["Veteran", 1]]) {
+        const choice = button(label, () => {
+          this.balanceChoice = revision;
+          this.render();
+        }, { id: "difficulty-" + revision, kind: this.balanceChoice === revision ? "primary" : "secondary" });
+        choice.setAttribute("aria-pressed", String(this.balanceChoice === revision));
+        difficulty.append(choice);
+      }
       content.append(difficulty, article("Difficulty", this.balanceChoice === 1 ? "Veteran: faster specialists resist slowing, bosses escalate through three phases, and camp relics require more coins. Choose good positions and interrupt marked casts." : "Classic: the original campaign balance. Dense waves, hero merging and the complete journey."));
     }
     if (this.mode !== "daily" && this.profile.endlessUnlocked) {
@@ -58012,7 +58229,8 @@ var Game = class {
                 !this.profile.tutorialComplete,
                 void 0,
                 this.mode === "daily" ? 0 : this.balanceChoice,
-                this.mode !== "daily" && this.profile.endlessUnlocked ? this.challengeChoice : "none"
+                this.mode !== "daily" && this.profile.endlessUnlocked ? this.challengeChoice : "none",
+                3
               )
             );
             this.view.setBattle(this.battle);
@@ -58076,14 +58294,12 @@ var Game = class {
   layoutBattle() {
     if (this.screen !== "battle" || this.input?.gestureActive || this.hud.classList.contains("hidden") || this.footer.classList.contains("hidden"))
       return;
-    if (matchMedia("(max-height: 520px) and (min-width: 500px)").matches) {
-      this.stage.style.removeProperty("top");
-      this.stage.style.removeProperty("bottom");
-    } else {
+    {
       const bounds = this.root.getBoundingClientRect();
-      this.root.style.setProperty("--battle-controls-height", Math.ceil(bounds.bottom - this.footer.getBoundingClientRect().top) + "px");
-      this.stage.style.top = Math.max(68, this.hud.getBoundingClientRect().bottom - bounds.top + 8) + "px";
-      this.stage.style.bottom = Math.ceil(bounds.bottom - this.footer.getBoundingClientRect().top + 8) + "px";
+      const displayScale = bounds.width / this.root.clientWidth;
+      this.root.style.setProperty("--battle-controls-height", Math.ceil((bounds.bottom - this.footer.getBoundingClientRect().top) / displayScale) + "px");
+      this.stage.style.top = Math.max(68, (this.hud.getBoundingClientRect().bottom - bounds.top) / displayScale + 8) + "px";
+      this.stage.style.bottom = Math.ceil((bounds.bottom - this.footer.getBoundingClientRect().top) / displayScale + 8) + "px";
     }
     this.view.render(
       this.settingsCache.reducedEffects,
@@ -58138,7 +58354,7 @@ var Game = class {
     const enemyCount = this.footer.querySelector(".enemy-count");
     const reach = this.footer.querySelector(".selected-reach"), selected = state.roster.find((u2) => u2.id === this.input.selected);
     if (reach) reach.textContent = selected?.cell && state.phase === "battle" && !this.battle.hasTargetInReach(selected) ? "No target in reach \xB7 " : "";
-    if (enemyCount) enemyCount.textContent = `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `;
+    if (enemyCount) enemyCount.textContent = this.enemyCountText();
     const startLabel = this.footer.querySelector('[data-action="start-wave"] span');
     if (startLabel) {
       const next = state.autoWaveIn === void 0 ? "Start" : !state.roster.some((u2) => u2.cell) ? "Deploy" : `Next ${Math.ceil(state.autoWaveIn)}s`;
@@ -58194,7 +58410,7 @@ var Game = class {
     art.setAttribute("aria-hidden", "true");
     for (const part of ["left", "middle", "right"]) art.append(image("ui-status-" + part + ".png"));
     const copy = el("span", "battle-status-copy");
-    copy.append(el("span", "enemy-count", `${state.enemies.filter((enemy) => enemy.distance >= 0).length} foes \xB7 `), el("span", "selected-reach", selected?.cell && state.phase === "battle" && !this.battle.hasTargetInReach(selected) ? "No target in reach \xB7 " : ""), document.createTextNode(text));
+    copy.append(el("span", "enemy-count", this.enemyCountText()), el("span", "selected-reach", selected?.cell && state.phase === "battle" && !this.battle.hasTargetInReach(selected) ? "No target in reach \xB7 " : ""), document.createTextNode(text));
     statusText.append(copy);
     statusText.title = statusText.textContent ?? "";
     status.append(art, statusText);
@@ -58203,6 +58419,10 @@ var Game = class {
       actions
     );
     requestAnimationFrame(() => this.layoutBattle());
+  }
+  enemyCountText() {
+    const foes = this.battle?.state.enemies.filter((e3) => e3.distance >= 0) ?? [];
+    return this.battle?.room.routes ? this.battle.room.routes.map((_, i2) => `${String.fromCharCode(65 + i2)} ${foes.filter((e3) => (e3.routeIndex ?? 0) === i2).length}`).join(" \xB7 ") + " foes \xB7 " : `${foes.length} foes \xB7 `;
   }
   team() {
     this.teamOpen = true;
@@ -58382,7 +58602,7 @@ var Game = class {
         const next = this.battle.previewNextRoom(branch);
         const card = el("section", "route-preview");
         card.dataset.branch = String(branch);
-        card.append(routePreview(next, this.view.assets.ui.gate, branch ? "Road B" : "Road A"));
+        card.append(routePreview(next, this.view.assets.ui.gate, branch ? "Map B" : "Map A"));
         const threats = [
           ...new Set(
             next.waves.flatMap((wave) => wave.map((spawn) => spawn.kind))
@@ -58390,7 +58610,7 @@ var Game = class {
         ];
         card.append(
           article(
-            (branch ? "Road B: " : "Road A: ") + next.name,
+            (branch ? "Map B: " : "Map A: ") + next.name,
             next.waves.length + ` waves. Stage ${next.stage}/${CAMPAIGN_FIGHTS}. ${next.briefing} Threats: ` + threats.map((id) => ENEMIES.find((enemy) => enemy.id === id).name).join(", ") + "."
           )
         );
@@ -58406,7 +58626,7 @@ var Game = class {
     );
     content.append(
       button(
-        state.node === 2 && state.encounterLeg === 1 ? "Visit camp" : state.node === 4 && state.region === 2 ? "See the ending" : canChooseRoad ? "Take Road A" : "Continue",
+        state.node === 2 && state.encounterLeg === 1 ? "Visit camp" : state.node === 4 && state.region === 2 ? "See the ending" : canChooseRoad ? "Choose map A" : "Continue",
         async () => {
           await this.checkpoint();
           if (this.ads.eligibleAutomatic(state)) await this.showAd("automatic");
@@ -58418,7 +58638,7 @@ var Game = class {
     if (canChooseRoad)
       content.append(
         button(
-          "Take Road B",
+          "Choose map B",
           async () => {
             await this.checkpoint();
             if (this.ads.eligibleAutomatic(state))
@@ -58431,8 +58651,8 @@ var Game = class {
   }
   ending() {
     const state = this.battle.state, won = state.phase === "victory", retreated = !won && state.health > 0, content = this.panel(
-      won ? "The sanctuaries shine again" : retreated ? "Returned safely" : "The gate has fallen",
-      won ? "Liora, Akari and Mizuki watch the three sanctuaries light the night. The road is safe, and another journey awaits." : retreated ? "You chose to end this journey. Earned Essence is banked; your next journey starts with a fresh team." : "Enemies reached the gate. Keep rotating weapons close to the road, merge matching heroes and use your ability before a group escapes."
+      won ? "The sanctuaries shine again" : retreated ? "Returned safely" : "The core has fallen",
+      won ? "Liora, Akari and Mizuki watch the three sanctuaries light the night. The road is safe, and another journey awaits." : retreated ? "You chose to end this journey. Earned Essence is banked; your next journey starts with a fresh team." : "Enemies breached your gates. Split your team across the routes, relocate toward danger, merge matching heroes and interrupt threatening groups."
     );
     content.append(
       image(won ? "ui-star.png" : "ui-shield.png", "", "content-art"),
@@ -58547,8 +58767,12 @@ var Game = class {
       );
     content.append(
       article(
+        "Maps and multiple routes",
+        "The 21-stage journey changes between garden, lagoon and citadel environments. Maps have two, three or four attack routes: split orchards, crossings, terraces, braids and sieges. Gates A\u2013D run left to right and share core health. Match the route counters to those gate letters, split your guardians, and relocate toward the strongest wave corridor. Map A/B previews show the real next layout before you choose."
+      ),
+      article(
         "Defense and defeat",
-        "Each enemy that reaches the blue gate damages your core. Healers repair enemies, shields resist front attacks, and sappers hit especially hard. A boss that breaches the gate returns after three seconds with its remaining health: defeat it to clear the room. A fallen core ends the run, but all earned Essence is banked. Use it to unlock commanders and, after your first victory, earn cosmetic outfits."
+        "Each enemy that reaches any blue gate damages your shared core. Healers repair enemies, shields resist front attacks, and sappers hit especially hard. A boss that breaches its gate returns after three seconds with its remaining health: defeat it to clear the room. A fallen core ends the run, but all earned Essence is banked. Use it to unlock commanders and, after your first victory, earn cosmetic outfits."
       ),
       article(
         "Mini-bosses and reinforcements",
@@ -59262,6 +59486,12 @@ async function initializePlatform() {
 }
 
 // projects/critter-defense/src/game/ui/Viewport.ts
+function portraitDimensions(width, height) {
+  const physicalWidth = Math.min(width, height * 9 / 16);
+  const logicalWidth = Math.max(320, Math.min(430, physicalWidth));
+  const scale = physicalWidth / logicalWidth;
+  return { width: logicalWidth, height: height / scale, scale, left: (width - physicalWidth) / 2, top: 0 };
+}
 function followViewport(root2) {
   let pending2 = 0, previous = "";
   const update = () => {
@@ -59273,8 +59503,14 @@ function followViewport(root2) {
     const key = width + "x" + height;
     if (width <= 0 || height <= 0 || key === previous) return;
     previous = key;
-    root2.style.setProperty("--game-viewport-width", width + "px");
-    root2.style.setProperty("--game-viewport-height", height + "px");
+    const portrait = portraitDimensions(width, height);
+    root2.style.setProperty("--game-viewport-width", portrait.width + "px");
+    root2.style.setProperty("--game-viewport-height", portrait.height + "px");
+    root2.style.left = portrait.left + "px";
+    root2.style.top = portrait.top + "px";
+    root2.style.transform = `scale(${portrait.scale})`;
+    root2.dataset.viewportScale = String(portrait.scale);
+    root2.dataset.orientation = "portrait";
     root2.dispatchEvent(new Event("game-viewport-resize"));
   };
   const schedule2 = () => {
