@@ -48,8 +48,8 @@ function hit(e, n, source, credit = source) {
   }
   // Repeated, overlapping bursts above a guardian's sustained damage budget
   // lose efficiency. Single hits and lower DPS builds keep their full value.
-  if (e.boss && run.campaign && run.w >= 6) {
-    const rate = e.max * 0.065;
+  if (e.boss && run.campaign) {
+    const rate = e.max * (0.1 - 0.005 * Math.min(run.w, 9));
     const available = Math.min(rate, (e.reserve ?? rate) + rate * (run.t - (e.lastImpact ?? run.t)));
     const overflow = Math.max(0, n - available);
     e.reserve = Math.max(0, available - n);
@@ -107,9 +107,9 @@ function hit(e, n, source, credit = source) {
   ring(e, e.r * 1.6, '#ffe687');
   SFX.kill(Math.min(14, P.streak));
   drop(e, 'gem', e.boss ? 18 : e.elite >= 0 ? 6 : e.ai === 'tank' ? 2 : 1);
-  if (rnd() < 0.32 + 0.25 * (P.streak >= 25) || game === 6)
-    drop(e, 'gold', active(5) || game === 6 ? 3 : 1);
-  if (rnd() < 0.025 + 0.008 * stat(25)) drop(e, 'power', rand(9));
+  if (rnd() < 0.18 + 0.07 * (P.streak >= 25) || game === 6)
+    drop(e, 'gold', game === 6 ? 3 : active(5) ? 2 : 1);
+  if (rnd() < 0.017 + 0.004 * stat(25)) drop(e, 'power', rand(9));
   if (e.ai === 'split') for (let i = 0; i < 2; i++) spawn(1, offset(e, i * Math.PI, 20));
   if (e.elite >= 0) {
     r.elites++;
@@ -377,7 +377,7 @@ function arsenal(dt) {
         b.a = angle(b, P);
       }
       if (dist(P, b) < 18) {
-        hurt(10, b.ic, null, b.shooter);
+        hurt(b.damage ?? 10, b.ic, null, b.shooter);
         b.life = 0;
       }
       continue;
@@ -390,7 +390,7 @@ function arsenal(dt) {
         e.fire = 2;
       } else hit(e, b.d * (e.ai === 'block' && Math.cos(b.a - e.dir) < -0.7 ? 0.25 : 1), b.ic, b.credit);
       if (b.k === 'ice' || b.k === 'bubble') e.freeze = b.k === 'bubble' ? 1.6 : 0.8;
-      if (b.k === 'coin' && rnd() < 0.18) r.coins++;
+      if (b.k === 'coin' && rnd() < (b.evo ? 0.36 : 0.12)) r.coins++;
       if (b.k === 'fang') heal(0.6, true);
       if (b.k === 'flame') e.fire = 3;
       if (b.evo) {
@@ -400,7 +400,7 @@ function arsenal(dt) {
           for (const foe of E) if (dist(e, foe) < 65) foe.freeze = 1;
         if (b.k === 'seek') zone(e, 40, b.d * 0.5, '🐝', 0, 1, 0, b.credit);
         if (b.k === 'return' || b.k === 'pierce') zone(e, 45, b.d * 0.4, b.ic, 0.25, 0, 0, b.credit);
-        if (b.k === 'coin') run.coins++;
+
         if (b.k === 'fang') heal(1, true);
       }
       if (b.left-- <= 0 && b.k !== 'return') {

@@ -17,7 +17,9 @@ function spawn(id, p, elite = -1, boss = false) {
   const ramp = clamp((t - 15) / 75, 0, 1);
   const waveHP = (17 + (r.def ? 0.19 : 0.28) * Math.min(t, 180) * ramp) * (1 + 0.04 * w);
   const role = ai === 'tank' ? 1.8 : ai === 'rush' ? 0.68 : 1;
-  const hp = boss ? baseHP : Math.max(baseHP, waveHP * role * (elite >= 0 ? 2.6 : 1));
+  const durability = boss ? 1.15 + 0.025 * w : 1.3 + 0.04 * w;
+  const campaignArmor = r.campaign && !boss ? 1 + 0.18 * Math.min(w, 5) + 0.08 * Math.max(0, w - 5) : 1;
+  const hp = campaignArmor * durability * (boss ? baseHP : Math.max(baseHP, waveHP * role * (elite >= 0 ? 2.6 : 1)));
   const v =
     (boss ? 39 : ai === 'rush' ? 110 : ai === 'tank' ? 34 : 60 + (id % 5) * 4) *
     (1 + 0.25 * r.pressure) *
@@ -65,14 +67,15 @@ function bullet(e, a, v = 105, ic = '🔴') {
     ic,
     life: 4,
     hostile: true,
+    damage: 10 + (e.boss && run.campaign ? 4 * Math.floor(run.w / 4) : 0),
     shooter: (e.boss ? guardians : enemies)[e.id]?.[1],
   });
 }
 function radial(e, n, ic) {
   for (let j = 0; j < n; j++) bullet(e, (j * tau) / n + run.t, 99, ic);
 }
-function hazard(p, r, ic, delay = 0.8, life = 0.4, line = 0) {
-  run.hazards.push({ ...point(p), r, ic, delay, life, line });
+function hazard(p, r, ic, delay = 0.8, life = 0.4, line = 0, damage = 10) {
+  run.hazards.push({ ...point(p), r, ic, delay, life, line, damage });
 }
 const patterns = [
   ['charge', 'summon', 'ring'],
@@ -97,7 +100,12 @@ function attack(e) {
   const phase = e.hp / e.max < 0.3 ? 2 : e.hp / e.max < 0.65 ? 1 : 0;
   const list = patterns[e.id],
     k = list[e.step++ % list.length];
-  e.cd = 2.3 - phase * 0.48;
+  const tier = r.campaign ? Math.floor(r.w / 4) : 0;
+  e.cd = (2.3 - phase * 0.48) / (1 + tier * 0.18);
+  if (tier && e.step % (4 - tier) === 0) {
+    // Lock the impact point at the warning so turning or braking avoids the strike.
+    hazard({ x: P.x + P.vx * 0.75, y: P.y + P.vy * 0.75 }, 40 + 6 * tier, '🎯', 0.85, 0.45, 0, 10 + 8 * tier);
+  }
   if (phase > e.phase) {
     r.phasePulse = r.t;
     e.phase = phase;
@@ -157,7 +165,7 @@ function flank(r) {
   // Send reinforcements into empty lanes, never on top of a struggling player.
   if (
     r.t - r.hit < (r.woundedUntil > r.t ? 6 : 12) ||
-    E.some((e) => !e.boss && dist(P, e) < 145) ||
+    E.some((e) => !e.boss && dist(P, e) < 75) ||
     (r.def && (r.raidAt - r.t < 2 || E.some((e) => e.siege))) ||
     (r.boss && r.boss.cd < 1.1) ||
     (P.hp < P.max * 0.65 && r.t - r.hit < 18)
@@ -177,7 +185,7 @@ function flank(r) {
     e.wind = 0.78;
     e.aim = angle(e, P);
     e.cd = 4;
-    e.ward = r.t + 1.1;
+    e.ward = r.t + (r.w >= 8 ? 1.45 : 1.1);
   }
   if (!r.warned) {
     note('Sidestep red lines · charges break shields!', true);
@@ -189,7 +197,7 @@ function wave(dt) {
   const r = run,
     t = r.t;
   if (r.winAt) return;
-  if (r.campaign && r.w >= 6) {
+  if (r.campaign && r.w >= 4) {
     if (t >= r.flankAt) flank(r);
     if (dist(P, r.heldAt) > 48) {
       r.heldAt = point(P);
@@ -231,17 +239,17 @@ function wave(dt) {
       for (let i = 0; i < 2 + Math.floor(Math.min(1, r.pressure) * 2) && E.length < 90; i++) {
         spawn(2, offset(origin, a + i * 2.4, 175));
         const guard = E[E.length - 1];
-        guard.v = 56;
-        guard.max *= game === 10 ? 1.08 : 1.6;
+        guard.v = 56 + 4 * Math.max(0, r.w - 6);
+        guard.max *= (game === 10 ? 1.08 : 1.6) * (1 + 0.16 * r.w);
         if (r.w === 11 && r.castle < r.keep * 0.75) guard.max *= 0.8;
         guard.hp = guard.max;
         guard.siege = true;
         // One ram per wave crosses the outer kill zone. The orange line shows
         // where to intercept it before it reaches the keep.
-        if (i === 0 && r.w >= 6 && r.castle > r.keep * 0.75) {
+        if (i === 0 && r.w >= 4 && (r.w >= 8 || r.castle > r.keep * 0.75)) {
           guard.ram = true;
-          guard.ward = t + 1.75;
-          guard.v = 72;
+          guard.ward = t + (r.w >= 8 ? 2.15 : 1.9);
+          guard.v = 72 + 3 * Math.max(0, r.w - 6);
           if (!r.ramTip) {
             note('Block the marked ram to save the castle!', true);
             r.ramTip = true;
@@ -251,6 +259,10 @@ function wave(dt) {
     } else {
       const lead = t % 3 < 1 ? 0 : 0.54;
       hazard({ x: P.x + lead * P.vx, y: P.y + lead * P.vy }, 42, '🎯', 0.84, 0.32);
+      if (r.w >= 8 && !r.boss) {
+        // A second warning covers continued movement; reversing leaves a clear lane.
+        hazard({ x: P.x + 1.25 * P.vx, y: P.y + 1.25 * P.vy }, 55, '🎯', 1.3, 0.55);
+      }
       if (!r.boss) for (const sign of [-1, 1]) spawn(15, offset(P, a + sign * 1.57, 185));
     }
   }
@@ -382,7 +394,7 @@ function wave(dt) {
       continue;
     }
     if (target === origin && d < e.r + 25) {
-      r.castle = Math.max(0, r.castle - (e.siege ? 18 : 9));
+      r.castle = Math.max(0, r.castle - (e.siege ? 18 + 3 * Math.max(0, r.w - 5) : 9));
       e.hp = 0;
       continue;
     }
@@ -401,7 +413,7 @@ function wave(dt) {
     z.life -= dt;
     if (z.rotation !== undefined) {
       z.rotation += dt * 0.88;
-      if (Math.abs(Math.sin(angle(z, P) - z.rotation) * dist(z, P)) < z.r + 7) hurt(10, z.ic);
+      if (Math.abs(Math.sin(angle(z, P) - z.rotation) * dist(z, P)) < z.r + 7) hurt(z.damage ?? 10, z.ic);
       continue;
     }
     if (
@@ -411,7 +423,7 @@ function wave(dt) {
       if (z.ic === '🕳️') Object.assign(P, offset(P, angle(P, z), dt * 65));
       else {
         if (z.ic === '🕸️' || z.ic === '❄️') P.slow = 1.2;
-        hurt(10, z.ic);
+        hurt(z.damage ?? 10, z.ic);
       }
     }
   }
