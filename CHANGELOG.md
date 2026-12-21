@@ -5,6 +5,12 @@
 - The tutorial can't be failed: flicks are refilled when they run out, a core shattered before the last step is put back when the puck stops, and a step missed on three flights in a row is passed.
 - Clearing the stage on the last step shows "Tutorial Complete" and pays a one-time +50 Flux starter bonus. The result is saved with the rest of the progress, so the tutorial doesn't start again.
 - The ? button and "How to Play" still open the controls guide, which now has a Replay Interactive Tutorial button. Reset starts a running tutorial over, picking another stage ends it, and an open Armory, Pass, stage picker or guide hides it until closed.
+## 2026-12-21 - EchoVault: in-game training, Nitro Sprint and first-encounter coaching
+- New players get a six-step training on Vault 01, shown as a small banner under the HUD while they play: tap PING, hold PING, move, pick up the keycard, use Nitro, reach the hatch. The control to use glows, and the keycard and hatch get a pulsing ring on their step. SKIP ends it, and the menu has a Replay Tactical Tutorial button.
+- Steps done out of order are skipped instead of sticking (keycard picked up early, Nitro already spent), and reaching the hatch always ends the training.
+- Add Nitro Sprint Boost, a Sonar Lab gadget (90 shards, carry 2): 1.85x speed for 3 seconds on the NITRO button or Shift. Training gives one for free.
+- The first time a Sweep Drone, Listener Turret or Stalker Hound appears, a banner names it and says how to get past it. The Sonar Lab shows a one-time gear briefing.
+- The whole PING button is now the touch target, and the virtual stick moves at full speed at any drag distance.
 ## 2026-12-16 - Vanguard Duel v9.0: mobile play, card inspector, combat sound and signature moves
 - Mobile: the game fits the visible screen (`100svh` / `100dvh`) and stays clear of notches. The battle screen can't scroll or bounce while cards are dragged. The campaign map, stage modal and deck manager scroll with momentum without moving the page. Buttons are at least 44×44 px, the energy orb sits bottom-left and Fight bottom-right, and under 900 px wide the hand shows only whole cards.
 - On touch screens, tap a card to select it (it lifts with a gold glow and "Tap an Ally Hero to Equip"), then tap its hero on the stage or in the strip to queue it. Dragging still works, and a mouse click still queues in one step.

@@ -1,0 +1,461 @@
+.collection {
+  --gap: clamp(6px, 1.1vh, 11px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gap) 4% 0;
+  overflow: auto;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+.collection > * {
+  flex: none;
+}
+.collection button,
+.roster-dialog button {
+  min-height: 44px;
+  padding: 6px;
+  font-size: 14px;
+}
+.segments,
+.loadout,
+.pal-slots,
+.pal-slots > div,
+.costumes {
+  display: flex;
+  gap: 8px;
+}
+.segments,
+.pal-slots > div {
+  background: #170e32;
+  border: 1px solid #47316c;
+  border-radius: 15px;
+}
+.segments button,
+.loadout button,
+.pal-slots > *,
+.costumes button {
+  flex: 1;
+  min-width: 0;
+}
+.segments button,
+.pal-slots button,
+.summary button,
+.collection-label button,
+.pal-slots > div button {
+  background: none;
+  border: 0;
+  color: var(--lav);
+  position: relative;
+}
+.segments .chosen {
+  color: var(--gold);
+  background: #3c266a;
+  box-shadow: inset 0 0 0 1px #71579e;
+}
+.segments .dot:after {
+  top: 10px;
+  right: 12px;
+}
+.showcase,
+.fitting {
+  height: clamp(142px, 24vh, 236px);
+  touch-action: pan-y;
+}
+.showcase .mascot,
+.fitting .mascot {
+  bottom: 36%;
+  font-size: min(23cqw, 44cqh);
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.showcase .mascot {
+  animation:
+    hop 3.3s ease-in-out infinite,
+    arrive 0.2s ease-out;
+}
+.showcase .keep,
+.fitting .keep {
+  left: 9%;
+  width: 21%;
+  bottom: 40%;
+  height: 42%;
+}
+.showcase .moon,
+.fitting .moon {
+  right: 19%;
+  width: min(9cqw, 16cqh);
+}
+.showcase .browse {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e4d4ff44;
+  border-radius: 50%;
+  position: absolute;
+  top: 44%;
+  translate: 0 -50%;
+  background: #180c35a8;
+}
+.browse.prev {
+  left: 3%;
+}
+.browse.next {
+  right: 3%;
+}
+.prev svg {
+  transform: rotate(180deg);
+}
+.caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(transparent, #190e34cc 50%);
+  padding: 10px 0 clamp(7px, 5cqh, 13px);
+  pointer-events: none;
+}
+.caption b {
+  font-size: clamp(17px, 10cqh, 22px);
+}
+.caption span {
+  color: #d1c4ef;
+  margin-left: 10px;
+  font-size: 13px;
+}
+.xp {
+  height: 5px;
+  margin: 6px auto 0;
+  width: 54%;
+  border-radius: 5px;
+  background: #514271;
+  overflow: hidden;
+}
+.xp div {
+  background: var(--gold);
+  height: 100%;
+  border-radius: 5px;
+}
+.summary {
+  display: grid;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 700;
+  min-height: 44px;
+}
+.summary small {
+  color: var(--lav);
+  font-weight: 500;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.summary .details {
+  display: flex;
+  align-items: center;
+  color: #f6f3ff;
+  padding: 1px 4px;
+}
+.details > span:first-child {
+  flex: 1;
+  padding-left: 22px;
+}
+.details svg {
+  color: var(--lav);
+  width: 19px;
+}
+.loadout .primary,
+.roster-dialog .primary:enabled {
+  background: linear-gradient(#ffe08a, #ffcb56);
+  border: none;
+  color: #211336;
+  font-weight: 900;
+}
+.loadout .worn {
+  opacity: 1;
+  color: var(--gold);
+  background: #291b4d;
+  border-color: #665079;
+}
+.collection-label {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  font-size: 16px;
+  margin: calc(-0.5 * var(--gap)) 0;
+}
+.collection-label span {
+  color: var(--lav);
+  font-size: 13px;
+}
+.collection-label button {
+  margin-left: auto;
+  font-size: 19px;
+  min-width: 44px;
+}
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #665079 transparent;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  flex: 1 1 auto;
+  min-height: 91px;
+  padding: 2px 1px 12px;
+}
+.roster-grid .unit {
+  display: grid;
+  place-items: center;
+  position: relative;
+  gap: 2px;
+  padding: 7px 2px;
+  min-height: 83px;
+  background: #281b4d;
+  border-color: #493174;
+}
+.unit .token {
+  display: block;
+  font:
+    30px/1.2 'Segoe UI Emoji',
+    sans-serif;
+  filter: saturate(0.8);
+}
+.unit b {
+  font-size: 12px;
+}
+.unit small {
+  font-size: 11px;
+  margin: 0;
+  color: #cbbcea;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.unit.locked {
+  background: #20163e;
+  border-color: #3b285f;
+  color: #baacd9;
+}
+.unit.locked .token {
+  filter: grayscale(0.65);
+  opacity: 0.55;
+}
+.unit .padlock,
+.costumes .padlock,
+.pal-slots .padlock {
+  width: 14px;
+  height: 14px;
+  color: #bbaecc;
+  vertical-align: middle;
+}
+.roster-grid .selected,
+.costumes .selected {
+  background: #39265e;
+  border-color: #c1a9f3;
+  box-shadow: inset 0 0 0 1px #c1a9f3;
+}
+.unit i,
+.costumes i {
+  background: #21163e;
+  border-radius: 50%;
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  color: var(--gold);
+  font-style: normal;
+  font-size: 13px;
+  width: 18px;
+  line-height: 18px;
+}
+.unit.dot:after {
+  top: 7px;
+  left: 7px;
+}
+.pal-slots > div {
+  gap: 0;
+  align-items: center;
+}
+.pal-slots button {
+  font-size: 12px;
+  padding: 3px;
+  color: #ebe0ff;
+}
+.pal-slots .locked-slot,
+.pal-slots .empty-slot {
+  background: #21153f;
+  border: 1px dashed #6f5694;
+}
+.pal-slots > div button:first-child {
+  flex: 1;
+}
+.pal-slots > div button:last-child {
+  width: 44px;
+  font-size: 19px;
+}
+.pal-slots .padlock {
+  margin-right: 4px;
+}
+#menu .roster-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 480px);
+  max-width: 100%;
+  max-height: 88dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  padding: 12px 18px calc(20px + env(safe-area-inset-bottom));
+  background: linear-gradient(#2b1b55, #190f34);
+  color: white;
+  border: 1px solid #60458d;
+  border-radius: 24px 24px 0 0;
+  animation: arrive 0.2s ease-out;
+  text-align: center;
+}
+.roster-dialog::backdrop {
+  background: #090418bb;
+}
+.roster-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.roster-dialog header button {
+  width: 44px;
+  font-size: 22px;
+  border: 0;
+  background: #170d34;
+}
+.roster-dialog .fact,
+.milestone {
+  background: #190f3480;
+  padding: 10px 13px;
+  border-radius: 14px;
+  text-align: left;
+  margin: 7px 0;
+}
+.fact small:first-child {
+  margin: 0 0 3px;
+}
+.roster-dialog h3 {
+  margin: 16px auto 6px;
+}
+.milestone {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #dacef2;
+  gap: 8px;
+}
+.milestone b {
+  min-width: 63px;
+}
+.earned b {
+  color: var(--gold);
+}
+.roster-dialog .primary,
+.roster-dialog .replace {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+}
+.roster-dialog .replace {
+  margin: 8px auto;
+}
+.fitting .mascot {
+  bottom: 22%;
+  font-size: min(28cqw, 53cqh);
+}
+.costumes {
+  margin: 14px auto;
+}
+.costumes button {
+  position: relative;
+  min-height: 65px;
+  font-size: 25px;
+  background: #241546;
+}
+.costumes .padlock {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+}
+@media (max-width: 349px) {
+  .roster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 420px) {
+  .roster-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-height: 675px) {
+  .collection {
+    --gap: 5px;
+  }
+  .showcase {
+    height: clamp(106px, 20vh, 135px);
+    border-radius: 18px;
+  }
+  .showcase .mascot {
+    bottom: 38%;
+    font-size: 41cqh;
+  }
+  .caption {
+    padding-bottom: 5px;
+  }
+  .caption b {
+    font-size: 16px;
+  }
+  .summary,
+  .summary .details {
+    font-size: 13px;
+  }
+  .roster-grid {
+    gap: 6px;
+    min-height: 78px;
+  }
+  .roster-grid .unit {
+    min-height: 73px;
+    padding: 4px;
+  }
+  .unit .token {
+    font-size: 26px;
+  }
+}
+@media (max-height: 540px) {
+  .roster-grid {
+    overflow: visible;
+    flex: none;
+    min-height: 0;
+  }
+}
+
+.ninja {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+.roster-dialog header {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  background: #2b1b55;
+  padding: 6px 0;
+}
+@media (max-width: 349px) {
+  .caption span {
+    margin-left: 6px;
+    font-size: 12px;
+  }
+}
