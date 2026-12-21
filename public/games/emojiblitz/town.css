@@ -1,0 +1,637 @@
+.settlement {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  padding: 0 3.6% 10px;
+  gap: 5px;
+}
+.settlement button,
+.estate-grid button {
+  min-height: 44px;
+  position: relative;
+  padding: 6px;
+  font-size: 13px;
+}
+.settlement .town-level {
+  display: block;
+  background: none;
+  border: none;
+  padding: 4px 2px 6px;
+}
+.town-level > div,
+.town-meta,
+.town-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.town-level b {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+.town-level span,
+.town-meta span {
+  color: var(--lav);
+  font-size: 13px;
+}
+.restore-bar {
+  display: block;
+  height: 5px;
+  border-radius: 8px;
+  background: #49326d;
+  margin-top: 7px;
+  overflow: hidden;
+}
+.restored-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #a388ce, #e6c591);
+  border-radius: inherit;
+}
+.map-frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  cursor: grab;
+  background: #281848;
+  border: 1px solid #715495;
+  border-radius: 22px;
+  user-select: none;
+}
+.map-frame:active {
+  cursor: grabbing;
+}
+.village-map {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 400px;
+  height: 576px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.terrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lot {
+  position: absolute;
+  translate: -50% -90%;
+  height: 86px;
+  width: 92px;
+  pointer-events: none;
+}
+.lot:has(#site0) {
+  height: 120px;
+  width: 148px;
+}
+.lot:has(#site11) {
+  width: 88px;
+  height: 99px;
+}
+.lot:has(#site9) {
+  width: 100px;
+  height: 94px;
+}
+.village-map .structure,
+.village-map .resident,
+.village-map .treasure {
+  position: absolute;
+  min-height: var(--touch-y);
+  min-width: var(--touch-x);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+  touch-action: none;
+}
+.village-map .structure {
+  bottom: -2%;
+  left: 50%;
+  translate: -50% 0;
+  width: 89%;
+  height: 85%;
+}
+.village-map button > * {
+  pointer-events: none;
+}
+.facade {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+  filter: drop-shadow(0 4px 2px #160d2855);
+}
+.structure .facade {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: 112%;
+  height: 118%;
+}
+.structure .unfinished {
+  opacity: 0.66;
+  filter: saturate(0.55);
+}
+.structure.damaged .lit-pane {
+  animation: none;
+  filter: none;
+  fill: #544366;
+}
+.structure.damaged .ember,
+.structure.damaged .smoke {
+  display: none;
+}
+.structure.damaged * {
+  animation: none;
+}
+.inspected .facade,
+.structure:focus-visible .facade {
+  filter: drop-shadow(0 0 5px #dfbfff) drop-shadow(0 0 2px #d4bbff);
+}
+.can-build,
+.floating-coin {
+  position: absolute;
+  top: 8%;
+  right: 4%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  background: #26183e;
+  box-shadow: 0 1px 5px #1c0d2a;
+  border: 1.5px solid #eabc64;
+  color: #ffdb83;
+  font: bold 18px/1 system-ui;
+  transform: scaleY(var(--round));
+}
+.floating-coin {
+  background: #614023;
+  animation: cheer 1.8s ease-in-out alternate infinite;
+}
+@keyframes window-light {
+  from {
+    opacity: 0.76;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.village-map .resident {
+  display: grid;
+  place-items: center;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  offset-anchor: 50% 65%;
+  offset-rotate: 0deg;
+  animation: stroll 18s linear infinite alternate;
+  z-index: 1;
+}
+.resident span {
+  font:
+    22px/1 'Segoe UI Emoji',
+    sans-serif;
+  filter: drop-shadow(0 4px 1px #14082488) saturate(0.87);
+  animation: steps 0.65s infinite alternate;
+  scale: 1 var(--round);
+}
+.resident.waving span,
+.festival .resident span {
+  animation: cheer 0.26s infinite alternate;
+}
+.resident.waving,
+.village-map:has(.inspected) .resident {
+  animation-play-state: paused;
+}
+.village-map .treasure {
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  z-index: 2;
+}
+.treasure svg {
+  width: 29px;
+  filter: drop-shadow(0 0 4px #eacb8699);
+  scale: 1 var(--round);
+  animation: twinkle 1.6s infinite alternate;
+}
+.hide0 {
+  left: 200px;
+  top: 205px;
+}
+.hide1 {
+  left: 50px;
+  top: 413px;
+}
+.hide2 {
+  left: 345px;
+  top: 415px;
+}
+.hide3 {
+  left: 246px;
+  top: 331px;
+}
+.town-meta span:first-child {
+  margin-right: auto;
+}
+.town-meta button {
+  width: 44px;
+  background: #241741;
+  border-color: #4e3777;
+  color: #dfd5fc;
+  font: 20px system-ui;
+}
+.town-tools button {
+  flex: 1;
+  padding: 6px 1px;
+  background: #342059;
+  border-color: #58417a;
+}
+.town-tools .cash,
+.estate-grid .locate {
+  color: var(--gold);
+}
+.town-tools .dot:after {
+  right: 8%;
+}
+.town-note {
+  pointer-events: none;
+  position: absolute;
+  bottom: 8px;
+  left: 5%;
+  width: 90%;
+  color: #ffe4a4;
+  z-index: 4;
+  background: #1a1037f5;
+  border: 1px solid #997fc6;
+  padding: 10px;
+  border-radius: 14px;
+  font-size: 14px;
+  animation: arrive 0.25s ease-out;
+}
+.town-art {
+  height: clamp(90px, 19vh, 170px);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at bottom, #725296, #271e4b);
+  margin: 0 auto 8px;
+}
+.town-pips {
+  margin: 8px auto;
+  width: 65%;
+}
+.estate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.estate-grid article {
+  background: #21153d;
+  border: 1px solid #5b4486;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.estate-grid button {
+  width: 100%;
+  background: none;
+  border: none;
+}
+.estate-grid article button:first-child {
+  flex: 1;
+}
+.estate-grid .locate {
+  border-top: 1px solid #4f376a;
+  border-radius: 0 0 15px 15px;
+}
+.estate-grid .facade {
+  height: 68px;
+}
+.estate-grid small {
+  font-size: 12px;
+}
+.estate-grid > p {
+  grid-column: 1/-1;
+}
+.estate-filters .chosen {
+  background: #42316d;
+  color: var(--gold);
+}
+.estate-filters button {
+  border: none;
+  font-size: 13px;
+  padding: 4px;
+}
+.coin-fly {
+  position: fixed;
+  top: -10px;
+  left: -10px;
+  z-index: 50;
+  color: #ffd47c;
+  pointer-events: none;
+}
+.village-map .lit-pane,
+.town-art .lit-pane,
+.keep .lit-pane {
+  filter: drop-shadow(0 0 3px #ffce86);
+  animation: window-light 4s ease-in-out var(--delay, 0s) infinite alternate;
+}
+.wheel {
+  transform-origin: 55px 44px;
+  animation: wheel 22s infinite linear;
+}
+.smoke {
+  animation: smoke 3s infinite;
+}
+.practice,
+.page-turn,
+.banner {
+  transform-origin: bottom;
+  transform-box: fill-box;
+  animation: tilt 1.8s ease-in-out infinite alternate;
+}
+.page-turn {
+  animation: pages 2s infinite alternate;
+}
+.ember,
+.crystal {
+  animation: cheer 1.6s ease-in-out alternate infinite;
+  filter: drop-shadow(0 0 4px #ffd880);
+}
+.jets,
+.current-water {
+  stroke-dasharray: 8 4;
+  animation: flow 1.6s linear infinite;
+}
+.current-water {
+  stroke-dasharray: 14 24;
+  animation-duration: 7s;
+}
+.mote {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffe5a7;
+  box-shadow: 0 0 5px #efcb86;
+  animation: spark 6s infinite ease-in-out;
+}
+.season0 .mote,
+.season1 .mote,
+.season3 .mote {
+  background: #e8e3ff;
+  animation: snowfall 12s infinite linear;
+  box-shadow: none;
+}
+.season1 .mote {
+  background: #d1a5eb;
+  width: 6px;
+}
+.season3 .mote {
+  background: #db9f61;
+  width: 5px;
+}
+.constructing .facade {
+  animation: construct 1s ease-out;
+}
+.constructing:after,
+.constructing:before {
+  content: '✦';
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  font-size: 26px;
+  color: #ffd580;
+  text-shadow:
+    -28px -16px #ffdf88,
+    29px -5px #fdd771,
+    11px -45px #ffe598;
+  animation: dust 0.6s 0.4s both;
+}
+.constructing:before {
+  content: '';
+  left: 14%;
+  bottom: 0;
+  width: 70%;
+  height: 38%;
+  border-radius: 50%;
+  background: #cfbadc;
+  filter: blur(5px);
+  animation-delay: 0.12s;
+}
+@keyframes construct {
+  0%,
+  30% {
+    transform: scale(0.75);
+    opacity: 0.5;
+  }
+  65% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 8px #ffdc7e);
+  }
+}
+@keyframes dust {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-30px) scale(1.4);
+  }
+}
+@keyframes wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes smoke {
+  to {
+    transform: translate(7px, -20px);
+    opacity: 0;
+  }
+}
+@keyframes cheer {
+  to {
+    transform: translateY(-5px);
+  }
+}
+@keyframes tilt {
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes pages {
+  to {
+    transform: scaleX(0.78);
+  }
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -76;
+  }
+}
+@keyframes steps {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: translateY(-2px) rotate(6deg);
+  }
+}
+@keyframes stroll {
+  0%,
+  9% {
+    offset-distance: 12%;
+  }
+  90%,
+  100% {
+    offset-distance: 94%;
+  }
+}
+@keyframes spark {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+    transform: translate(14px, -24px);
+  }
+}
+@keyframes snowfall {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.75;
+  }
+  to {
+    transform: translate(24px, 120px);
+  }
+}
+@media (max-height: 640px) {
+  .settlement {
+    padding: 0 3% 4px;
+    gap: 3px;
+  }
+  .town-level b {
+    font-size: 16px;
+  }
+  .town-meta span:first-child {
+    font-size: 11px;
+  }
+  .settlement button {
+    font-size: 12px;
+  }
+  .town-meta button {
+    font-size: 19px;
+  }
+}
+@media (max-height: 485px) {
+  .settlement {
+    grid-template-columns: minmax(0, 1fr) 120px;
+    grid-template-rows: auto auto 1fr;
+    gap: 3px;
+  }
+  .map-frame {
+    grid-column: 1;
+    grid-row: 1/4;
+  }
+  .town-tools,
+  .town-meta {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .town-level > div {
+    display: block;
+  }
+  .town-meta button,
+  .town-tools button {
+    min-height: 32px;
+    width: 36px;
+  }
+  .town-meta span {
+    width: 100%;
+  }
+  .town-tools button {
+    flex-basis: 100%;
+  }
+  .town-level b {
+    display: block;
+    font-size: 13px;
+  }
+}
+
+.town-panel header {
+  touch-action: none;
+  cursor: grab;
+}
+.town-panel header:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 44%;
+  width: 12%;
+  height: 4px;
+  border-radius: 4px;
+  background: #8978a9;
+}
+.can-build:not(.suggested) {
+  background: #372354;
+  border-color: #a18bb8;
+  color: #e0d5ed;
+  width: 17px;
+  height: 17px;
+  font-size: 15px;
+}
+.village-map .floating-coin {
+  position: absolute;
+  right: -6%;
+  top: -10%;
+  pointer-events: auto;
+  width: var(--touch-x);
+  height: var(--touch-y);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #ffdf8d;
+  transform: none;
+}
+.floating-coin svg {
+  width: 26px;
+  height: 26px;
+  background: #53314d;
+  border-radius: 50%;
+  scale: 1 var(--round);
+}
+.town-pal {
+  position: absolute;
+  top: 437px;
+  font: 18px 'Segoe UI Emoji';
+  pointer-events: none;
+  animation: cheer 1.2s ease-in-out infinite alternate;
+  scale: 1 var(--round);
+}
+@media (max-width: 360px) {
+  .town-meta span:first-child {
+    font-size: 11px;
+  }
+}

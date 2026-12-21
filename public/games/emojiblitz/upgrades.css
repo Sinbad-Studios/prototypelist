@@ -1,0 +1,248 @@
+#menu.upgrades {
+  --gold: #ffd66b;
+  --gap: clamp(6px, 1.4dvh, 14px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--gap);
+  padding: var(--gap) clamp(12px, 4vw, 20px) max(10px, 2dvh);
+  overflow: hidden;
+  background: radial-gradient(ellipse at top, #43287099, transparent 65%), #100a24eb;
+  backdrop-filter: blur(6px);
+  color: #c5b7e5;
+  font-size: 14px;
+}
+#menu.upgrades > .pick-body,
+#menu.upgrades > footer {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+.pick-body,
+.pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.pick-body {
+  overflow: auto;
+  justify-content: safe center;
+  scrollbar-width: none;
+}
+.pick-body > * {
+  flex: none;
+}
+.pick-body header div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 800;
+}
+.pick-body header svg {
+  width: 17px;
+  height: 17px;
+}
+.pick-body h2 {
+  font-size: clamp(24px, 7vw, 32px);
+  color: #f6f2ff;
+  text-shadow: 0 3px #1a1034;
+  margin-top: 4px;
+}
+.pick-gear {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 10px 0;
+  background: #150e2ec9;
+  border-radius: 16px;
+  font-size: 13px;
+}
+.pick-gear > div + div {
+  border-left: 1px solid #59408e;
+}
+.gear-slots {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 6px;
+}
+.gear-slots span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(28px, 8.7vw, 36px);
+  aspect-ratio: 1;
+  background: #39265e;
+  font-size: 19px;
+  border-radius: 9px;
+}
+.gear-slots span:empty {
+  background: #21153e;
+  border: 1px dashed #59408e;
+}
+.gear-slots sub {
+  position: absolute;
+  right: -1px;
+  bottom: -2px;
+  font-size: 11px;
+  font-weight: bold;
+  background: #100a24;
+  color: white;
+  border-radius: 5px;
+  padding: 0 3px;
+}
+#menu.upgrades .card {
+  animation: none;
+  gap: 12px;
+  min-height: clamp(96px, 16dvh, 145px);
+  padding: 10px 14px;
+  background: linear-gradient(115deg, #302056, #251842);
+  border: 1px solid #60498b;
+  box-shadow: 0 3px #100a24;
+  border-radius: 17px;
+  color: #dad0f3;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+#menu.upgrades .card:active {
+  transform: scale(0.98);
+  background: #412967;
+}
+.pick-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 13vw, 62px);
+  aspect-ratio: 1;
+  flex: none;
+  font-size: clamp(27px, 8vw, 38px);
+  border-radius: 15px;
+  background: #160e31a6;
+}
+.pick-copy {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+.pick-meta {
+  display: flex;
+  justify-content: space-between;
+  color: #c6b0f6;
+  font-size: 12px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.pick-meta b {
+  letter-spacing: 0;
+  text-transform: none;
+  color: #f5edff;
+  font-size: 14px;
+}
+.pick-copy strong {
+  font-size: clamp(18px, 5vw, 21px);
+  color: #fff;
+}
+.pick-hint {
+  font-size: 13px;
+  color: #c5b7e5;
+}
+.paired .pick-hint,
+.evolves .pick-hint {
+  color: var(--gold);
+  font-weight: bold;
+}
+#menu.upgrades .evolves {
+  border-color: var(--gold);
+  background: linear-gradient(110deg, #493056, #2d1d4e);
+}
+.upgrades footer button,
+.upgrades .ban-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 6px;
+  background: #39265e;
+  border: 1px solid #59408e;
+  box-shadow: none;
+  font-size: 14px;
+}
+.upgrades footer svg {
+  width: 18px;
+}
+.upgrades .pick-skip {
+  background: #251842;
+}
+.upgrades .pick-skip svg {
+  color: var(--gold);
+}
+.upgrades .pick-skip:only-child {
+  background: var(--gold);
+  color: #251842;
+}
+.upgrades .pick-skip:only-child svg {
+  color: inherit;
+}
+.upgrades .ban-choice {
+  width: 100%;
+  margin: 8px 0;
+}
+#menu.pick-motion .card {
+  animation: cin 0.2s ease-out backwards;
+}
+#menu.pick-motion .card:nth-child(2) {
+  animation-delay: 0.045s;
+}
+#menu.pick-motion .card:nth-child(3) {
+  animation-delay: 0.09s;
+}
+@media (max-height: 650px), (max-width: 350px) {
+  #menu.upgrades {
+    --gap: 6px;
+  }
+  .pick-gear {
+    padding: 6px 0;
+  }
+  #menu.upgrades .card {
+    padding: 7px 10px;
+    gap: 9px;
+    min-height: 94px;
+  }
+  .pick-copy {
+    gap: 1px;
+  }
+  .upgrades footer button {
+    font-size: 13px;
+    padding: 5px;
+    min-height: 44px;
+  }
+}
+@media (max-height: 480px) and (min-width: 450px) {
+  #menu.upgrades {
+    grid-template-columns: minmax(0, 1fr) 124px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .upgrades footer {
+    flex-direction: column;
+    align-self: center;
+  }
+}
+@media (max-height: 480px) and (min-width: 450px) {
+  .gear-slots span {
+    width: 29px;
+  }
+  .pick-icon {
+    width: 42px;
+    font-size: 27px;
+  }
+  .pick-body h2 {
+    font-size: 22px;
+  }
+  .pick-gear {
+    font-size: 12px;
+  }
+}
