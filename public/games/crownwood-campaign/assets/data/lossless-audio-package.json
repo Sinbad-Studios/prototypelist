@@ -1,0 +1,282 @@
+{
+  "type": "module",
+  "schema": 1,
+  "originalGenerationSha256": "3ef8533a6e829ffeaae63378b0bbec43913f14c06c1eb2cb9a7ccddc5b0cfb96",
+  "compressionGenerationSha256": "f2ce720951f19192309e4dd402f101152fe591a4e45e9457460deb3574a43093",
+  "delivery": {
+    "webAudio": "flac-with-original-wav-fallback",
+    "nativeMedia": "original-wav"
+  },
+  "files": [
+    {
+      "name": "home",
+      "wav": {
+        "path": "audio/generated/home-v1.wav",
+        "sha256": "1f58cbdf7d298b613c69953a4dec3a47892df09bfb12184c9c19d183f5c63792",
+        "bytes": 7056044
+      },
+      "flac": {
+        "path": "audio/generated/home-v1.flac",
+        "sha256": "9bdb3ff041011596e12617aeab05c11d70a6242a7eb438dbaa3a515536792dee",
+        "bytes": 1881312
+      },
+      "frames": 1764000,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "589084fd1a2aea2152ebe0fb4e32becc"
+    },
+    {
+      "name": "sunny-glade",
+      "wav": {
+        "path": "audio/generated/sunny-glade-v1.wav",
+        "sha256": "affc6ade7c13856939502c97faf03662a146e5816c4ca2e57e69a22c40cb8e77",
+        "bytes": 6272044
+      },
+      "flac": {
+        "path": "audio/generated/sunny-glade-v1.flac",
+        "sha256": "a8d8cadae1aa4778bc2ad1d81e8650dde1d0a7e488dd3c53aab2e4c696b6aa5a",
+        "bytes": 1597972
+      },
+      "frames": 1568000,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "c8356d921b7227f593c3cee3bec3d00e"
+    },
+    {
+      "name": "bubblebrook",
+      "wav": {
+        "path": "audio/generated/bubblebrook-v1.wav",
+        "sha256": "d82c733272ecd8958a78a14b6aa6d2748bb687c3d353acf8bc554c1e686272af",
+        "bytes": 6773804
+      },
+      "flac": {
+        "path": "audio/generated/bubblebrook-v1.flac",
+        "sha256": "988d667fa866dfc7374b43fff4e3340e75ace691a32be8a2037912c96acd8394",
+        "bytes": 1968830
+      },
+      "frames": 1693440,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "ae722d60d8a986b76fc69cd0504ce46f"
+    },
+    {
+      "name": "starfall-grove",
+      "wav": {
+        "path": "audio/generated/starfall-grove-v1.wav",
+        "sha256": "51cda9715916daa48213186e6e57f2df9b7efb0863d66ebb1d1aa70533ca37f7",
+        "bytes": 7697500
+      },
+      "flac": {
+        "path": "audio/generated/starfall-grove-v1.flac",
+        "sha256": "0d1dc17a3dcaa3a050f86e4bcd50fac79b01d822aee0d75c4b38560fa4b2fa39",
+        "bytes": 1890847
+      },
+      "frames": 1924364,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "9ac6ac92b98a3009a1240e058839a0e1"
+    },
+    {
+      "name": "finale",
+      "wav": {
+        "path": "audio/generated/finale-v1.wav",
+        "sha256": "cd62bdc836508a193946fbc7eff42c5068801bb438b88b3468a10be83e73a65a",
+        "bytes": 6048044
+      },
+      "flac": {
+        "path": "audio/generated/finale-v1.flac",
+        "sha256": "42607f3c2783620ad066bf0e9b919914275f6f42c8adeae09039dc12c5e4707f",
+        "bytes": 1510034
+      },
+      "frames": 1512000,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "aa83a14c5a70642d66995a7227c3b949"
+    },
+    {
+      "name": "ui",
+      "wav": {
+        "path": "audio/generated/ui-v1.wav",
+        "sha256": "e54634c6b5b3b0dd898e4452f4b42932657c757a3515576281407e0007cd3fa1",
+        "bytes": 107648
+      },
+      "flac": {
+        "path": "audio/generated/ui-v1.flac",
+        "sha256": "9918a70c85a87ef053d5d034a1fb8eccb09d636a185f7d9e7be59fb89f8c53f0",
+        "bytes": 25849
+      },
+      "frames": 26901,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "ee8a35b44790baf6e9618a0614ab2f47"
+    },
+    {
+      "name": "coin",
+      "wav": {
+        "path": "audio/generated/coin-v1.wav",
+        "sha256": "df378240d9b255f3020a7549ab3b8cc2761b53b53d5b03656d643e28b2b93e86",
+        "bytes": 107648
+      },
+      "flac": {
+        "path": "audio/generated/coin-v1.flac",
+        "sha256": "627f690c4850c80c505b8b9ee8adcf61fd4966ff40d2e8a9828db90766946b3d",
+        "bytes": 26164
+      },
+      "frames": 26901,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "18e7961fb6ff585367863cb51f8b6841"
+    },
+    {
+      "name": "shot",
+      "wav": {
+        "path": "audio/generated/shot-v1.wav",
+        "sha256": "fc0dcd394787dd7e099d67dc6497c2462c395851b79e0270cf189fc48afb400a",
+        "bytes": 97948
+      },
+      "flac": {
+        "path": "audio/generated/shot-v1.flac",
+        "sha256": "2f8f26d30bef3524e360a531e026b200ac20a8b0552bc8bbeb4f1cc5e36370ad",
+        "bytes": 20373
+      },
+      "frames": 24476,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "855f383515b606d83d22a52aff6bf827"
+    },
+    {
+      "name": "build",
+      "wav": {
+        "path": "audio/generated/build-v1.wav",
+        "sha256": "5ce4235233e5efedb0ab6a17465883a9a1d3f0712b13351f6dd214e8566f37f6",
+        "bytes": 151748
+      },
+      "flac": {
+        "path": "audio/generated/build-v1.flac",
+        "sha256": "30cdf98c4b1cade64ff4cba0b81b4ea0e7b072f31057d3430376708fe1cf36e9",
+        "bytes": 32547
+      },
+      "frames": 37926,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "1ffbd64e6fb567e7c48356de23374e84"
+    },
+    {
+      "name": "recruit",
+      "wav": {
+        "path": "audio/generated/recruit-v1.wav",
+        "sha256": "dd58ffe50b4b19d9e9b37b63220608bd1de0cc474a3c8c3a362b510afef88205",
+        "bytes": 117352
+      },
+      "flac": {
+        "path": "audio/generated/recruit-v1.flac",
+        "sha256": "9b16187ac4ce46d939f235408cd0d84a229c2be142592f021fe73b955ba6005c",
+        "bytes": 25106
+      },
+      "frames": 29327,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "0eb9fb95b786de24e6d5643ed4fa371d"
+    },
+    {
+      "name": "hurt",
+      "wav": {
+        "path": "audio/generated/hurt-v1.wav",
+        "sha256": "066b21c9328e555954cb8924ad02bb1c675bdf1a51b6fe37d7bc0aabc48bad7c",
+        "bytes": 107648
+      },
+      "flac": {
+        "path": "audio/generated/hurt-v1.flac",
+        "sha256": "bfc67ff2f74fea0248f21657773c40873f8416f493f5d6ce5c94f5baad6d3db5",
+        "bytes": 12906
+      },
+      "frames": 26901,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "037dce889cd222bd485d4b5bb229a7ba"
+    },
+    {
+      "name": "win",
+      "wav": {
+        "path": "audio/generated/win-v1.wav",
+        "sha256": "82fe7ed98d8ae55e884bc29b6b2d36dabce5349963f5c7f97c1945fa189b9ee0",
+        "bytes": 194088
+      },
+      "flac": {
+        "path": "audio/generated/win-v1.flac",
+        "sha256": "c30bc3e3d9868277ad2a9350028cbad85a208b8f7d82d98d35bdfd16ee66931d",
+        "bytes": 44094
+      },
+      "frames": 48511,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "79508364e66846ce41f892c245f56587"
+    },
+    {
+      "name": "lose",
+      "wav": {
+        "path": "audio/generated/lose-v1.wav",
+        "sha256": "bdfc927bb5057fa86cb376980eccaaac3631b5bd7d3f28749087c9234269e8d1",
+        "bytes": 167624
+      },
+      "flac": {
+        "path": "audio/generated/lose-v1.flac",
+        "sha256": "71d324cf5a8cb14ca34466d1ca2b23037fc3a48ddeea457835ab01d9d2af0120",
+        "bytes": 25702
+      },
+      "frames": 41895,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "22b6585a825317978bb6b0ee8f0c4cb7"
+    },
+    {
+      "name": "boss",
+      "wav": {
+        "path": "audio/generated/boss-v1.wav",
+        "sha256": "6fdbf118eee4ba3837e7fae427e57c407fefa35f186551da63e2dbb9b20d629c",
+        "bytes": 183500
+      },
+      "flac": {
+        "path": "audio/generated/boss-v1.flac",
+        "sha256": "6688e3a364aceea0618c6b97a85f064b1b196f7ad717731fff6b9cf82308cabc",
+        "bytes": 24795
+      },
+      "frames": 45864,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "bfa93d386a1549d64be324f6bc4ad9c8"
+    },
+    {
+      "name": "error",
+      "wav": {
+        "path": "audio/generated/error-v1.wav",
+        "sha256": "b51d36ee7daf5ebb2232207e919a71920485add44c6185b172ed8060a7b412da",
+        "bytes": 107648
+      },
+      "flac": {
+        "path": "audio/generated/error-v1.flac",
+        "sha256": "1a0cd80cbe7f6c12b356244c7d97d6fe7148455aabd84a004d0377263cbe2eb4",
+        "bytes": 15933
+      },
+      "frames": 26901,
+      "sampleRate": 44100,
+      "channels": 2,
+      "bits": 16,
+      "pcmMd5": "a565f44ff007ab1f2f4b3b453333e989"
+    }
+  ]
+}

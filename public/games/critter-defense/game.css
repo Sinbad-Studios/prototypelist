@@ -25,7 +25,26 @@
 }
 * {
   box-sizing: border-box;
+  /* Keep wheel, touch and keyboard scrolling; hide browser scrollbar chrome. */
+  scrollbar-width: none !important;
 }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.visual-route-dialog .panel-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visual-route-dialog .panel-content { gap: 10px; padding-inline: 0; }
+.visual-route-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; width: 100%; }
+.visual-route-card { min-width: 0; width: 100%; min-height: 44px; text-align: center; }
+.visual-route-card .visual-route-art { padding: 28px 8px 17px; height: 100%; }
+.visual-route-art > .frame-art { grid-template-columns: 19px 1fr 24px 1fr 19px; grid-template-rows: 24px 1fr 19px; }
+.visual-route-body { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+.visual-route-enemies, .visual-route-stars { display: flex; align-items: center; justify-content: center; gap: 3px; }
+.visual-route-enemy { min-width: 0; width: 31%; height: 50px; object-fit: contain; }
+.visual-route-go { width: 44px; height: 44px; object-fit: contain; align-self: center; }
+.visual-route-result { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.visual-route-stars img { width: 30px; height: 30px; object-fit: contain; }
+.visual-route-essence { display: flex; align-items: center; gap: 4px; }
+.visual-route-essence img { width: 28px; height: 28px; object-fit: contain; }
+.route-choice-home { width: 44px; height: 44px; align-self: flex-start; }
+.route-choice-home img { width: 100%; height: 100%; object-fit: contain; }
 html,
 body {
   margin: 0;
@@ -39,6 +58,8 @@ body {
 body {
   font-family: GameSans, sans-serif;
   color: #382b4b;
+  /* Neutral browser letterboxing outside the image-based game surface. */
+  background: #080a12;
 }
 button,
 input,
@@ -67,7 +88,9 @@ button:active {
 #game {
   height: var(--game-viewport-height, 100dvh);
   width: var(--game-viewport-width, 100%);
-  position: relative;
+  position: absolute;
+  transform-origin: top left;
+  container: game-viewport / size;
   isolation: isolate;
 }
 .stage {
@@ -80,6 +103,11 @@ button:active {
   width: 100%;
   height: 100%;
 }
+.camera-controls { position:absolute;top:84px;right:6px;display:flex;gap:3px;z-index:4; }
+.camera-controls[hidden] { display:none; }
+.camera-button { position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center;touch-action:manipulation; }
+.camera-plate { position:absolute;width:100%;height:100%;object-fit:contain; }
+.camera-symbol { position:relative;width:26px;height:26px;object-fit:contain; }
 /* Shop layout only: all panels/buttons/icons are existing generated PNG art. */
 .shop-tabs { display: grid; gap: 6px; grid-template-columns: repeat(2,minmax(0,1fr)); flex-shrink: 0; min-width: 0; }
 .shop-tabs > .art-button:last-child:nth-child(3) { grid-column: 1 / -1; }
@@ -102,7 +130,7 @@ button:active {
 .shop-resource img { width: 96px; height: 96px; object-fit: contain; }
 .shop-resource figcaption, .shop-balance-after { font-weight: 700; text-align: center; }
 .shop-comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-.shop-comparison img { display: block; width: 100%; height: min(32dvh,240px); object-fit: contain; }
+.shop-comparison img { display: block; width: 100%; height: min(32cqh,240px); object-fit: contain; }
 .shop-comparison figcaption { font-size: 14px; }
 .shop-attack-preview { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .shop-attack-preview img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
@@ -111,17 +139,17 @@ button:active {
 .shop-look-option { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
 .shop-look-option > img { width: 100%; height: 110px; object-fit: contain; }
 .shop-look-option > .shop-selected-star { width: 20px; height: 20px; }
-@media (max-width: 360px) {
+@container game-viewport (max-width: 360px) {
   .shop-tabs { grid-template-columns: minmax(0,1fr); }
   .shop-tabs > .art-button:last-child:nth-child(3) { grid-column: auto; }
 }
-@media (max-width: 480px) {
+@container game-viewport (max-width: 480px) {
   .commander-choice > .portrait { grid-column: 1; grid-row: 1 / span 2; }
   .commander-choice > .entry { grid-column: 2; grid-row: 1; }
   .commander-choice > .commander-outfit { grid-column: 2; grid-row: 2; margin: 0; }
   .commander-choice > .art-button { grid-column: 1 / -1; }
 }
-@media (max-width: 400px) {
+@container game-viewport (max-width: 400px) {
   .choice.commander-choice { display: flex; flex-direction: column; text-align: center; }
   .choice.commander-choice > .portrait { width: 100%; height: 120px; }
   .choice.commander-choice > .entry { width: 100%; }
@@ -231,6 +259,8 @@ button:active {
 .journey-stop > .small {
   grid-column: 2;
 }
+.journey-map-button { grid-column: 2; justify-self: start; max-width: 100%; }
+.journey-scenery { object-position: center 10%; }
 .journey-icon {
   width: 30px;
   height: 30px;
@@ -248,7 +278,7 @@ button:active {
 .route-map { margin: 0; min-width: 0; }
 .route-map canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; }
 .route-map figcaption { text-align: center; margin-top: 6px; }
-.ad-video { width: 100%; min-height: 90px; max-height: min(40dvh,320px); object-fit: contain; flex-shrink: 1; }
+.ad-video { width: 100%; min-height: 90px; max-height: min(40cqh,320px); object-fit: contain; flex-shrink: 1; }
 .ad-dialog .ad-video { flex-shrink: 1; }
 .ad-video-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .ad-player-footer { flex-shrink: 0; }
@@ -275,7 +305,7 @@ button:active {
   overflow-wrap: anywhere;
 }
 .reveal-art {
-  height: min(32dvh, 280px);
+  height: min(32cqh, 280px);
   width: 100%;
   object-fit: contain;
 }
@@ -283,23 +313,23 @@ button:active {
    disappears into the scrolling body. All frame/button graphics remain PNGs. */
 .overlay > .frame.reveal-dialog {
   width: min(100%, 480px);
-  max-height: min(calc(100dvh - 24px), 640px);
+  max-height: min(calc(100cqh - 24px), 640px);
   gap: 8px;
 }
 .reveal-dialog .reveal-art {
-  height: clamp(72px, 18dvh, 160px);
+  height: clamp(72px, 18cqh, 160px);
 }
 .overlay > .frame.reward-dialog {
-  max-height: min(76dvh, 680px);
+  max-height: min(76cqh, 680px);
   gap: 8px;
 }
 .frame > .dialog-action {
   flex-shrink: 0;
   width: min(100%, 240px);
 }
-@media (max-height: 600px) and (min-width: 600px) {
+@container game-viewport (max-height: 600px) and (min-width: 600px) {
   .overlay > .frame.reward-dialog {
-    max-height: calc(100dvh - 24px);
+    max-height: calc(100cqh - 24px);
   }
 }
 .art-button {
@@ -367,7 +397,7 @@ button:active {
 .overlay > .frame {
   pointer-events: auto;
   width: min(100%, 760px);
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100cqh - 24px);
   display: flex;
   flex-direction: column;
 }
@@ -583,7 +613,7 @@ p {
   width: 100%;
   object-fit: contain;
 }
-@media (max-width: 480px) {
+@container game-viewport (max-width: 480px) {
   .choices {
     grid-template-columns: 1fr;
   }
@@ -647,7 +677,7 @@ p {
     min-height: 50px;
   }
 }
-@media (max-height: 520px) and (min-width: 600px) {
+@container game-viewport (max-height: 520px) and (min-width: 600px) {
   .stage {
     inset: 0 235px 0 100px;
   }
@@ -684,7 +714,7 @@ p {
     font-size: 11px;
   }
   .overlay > .frame {
-    max-height: 96dvh;
+    max-height: 96cqh;
   }
   .hero-strip {
     height: 90px;
@@ -735,7 +765,7 @@ p {
   aspect-ratio: 2.8;
   min-height: 60px;
 }
-@media (max-width: 480px) {
+@container game-viewport (max-width: 480px) {
   .overlay > .frame {
     padding: 52px 30px 34px;
   }
@@ -802,7 +832,7 @@ p {
   font-weight: 600;
   color: #251c30;
 }
-@media (max-width: 480px) {
+@container game-viewport (max-width: 480px) {
   .hud-value {
     font-size: 11px;
   }
@@ -823,7 +853,7 @@ h3,
   font-weight: 600;
 }
 h1 {
-  font-size: clamp(22px, 4vw, 28px);
+  font-size: clamp(22px, 4cqw, 28px);
   line-height: 1.2;
 }
 h2 {
@@ -909,7 +939,7 @@ p {
 .bench:not(:has(button)) {
   min-height: 20px;
 }
-@media (min-width: 420px) {
+@container game-viewport (min-width: 420px) {
   .footer-actions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -945,7 +975,7 @@ p {
   width: 16px;
   height: 16px;
 }
-@media (max-width: 480px) {
+@container game-viewport (max-width: 480px) {
   .hud-value {
     font-size: 11px;
   }
@@ -957,7 +987,7 @@ p {
     font-size: 13px;
   }
 }
-@media (max-width: 400px) {
+@container game-viewport (max-width: 400px) {
   .choice {
     grid-template-columns: 56px minmax(0, 1fr);
   }
@@ -972,7 +1002,7 @@ p {
     width: min(100%, 260px);
   }
 }
-@media (max-height: 520px) and (min-width: 600px) {
+@container game-viewport (max-height: 520px) and (min-width: 600px) {
   .footer-actions {
     grid-template-columns: 1fr;
   }
@@ -1067,7 +1097,7 @@ p {
 .toast {
   bottom: calc(var(--battle-controls-height, 80px) + 4px);
 }
-@media (max-height: 520px) and (min-width: 600px) {
+@container game-viewport (max-height: 520px) and (min-width: 600px) {
   .stage { inset: 0 180px 0 100px; }
   .footer { width: 180px; padding-inline: 6px; }
   .footer-actions { grid-template-columns: 1fr; }
@@ -1075,16 +1105,16 @@ p {
 }
 /* SE landscape browser chrome can leave only260px of visible height. Keep
    image-backed controls small enough to be fully revealed in the scroll pane. */
-@media (max-height: 360px) and (min-width: 500px) {
+@container game-viewport (max-height: 360px) and (min-width: 500px) {
   .overlay > .frame, .overlay > .frame.shop-dialog { padding-top: 62px; padding-bottom: 16px; }
   .overlay > .frame .art-button { max-width: 240px; }
 }
 /* Short landscape: prioritize the complete video beside its pinned controls. */
-@media (max-height: 420px) and (min-width: 500px) {
+@container game-viewport (max-height: 420px) and (min-width: 500px) {
   .overlay > .frame.ad-dialog { display: grid; grid-template-columns: minmax(0,1fr) minmax(140px,45%); column-gap: 12px; padding-top: 50px; padding-bottom: 18px; }
   .ad-dialog .panel-content { padding: 0; justify-content: center; }
   .ad-dialog .panel-heading, .ad-dialog .ad-tagline { display: none; }
-  .ad-dialog .ad-video { height: calc(100dvh - 100px); max-height: calc(100dvh - 100px); }
+  .ad-dialog .ad-video { height: calc(100cqh - 100px); max-height: calc(100cqh - 100px); }
   .ad-dialog .ad-video-controls { display: grid; grid-template-columns: 1fr; gap: 4px; }
   .overlay > .frame.ad-dialog .ad-video-controls .art-button { width: 100%; max-width: 180px; min-height: 40px; margin-inline: auto; }
 }
@@ -1093,16 +1123,16 @@ p {
 .overlay {
   width: 100%;
   height: 100%;
-  --dialog-height: calc(var(--game-viewport-height, 100dvh) - max(12px, var(--safe-top)) - max(12px, var(--safe-bottom)));
+  --dialog-height: calc(var(--game-viewport-height, 100cqh) - max(12px, var(--safe-top)) - max(12px, var(--safe-bottom)));
   padding: max(12px, var(--safe-top)) max(12px, var(--safe-right)) max(12px, var(--safe-bottom)) max(12px, var(--safe-left));
 }
 .overlay > .frame { max-height: var(--dialog-height); min-height: 0; min-width: 0; }
 .overlay > .frame.reveal-dialog { max-height: min(var(--dialog-height), 640px); }
-.overlay > .frame.reward-dialog { max-height: min(var(--dialog-height), 76dvh, 680px); }
+.overlay > .frame.reward-dialog { max-height: min(var(--dialog-height), 76cqh, 680px); }
 .hud { top: var(--safe-top); padding-inline: max(8px, var(--safe-left)) max(8px, var(--safe-right)); }
 .footer { bottom: 0; padding-inline: max(8px, var(--safe-left)) max(8px, var(--safe-right)); padding-bottom: max(4px, var(--safe-bottom)); }
 .toast { left: max(12px, var(--safe-left)); right: max(12px, var(--safe-right)); }
-@media (max-height: 520px) and (min-width: 500px) {
+@container game-viewport (max-height: 520px) and (min-width: 500px) {
   .hud { left: var(--safe-left); right: auto; width: 100px; flex-direction: column; justify-content: center; top: var(--safe-top); bottom: var(--safe-bottom); padding-inline: 5px; }
   .hud-stat { flex: 0 0 50px; width: 90px; max-width: 100%; }
   .hud-value { font-size: 11px; gap: 2px; }
