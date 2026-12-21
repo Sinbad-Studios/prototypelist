@@ -25,7 +25,26 @@
 }
 * {
   box-sizing: border-box;
+  /* Keep wheel, touch and keyboard scrolling; hide browser scrollbar chrome. */
+  scrollbar-width: none !important;
 }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.visual-route-dialog .panel-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.visual-route-dialog .panel-content { gap: 10px; padding-inline: 0; }
+.visual-route-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; width: 100%; }
+.visual-route-card { min-width: 0; width: 100%; min-height: 44px; text-align: center; }
+.visual-route-card .visual-route-art { padding: 28px 8px 17px; height: 100%; }
+.visual-route-art > .frame-art { grid-template-columns: 19px 1fr 24px 1fr 19px; grid-template-rows: 24px 1fr 19px; }
+.visual-route-body { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+.visual-route-enemies, .visual-route-stars { display: flex; align-items: center; justify-content: center; gap: 3px; }
+.visual-route-enemy { min-width: 0; width: 31%; height: 50px; object-fit: contain; }
+.visual-route-go { width: 44px; height: 44px; object-fit: contain; align-self: center; }
+.visual-route-result { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.visual-route-stars img { width: 30px; height: 30px; object-fit: contain; }
+.visual-route-essence { display: flex; align-items: center; gap: 4px; }
+.visual-route-essence img { width: 28px; height: 28px; object-fit: contain; }
+.route-choice-home { width: 44px; height: 44px; align-self: flex-start; }
+.route-choice-home img { width: 100%; height: 100%; object-fit: contain; }
 html,
 body {
   margin: 0;
@@ -84,6 +103,11 @@ button:active {
   width: 100%;
   height: 100%;
 }
+.camera-controls { position:absolute;top:84px;right:6px;display:flex;gap:3px;z-index:4; }
+.camera-controls[hidden] { display:none; }
+.camera-button { position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center;touch-action:manipulation; }
+.camera-plate { position:absolute;width:100%;height:100%;object-fit:contain; }
+.camera-symbol { position:relative;width:26px;height:26px;object-fit:contain; }
 /* Shop layout only: all panels/buttons/icons are existing generated PNG art. */
 .shop-tabs { display: grid; gap: 6px; grid-template-columns: repeat(2,minmax(0,1fr)); flex-shrink: 0; min-width: 0; }
 .shop-tabs > .art-button:last-child:nth-child(3) { grid-column: 1 / -1; }
