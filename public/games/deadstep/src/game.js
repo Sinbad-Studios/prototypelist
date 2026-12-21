@@ -1,9 +1,9 @@
 import {
   BONUS_CHOICES, COMBOS, DIRECTIONS, ENEMIES, ROOM_CLEAR, SIZE, UPGRADES, chapterFor, xpRequired,
-} from './config.js?v=4';
-import { at, distance, inside, lineFrom, neighbors, offset, same, shuffled, surrounding } from './grid.js';
+} from './config.js?v=8';
+import { at, distance, inside, lineFrom, neighbors, offset, reachable, same, shuffled, surrounding } from './grid.js';
 import { createId } from './id.js';
-import { createEnemy, generateRoom } from './rooms.js?v=4';
+import { createEnemy, generateRoom, roomTypes } from './rooms.js?v=9';
 
 export class DungeonRun {
   constructor(talents = {}, { random = Math.random, id = createId(), chapterId } = {}) {
@@ -26,6 +26,7 @@ export class DungeonRun {
     this.moves = 0;
     this.attacks = 0;
     this.revived = false;
+    this.godMode = false;
     this.upgrades = {};
     this.levelUp = null;
     this.events = [];
@@ -39,6 +40,7 @@ export class DungeonRun {
     if (this.status !== 'playing' || !DIRECTIONS.some(cardinal => same(cardinal, direction))) return false;
     const target = offset(this.player, direction);
     if (!this.passable(target)) return false;
+    if (direction.x) this.player.facing = direction.x;
 
     const enemy = this.enemyAt(target);
     const tile = this.room.tiles[at(target)];
@@ -51,13 +53,25 @@ export class DungeonRun {
     if (enemy) {
       this.attacks++;
       this.events.push({ type: 'attack', entity: this.player.id, direction });
-      // Claim the defeated enemy's tile before death effects resolve.
-      const killed = this.damage(enemy, this.player.attack);
       const from = { x: this.player.x, y: this.player.y };
-      if (killed) this.move(this.player, target);
+      const beyond = offset(target, direction);
+      const dash = this.upgrades.dash && this.free(beyond) && this.room.tiles[at(beyond)].kind === 'floor';
+      this.damage(enemy, this.player.attack + (dash ? this.upgrades.dash : 0));
+      if (this.upgrades.whirlwind && this.attacks % 3 === 0) {
+        this.events.push({ type: 'whirlwind', point: from });
+        for (const point of surrounding(from)) {
+          const victim = this.enemyAt(point);
+          if (victim) this.damage(victim, this.upgrades.whirlwind);
+        }
+      }
+      // Settle the knight's position before resolving explosions.
+      if (dash) {
+        this.events.push({ type: 'dash', point: target, direction });
+        this.move(this.player, beyond);
+      } else if (!enemy.hp) this.move(this.player, target);
       this.resolveDeaths();
-      if (killed) this.afterPlayerMove(from);
-      if (!killed && this.upgrades.knockback && this.attacks % 3 === 0) {
+      if (!same(from, this.player)) this.afterPlayerMove(from);
+      if (enemy.hp && this.upgrades.knockback && this.attacks % 3 === 0) {
         const pushed = offset(enemy, direction);
         if (this.free(pushed)) this.move(enemy, pushed);
       }
@@ -134,6 +148,7 @@ export class DungeonRun {
   }
 
   damage(entity, amount) {
+    if (entity === this.player && this.godMode) return false;
     if (entity.hp <= 0) return false;
     const damage = Math.max(1, amount - (entity.defense ?? 0));
     entity.hp = Math.max(0, entity.hp - damage);
@@ -174,7 +189,7 @@ export class DungeonRun {
       this.defeated.push(enemy);
       this.kills++;
       this.events.push({ type: 'death', point, enemy: enemy.type });
-      if (ENEMIES[enemy.type].boss) {
+      if (ENEMIES[enemy.type].boss && !enemy.debugSpawn) {
         this.room.bossDefeated = true;
         for (const door of this.room.doors) {
           door.locked = false;
@@ -198,13 +213,61 @@ export class DungeonRun {
     const direction = { x: this.player.x - enemy.x, y: this.player.y - enemy.y };
     this.events.push({ type: 'attack', entity: enemy.id, direction });
     this.damage(this.player, enemy.attack);
+    if (this.upgrades.thorns) {
+      this.events.push({ type: 'spark', point: { x: enemy.x, y: enemy.y } });
+      this.damage(enemy, this.upgrades.thorns);
+    }
+  }
+
+  // A marked attack keeps its original targets even if its caster is pushed.
+  cast(enemy) {
+    const { type, points } = enemy.warning;
+    enemy.warning = null;
+    this.events.push({ type, entity: enemy.id, from: { x: enemy.x, y: enemy.y }, points });
+    for (const target of this.entities()) {
+      if (target !== enemy && points.some(point => same(point, target))) this.damage(target, enemy.attack);
+    }
+  }
+
+  mend(enemy) {
+    if (enemy.cooldown) {
+      enemy.cooldown--;
+      return false;
+    }
+    const ally = this.room.enemies.find(other => other !== enemy && other.hp > 0 &&
+      other.hp < other.maxHp && distance(enemy, other) <= 3);
+    if (!ally) return false;
+    ally.hp++;
+    enemy.cooldown = 2;
+    const point = { x: ally.x, y: ally.y };
+    this.events.push({ type: 'mend', entity: enemy.id, from: { x: enemy.x, y: enemy.y }, point });
+    this.events.push({ type: 'heal', target: ally.id, point, amount: 1 });
+    return true;
+  }
+
+  phase(enemy) {
+    for (const direction of DIRECTIONS) {
+      const barrier = offset(enemy, direction);
+      const landing = offset(barrier, direction);
+      if (this.passable(barrier) || !this.free(landing) || distance(landing, this.player) >= distance(enemy, this.player)) continue;
+      this.events.push({ type: 'phase', entity: enemy.id, point: { x: enemy.x, y: enemy.y } });
+      this.move(enemy, landing);
+      return true;
+    }
+    return false;
   }
 
   act(enemy) {
-    const adjacent = distance(enemy, this.player) === 1;
-    if (enemy.type === 'slime') {
-      if (adjacent) this.strike(enemy);
-      else this.approach(enemy);
+    const range = distance(enemy, this.player);
+    const adjacent = range === 1;
+    if (ENEMIES[enemy.type].boss) return this.actBoss(enemy, adjacent);
+    if (enemy.type === 'golem' || enemy.type === 'imp') {
+      if (enemy.warning) return this.cast(enemy);
+      if (enemy.type === 'golem' && adjacent) {
+        enemy.warning = { type: 'smash', points: neighbors(enemy).filter(point => this.passable(point)) };
+      } else if (enemy.type === 'imp' && range <= 3) {
+        enemy.warning = { type: 'fireball', points: [{ x: this.player.x, y: this.player.y }] };
+      } else this.approach(enemy);
     } else if (enemy.type === 'bomb') {
       if (enemy.warning) enemy.hp = 0;
       else if (adjacent) enemy.warning = { type: 'bomb' };
@@ -221,7 +284,7 @@ export class DungeonRun {
           }
           if (enemy.hp <= 0 || this.player.hp <= 0) break;
         }
-        this.events.push({ type: 'charge', points: line });
+        this.events.push({ type: 'charge', entity: enemy.id, points: line });
         const destination = line.findLast(point => this.free(point));
         if (destination && enemy.hp > 0 && this.player.hp > 0) this.move(enemy, destination);
       } else if (enemy.x === this.player.x || enemy.y === this.player.y) {
@@ -235,7 +298,25 @@ export class DungeonRun {
         this.approach(enemy);
       }
     } else {
-      this.actBoss(enemy, adjacent);
+      if (enemy.type === 'priest' && this.mend(enemy)) return;
+      if (adjacent) {
+        this.strike(enemy);
+        if (enemy.type === 'boxer' && enemy.hp > 0 && this.player.hp > 0) {
+          const beyond = { x: 2 * this.player.x - enemy.x, y: 2 * this.player.y - enemy.y };
+          if (this.free(beyond) && this.room.tiles[at(beyond)].kind !== 'door') {
+            this.move(this.player, beyond);
+          }
+        }
+        return;
+      }
+      if (enemy.type === 'bat') {
+        const dx = Math.sign(this.player.x - enemy.x);
+        const dy = Math.sign(this.player.y - enemy.y);
+        const diagonal = { x: enemy.x + dx, y: enemy.y + dy };
+        if (dx && dy && this.free(diagonal)) return this.move(enemy, diagonal);
+      }
+      if (enemy.type === 'wraith' && this.phase(enemy)) return;
+      this.approach(enemy);
     }
   }
 
@@ -245,7 +326,7 @@ export class DungeonRun {
     if (enemy.warning) {
       const marked = enemy.warning.points;
       enemy.warning = null;
-      this.events.push({ type: 'slam', points: marked });
+      this.events.push({ type: 'slam', entity: enemy.id, points: marked });
       for (const entity of this.entities()) {
         if (entity !== enemy && marked.some(point => same(point, entity))) this.damage(entity, damage);
       }
@@ -402,6 +483,33 @@ export class DungeonRun {
     this.levelUp = null;
     this.finishTurn();
     return true;
+  }
+
+  debugJump(chapterId, number, type) {
+    const chapter = chapterFor(chapterId);
+    if (this.status !== 'playing' || chapter.id !== chapterId || !roomTypes(chapter, number).includes(type)) return false;
+    this.room = generateRoom(number, type, number === 1 ? null : 2, this.random, chapter);
+    this.chapterId = chapter.id;
+    Object.assign(this.player, this.room.start);
+    this.events = [{ type: 'room' }];
+    this.trapEntries = [];
+    this.defeated = [];
+    return true;
+  }
+
+  debugSpawn(type, far = false) {
+    if (this.status !== 'playing' || !Object.hasOwn(ENEMIES, type)) return false;
+    const access = reachable(this.player, point => this.passable(point));
+    const spots = this.room.tiles.filter(tile => tile.kind === 'floor' && access.has(at(tile)) &&
+      this.free(tile) && !this.room.fire.some(fire => same(fire, tile)));
+    spots.sort((a, b) => (far ? -1 : 1) * (distance(a, this.player) - distance(b, this.player)));
+    if (!spots.length) return false;
+    const { x, y } = spots[0];
+    const enemy = createEnemy(type, { x, y }, this.room.nextEnemyId++);
+    enemy.debugSpawn = true;
+    this.room.enemies.push(enemy);
+    this.events = [];
+    return enemy;
   }
 
   debugUpgrade(id) {
