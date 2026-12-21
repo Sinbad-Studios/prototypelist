@@ -1,0 +1,373 @@
+.training {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: clamp(6px, 1vh, 11px);
+  padding: 6px 4% 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+.training > * {
+  flex: none;
+}
+.training button {
+  min-height: 44px;
+  position: relative;
+  font-size: 14px;
+  padding: 6px;
+}
+.training header,
+.skill-caption,
+.focus-title,
+.card-foot,
+.skill-buy,
+.skill-title,
+.stat-row,
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.training header > div {
+  flex: 1;
+  text-align: left;
+}
+.training header b {
+  font-size: 21px;
+}
+.training header span {
+  color: var(--lav);
+  font-size: 13px;
+  float: right;
+  padding-top: 6px;
+}
+.training .stats-link,
+.training .manage,
+.training .filters {
+  background: #251844;
+  color: #d8cbfa;
+  border-color: #59408e99;
+  padding: 0 11px;
+}
+.training .manage {
+  width: 44px;
+}
+.total-track,
+.pips i {
+  display: block;
+  background: #514271;
+  border-radius: 10px;
+  height: 5px;
+  overflow: hidden;
+}
+.total-track {
+  margin-top: 5px;
+}
+.total-track b {
+  height: 100%;
+  background: #ab94db;
+  display: block;
+  border-radius: 8px;
+}
+.training .segments button {
+  padding: 4px 0;
+}
+.training .segments .dot:after {
+  right: 6%;
+  top: 16%;
+}
+.skill-focus {
+  border: 1px solid #695193;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at top, #463076, #261849 80%);
+  padding: clamp(9px, 1.55vh, 16px);
+  display: grid;
+  gap: clamp(4px, 0.85vh, 9px);
+}
+.focus-title {
+  justify-content: center;
+}
+.focus-title > span,
+.skill-title > span {
+  font-size: 24px;
+  filter: saturate(0.65);
+}
+.focus-title b {
+  font-size: 19px;
+}
+.focus-title small {
+  margin: 0;
+  color: var(--lav);
+}
+.skill-desc {
+  color: #e0d6f8;
+  font-size: 14px;
+}
+.skill-values {
+  font-size: clamp(17px, 2.8vh, 24px);
+  font-weight: 800;
+}
+.skill-values span {
+  color: #c1a9f3;
+  margin: 0 5px;
+}
+.pips {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+.pips i {
+  flex: 1;
+}
+.pips .lit {
+  background: #af96e1;
+}
+.skill-focus .pips {
+  width: 58%;
+  margin: 2px auto 5px;
+}
+.skill-buy .quantity {
+  min-width: 57px;
+  background: #1c1139;
+  font-weight: 800;
+}
+.skill-buy .purchase {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#ffe08a, #ffcb56);
+  border: none;
+  color: #211336;
+  font-weight: 900;
+  font-size: 16px;
+}
+.purchase .glyph {
+  width: 17px;
+}
+.skill-buy .purchase:disabled {
+  opacity: 1;
+  background: #39265e;
+  color: #d2c5ee;
+  font-size: 13px;
+}
+.skill-buy .purchase.mastered {
+  color: var(--gold);
+}
+.skill-caption {
+  font-size: 15px;
+}
+.skill-caption > span {
+  color: var(--lav);
+  font-size: 13px;
+}
+.skill-caption .filters {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: 2px;
+  color: var(--lav);
+  font-size: 13px;
+}
+.filters .glyph {
+  width: 19px;
+}
+.training .skill-grid {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  min-height: 96px;
+  flex: 1 1 auto;
+  padding: 1px 1px 14px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #69538e transparent;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.skill-grid .skill-card {
+  padding: 9px 11px;
+  display: grid;
+  gap: 4px;
+  background: #281b4d;
+  border-color: #493174;
+  text-align: left;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.skill-grid .skill-card.selected {
+  background: #39265e;
+  border-color: #c1a9f3;
+  box-shadow: inset 0 0 0 1px #c1a9f3;
+}
+.skill-title {
+  gap: 6px;
+  font-size: 14px;
+}
+.skill-title span {
+  font-size: 19px;
+}
+.skill-card.dot:after {
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+}
+.card-value {
+  color: #e2d6fa;
+  font-weight: 600;
+  font-size: 14px;
+}
+.card-foot {
+  color: #c2b4e5;
+  font-size: 12px;
+  justify-content: space-between;
+  font-weight: 500;
+}
+.card-foot em {
+  font-size: 11px;
+}
+.complete .card-foot {
+  color: var(--gold);
+}
+.complete .lit {
+  background: #c7a75f;
+}
+.skill-grid .empty {
+  grid-column: 1/-1;
+  padding: 18px;
+  color: var(--lav);
+}
+.empty button {
+  margin: 14px auto;
+  display: block;
+  padding: 6px 16px;
+}
+.stat-row {
+  font-size: 14px;
+  justify-content: space-between;
+  text-align: left;
+  border-bottom: 1px solid #59408e77;
+  padding: 9px 2px;
+}
+.stat-row span {
+  color: #d0c3eb;
+}
+.stat-row b {
+  white-space: nowrap;
+}
+.confirm {
+  margin-top: 20px;
+}
+.confirm button {
+  flex: 1;
+}
+.switched {
+  animation: skill-in 0.18s ease-out;
+}
+@keyframes skill-in {
+  from {
+    transform: translateX(9px);
+    opacity: 0.45;
+  }
+}
+@media (max-height: 680px), (max-width: 349px) {
+  .training {
+    gap: 4px;
+    padding: 4px 3.5% 0;
+  }
+  .training header b {
+    font-size: 18px;
+  }
+  .training header span {
+    font-size: 12px;
+  }
+  .skill-focus {
+    gap: 3px;
+    padding: 7px 9px;
+  }
+  .focus-title b {
+    font-size: 16px;
+  }
+  .focus-title > span {
+    font-size: 18px;
+  }
+  .training .skill-desc {
+    font-size: 12px;
+  }
+  .skill-values {
+    font-size: 16px;
+  }
+  .skill-grid .skill-card {
+    padding: 8px;
+    gap: 3px;
+  }
+  .skill-title {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .skill-title span {
+    font-size: 16px;
+  }
+  .card-foot {
+    gap: 0;
+    font-size: 11px;
+  }
+  .card-foot em {
+    font-size: 10px;
+  }
+  .skill-caption {
+    font-size: 14px;
+  }
+  .skill-buy .purchase:disabled {
+    font-size: 12px;
+  }
+}
+@media (max-height: 510px) {
+  .training .skill-grid {
+    overflow: visible;
+    flex: none;
+  }
+}
+
+.skill-buy .quantity {
+  display: flex;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #59408e;
+}
+.quantity button {
+  border-radius: 0;
+  border: 0;
+  background: none;
+  color: var(--lav);
+  min-width: 44px;
+  font-size: 13px;
+}
+.quantity .chosen {
+  background: #53407b;
+  color: white;
+}
+.mascot.laureate {
+  filter: drop-shadow(0 0 5px #ffd45a99);
+}
+.pips i {
+  transform-origin: left;
+}
+@media (max-width: 349px) {
+  .skill-buy .purchase {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .skill-buy .purchase:disabled {
+    font-size: 11px;
+  }
+}
