@@ -675,6 +675,95 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* Interactive first-time tutorial: coach strip and control glow.
+       The strip never takes pointer input (only its Skip button does), so
+       drags, taps and holds on the arena pass straight through it. */
+    #tut-coach {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 7px 7px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 18px rgba(56, 189, 248, 0.22);
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    #tut-coach.hidden {
+      display: none;
+    }
+
+    /* The strip drops to the bottom when the puck rests near the top, and
+       fades while the puck or the aim line passes under it. */
+    #tut-coach.low {
+      top: auto;
+      bottom: 8px;
+    }
+
+    #tut-coach.ghost {
+      opacity: 0.25;
+    }
+
+    #tut-coach-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #tut-coach-tag {
+      display: block;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: #38bdf8;
+    }
+
+    #tut-coach-text {
+      display: block;
+      margin-top: 1px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #f1f5f9;
+    }
+
+    #tut-coach-skip {
+      flex: 0 0 auto;
+      min-width: 52px;
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    #tut-coach-skip:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    @keyframes tutGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.85), 0 0 14px rgba(250, 204, 21, 0.5); }
+      50% { box-shadow: 0 0 0 7px rgba(250, 204, 21, 0), 0 0 26px rgba(250, 204, 21, 0.9); }
+    }
+
+    #polarity-btn[data-tut],
+    #focus-btn[data-tut] {
+      border-color: #facc15;
+      animation: tutGlow 1.1s ease-in-out infinite;
+    }
   </style>
 <script src="/playtest/shim.js" data-game="magniflick"></script>
 </head>
@@ -692,7 +781,7 @@
         <div class="pill-group">
           <button type="button" class="icon-btn accent-shop" onclick="window.openModal('shop-drawer')">Armory</button>
           <button type="button" class="icon-btn accent-pass" onclick="window.openModal('pass-drawer')">Pass</button>
-          <button type="button" class="icon-btn accent-help" title="Controls Guide" onclick="window.openTutorial(0)">?</button>
+          <button type="button" class="icon-btn accent-help" title="Controls Guide &amp; Tutorial Replay" onclick="window.openTutorial(0)">?</button>
           <button type="button" class="icon-btn" id="btn-mute" onclick="window.toggleMute()">🔊</button>
         </div>
       </div>
@@ -709,6 +798,14 @@
     <main id="arena-wrap">
       <canvas id="game-canvas"></canvas>
       <div id="bullettime-vignette"></div>
+      <!-- Interactive tutorial coach strip (first Stage 1 run, or Replay) -->
+      <div id="tut-coach" class="hidden" aria-live="polite">
+        <div id="tut-coach-body">
+          <span id="tut-coach-tag">1/5 · AIM &amp; FLICK</span>
+          <span id="tut-coach-text">Pull back from the puck, then release to flick.</span>
+        </div>
+        <button type="button" id="tut-coach-skip" onclick="window.skipTutorial()">Skip</button>
+      </div>
       <div id="toast">Ready!</div>
     </main>
 
@@ -785,12 +882,12 @@
       </div>
     </div>
 
-    <!-- 5-STEP INTERACTIVE CONTROLS TUTORIAL MODAL -->
+    <!-- CONTROLS GUIDE MODAL (reference cards + Replay of the interactive tutorial) -->
     <div id="tutorial-overlay" class="overlay-backdrop hidden" onclick="if(event.target === this) window.finishTutorial()">
       <div class="modal-card" id="tutorial-card" onclick="event.stopPropagation()">
         <div class="drawer-header" style="margin-bottom:6px;">
           <span id="tut-step-badge" style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#38bdf8;">STEP 1 OF 5</span>
-          <button type="button" class="icon-btn" onclick="window.finishTutorial()">Skip ✕</button>
+          <button type="button" class="icon-btn" onclick="window.finishTutorial()">Close ✕</button>
         </div>
         <h3 id="tut-title" style="font-size:20px;font-weight:900;margin-bottom:4px;">Slingshot &amp; Curved Aim</h3>
         <div class="tut-visual-box" id="tut-visual"></div>
@@ -800,6 +897,7 @@
           <button type="button" class="secondary-btn" id="tut-prev-btn" style="margin-top:0;" onclick="window.prevTutorialStep()">← Back</button>
           <button type="button" class="primary-btn" id="tut-next-btn" style="margin-bottom:0;" onclick="window.nextTutorialStep()">Next →</button>
         </div>
+        <button type="button" class="secondary-btn" id="btn-replay-tutorial" onclick="window.replayTutorial()">▶ Replay Interactive Tutorial (Stage 1)</button>
       </div>
     </div>
 
@@ -1152,7 +1250,9 @@
           removeAds: false,
           coresDestroyed: 0,
           claimedTiers: [],
-          tutorialSeen: false
+          // True once the interactive tutorial was finished or skipped.
+          tutorialSeen: false,
+          tutorialBonusClaimed: false
         };
 
         let economy = Object.assign({}, defaultEconomy);
@@ -2801,9 +2901,12 @@
             }
           },
 
-          loadStage(idx) {
+          // tutorialReset: the tutorial putting Stage 1 back for another
+          // try. It is not a new stage start, so nothing is reported and the
+          // tutorial keeps its step.
+          loadStage(idx, tutorialReset) {
             this.stageIndex = Math.max(0, idx);
-            if (this.started) window.Playtest?.progress(this.stageIndex + 1, 'stage ' + (this.stageIndex + 1));
+            if (this.started && !tutorialReset) window.Playtest?.progress(this.stageIndex + 1, 'stage ' + (this.stageIndex + 1));
             const blueprint = this.stageIndex < HANDCRAFTED_STAGES.length
               ? HANDCRAFTED_STAGES[this.stageIndex]
               : generateProceduralStage(this.stageIndex + 1);
@@ -2848,6 +2951,7 @@
             this.particles = [];
             this.shockwaves = [];
             this.syncHUD();
+            if (!tutorialReset) tutorial.onStageLoaded();
           },
 
           syncHUD() {
@@ -2912,6 +3016,7 @@
               this.computeTrajectoryDots();
             }
             this.syncHUD();
+            tutorial.onPlayerFlip();
           },
 
           engageBulletTime() {
@@ -3061,6 +3166,7 @@
             this.state = GameState.PUCK_IN_MOTION;
             SoundEngine.launch();
             this.syncHUD();
+            tutorial.onLaunch();
           },
 
           spawnParticles(x, y, color, count) {
@@ -3094,7 +3200,9 @@
             }
 
             const remainingTargets = this.nodes.filter(n => n.destructible && !n.destroyed).length;
-            if (remainingTargets === 0) {
+            // Mid-tutorial, a core shattered early doesn't end the stage: the
+            // arena is put back when the puck stops so the lesson can go on.
+            if (remainingTargets === 0 && !tutorial.holdClear()) {
               this.triggerWaveClear();
               return;
             }
@@ -3104,6 +3212,7 @@
               this.puck.vx = 0;
               this.puck.vy = 0;
               this.disengageBulletTime();
+              tutorial.onPuckRest();
               if (this.flicksLeft <= 0) {
                 this.triggerGameOver('OUT OF FLICK CHARGES');
               } else {
@@ -3122,13 +3231,18 @@
             this.lastWaveFluxEarned = bonus;
             economy.flux += bonus;
             this.score += bonus * 4;
+            // Clearing the stage on the last tutorial step finishes the tutorial.
+            const tutDone = tutorial.active;
+            const tutBonus = tutDone ? tutorial.complete() : 0;
             saveEconomy();
             this.syncHUD();
 
-            document.getElementById('result-badge').textContent = `STAGE ${this.stageIndex + 1} CLEARED`;
-            document.getElementById('result-badge').style.color = '#38bdf8';
+            document.getElementById('result-badge').textContent = tutDone ? 'TUTORIAL COMPLETE' : `STAGE ${this.stageIndex + 1} CLEARED`;
+            document.getElementById('result-badge').style.color = tutDone ? '#facc15' : '#38bdf8';
             document.getElementById('result-title').textContent = 'ARENA DOMINATED';
-            document.getElementById('result-desc').textContent = `+${bonus} Flux Coins Earned`;
+            document.getElementById('result-desc').textContent = `+${bonus} Flux Coins Earned`
+              + (tutBonus ? `  •  +${tutBonus} Starter Bonus` : '');
+            if (tutDone) this.showToast(tutBonus ? `🎓 Tutorial Complete! +${tutBonus}⚡ Starter Bonus` : '🎓 Tutorial Complete!');
             const primaryBtn = document.getElementById('btn-result-primary');
             primaryBtn.textContent = 'NEXT ARENA';
             primaryBtn.onclick = () => window.nextWave();
@@ -3141,6 +3255,7 @@
           },
 
           triggerGameOver(reason) {
+            tutorial.stop();
             this.state = GameState.GAME_OVER;
             window.Playtest?.progress(this.stageIndex + 1, 'game over');
             this.disengageBulletTime();
@@ -3653,8 +3768,10 @@
             }
             ctx.globalAlpha = 1;
 
-            // Stage 1 On-Canvas Gesture Hints
-            this.renderStage1GestureHints();
+            // Stage 1: the interactive tutorial's spotlights and gestures, or
+            // the plain gesture hints once it has been finished or skipped.
+            if (tutorial.active) tutorial.render();
+            else this.renderStage1GestureHints();
             this.renderIntro();
 
             ctx.restore();
@@ -3723,6 +3840,7 @@
             const speed = this.state === GameState.PUCK_IN_MOTION ? Math.hypot(this.puck.vx, this.puck.vy) : 0;
             SoundEngine.updateHum(speed, this.puck.polarity, this.bulletTimeActive);
 
+            tutorial.tick(rawDt);
             this.render();
             requestAnimationFrame((t) => this.loop(t));
           }
@@ -3824,6 +3942,417 @@
         };
 
         // =========================================================================
+        // 6B. INTERACTIVE FIRST-TIME TUTORIAL (LIVE ON STAGE 1)
+        // =========================================================================
+        // Five steps the player does on the real arena: flick, flip mid-slide,
+        // aim around the magnet, hold Bullet-Time, shatter the core. It starts
+        // by itself the first time a new player enters Stage 1 and can be
+        // replayed from the ? guide. While it runs the player cannot fail:
+        // flicks are refilled, a core shattered early is put back, and a step
+        // missed three flights in a row is passed. Skip, picking another stage
+        // and a game over end it, Reset starts it over, and an open drawer or
+        // modal hides it until it closes.
+        const TUT_STEPS = [
+          { id: 'flick', tag: 'AIM & FLICK' },
+          { id: 'flip', tag: 'FLIP POLARITY' },
+          { id: 'bend', tag: 'BEND AROUND MAGNETS' },
+          { id: 'focus', tag: 'BULLET-TIME 0.35x' },
+          { id: 'core', tag: 'SHATTER THE CORE' }
+        ];
+        const TUT_STARTER_BONUS = 50; // Flux, paid once per save
+        const TUT_MAX_MISSES = 3;     // flights without the step's action before it is passed
+        const TUT_FOCUS_HOLD = 0.4;   // s of Bullet-Time that counts as done
+
+        const tutorial = {
+          active: false,
+          step: 0,
+          forceNext: false,    // Replay: run on the next Stage 1 load even if already seen
+          misses: 0,
+          flew: false,         // a flick was launched during this step
+          sawBend: false,      // the aim preview was bent by a magnet during this step
+          focusHeld: 0,
+          pendingReset: false, // a core was shattered before the last step
+          shownText: null,
+          low: false,          // coach strip at the bottom of the arena
+          ghost: false,        // coach strip faded: the puck or aim line is under it
+
+          id() {
+            return TUT_STEPS[this.step].id;
+          },
+
+          // Called by loadStage for every real stage load.
+          onStageLoaded() {
+            // Reset on Stage 1 restarts a running tutorial (a replay included).
+            const wanted = game.started && game.stageIndex === 0
+              && (this.forceNext || this.active || !economy.tutorialSeen);
+            this.forceNext = false;
+            if (wanted) {
+              this.start();
+            } else {
+              // Leaving Stage 1 part-way counts as skipping it.
+              if (this.active && game.stageIndex !== 0) this.markSeen();
+              this.stop();
+            }
+          },
+
+          start() {
+            this.active = true;
+            this.pendingReset = false;
+            this.setStep(0);
+          },
+
+          stop() {
+            this.active = false;
+            this.pendingReset = false;
+            this.refresh();
+          },
+
+          markSeen() {
+            if (economy.tutorialSeen) return;
+            economy.tutorialSeen = true;
+            saveEconomy();
+          },
+
+          skip() {
+            if (!this.active) return;
+            this.markSeen();
+            this.stop();
+            game.showToast('Tutorial skipped  •  Replay it from ?');
+          },
+
+          // The stage was cleared on the last step. Returns the Flux bonus paid.
+          complete() {
+            let bonus = 0;
+            if (!economy.tutorialBonusClaimed) {
+              bonus = TUT_STARTER_BONUS;
+              economy.tutorialBonusClaimed = true;
+              economy.flux += bonus;
+            }
+            economy.tutorialSeen = true;
+            saveEconomy();
+            SoundEngine.coin();
+            this.stop();
+            return bonus;
+          },
+
+          setStep(i) {
+            this.step = i;
+            this.misses = 0;
+            this.flew = game.state === GameState.PUCK_IN_MOTION;
+            this.sawBend = false;
+            this.focusHeld = 0;
+            this.refresh();
+          },
+
+          advance() {
+            if (this.step >= TUT_STEPS.length - 1) return;
+            SoundEngine.coin();
+            this.setStep(this.step + 1);
+          },
+
+          onLaunch() {
+            if (!this.active) return;
+            this.flew = true;
+            const id = this.id();
+            if (id === 'flick') {
+              this.advance();
+            } else if (id === 'bend') {
+              this.misses += 1;
+              if (this.sawBend || this.misses >= 2) this.advance();
+              else game.showToast('Aim past the magnet to see the line bend');
+            }
+          },
+
+          // A flip the player made (gates and bumpers don't count).
+          onPlayerFlip() {
+            if (this.active && this.id() === 'flip' && game.state === GameState.PUCK_IN_MOTION) this.advance();
+          },
+
+          // True while a shattered core must not end the stage yet.
+          holdClear() {
+            if (!this.active || this.id() === 'core') return false;
+            this.pendingReset = true;
+            return true;
+          },
+
+          // The puck came to rest: pass a step missed too often, put the arena
+          // back if the core is gone, and never let the flicks run out.
+          onPuckRest() {
+            if (!this.active) return;
+            const id = this.id();
+            if (this.flew && (id === 'flip' || id === 'focus')) {
+              this.misses += 1;
+              if (this.misses >= TUT_MAX_MISSES) {
+                game.showToast('No problem, moving on');
+                this.advance();
+              }
+            }
+            this.flew = false;
+            if (this.pendingReset) {
+              this.pendingReset = false;
+              game.loadStage(0, true);
+              game.showToast('Nice hit! Core reset for practice');
+            } else if (game.flicksLeft <= 0) {
+              game.flicksLeft = game.maxFlicks;
+              game.showToast('Flicks refilled for practice');
+            }
+          },
+
+          tick(rawDt) {
+            if (!this.active) return;
+            const id = this.id();
+            if (id === 'bend' && game.isDragging && game.trajectoryInfluences.length > 0) {
+              this.sawBend = true;
+            } else if (id === 'focus' && game.bulletTimeActive && game.state === GameState.PUCK_IN_MOTION) {
+              this.focusHeld += rawDt;
+              if (this.focusHeld >= TUT_FOCUS_HOLD) this.advance();
+            }
+            this.updateText();
+            this.placeCoach();
+          },
+
+          // Keep the strip off the puck and the aim line: pick its side while
+          // the puck rests, fade it when something passes under it.
+          placeCoach() {
+            const p = game.puck;
+            const band = 80;
+            let low = this.low;
+            if (game.state === GameState.AIM_READY && !game.isDragging) low = p.y < game.height * 0.3;
+            const under = (y) => (low ? y > game.height - band : y < band);
+            const ghost = under(p.y + (low ? p.radius : -p.radius))
+              || (game.isDragging && game.trajectoryDots.some(dot => under(dot.y)));
+            if (low === this.low && ghost === this.ghost) return;
+            this.low = low;
+            this.ghost = ghost;
+            const coach = document.getElementById('tut-coach');
+            coach.classList.toggle('low', low);
+            coach.classList.toggle('ghost', ghost);
+          },
+
+          firstNode(kind) {
+            return game.nodes.find(n => n.kind === kind && !n.destroyed) || null;
+          },
+
+          // The one-line callout for the step and what the puck is doing.
+          text() {
+            const p = game.puck;
+            const moving = game.state === GameState.PUCK_IN_MOTION;
+            const mine = p.polarity === Polarity.NORTH ? 'N' : 'S';
+            // U+2011 keeps "-S" from breaking across two lines.
+            const label = (n) => (n.polarity === Polarity.NORTH ? '+N' : '\u2011S');
+            switch (this.id()) {
+              case 'flick':
+                return game.isDragging
+                  ? 'Good. Now release to flick!'
+                  : 'Pull back from the puck, then release to flick.';
+              case 'flip':
+                return moving
+                  ? 'Tap now to flip your pole N ⇄ S!'
+                  : 'Flick again, then tap while the puck slides.';
+              case 'bend': {
+                if (moving) return 'When the puck stops, aim past the magnet.';
+                if (game.isDragging) return 'Solid line: your pole. Dashed: flipped. Release to fire.';
+                const m = this.firstNode('magnet');
+                if (!m) return 'Drag to aim. The line shows your path.';
+                return p.polarity !== m.polarity
+                  ? `Opposite poles pull: ${mine} curves toward ${label(m)}. Drag to aim.`
+                  : `Matching poles push: ${mine} curves away from ${label(m)}. Drag to aim.`;
+              }
+              case 'focus':
+                if (!moving) return 'Flick, then press and hold while the puck slides.';
+                return game.bulletTimeActive
+                  ? 'Keep holding: time runs at 0.35x.'
+                  : 'Press and hold to slow time to 0.35x.';
+              default: {
+                const c = this.firstNode('core');
+                if (!c) return 'Core down!';
+                return p.polarity !== c.polarity
+                  ? `Opposite pole shatters: flick ${mine} into the ${label(c)} core.`
+                  : `Same pole bounces off. Tap to flip, then hit the ${label(c)} core.`;
+              }
+            }
+          },
+
+          updateText() {
+            const text = this.text();
+            if (text === this.shownText) return;
+            this.shownText = text;
+            document.getElementById('tut-coach-text').textContent = text;
+          },
+
+          // Show or hide the coach strip and the control glow. Hidden while a
+          // drawer or modal is open, back when it closes.
+          refresh() {
+            const visible = this.active && !document.querySelector('.overlay-backdrop:not(.hidden)');
+            const id = this.id();
+            document.getElementById('tut-coach').classList.toggle('hidden', !visible);
+            document.getElementById('polarity-btn').toggleAttribute('data-tut', visible && id === 'flip');
+            document.getElementById('focus-btn').toggleAttribute('data-tut', visible && id === 'focus');
+            if (!this.active) return;
+            document.getElementById('tut-coach-tag').textContent = `${this.step + 1}/${TUT_STEPS.length} · ${TUT_STEPS[this.step].tag}`;
+            this.shownText = null;
+            this.updateText();
+          },
+
+          // ---- Canvas: spotlights and hand gestures. Drawn beside or below
+          // the puck's path, never over the trajectory line.
+          render() {
+            const now = performance.now() / 1000;
+            const pulse = (Math.sin(now * 5) + 1) * 0.5;
+            const p = game.puck;
+            const id = this.id();
+            const aiming = game.state === GameState.AIM_READY;
+            const moving = game.state === GameState.PUCK_IN_MOTION;
+
+            if (aiming && !game.isDragging) {
+              if (id === 'bend') {
+                const m = this.firstNode('magnet');
+                if (m) {
+                  this.ring(m.x, m.y, m.radius + 8 + pulse * 6, '#facc15');
+                  const mine = p.polarity === Polarity.NORTH ? 'N' : 'S';
+                  this.label((p.polarity !== m.polarity ? 'PULLS ' : 'PUSHES ') + mine, m.x, m.y + m.radius + 26, '#facc15');
+                }
+              } else if (id === 'core') {
+                const c = this.firstNode('core');
+                if (c) {
+                  this.ring(c.x, c.y, c.radius + 10 + pulse * 7, '#facc15');
+                  this.label('TARGET CORE', c.x, c.y - c.radius - 26, '#facc15');
+                }
+              }
+              this.ring(p.x, p.y, p.radius + 9 + pulse * 5, '#38bdf8');
+              if (id !== 'core') this.flickHand(p, now);
+            } else if (moving && (id === 'flip' || id === 'focus')) {
+              // The prompt sits in the corner farthest from the puck.
+              const hx = p.x < game.width * 0.5 ? game.width - 58 : 58;
+              const hy = game.height - 74;
+              if (id === 'flip') {
+                const tap = (now * 1.6) % 1;
+                this.ring(hx, hy, 14 + tap * 22, '#facc15', 1 - tap);
+                this.finger(hx, hy + (tap < 0.3 ? 0 : 5), 1);
+                this.label('TAP TO FLIP', hx, hy - 34, '#facc15');
+                this.ring(p.x, p.y, p.radius + 8 + pulse * 5, p.polarity === Polarity.NORTH ? '#00d2ff' : '#ff3b5c');
+              } else {
+                const done = Math.min(1, this.focusHeld / TUT_FOCUS_HOLD);
+                this.ring(hx, hy, 24, 'rgba(56, 189, 248, 0.35)');
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(hx, hy, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * done);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                ctx.restore();
+                this.finger(hx, hy, 1);
+                this.label(game.bulletTimeActive ? 'HOLDING…' : 'PRESS & HOLD', hx, hy - 38, '#7dd3fc');
+              }
+            }
+          },
+
+          // Pull back below the puck, pause, release: a 2 s loop.
+          flickHand(p, now) {
+            const t = (now % 2) / 2;
+            // Shorter when the puck sits near the bottom edge, so the hand stays on screen.
+            const pull = Math.max(30, Math.min(74, game.height - 44 - (p.y + p.radius + 6)));
+            let reach;
+            let alpha;
+            if (t < 0.12) { reach = 0; alpha = t / 0.12; }
+            else if (t < 0.6) { const k = (t - 0.12) / 0.48; reach = k * k * (3 - 2 * k); alpha = 1; }
+            else if (t < 0.78) { reach = 1; alpha = 1; }
+            else { reach = 1; alpha = Math.max(0, 1 - (t - 0.78) / 0.14); }
+            const released = t >= 0.78;
+            const fy = p.y + p.radius + 6 + reach * pull;
+
+            ctx.save();
+            ctx.globalAlpha = 0.75 * (released ? Math.max(0, 1 - (t - 0.78) / 0.22) : alpha);
+            // The pull line from the puck to the finger.
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y + p.radius + 3);
+            ctx.lineTo(p.x, fy);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // The launch arrow grows the other way as the pull gets longer.
+            const len = (released ? 1 : reach) * 46;
+            if (len > 4) {
+              const top = p.y - p.radius - 6 - len;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y - p.radius - 6);
+              ctx.lineTo(p.x, top);
+              ctx.strokeStyle = '#facc15';
+              ctx.lineWidth = 3;
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(p.x, top - 7);
+              ctx.lineTo(p.x - 6, top + 3);
+              ctx.lineTo(p.x + 6, top + 3);
+              ctx.closePath();
+              ctx.fillStyle = '#facc15';
+              ctx.fill();
+            }
+            ctx.restore();
+            if (alpha > 0.02) this.finger(p.x, fy, alpha);
+            this.label(released ? 'RELEASE!' : 'PULL BACK', p.x + 58, p.y + p.radius + 44, '#e0f2fe');
+          },
+
+          // A fingertip with its touch ring; (x, y) is where it presses.
+          finger(x, y, alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.arc(x, y, 13, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.translate(x, y);
+            ctx.rotate(-0.42);
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(-7, -6, 14, 32, 7);   // finger
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.roundRect(-13, 20, 27, 20, 8);  // knuckles
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          },
+
+          ring(x, y, r, color, alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha === undefined ? 0.9 : Math.max(0, alpha);
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 12;
+            ctx.stroke();
+            ctx.restore();
+          },
+
+          label(text, x, y, color) {
+            ctx.save();
+            ctx.font = '900 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const w = ctx.measureText(text).width + 14;
+            const cx = Math.max(w / 2 + 4, Math.min(game.width - w / 2 - 4, x));
+            ctx.beginPath();
+            ctx.roundRect(cx - w / 2, y - 9, w, 18, 9);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.fill();
+            ctx.fillStyle = color;
+            ctx.fillText(text, cx, y + 0.5);
+            ctx.restore();
+          }
+        };
+
+        // =========================================================================
         // 7. UNIFIED CANVAS POINTER CONTROLS & TUTORIAL SWIPE
         // =========================================================================
         function getCanvasCoords(e) {
@@ -3836,7 +4365,7 @@
 
         canvas.addEventListener('pointerdown', (e) => {
           if (!game.started) {
-            window.launchArena(true);
+            window.launchArena();
           }
           SoundEngine.init();
           if (game.activePointerId !== null) return;
@@ -4056,6 +4585,7 @@
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
           });
+          tutorial.refresh();
         };
 
         window.openModal = function (id) {
@@ -4065,6 +4595,8 @@
           if (id === 'stage-overlay') renderStageGrid();
           const el = document.getElementById(id);
           if (el) el.classList.remove('hidden');
+          // An open drawer or modal hides the tutorial strip and glow.
+          tutorial.refresh();
         };
 
         window.openTutorial = function (stepIdx) {
@@ -4089,13 +4621,25 @@
           }
         };
 
+        // Close the controls guide. From the start screen this launches the
+        // arena (and, for a new player, the interactive tutorial).
         window.finishTutorial = function () {
-          economy.tutorialSeen = true;
-          saveEconomy();
-          window.launchArena(true);
+          if (game.started) window.closeAllModals();
+          else window.launchArena();
         };
 
-        window.launchArena = function (skipFirstTutorial) {
+        window.skipTutorial = function () {
+          tutorial.skip();
+        };
+
+        // Run the interactive tutorial again on Stage 1.
+        window.replayTutorial = function () {
+          tutorial.forceNext = true;
+          if (game.started) window.selectStage(0);
+          else window.launchArena();
+        };
+
+        window.launchArena = function () {
           const startOverlay = document.getElementById('start-overlay');
           if (startOverlay) {
             startOverlay.style.display = 'none';
@@ -4121,14 +4665,12 @@
             color: '#38bdf8'
           });
           game.syncHUD();
-
-          if (!skipFirstTutorial && !economy.tutorialSeen) {
-            window.openTutorial(0);
-          }
+          // A new player's first Stage 1 load starts the interactive tutorial
+          // (see tutorial.onStageLoaded).
         };
 
         window.togglePolarity = function () {
-          if (!game.started) window.launchArena(true);
+          if (!game.started) window.launchArena();
           SoundEngine.init();
           game.togglePolarity();
         };

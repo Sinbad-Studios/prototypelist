@@ -1,4 +1,10 @@
 # Change log
+## 2026-12-21 - MagniFlick: interactive first-time tutorial
+- A new player's first Stage 1 run is now a five-step tutorial played on the real arena, in place of the five-card guide that used to open first: pull back and flick, tap to flip N ⇄ S while the puck slides, aim past the magnet and watch the line bend, press and hold for 0.35x Bullet-Time, then shatter the core. Each step waits for the player to do it.
+- A one-line coach strip at the top of the arena names the step and has a Skip button. The puck, magnet and core get a pulsing ring on their step, a hand shows the pull-back, tap and hold gestures, and the polarity and Focus buttons glow when they are the control to use. The strip takes no touches, drops to the bottom when the puck rests near the top, and fades while the puck or the aim line passes under it.
+- The tutorial can't be failed: flicks are refilled when they run out, a core shattered before the last step is put back when the puck stops, and a step missed on three flights in a row is passed.
+- Clearing the stage on the last step shows "Tutorial Complete" and pays a one-time +50 Flux starter bonus. The result is saved with the rest of the progress, so the tutorial doesn't start again.
+- The ? button and "How to Play" still open the controls guide, which now has a Replay Interactive Tutorial button. Reset starts a running tutorial over, picking another stage ends it, and an open Armory, Pass, stage picker or guide hides it until closed.
 ## 2026-12-21 - EchoVault: in-game training, Nitro Sprint and first-encounter coaching
 - New players get a six-step training on Vault 01, shown as a small banner under the HUD while they play: tap PING, hold PING, move, pick up the keycard, use Nitro, reach the hatch. The control to use glows, and the keycard and hatch get a pulsing ring on their step. SKIP ends it, and the menu has a Replay Tactical Tutorial button.
 - Steps done out of order are skipped instead of sticking (keycard picked up early, Nitro already spent), and reaching the hatch always ends the training.
