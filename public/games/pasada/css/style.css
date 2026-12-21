@@ -26,6 +26,9 @@ h1{margin:0 0 2vmin;font-size:1.55em;text-transform:uppercase}
 article{font-weight:600;line-height:1.45;white-space:pre-line}
 #options{display:grid;gap:1.7vmin;margin:2vmin 0 1vmin}
 #options button{height:auto;min-height:40px;padding:1vmin}
+.mixerRow{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:4%}
+.mixerRow input{min-width:0;width:100%;height:36px;margin:0;accent-color:#087c61;cursor:pointer}
+.mixerRow input:disabled{opacity:.45;cursor:default}
 #game header{top:2%;justify-content:space-between;font-size:2.6vmin}
 #game header span{min-width:auto}
 #cue,#notice{position:absolute;top:11%;left:50%;transform:translateX(-50%);white-space:nowrap;height:auto;padding:1vmin 2vmin;background:#ffda55}
@@ -177,3 +180,30 @@ footer button.guided{outline:.6vmin solid #ffe146;outline-offset:.5vmin;filter:b
 .controls kbd{background:#183450;color:#ffdd75;text-align:center;font:bold 1em monospace;padding:.5vmin 1vmin;border-radius:.8vmin}
 @media(max-aspect-ratio:1/1){#settings,#help,#sound{width:9vw;height:9vw}#terminal{max-width:27vw}}
 
+
+/* Dashboard instruments */
+#game header{left:2%;right:2%;gap:.9vmin}
+#game header span{background:linear-gradient(#193955,#0b213b);border:.27vmin solid #6c90a9;box-shadow:0 .32vmin .5vmin #0018;font-variant-numeric:tabular-nums}
+#game #cash{color:#ffdb67;border-color:#fb4}
+#game #fuel.low{background:#b12423;border-color:#ffd399}
+#nameplate{background:linear-gradient(#1e3546,#0d1f32);text-shadow:0 0 .7em #ffc53d60;box-shadow:0 0 0 .35vmin #09162b,0 .5vmin .8vmin #08132480}
+#cue{background:linear-gradient(#fff399,#ffcb39);padding:.85vmin 2.25vmin}
+footer{border-top:.45vmin solid #dce8ed;background:linear-gradient(170deg,#364c60,#172b40 35%,#0a192d);box-shadow:0 -.55vmin #607283,0 -.9vmin #071623}
+#speed{display:block;margin:auto;width:92%;padding:.65vmin 1vmin 1vmin;font:800 3.9vmin/1.1 Consolas,monospace;font-variant-numeric:tabular-nums;color:#a4ffe5;background:#061626;border-radius:2vmin;border:.35vmin solid #637c8f;text-shadow:0 0 1.2vmin #60ecbb77;box-shadow:inset 0 .5vmin .9vmin #0009}
+#speed::after{content:'';display:block;height:.8vmin;border-radius:1vmin;margin:.65vmin .6vmin 0;background:repeating-linear-gradient(90deg,transparent 0 4%,#061626 4% 5%),linear-gradient(90deg,#5fecbf,#ffeb72 var(--speed),#243b50 var(--speed))}
+#tray{background:linear-gradient(#091728,#173046);box-shadow:inset 0 .6vmin 1.5vmin #020c17,0 .35vmin #486580;outline:.3vmin solid #091629}
+#fare{line-height:1.28;font-weight:700}
+#fare::first-line{color:#ffdf7c;font-weight:900}
+#coins button:not(.selected){background:linear-gradient(145deg,#fff6bb,#ffbe34 74%,#ffe782);box-shadow:inset 0 .35vmin #fffad6,inset 0 -.58vmin #cd791d,0 .35vmin #050e1d;color:#693506}
+#coins button:nth-child(-n+2):not(.selected){background:linear-gradient(145deg,#fcffff,#a7bfd5 75%,#eff4ff);color:#1b3853;box-shadow:inset 0 .35vmin white,inset 0 -.58vmin #67889c,0 .35vmin #050e1d}
+#coins button:last-child:not(.selected){border-radius:1.3vmin;background:linear-gradient(150deg,#ffd5d3,#ff817b);color:#742335;box-shadow:inset 0 .35vmin #ffefea,inset 0 -.58vmin #be4d52,0 .35vmin #050e1d}
+#stop:not(.requested){background:linear-gradient(#44d784,#008a62);box-shadow:inset 0 .45vmin #ffffff70,inset 0 -.7vmin #075847,0 .65vmin #08172c}
+#gas,#brake{background-image:repeating-linear-gradient(115deg,#fff0 0 .9vmin,#1124350a .9vmin 1.45vmin)}
+#home .actions button{box-shadow:inset 0 .45vmin #ffffff80,inset 0 -.65vmin #deae66,0 .65vmin #112c48,0 1.4vmin 1.6vmin #081d394d}
+#home #start{background:linear-gradient(#72e854,#38bd42 50%,#22a947 51%,#17a545);box-shadow:inset 0 .45vmin #ffffff70,inset 0 -.7vmin #158044,0 .65vmin #112c48,0 1.5vmin 1.7vmin #081d395c}
+#menu>svg{filter:drop-shadow(0 .8vmin .4vmin #11274640)}
+@media(max-aspect-ratio:1/1){
+ #game header{gap:.4vmin;left:1%;right:1%}
+ #game header span{padding:0 .9vmin}
+ #speed{font-size:5vw}
+}

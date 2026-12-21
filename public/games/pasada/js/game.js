@@ -137,7 +137,7 @@ function lesson(s){
   hint='Wait for the jeepney to stop beside the rider.'
  }else if(!rider){
   title='1 / 4   •   Pick up your rider'
-  hint=stopAction+' Pull over when highlighted. Riders board within 3 m.'
+  hint=stopAction+' Pull over when highlighted. A little past the rider is OK.'
   target=$('stop')
  }else if(!rider.paid){
   title='2 / 4   •   Give ₱7 change'
@@ -221,7 +221,7 @@ function tell(msg,sound){state.tip=msg;state.until=state.time+2.4;if(sound)effec
 function penalty(msg,cost){
  state.errors++;state.cost+=cost
  state.groups.forEach(g=>g.patience-=8)
- tell(msg+' −₱'+cost,'error')
+ tell(msg+' −₱'+cost,msg==='Bump!'?'bump':'error')
 }
 const count=()=>state.groups.reduce((n,g)=>n+g.n,0)
 const queue=()=>state.groups.filter(g=>!g.paid&&g.ready<=state.time).sort((a,b)=>a.ready-b.ready)
@@ -232,22 +232,22 @@ function board(stop){
  const price=(discount?11:13)*stop.n
  const bill=stop.d===65&&stop.n===1?20:pick([price,price<=20?20:50,50,100])
  const name=discount?pick(['student','senior']):'regular'
- state.groups.push({n:stop.n,name,price,bill,ready:state.training?state.time:state.time+1.2,patience:100,
- drop:state.training?135:Math.min(state.route.length-30,stop.d+Math.round(state.route.stop*pick([2.4,3.4,5,6,8]))),call:pick(['Para po!','Sa tabi lang po!','Lugar lang po!'])})
+ state.groups.push({n:stop.n,name,price,bill,voice:passengerVoice(),ready:state.training?state.time:state.time+1.2,patience:100,
+ drop:state.training?135:Math.min(state.route.length-30,stop.d+Math.round(state.route.stop*pick([2.4,3.4,5,6,8])))})
  if(stop.d>300&&Math.random()<.28&&count()<capacity){
   const extra=state.groups.at(-1)
-  state.groups.push({...extra,n:1,price:13,name:'regular',bill:20,ready:extra.ready+.8})
+  state.groups.push({...extra,voice:passengerVoice(),n:1,price:13,name:'regular',bill:20,ready:extra.ready+.8})
   tell('Abot bayad! +'+(stop.n+1))
  }else tell('Sakay po! +'+stop.n,'board')
 }
-const boardingRange=3
+const pickupBefore=3,pickupPast=8
 function curbBrake(s){
  return (4+profile.brakes+grade(s)*.25)*(raining() ? .75 : 1)
 }
 function pickupTarget(s){
  // Allow a short coast before braking, but never pull back to a missed stop.
  const distance=s.v*s.v/(2*curbBrake(s))
- return s.stops.find(p=>!p.done&&p.d-s.d>=distance-boardingRange&&p.d-s.d<=distance+9)
+ return s.stops.find(p=>!p.done&&p.d-s.d>=distance-pickupPast&&p.d-s.d<=distance+9)
 }
 function service(){
  if(!state.parked||state.v!==0||state.curb!==1)return false
@@ -257,9 +257,13 @@ function service(){
   found=true
   if(!g.paid){tell('Settle the fare before leaving');continue}
   state.groups.splice(state.groups.indexOf(g),1);state.served+=g.n;tell('Salamat po!','exit')
-  say('salamat')
+  say('salamat',g)
  }
- for(const s of state.stops)if(!s.done&&Math.abs(s.d-state.d)<=boardingRange){found=true;board(s)}
+ for(const stop of state.stops){
+  if(stop.done||state.d<stop.d-pickupBefore||state.d>stop.d+pickupPast)continue
+  found=true
+  board(stop)
+ }
  return found
 }
 $('stop').onclick=toggleStop
@@ -319,7 +323,7 @@ for(const [index,value] of coins.entries()){
   if(!playing||!queue().length)return
   state.amount=Math.min(999,state.amount+value)
   highlightCoin(b)
-  beep(700+value*5);hud()
+  effect('coin',value);hud()
  }
  $('coins').append(b)
 }
@@ -355,7 +359,7 @@ function traffic(dt,prev){
    // Keep the lead car near its route marker until it enters view.
    if(gap>125&&!c.until)continue
    speed=Math.min(speed,s.v*.45)
-   if(!c.until&&gap<=56){c.until=s.time+8;beep(230)}
+   if(!c.until&&gap<=56){c.until=s.time+8;effect('horn')}
    if(c.until)speed=occupied(c)?0:16
   }
   c.yielding=c.v>0&&s.crossings.some(p=>occupied(p)&&p.d>=c.d&&p.d-c.d<9)
@@ -389,7 +393,7 @@ function tick(dt){
  if(s.training)return
  traffic(dt,prev)
  for(const l of s.lights)if(prev<l.d&&s.d>=l.d&&red(l))penalty('Red light',5)
- for(const p of s.stops)if(!p.done&&p.d<s.d-boardingRange){
+ for(const p of s.stops)if(!p.done&&s.d>p.d+pickupPast){
   p.done=true
   tell('Missed pickup')
  }
@@ -400,7 +404,7 @@ function tick(dt){
   if(!g.paid&&s.time>=g.ready||g.drop-s.d<=45){
    g.patience=Math.max(0,g.patience-dt*3/(1+.25*profile.fan))
    if(g.patience<40&&!g.reminded){
-    g.reminded=true;tell(g.paid?g.call:'Saan ang sukli ko?')
+    g.reminded=true;tell(g.paid?g.call:'Yung sukli ko po?')
     if(!g.paid)say('sukli',g)
    }
    if(!g.patience&&!g.angry){g.angry=true;penalty('Patience lost',3)}
@@ -442,8 +446,18 @@ Earnings ₱${net*(double?2:1)}   •   Wallet ₱${profile.wallet}\n${message}`
  if(complete&&!profile.adFree&&profile.completed%3===0)ad(null,summary,summary)
  else summary()
 }
+const dropLines={para:'Para po!',tabi:'Sa tabi lang po!',lugar:'Lugar lang po!'}
+function nextDropLine(s){
+ if(s.training)return 'para'
+ // Use each phrase once before refilling, without repeating across cycles.
+ if(!s.callsLeft?.length)s.callsLeft=Object.keys(dropLines)
+ const line=pick(s.callsLeft.filter(key=>key!==s.lastCall))
+ s.callsLeft.splice(s.callsLeft.indexOf(line),1)
+ s.lastCall=line
+ return line
+}
 function nextStop(){
- return [...state.stops.filter(s=>!s.done),...state.groups.map(g=>({d:g.drop,call:g.call,n:g.n}))].sort((a,b)=>a.d-b.d)[0]
+ return [...state.stops.filter(s=>!s.done),...state.groups.map(g=>({d:g.drop,call:g.call||'Drop off',n:g.n}))].sort((a,b)=>a.d-b.d)[0]
 }
 function dropAlert(s){
  const bubble=$('para')
@@ -452,10 +466,13 @@ function dropAlert(s){
  $('stop').classList.toggle('requested',active)
  bubble.hidden=!due.length
  if(!due.length)return
- if(due.some(g=>!g.called)){
-  for(const g of due)g.called=true
-  say('para')
-  beep(740);beep(1100,.16)
+ const caller=due.find(g=>!g.call)
+ if(caller){
+  const line=nextDropLine(s)
+  for(const g of due)g.call=dropLines[line]
+  bubble.querySelector('b').textContent=dropLines[line].toUpperCase()
+  say(line,caller)
+  if(!profile.voices||profile.voicesLevel===0){beep(740);beep(1100,.16)}
  }
  const riders=due.reduce((sum,g)=>sum+g.n,0)
  const remaining=Math.min(s.route.length,...due.map(g=>g.drop+45))-s.d
@@ -464,11 +481,12 @@ function dropAlert(s){
  $('paraBar').style.transform='scaleX('+Math.max(0,remaining/90)+')'
 }
 function hud(){
- const s=state,p=nextStop(),q=queue(),g=q[0]
+ const s=state,q=queue(),g=q[0]
  if(selectedCoin&&!s.amount)highlightCoin(null)
  if(g&&!g.announced){g.announced=true;say('bayad',g)}
  for(const id of Object.values(keys))$(id).classList.toggle('held',pressing(id))
  dropAlert(s)
+ const p=nextStop()
  if(s.training)lesson(s)
  const light=s.lights.find(l=>l.d>s.d&&l.d-s.d<80&&red(l))
  const crossing=s.crossings.find(c=>occupied(c)&&c.d>s.d)
@@ -483,6 +501,8 @@ function hud(){
  $('seats').textContent=count()+'/'+capacity+' seats'
  $('cash').textContent='₱'+s.gross
  $('fuel').textContent='Fuel '+Math.ceil(s.fuel)+'%'
+ $('fuel').classList.toggle('low',s.fuel<=20)
+ $('speed').style.setProperty('--speed',Math.min(100,Math.round(s.v*6.5))+'%')
  $('speed').textContent=Math.round(s.v*3.6)+' km/h'
  $('stop').disabled=!!s.approach
  $('stop').textContent=s.approach?'Stopping…':s.parked?'Go':'Pull over'
@@ -647,36 +667,16 @@ function render(){
  if(s.renderer==='Canvas')renderFlat()
  diagnostics(s)
  if(raining())drawRain(s.time)
- for(const side of [-1,1]){
-  ctx.save();if(side===1){ctx.translate(1200,0);ctx.scale(-1,1)}
-  poly('#12253b',0,0,72,0,26,454,0,490)
-  poly(vehicleColor(),0,0,55,0,12,454,0,490)
-  rect(0,279,102,16,'#13253b');rect(44,196,81,132,'#12263c')
-  rect(52,204,65,111,'#86cedb');poly('#586078',52,315,117,315,97,246)
-  ctx.restore()
- }
- rect(0,0,1200,37,'#12253b')
-
- poly('#16263a',0,410,245,431,977,431,1200,410,1200,680,0,680)
- ctx.strokeStyle='#101c2f';ctx.lineWidth=26;ctx.beginPath();ctx.arc(220,533,140,0,Math.PI*2);ctx.stroke()
+ drawDash(s)
 }
 let last=0
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now
  if(playing){
   tick(dt)
-  if(motor)motor.frequency.setTargetAtTime(48+state.v*4.5,audio.currentTime,.1)
+  updateDriveSound(state)
   render();hud()
  }
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-
-
-
-
-
-
-
-
-

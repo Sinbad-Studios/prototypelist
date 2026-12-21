@@ -18,7 +18,13 @@ Use **1–5** to add ₱1, ₱5, ₱10, ₱20 and ₱50 respectively. **Backspac
 
 Press **Space** once to pull over and again to go. Holding it does not repeat the action. You can also tap Pull over or Go.
 
-Open the speaker button or **Pause → Audio** to toggle music, sound effects and passenger voices separately. Settings persist across visits. A previous mute also mutes the new voice option. The game uses a local synthesized soundtrack and four bundled speech clips. “Bayad po!” announces the next payment, “Saan ang sukli ko?” reminds you about delayed change, “Para po!” takes priority for drop-offs and “Salamat po!” thanks you after a drop-off. No online speech service is required.
+Use the speaker button or **Pause → Audio** to adjust or mute music, sound effects and passenger voices separately. The browser saves each setting. Audio starts after your first interaction.
+
+The original 32-bar instrumental picks up speed during rush hour. The engine responds to acceleration and gear changes. Listen for different coin pitches, a horn when traffic stops suddenly, and the sound of rain and wipers. Music and effects soften while passengers speak.
+
+Each group gets a passenger voice when it boards. Listen for “Bayad po!” or “Manong, bayad po!” when a fare is ready, a reminder about change, and “Salamat po!” at drop-off. Drop-off calls take priority over fare reminders. Regular shifts shuffle “Para po!”, “Sa tabi lang po!” and “Lugar lang po!” without repeating the same phrase twice in succession. The tutorial uses “Para po!”.
+
+The game bundles 23 synthesized Filipino takes in js/voices.js, generated offline with OmniVoice. Web Audio plays them with slight variations in pace and stereo position. No speech model or online service is needed to play.
 
 ## Simulated purchases and ads
 
@@ -33,9 +39,9 @@ Open the gear on the title screen or **Pause → Debug settings**. Debug mode de
 ## First shift
 
 1. Select Start Shift and choose Barangay for a 2 km auto-cruising route. Press A for the left lane or D for the right. Hold W for gas or S to brake. The on-screen controls work with touch or mouse. Avoid cones and cars.
-2. Watch for the yellow curb marking and the highlighted **Pull over** button. Press Space or tap it when prompted. The jeepney steers in and brakes gradually. The prompt accounts for speed, rain, hills and brake upgrades. Riders only board at a full curbside stop within 3 m of the group. If you stop short, press Go and try again. Once you pass the zone, the pickup is missed.
+2. Watch for the yellow curb marking and the highlighted **Pull over** button. Press Space or tap it when prompted. The jeepney steers in and brakes gradually. The prompt accounts for speed, rain, hills and brake upgrades. Riders only board at a full curbside stop from 3 m before the group to 8 m past it. If you stop short, press Go and try again. Once you pass the zone, the pickup is missed.
 
-   Two chimes and a red PARA PO! bubble signal a drop-off. Stop within 45 m of the destination. Allow braking distance before the yellow bar runs out. Press Space or tap Go to continue. Blocking traffic away from stops costs ₱3.
+   A red bubble displays the passenger’s drop-off call. If voices are muted, two chimes signal the stop when sound effects are enabled. Stop within 45 m of the destination. Allow braking distance before the yellow bar runs out. Press Space or tap Go to continue. Blocking traffic away from stops costs ₱3.
 3. The first rider pays ₱20 for a ₱13 trip. Tap ₱5, ₱1, ₱1 and Give ₱7. For exact payment, give ₱0. Clear resets the tray. A mistake costs ₱2 and requires another attempt.
 4. Count change while cruising or parked. Regular fares are ₱13 per person and discounted fares are ₱11 in this fictional economy. Groups share a payment and patience bar. Later stops can add a second payment. Requests are served in order. Settle outstanding fares before dropping those riders off.
 5. Finish the route to bank earnings after expenses. The pause menu also lets you end early. Spend cash in Garage. Organizer levels reveal the change earlier as patience falls.
@@ -98,7 +104,7 @@ Open Terminal from the title screen. You start with the Classic and two bays. Th
 
 ## Graphics
 
-js/street.js builds low-poly scenery, vehicles, pedestrians and traffic signals directly in WebGL. The first-person cockpit and weather effects use a Canvas overlay. Browsers without WebGL use the earlier Canvas road automatically. The game works from local files without a game engine, CDN or asset downloads.
+js/street.js builds low-poly scenery, route signs, vehicles, pedestrians and traffic signals directly in WebGL. Lighting, road shading and visibility change with the weather. js/cockpit.js draws a steering wheel, painted hood and animated side mirrors over either road renderer. The mirrors show decorative scenery and do not track traffic. Browsers without WebGL use the Canvas road automatically. The game works from local files without a game engine, CDN or asset downloads.
 
 ## Implementation and Codex roadmap
 

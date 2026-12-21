@@ -8,7 +8,7 @@ function street3D(s){
  return streetDraw(s)
 }
 function createStreet(canvas){
- const gl=canvas.getContext('webgl',{alpha:false,antialias:true})
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:true})
  if(!gl)return ()=>false
  canvas.addEventListener('webglcontextlost',e=>e.preventDefault())
  canvas.addEventListener('webglcontextrestored',()=>streetDraw=null)
@@ -21,25 +21,76 @@ function createStreet(canvas){
  }
  shader(gl.VERTEX_SHADER,`
  attribute vec3 position,paint;
- uniform vec3 camera,sky;
- varying vec3 color;
+ uniform vec3 camera;
+ varying vec3 color,world;
  void main(){
   float z=position.z;
-  float curve=z*z/(z+45.);
+  float curve=z*z/(max(z,0.)+45.);
   float x=position.x-camera.x+camera.y*curve;
   float y=position.y-1.85+camera.z*curve;
   gl_Position=vec4(1.08*x,1.91*y+.36*z,1.002*z-.55,z);
-  color=mix(paint,sky,smoothstep(22.,156.,z)*.82);
+  color=paint;
+  world=position;
  }`)
  shader(gl.FRAGMENT_SHADER,`
- precision mediump float;
- varying vec3 color;
- void main(){gl_FragColor=vec4(color,1.);}
+ precision highp float;
+ varying vec3 color,world;
+ uniform vec3 sky;
+ uniform vec4 weather;
+ uniform sampler2D signs;
+ void main(){
+  float rain=weather.x;
+  float distanceZ=world.z;
+  vec3 base=color;
+  if(color.r<0.)base=texture2D(signs,color.gb).rgb;
+  vec2 p=vec2(world.x,distanceZ+weather.y);
+  if(world.y<.2 && distanceZ<80.){
+   // Sunlit gaps between buildings and cool shadows at the kerb.
+   float span=mod(p.y+p.x*.58,12.);
+   float shade=(1.-smoothstep(8.6,9.1,span))*smoothstep(.0,.35,span);
+   float edge=smoothstep(-2.8,4.,p.x+1.4*sin(p.y*.22));
+   base*=mix(vec3(1.07,1.04,1.),vec3(.66,.75,.88),edge*shade*weather.w*(1.-rain));
+   if(abs(p.x)<3.7 && world.y<.005){
+    float track=abs(abs(abs(p.x)-1.8)-.82);
+    base*=.92+.08*smoothstep(.05,.33,track);
+    vec2 cell=fract(floor(p*45.)*vec2(.1031,.11369));
+    base+=.033*(fract(52.98*fract(dot(cell,vec2(.67,.52))))-.5);
+    base=mix(base,sky,.26*rain*smoothstep(4.,25.,distanceZ));
+   }
+  }
+  base*=mix(vec3(1.),vec3(1.12,.91,.78),weather.z);
+  base=mix(base,base*vec3(.65,.79,.94),rain*.7);
+  float fog=smoothstep(8.,mix(139.,79.,rain),distanceZ);
+  gl_FragColor=vec4(mix(base,sky,fog*.88),1.);
+ }
  `)
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
  const camera=gl.getUniformLocation(program,'camera'),sky=gl.getUniformLocation(program,'sky')
+ const weather=gl.getUniformLocation(program,'weather')
+ const atlas=gl.createTexture()
+ gl.bindTexture(gl.TEXTURE_2D,atlas)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+ let lastRoute,lastSky
+ function paintSigns(route){
+  const sheet=document.createElement('canvas')
+  sheet.width=512;sheet.height=1024
+  const brush=sheet.getContext('2d')
+  const labels=[...route.signs,'PANADERYA','KAPE','LUGAW','PALENGKE','PASADA']
+  labels.forEach((text,i)=>{
+   const y=i*128
+   brush.fillStyle=['#12535c','#b32e25','#154582','#9f3523'][i%4]
+   brush.fillRect(0,y,512,128)
+   brush.strokeStyle='#ffd662';brush.lineWidth=6;brush.strokeRect(8,y+9,496,110)
+   brush.textAlign='center';brush.fillStyle='#fff4d3';brush.font='900 84px Segoe UI, sans-serif'
+   brush.fillText(text,256,y+94,460)
+  })
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet)
+  gl.generateMipmap(gl.TEXTURE_2D)
+ }
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
  for(const [name,offset] of [['position',0],['paint',12]]){
   const a=gl.getAttribLocation(program,name)
@@ -77,6 +128,15 @@ function createStreet(canvas){
  }
  const ink=0x172c42,cream=0xfff4cc,metal=0xbcd2df
  const palette=[0xffbc32,0x43bfaa,0xff754c,0x79bbec,0xf8da97,0xed8186]
+ // A negative red component identifies vertices with atlas coordinates.
+ function sign(x,y,z,w,h,row){
+  if(z<.4||z>67)return
+  for(const corner of [0,1,2,2,3,0]){
+   const u=corner===1||corner===2?1:0,v=corner>=2?1:0
+   point(x+(u-.5)*w,y+(1-v)*h,z,0,1)
+   data[n-3]=-1;data[n-2]=u;data[n-1]=(row+.015+v*.97)/8
+  }
+ }
  function tree(x,z,pine){
   box(x,0,z,.27,5.6,.27,0x895235)
   if(pine){
@@ -96,10 +156,28 @@ function createStreet(canvas){
  }
  function shopBlock(side,z,i,scene){
   const tower=scene==='towers',old=scene==='old',market=scene==='market'
-  const h=tower?13+i%4*4:market?4+i%2:6+i%3*1.3
+  const h=tower?13+i%4*4:market?4+i%2:i%4===0?3.6:5.8+i%3*1.5
   const paint=old?0xffcd90:tower?0x9bc5d8:palette[i%6]
   box(side*10,0,z,7,h,10.8,paint)
   box(side*10,h,z,7.5,.36,11.3,old?0xa94733:0x31516a)
+  if(old)peak(side*10,h+.36,z,6,2.6,0xc85a3d,4)
+  if(z<55){
+   for(let k=0;k<4;k++){
+    box(side*(7.4+k*1.55),.35,z-5.44,1.19,2,.12,0x31516a)
+    box(side*(7.4+k*1.55),2.32,z-5.5,1.33,.14,.18,cream)
+   }
+   box(side*5.72,4.56,z-3.1,2.65,.105,.13,ink)
+   box(side*5.06,3.67,z-3.1,2.58,.9,.12,ink)
+   sign(side*5.06,3.71,z-3.18,2.52,.82,i%7)
+   if(i%2===0){
+    box(side*5.9,.15,z+1,.95,.7,5,0x8c4731)
+    for(let k=0;k<5;k++)peak(side*5.86,.83,z-1+k,.48,.42,k%2?0xf7672c:0x90c847)
+   }
+   if(!tower&&i%3!==0){
+    box(side*6.9,h+.25,z,.055,2.55,.055,ink)
+    box(side*6.9,h+2.32,z,.06,.05,1.9,ink)
+   }
+  }
   box(side*6.46,.1,z,.16,2.65,8,ink)
   box(side*6.33,1.15,z,.08,1.22,7.7,0x397085)
   box(side*6.29,1.1,z,.09,.12,7.75,cream)
@@ -109,6 +187,14 @@ function createStreet(canvas){
    box(side*6.46,y,z,.22,1.38,8.8,tower?0x276387:0x28536b)
    for(let j=-1;j<=1;j++)box(side*6.3,y,z+j*2.25,.16,1.38,.14,cream)
    box(side*6.3,y-.2,z,.5,.22,9.2,cream)
+   if(z<44){
+    box(side*6.3,y+1.18,z,.18,.16,8.9,0x74bfd1)
+    if(old||(!tower&&i%2)){
+     box(side*5.9,y-.26,z,1.35,.21,8,0xd7a274)
+     box(side*5.3,y+.52,z,.11,.11,8,ink)
+     for(let k=0;k<10;k++)box(side*5.3,y-.16,z-3.8+k*.84,.05,.69,.06,ink)
+    }
+   }
   }
   if(tower)return
   const color=old?0x993c28:i%2?0xea4933:0x188a91
@@ -133,6 +219,15 @@ function createStreet(canvas){
   box(x,1.15,z-.17,.48,.08,.02,cream)
   box(x,1.35,z,.36,.34,.32,skin)
   box(x,1.64,z,.4,.14,.37,0x39283b)
+  for(const side of [-1,1]){
+   box(x+side*.085,1.51,z-.17,.042,.06,.03,ink)
+   box(x+side*.115,.09,z+walk*side-.03,.21,.15,.31,0x452f28)
+   box(x+side*.29,1.13,z-walk*side,.15,.22,.23,palette[i%6])
+  }
+  if(i%2===0){
+   box(x,1.71,z-.06,.43,.13,.48,0xb42438)
+   box(x-.21,.68,z-.18,.22,.28,.12,0x784339)
+  }else box(x,1.24,z+.15,.43,.51,.18,0x382131)
  }
  function car(c,z,t){
   const x=(c.lane-.5)*3.6
@@ -152,9 +247,15 @@ function createStreet(canvas){
   box(x,h,z,1.99,.14,3.64,c.sudden?0xe52e27:body)
   box(x,.28,z-2.05,2.12,.19,.2,metal)
   box(x,.5,z-2.03,.59,.24,.1,cream)
+  box(x,.82,z-2.04,1.95,.055,.06,metal)
+  box(x,1.11,z-1.73,1.7,.085,.05,0x4583a6)
+  box(x,1.18,z-1.74,1.72,.056,.04,0x68a5bf)
+  if(c.sudden)sign(x,1.43,z-1.83,1.52,.4,7)
+  else box(x,h-.1,z-1.74,.6,.07,.08,0xff433a)
   const flash=(occupied(c)||c.yielding)&&Math.floor(t*5)%2
   for(const k of [-1,1]){
-   box(x+k*.78,.64,z-2.03,.33,.29,.13,flash?0xffe439:0xbd1524)
+    box(x+k*.78,.64,z-2.03,.33,.29,.13,flash?0xffe439:0xbd1524)
+    box(x+k*.78,.7,z-2.105,.27,.065,.04,flash?0xffffaa:0xff6e56)
    box(x+k*.88,1.07,z-1.7,.11,h-1,.1,body)
   }
   if(c.sudden){
@@ -175,19 +276,34 @@ function createStreet(canvas){
   const r=s.route,scene=r.scene,pine=scene==='pines',field=scene==='fields'
   eye=(s.x-.5)*3.6+s.curb*1.2
   const rgb=parseInt(r.sky.slice(1),16),a=(rgb>>16)/255,b=(rgb>>8&255)/255,c=(rgb&255)/255
-  gl.clearColor(a,b,c,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-  gl.uniform3f(sky,a,b,c)
+  const wet=raining(),warm=scene==='old'||scene==='market'
+  if(lastRoute!==r){paintSigns(r);lastRoute=r}
+  const key=r.scene+wet
+  if(lastSky!==key){
+   const horizon=warm?'#ffdda0':'#fff7d1'
+   canvas.style.background=wet?'linear-gradient(#426584,#bdd4e0 34%)':
+    'radial-gradient(circle at 65% 19%,#fffce4 0 2.5%,#ffefa080 2.7%,transparent 14%),linear-gradient('+r.sky+' 3%,'+horizon+' 34%)'
+   lastSky=key
+  }
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+  gl.uniform4f(weather,wet?1:0,s.d-2.3,warm?1:0,field ? .24 : 1)
+  if(wet)gl.uniform3f(sky,.69,.78,.84)
+  else gl.uniform3f(sky,.49+.51*a,.47+.53*b,.4+.52*c)
   gl.uniform3f(camera,eye,r.bend*.0019*Math.sin(s.d/65),grade(s)*.023)
   const base=s.d-2.3
   for(let i=-4;i<=4;i++){
    peak(i*35,-6,113,35,(pine?31:13)+Math.abs(i*13)%16,0x397c78,6)
-   box(i*30,17+(i*i)%7,89,24,3,10,0xfffcec)
-   box(i*30+4,19+(i*i)%7,89,11,4,10,0xfffcec)
+   if(warm||scene==='towers'){
+    box(i*8,-1,83,6,7+i*i%11,8,0x517a8b)
+    box(i*8,3,83,2,7+i*i%11,4,0x517a8b)
+   }
+   const y=14+(i*i)%7
+   for(let j=-1;j<=1;j++)peak(i*31+j*5,y,88,7,5-j*j*3,wet?0x90aabb:0xfffcec,7)
   }
   for(let i=Math.floor(base/6);i<base/6+22;i++){
    const z=i*6-base+3
    flat(0,-.04,z,95,6,parseInt(r.ground.slice(1),16))
-   flat(0,0,z,7.7,6,0x545f72)
+   flat(0,0,z,7.7,6,0x66707c)
    flat(0,.016,z,.15,3,0xffd454)
    for(const side of [-1,1]){
     flat(side*3.64,.013,z,.13,6,cream)
@@ -204,9 +320,25 @@ function createStreet(canvas){
     if(pine)tree(side*(9+j%6),z-2,true)
     if(field)for(let k=0;k<4;k++)flat(side*(9+4*k),0,z,3.8,11.5,k%2?0xb9d444:0x81b747)
     if(!pine&&i%3===0){
-     box(side*5.6,0,z-4,.15,6.8,.15,ink)
-     box(side*4.35,6.6,z-4,2.65,.14,.19,ink)
-     box(side*3.15,6.38,z-4,.81,.23,.28,cream)
+     box(side*5.6,0,z,.15,6.8,.15,ink)
+     box(side*4.35,6.6,z,2.65,.14,.19,ink)
+     box(side*3.15,6.38,z,.81,.23,.28,cream)
+     if(z<74){
+      box(side*5.6,6.8,z,.14,1.3,.14,ink)
+      box(side*5.6,7.69,z,1.65,.12,.12,ink)
+      for(const dx of [-.58,.58])for(let w=0;w<8;w++){
+       const x=side*5.6+dx,u=z+w*4.5
+       const y=7.9-1.6*Math.sin(w*Math.PI/8),v=7.9-1.6*Math.sin((w+1)*Math.PI/8)
+       quad([x,y,u],[x,v,u+4.5],[x,v+.043,u+4.5],[x,y+.043,u],ink)
+      }
+     }
+    }
+    if(pine||field){
+     if(i%3===0){
+      box(side*6,0,z,.13,3,.13,ink)
+      sign(side*6,2.21,z-.09,3.1,.83,j%3)
+     }
+     for(let k=0;k<5;k++)peak(side*(6.6+k%3),0,z-4+k*2,1.2,1.32-k%2*.38,k%2?0x439457:0x86b43e)
     }
    }
    if((scene==='market'||scene==='town')&&i%3===0){
@@ -251,5 +383,3 @@ function createStreet(canvas){
   return true
  }
 }
-
-
