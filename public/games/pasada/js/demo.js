@@ -56,8 +56,8 @@ function confirmReset(cancel){
  panel('Reset game progress?', 'This clears your wallet, routes, ratings, fleet, upgrades and demo purchases. Any current shift will end. The tutorial will restart. Audio and debug settings stay the same.\n\nThis cannot be undone.',[
   ['Cancel',cancel],
   ['Reset progress',()=>{
-   const {music,sound,voices,debug}=profile
-   profile={...defaults,ratings:{},tutorialDone:false,music,sound,voices,debug}
+   const {music,sound,voices,musicLevel,soundLevel,voicesLevel,debug}=profile
+   profile={...defaults,ratings:{},tutorialDone:false,music,sound,voices,musicLevel,soundLevel,voicesLevel,debug}
    failNextPurchase=false
    playing=false;state=null;held.clear();mix()
    initFleet()
@@ -150,7 +150,7 @@ function eventMenu(back,fromHome=false){
   ['Sudden traffic stop',remaining>=35?()=>trigger(s=>{
    s.cars=s.cars.filter(c=>!c.manual)
    s.cars.unshift({manual:true,sudden:true,d:s.d+Math.min(45,remaining-3),lane:s.lane,v:3,until:s.time+8})
-   beep(230)
+   effect('horn')
   }):null],
   ...(!fromHome?[['Clear test events',()=>trigger(clearTestEvents)]]:[]),
   ['Back',back]

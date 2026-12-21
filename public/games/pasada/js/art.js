@@ -46,17 +46,19 @@ ${[[532,156],[54,128]].map(([x,y])=>`<rect x="${x-21}" y="${y-45}" width="44" he
 function drawHome(blue){
 art.innerHTML=`<svg viewBox="0 0 1600 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#35b9f5"/><stop offset=".62" stop-color="#fffbcd"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#159bdc"/><stop offset=".3" stop-color="#60d3f0"/><stop offset=".64" stop-color="#fff0a8"/></linearGradient>
 <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#153151"/><stop offset="1" stop-color="#4384a0"/></linearGradient>
 <linearGradient id="gold" x2=".1" y2="1"><stop stop-color="${blue?'#44ebff':'#fff159'}"/><stop offset="1" stop-color="${blue?'#107adf':'#ff9908'}"/></linearGradient>
 <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#faffff"/><stop offset=".46" stop-color="#aacbda"/><stop offset=".5" stop-color="#445971"/><stop offset="1" stop-color="#f6ffff"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#fffec6"/><stop offset=".13" stop-color="#fffbad"/><stop offset=".135" stop-color="#fffcc798"/><stop offset="1" stop-color="#fff7b300"/></radialGradient>
 <linearGradient id="road" x2="0" y2="1"><stop stop-color="#b3ac9d"/><stop offset="1" stop-color="#5b6578"/></linearGradient>
 </defs>
 <path fill="url(#sky)" d="M0 0H1600V900H0Z"/>
+<circle cx="805" cy="162" r="435" fill="url(#halo)"/>
 ${repeat(8,i=>`<path transform="translate(${i*240-190} ${150+(i*97)%230}) scale(${1+i%3*.4})" fill="#fffdf0" d="M0 20Q14 -9 53 0Q88 -80 148 -31Q198 -46 219 2L293 21Z"/>`)}
-<path fill="#86c4bd" d="M0 320L513 399 763 306 802 332 932 265 1200 360 1600 170V605H0Z"/>
+<path fill="#66afaf" d="M0 320L513 399 763 306 802 332 932 265 1200 360 1600 170V605H0Z"/>
 ${repeat(32,i=>`<rect x="${i*52}" y="${365+i*79%125}" width="47" height="230" fill="${i%2?'#75a9b3':'#a1cacc'}"/>`)}
-<path fill="#efcf96" d="M0 556H1600V1700H0Z"/>
+<path fill="#ffd18b" d="M0 556H1600V1700H0Z"/>
 <path fill="url(#road)" d="M560 556H891L2320 900H-630Z"/>
 <path fill="#5b6578" d="M0 899H1600V1700H0Z"/><path fill="#fff0b4" d="M708 564L679 599H686L713 564ZM639 652L551 739H584L649 652ZM472 822L388 900H467L519 822ZM921 580L1600 831V863Z"/>
 ${[0,1].map(k=>`<g transform="${k?'translate(1600) scale(-1 1)':''}">
@@ -72,7 +74,8 @@ ${repeat(3,i=>`<path transform="translate(0 ${i*19})" d="M-80 -22Q117 160 235 16
 </g>`).join('')}
 <path d="M840 -12Q1270 251 1630 93" stroke="#354354" fill="none" stroke-width="3"/>
 ${repeat(17,i=>{let t=i/17;return `<path transform="translate(${840+860*t-70*t*t} ${-12+526*t-421*t*t}) rotate(${32-54*t})" fill="${['#ed4333','#ffd039','#1781bf','#fff8dd'][i%4]}" d="M0 0H37L21 53Z"/>`})}
-<g id="vehicle" transform="translate(754 187) scale(.96)"><path d="M-94 540L393 624 890 421 587 374Z" fill="#233147" opacity=".65"/>${jeep}</g></svg>`
+<path fill="#ffffff38" d="M0 822L570 674 0 888ZM1600 840L1010 610 1600 797Z"/>
+<g id="vehicle" transform="translate(754 187) scale(.96)"><path d="M-94 540L393 624 890 421 587 374Z" fill="#112339" opacity=".78"/>${jeep}</g></svg>`
 resizeArt()
 decorate(document.getElementById("vehicle"),profile)
 if(!blue&&profile.paint){
@@ -138,4 +141,3 @@ function customize(){
  })
  update()
 }
-
