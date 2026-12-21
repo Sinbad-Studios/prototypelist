@@ -42,15 +42,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .tabs{position:absolute;left:0;right:0;bottom:0;height:68px;display:flex;pointer-events:auto;background:linear-gradient(#2a2042,#0f0a1c);border-top:3px solid #5b4a82;box-shadow:0 -6px 16px #0008}
 .tab{flex:1;border:0;background:none;color:var(--mute);font:800 11px "Trebuchet MS";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative}.tab svg{fill:currentColor}.tab.on{color:var(--gold)}.tab.on::before{content:"";position:absolute;top:-3px;left:18%;right:18%;height:4px;border-radius:2px;background:var(--gold)}.tab:active{transform:scale(.94)}
 .p.tb{padding-bottom:84px}.p.m{justify-content:flex-start;padding:128px 14px 84px;background:linear-gradient(#150d2470,#0000 28%,#0000 50%,#150d24c0)}.p.m::before{display:none}
-#debug{position:absolute;bottom:6px;left:6px;max-width:calc(100% - 12px);font-size:13px;color:var(--ink)}
-#debug summary{cursor:pointer;background:var(--gold);color:var(--navy);border-radius:8px;padding:6px 10px;font-weight:900;width:fit-content}
-#debug section{background:var(--navy);border:2px solid var(--line);border-radius:12px;padding:10px;margin-top:4px;width:288px;max-width:100%;box-shadow:0 4px 24px #0009}
-#debug div{display:flex;gap:5px;align-items:center;margin-top:7px}
-#debug :is(button,select,input[type=number]){background:var(--panel);border:1px solid var(--line);color:inherit;border-radius:7px;font:700 13px system-ui;padding:7px;flex:1;min-width:0;cursor:pointer}
-#debug button:disabled{opacity:.45;cursor:default}
+#debug{position:absolute;bottom:calc(6px + var(--bottom));left:6px;max-width:calc(100% - 12px);font:600 13px system-ui;color:var(--ink)}
+#g:has(.tabs) #debug{bottom:calc(74px + var(--bottom))}
+#debug summary{cursor:pointer;min-height:44px;align-content:center;font-weight:800}
+#debug>summary{background:var(--gold);color:var(--navy);border-radius:10px;padding:0 12px;width:fit-content}
+#debug section{width:250px;max-width:100%;max-height:min(40cqh,360px);touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;background:var(--navy);border:2px solid var(--line);border-radius:12px;padding:10px;margin-top:4px;box-shadow:0 4px 24px #0009}
+#debug :is(.debugRow,footer){display:flex;align-items:center;gap:8px;margin-top:8px}
+#debug :is(button,select,input[type=number]){min-width:0;min-height:44px;flex:1;background:var(--panel);border:1px solid var(--line);color:inherit;border-radius:8px;font:700 13px system-ui;padding:5px;cursor:pointer}
+#debug :is(button,select,input,summary):focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 #debug button:hover{border-color:var(--gold)}
-#debug output{color:var(--gold);font-weight:bold}
-#debug label{display:flex;align-items:center;gap:4px}
+#debug output{display:block;color:var(--gold);font-weight:750}
+#debug label{display:flex;align-items:center;gap:6px;min-height:44px}
+#debug footer{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+#debug footer button{color:#ffd3c6}
+#debug small{display:block;margin:8px 0;color:#dacde9}
+#debug [hidden],#debug:not([data-mode="menu"]) .menuTool,#debug:not([data-mode="run"]) .runTool,#debug:not([data-paused]) #resumeDebug{display:none}
+#debugMore>summary{color:var(--gold)}
+#debug :is(summary,button,select,input[type=number],label){min-height:var(--debug-touch,44px)}
+#g{container-type:size}
+#debug[data-mode="run"] section{width:236px;padding:6px 8px}
+#debug[data-mode="run"] #quickTools{display:grid;grid-template-columns:minmax(var(--debug-touch),.9fr) minmax(0,1.2fr) minmax(var(--debug-touch),.9fr);gap:4px;margin-top:4px}
+#debug[data-mode="run"] #quickTools .debugRow{display:contents}
+#debug[data-mode="run"] #quickTools label{display:none}
+#debug[data-mode="run"] #quickTools :is(select,button){padding:2px}
+#debugMore>summary{width:fit-content}
+#debug section:has(#debugMore[open]){scrollbar-gutter:stable}
+#debug[data-mode="run"] #readout{line-height:1.2}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #g{border-radius:0;background:#211832}
 :root{--panel:#30234ff5;--line:#78639d;--gold:#ffc84a;--ink:#fff8e8}
@@ -133,18 +150,27 @@ button.card{color:white;text-align:left;cursor:pointer;font-family:inherit}
 .p.m{gap:8px}
 </style></head><body><div id=g><canvas id=c></canvas><div id=ui></div></div>
 <details id="debug" hidden>
-<summary>DEBUG · <span id="rate">1×</span></summary>
-<section>
-<output id="readout"></output>
-<div>Speed <select id="speed" aria-label="Simulation speed">
-<option value="0">Frozen</option><option value=".25">¼×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
-</select><label><input type="checkbox" id="god">Invincible</label></div>
-<div>Wave <input id="waveNum" aria-label="Target wave" type="number" min="1" max="999" required value="1"><button id="jump">Go</button></div>
-<div><select id="enemy" aria-label="Enemy"></select><button id="spawnEnemy">Spawn</button></div>
-<div><button id="heal">Full HP</button><button id="clearWave">Clear wave</button><button id="lose">Game over</button></div>
-<div><button id="fund">+10,000 coins &amp; return to menu</button></div>
-<div id="debugSave">Separate debug save</div>
-<div><button id="closeDebug">Keep playing</button><button id="exitDebug">Return to normal</button></div>
+<summary>DEBUG · <span id="rate">Menu</span></summary>
+<section aria-label="Debug tools">
+<output id="readout" aria-live="off"></output>
+<div class="debugRow menuTool"><label for="menuWave">Wave</label><input id="menuWave" type="number" min="1" max="999" required value="1"><button id="startDebug">Start at wave</button></div>
+<div id="quickTools">
+<div class="debugRow runTool"><label for="speed">Speed</label><select id="speed" aria-label="Simulation speed"><option value="0">Frozen</option><option value=".25">¼×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+<div class="debugRow" id="spawnRow"><select id="enemy" aria-label="Enemy type"></select><button id="spawnEnemy">Spawn</button></div>
+</div>
+<div class="debugRow menuTool"><button id="menuFund">Add 10,000 test coins</button></div>
+<details id="debugMore"><summary>More tools</summary>
+<div class="runTool">
+<small id="runCounts"></small>
+<label><input type="checkbox" id="god">Invincible wall</label>
+<div class="debugRow"><label for="waveNum">Wave</label><input id="waveNum" type="number" min="1" max="999" required value="1"><button id="jump">Jump to wave</button></div>
+<div class="debugRow"><button id="heal">Heal wall</button><button id="clearWave">Clear wave</button></div>
+<div class="debugRow"><button id="fund">Add 10,000 test coins</button></div>
+</div>
+<small id="debugSave">Separate debug save · Backtick toggles tools</small>
+<footer><button class="runTool" id="lose">End run</button><button id="exitDebug">Exit debug session</button></footer>
+<div class="debugRow"><button id="closeDebug">Close tools</button><button id="resumeDebug">Resume game</button></div>
+</details>
 </section>
 </details><script>
 const W=360,H=640,WY=78,CX=180,CY=76,PI=Math.PI,$=i=>document.getElementById(i),cv=$('c'),C=cv.getContext('2d'),ui=$('ui'),G=$('g');
@@ -155,6 +181,7 @@ function rs(){
  safeTop=parseFloat(inset.paddingTop)/s;
  const safeBottom=parseFloat(inset.paddingBottom)/s;
  G.style.setProperty("--title-gap",Math.max(0,(V-H)*.38)+"px");
+ G.style.setProperty('--debug-touch',Math.max(44,44/s)+'px');
  G.style.height=V+'px';
  G.style.setProperty('--safe',safeTop+'px');
  G.style.setProperty('--bottom',safeBottom+'px');
@@ -206,7 +233,7 @@ function sfx(n){({fire:()=>tone(380,.09,'square',.05,-200),wall:()=>tone(90,.25,
 setInterval(()=>{if(!ac||!S.m||document.hidden)return;const n=[0,4,7,12,7,4,9,5],f=220*Math.pow(2,n[mi%8]/12);mk(f,.2,'triangle',.03,0,0);if(mi%4==0)mk(f/2,.4,'sine',.05,0,0);mi++},240);
 document.addEventListener('click',e=>{if(e.target.closest('.b,.tab,.ic,.pl,.card[onclick]')){A_();sfx('ui')}});
 /* ui */
-const scr=(h,bg,tb)=>ui.innerHTML=`<div class="p${tb?' tb':''}" ${bg?'style="background:linear-gradient(#12091fd0,#12091f20 45%,#12091fd0)"':''}>${h}</div>${tb?tabs(tb):''}`,clr=()=>ui.innerHTML='',B=(l,f,c='')=>`<button class="b ${c}" onclick="${f}">${l}</button>`,coin=()=>'<i class=coin></i>',TT=s=>`<div class=hd>${s}</div>`,cr=()=>`<div class=chips><span class=chip><i class=coin></i>${S.coins}</span></div>`;
+const scr=(h,bg,tb)=>ui.innerHTML=`<div class="p${tb?' tb':''}" ${bg?'style="background:linear-gradient(#12091fd0,#12091f20 45%,#12091fd0)"':''}>${h}</div>${tb?tabs(tb):''}`,clr=()=>ui.innerHTML='',B=(l,f,c='')=>`<button class="b ${c}" onclick="${f}">${l}</button>`,coin=()=>'<i class=coin></i>',TT=s=>`<div class=hd>${s}</div>`,cr=()=>`<div class=chips><span class=chip><i class=coin></i><span data-coin-balance>${S.coins}</span></span></div>`;
 const ico=(p,c='#fff',z=26)=>`<svg width=${z} height=${z} viewBox="0 0 24 24" fill="${c}">${p}</svg>`,IC={b:'<circle cx=12 cy=12 r=9 /><circle cx=9 cy=9 r=2.5 fill="#fff9" />',s:'<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>',h:'<path d="M5 9h14l-1 12H6z"/><path d="M9 9a3 3 0 016 0" fill=none stroke="#fff" stroke-width=2 />',g:'<circle cx=12 cy=12 r=5 /><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3" stroke="#fff" stroke-width=3 />',q:'<text x=12 y=19 font-size=19 font-weight=900 text-anchor=middle>?</text>'};
 IC.m='<path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/>';
 IC.map='<path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22Z"/><path d="M9 2V19M15 5V22" stroke="#201537" stroke-width="2"/>';
@@ -443,7 +470,7 @@ function equipRelic(i){
 }
 function armory(guns=false){
  const switcher=`<div class="chips arsenal">${B('Balls','armory()','s '+(guns?'d':''))}${B('Cannons','armory(true)','s '+(guns===true?'':'d'))}${B('Relics','armory(2)','s '+(guns===2?'':'d'))}</div>`;
- let h=TT('Arsenal')+`<div class=chip>Lv ${level()} · ${S.coins} coins · ${S.shards} shards</div>`+switcher;
+ let h=TT('Arsenal')+`<div class=chip>Lv ${level()} · <span data-coin-balance>${S.coins}</span> coins · ${S.shards} shards</div>`+switcher;
  if(guns===2){
   h+='<small>Equip one relic for Campaign and Endless.</small>';
   relics.forEach(([name,lv,d,c],i)=>{
@@ -487,7 +514,7 @@ function skills(){
 function menu(){
  st='menu';run=null;balls.length=P.length=0;
  const n=nextStage(),c=zone(n);
- ui.innerHTML=`<div class="p m"><div class=top><span class=cap>${coin()}${S.coins}<b class=pl onclick="shop()">+</b></span>
+ ui.innerHTML=`<div class="p m"><div class=top><span class=cap>${coin()}<span data-coin-balance>${S.coins}</span><b class=pl onclick="shop()">+</b></span>
  <span><button class=ic onclick="how()">${ico(IC.q,'#fff',22)}</button><button class=ic onclick="sets()">${ico(IC.g,'#fff',22)}</button></span></div>
  <div class=logo>${logo()}</div><div style="flex:1"></div>
  ${progressBar()}
@@ -514,7 +541,7 @@ function cosmeticIcon(k,color){
 }
 function shop(){let h=TT('Shop')+cr()+'<small>★ Premium = simulated purchase, no real payment</small>';for(const k in SH){h+=`<div class=sec>${SH[k][0]}</div>`;SH[k][1].forEach((it,i)=>{const o=S.ownc.includes(k+i);h+=`<div class=card${S.cos[k]==i?' style="border-color:var(--gold)"':''}>${cosmeticIcon(k,it[1])}<div><b>${it[0]}</b></div>${S.cos[k]==i?'<b style="color:var(--gold)">ON</b>':!o&&i>=4?'<small>Ch. '+(i-3)+' · 30 ★</small>':o?B('Equip',`cs('${k}',${i})`,'s g'):B(`<i class=coin></i>${it[2]}`,`cs('${k}',${i})`,S.coins<it[2]?'s d':'s')}</div>`})}scr(h,0,'Shop')}
 function cs(k,i){const it=SH[k][1][i],id=k+i;if(!S.ownc.includes(id)){if(i>=4||S.coins<it[2])return;S.coins-=it[2];S.ownc.push(id)}S.cos[k]=i;save();shop()}
-function sets(){scr(`${TT('Settings')}${B('Music: '+(S.m?'ON':'OFF'),"tg('m')",S.m?'g':'d')}${B('Sound FX: '+(S.s?'ON':'OFF'),"tg('s')",S.s?'g':'d')}${B('Haptics: '+(S.hp?'ON':'OFF'),"tg('hp')",S.hp?'g':'d')}${B('Remove ads: '+(S.noads?'ON':'OFF'),"tg('noads')",S.noads?'g':'d')}<small>Ads and purchases are simulated placeholders.</small>${DBG?B('Debug tools','openDebug()','d s'):''}${B('Back','menu()','d')}`)}
+function sets(){scr(`${TT('Settings')}${B('Music: '+(S.m?'ON':'OFF'),"tg('m')",S.m?'g':'d')}${B('Sound FX: '+(S.s?'ON':'OFF'),"tg('s')",S.s?'g':'d')}${B('Haptics: '+(S.hp?'ON':'OFF'),"tg('hp')",S.hp?'g':'d')}${B('Remove ads: '+(S.noads?'ON':'OFF'),"tg('noads')",S.noads?'g':'d')}<small>Ads and purchases are simulated placeholders.</small>${B('Debug tools','openDebug()','d s')}${B('Back','menu()','d')}`)}
 function tg(k){S[k]=S[k]?0:1;save();sets()}
 const ad=f=>{if(S.noads)return f();scr(`${TT('Simulated Ad',22)}<p>Placeholder - no real ad is shown.</p>`);const owner=run;setTimeout(()=>{if(run===owner)f()},1200)};
 /* game */
@@ -634,20 +661,24 @@ function waveRoster(r){
  const n=r.stage,w=r.wave,c=r.env,idx=n?(n-1)%10+1:w;
  const pool=['grunt','grunt'];
  const unlocks=n?[[2,'runner'],[3,'brute'],[4,'shield'],[6,'banner'],[8,'healer'],[11,'splitter'],[13,'summoner'],[17,'knight'],[21,'bomber']]:
- [[3,'brute'],[4,'shield'],[6,'healer'],[7,'splitter'],[8,'runner'],[9,'banner'],[11,'bomber'],[12,'knight'],[13,'summoner']];
+ [[2,'runner'],[3,'brute'],[4,'shield'],[6,'healer'],[7,'splitter'],[9,'banner'],[11,'bomber'],[12,'knight'],[13,'summoner']];
  for(const [at,type] of unlocks)if((n||w)>=at)pool.push(type);
  const signature=['grunt','runner','brute','shield','brute','banner','runner','healer','shield','brute'][idx-1];
  const theme=['banner','summoner','bomber','knight'][c];
  if(n&&pool.includes(theme))pool.push(theme);
- const amount=n?6+w+Math.floor(n*.34)+(idx===9?3:0):5+w*2;
+ const amount=n?7+2*w+Math.floor(n*.4)+(idx===9?3:0):7+w*3;
  r.q=Array.from({length:amount},()=>pool[Math.floor(Math.random()*pool.length)]);
  if(n){
   if(pool.includes(signature))r.q[1]=signature;
+  if(n===1&&w>1)r.q[w]='runner';
   if(pool.includes(theme))r.q[r.q.length-1]=theme;
   const intro=unlocks.find(([at])=>at===n);
   if(intro)r.q[0]=intro[1];
   if(idx===5&&w===r.limit)r.q.splice(0,3,'brute','shield','brute');
- }else if(w===3)r.q[2]='brute';
+ }else if(w>=2){
+  r.q[0]='runner';
+  r.q[4]=w===2?'runner':w%2===1?'brute':'shield';
+ }
  if(r.bossWave)r.q.splice(3,0,'boss');
 }
 function enemyAction(e,dt,r){
@@ -687,6 +718,7 @@ function startWave(){
  r.incoming=[];r.lastLane=-W;r.dn=0;r.sp=.18;
  if(en!==r.env||w===1)r.tr=1.2;
  r.env=en;waveRoster(r);r.tot=r.q.length;setPegs(r);
+ if(r.debugFirstEnemy){spawnDebugEnemy(r.debugFirstEnemy);delete r.debugFirstEnemy}
  const label=r.bossWave?KINGS[en]:r.stage?stageID(r.stage)+' · Wave '+w+'/'+r.limit:'Wave '+w+' · '+ENVS[en].n;
  r.ban={t:2.2,s:label};
  if(r.bossWave)sfx('boss');
@@ -764,7 +796,7 @@ function advanceSquads(r,dt){
    deploySquad(r,-side,!front)
   }else deploySquad(r);
   r.rush=0;
-  r.sp=Math.max(1.8,3.35-r.threat*.09)-RUSH_TIME
+  r.sp=Math.max(1.55,2.8-r.threat*.1)-RUSH_TIME
  }
  if(!r.incoming.length)return;
  r.rush=Math.min(1,r.rush+dt/RUSH_TIME);
@@ -778,7 +810,7 @@ function advanceSquads(r,dt){
  }
  if(r.rush===1)r.incoming=[]
 }
-function spawn(k,x,y,hp){const t=T[k],mh=hp||Math.ceil(t.hp*(2+run.threat*.9)*(run.stage?1+run.stage*.032:1));E.push({id:++eid,t:k,r:t.r,x:x??rnd(t.r+6,W-t.r-6),y:y??H+t.r,hp:mh,mhp:mh,shp:mh,sp:Math.max(7,t.sp*MARCH_SPEED)*(1+run.threat*.03)*(run.stage?1+.07*run.env:1),sh:k=='shield'?3:0,hit:0,slow:0,pois:0,pt:0,pd:1,ph:rnd(0,6),hl:rnd(0,2),dead:0,dt:0,vx:0,vy:0,rot:0,rv:0})}
+function spawn(k,x,y,hp){const t=T[k],mh=hp||Math.ceil(t.hp*(2.5+run.threat*1.15)*(run.stage?1+run.stage*.032:1));E.push({id:++eid,t:k,r:t.r,x:x??rnd(t.r+6,W-t.r-6),y:y??H+t.r,hp:mh,mhp:mh,shp:mh,sp:Math.max(7,t.sp*MARCH_SPEED)*(1+run.threat*.03)*(run.stage?1+.07*run.env:1),sh:k=='shield'?3:0,hit:0,slow:0,pois:0,pt:0,pd:1,ph:rnd(0,6),hl:rnd(0,2),dead:0,dt:0,vx:0,vy:0,rot:0,rv:0})}
 const gr=y=>y<140?35:y>240?260:35+(y-140)/100*225;
 function volleySize(){return GUNS[S.gun][2]+run.multi+(run.ft&&run.mods.bounce&&run.mods.rush?2:0)}
 function ballPower(dmg){return +(dmg*(S.gun===2?.7:1)*(1+(S.ranks[S.ball]||0)*.1)).toFixed(2)}
@@ -907,10 +939,10 @@ function gameOver(){st='over';if(!testing)window.Playtest?.progress(run.wave, 'g
 function showOver(){const r=run,nw=!r.stage&&r.wave>S.best;scr(`<div class=t style="font-size:36px">GAME OVER</div>${nw?'<div class=chip style="color:var(--gold);animation:pls 1s infinite">★ NEW RECORD ★</div>':''}<div class=stats><div class=stat>Wave<b>${r.wave}</b></div><div class=stat>Defeated<b>${r.kills}</b></div><div class=stat>Best combo<b>${r.mx}</b></div><div class=stat>Coins<b>+${r.coins}</b></div></div>${r.rev?'':B('Revive (ad, simulated)','rev()','g s')}${r.dbl?'':B('Double coins (ad, simulated)','dbl()','g s')}${B('RETRY','cm();play(1,run.stage)','g')}<div style="display:flex;gap:8px">${B('Upgrades','cm();skills()','s')}${B('Menu','cm();menu()','d s')}</div>`)}
 function dbl(){ad(()=>{run.coins*=2;run.dbl=1;showOver()})}
 function rev(){ad(()=>{run.rev=1;run.wall=Math.round(run.max*.5);E.forEach(e=>{if(!e.dead&&e.y<300)fling(e)});clr();st='play'})}
-function pauseG(){st='pause';scr(`${TT('PAUSED',30)}<small>${run.stage?stageID(run.stage)+' · '+goal(run.stage)[0]:'Endless · Wave '+run.wave}</small><small>${run.pegs.map(p=>PEGS[p.type][1]).join(' / ')}</small><small>${combos.filter(([a,b])=>hasPower(a)&&hasPower(b)).map(x=>x[2]).join(' · ')}</small><div class=chip>Fire interval ${run.cd.toFixed(2)}s</div>${B('Resume','resume()','g')}${DBG?B('Debug tools','openDebug()','d s'):''}${B('Quit run','cm();menu()','d')}`)}
+function pauseG(){st='pause';scr(`${TT('PAUSED',30)}<small>${run.stage?stageID(run.stage)+' · '+goal(run.stage)[0]:'Endless · Wave '+run.wave}</small><small>${run.pegs.map(p=>PEGS[p.type][1]).join(' / ')}</small><small>${combos.filter(([a,b])=>hasPower(a)&&hasPower(b)).map(x=>x[2]).join(' · ')}</small><div class=chip>Fire interval ${run.cd.toFixed(2)}s</div>${B('Resume','resume()','g')}${B('Debug tools','openDebug()','d s')}${B('Quit run','cm();menu()','d')}`)}
 function resume(){clr();st='play'}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&st=='play')pauseG()});
-const DBG=/[?&]debug/.test(location.search),vib=p=>{if(S.hp&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+const vib=p=>{if(S.hp&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 function chg(n){if(!run||run.ft>0)return;run.fv=Math.min(100,run.fv+(n+(run.mods.rush||0))*(1+.06*S.sk.charge));if(run.fv>=100)startFever()}
 function startFever(){if(S.relic===4)healWall(5);run.fevers++;run.duration=7+(run.mods.time||0);run.ft=run.duration;run.fv=100;run.ban={t:2.2,s:'FEVER! 777 - 2x COINS'};sfx('mil');vib([60,40,60,40,120])}
 /* input */
@@ -1165,10 +1197,11 @@ G.append(panel);
 for(const key of Object.keys(T)) $('enemy').add(new Option(key,key));
 const debugKey='pb1.debug.v1';
 function saveDebug(){
-  if(!testing||!$('waveNum').validity.valid)return;
+  if(!testing)return;
+  const target=$(run?'waveNum':'menuWave');
   try{
     localStorage.setItem(debugKey,JSON.stringify({
-      profile:S,speed,invincible,wave:$('waveNum').valueAsNumber,enemy:$('enemy').value
+      profile:S,speed,invincible,wave:target.validity.valid?target.valueAsNumber:1,enemy:$('enemy').value
     }));
   }catch{$('debugSave').textContent='Debug storage unavailable'}
 }
@@ -1177,7 +1210,8 @@ function openDebug(){
     let prefs;
     try{prefs=JSON.parse(localStorage.getItem(debugKey))}catch{}
     testing=true;
-    $('waveNum').value=prefs?.wave??run?.wave??1;
+    $('menuWave').value=prefs?.wave??1;
+    $('waveNum').value=run?.wave||$('menuWave').value;
     $('enemy').value=prefs?.enemy??'grunt';
     $('god').checked=invincible=prefs?.invincible??false;
     $('speed').value=speed=prefs?.speed??1;
@@ -1190,16 +1224,34 @@ function openDebug(){
 }
 const debugActive=()=>st==='play'||st==='pause';
 function refreshDebug(){
-  const active=debugActive();
-  for(const id of ['heal','clearWave','lose']) $(id).disabled=!active;
-  $('spawnEnemy').disabled=$('jump').disabled=!active&&st!=='menu';
-  $('jump').textContent=active?'Go':'Start run';
-  $('readout').textContent=run
-    ? 'Wave '+run.wave+' · '+run.wall+' HP · '+E.filter(e=>!e.dead).length+' alive · '+(run.q.length+run.incoming.length)+' queued'
-    : 'Menu · '+S.coins+' coins';
+  const mode=st==='menu'?'menu':debugActive()?'run':'result';
+  if(panel.dataset.mode!==mode){
+    panel.dataset.mode=mode;
+    panel.querySelector('section').scrollTop=0;
+    $('debugMore').open=false;
+    $('spawnRow').hidden=mode==='result';
+    $('spawnEnemy').textContent=mode==='menu'?'Start with enemy':'Spawn';
+  }
+  const speedLabel=speed?speed+'×':'Frozen';
+  const stateLabel={menu:'Menu',pause:'Paused',upg:'Upgrade',won:'Victory',over:'Game over'}[st]||speedLabel;
+  const status=stateLabel+(invincible?' · Invincible':'');
+  if($('rate').textContent!==status)$('rate').textContent=status;
+  panel.toggleAttribute('data-paused',st==='pause');
+  if(!panel.open)return;
+  $('waveNum').max=run?.limit||999;
+  const readout=run
+    ? (run.stage?'Campaign '+stageID(run.stage):'Endless')+' · Wave '+run.wave+(run.limit?'/'+run.limit:'')+' · Wall '+Math.ceil(run.wall)+'/'+run.max+' HP'
+    : 'Endless test run · '+S.coins.toLocaleString()+' coins';
+  if(mode==='run'&&$('debugMore').open){
+    const counts=E.filter(e=>!e.dead).length+' alive · '+(run.q.length+run.incoming.length)+' queued · '+S.coins.toLocaleString()+' coins';
+    if($('runCounts').textContent!==counts)$('runCounts').textContent=counts;
+  }
+  if($('readout').textContent!==readout)$('readout').textContent=readout;
 }
+
 document.addEventListener('keydown',e=>{
-  if(!DBG||e.code!=='Backquote'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.code!=='Backquote'||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.preventDefault();
   if(panel.open)panel.open=false;
   else openDebug();
 });
@@ -1211,27 +1263,37 @@ $('god').onchange=e=>invincible=e.target.checked;
 $('jump').onclick=()=>{
   if(!$('waveNum').reportValidity())return;
   const wave=$('waveNum').valueAsNumber;
-  if(st==='menu'){play(wave);panel.open=false;return}
   if(!debugActive())return;
-  resume();
+  const paused=st==='pause';
   E.length=balls.length=P.length=F.length=R.length=Ar.length=0;
   run.wave=wave-1;
   run.cmb=run.ct=0;
   run.fire=.5;
   startWave();
-  panel.open=false;
+  if(paused)pauseG();
 };
-$('spawnEnemy').onclick=()=>{
-  if(st==='menu'){
-    if(!$('waveNum').reportValidity())return;
-    play($('waveNum').valueAsNumber);
-  }else if(st==='pause')resume();
-  else if(!debugActive())return;
-  const key=$('enemy').value;
+function startDebugRun(withEnemy){
+  if(st!=='menu'||!$('menuWave').reportValidity())return;
+  const wave=$('menuWave').valueAsNumber;
+  $('waveNum').value=wave;
+  play(wave);
+  if(withEnemy){
+    // A relic may offer an upgrade before the first wave is initialized.
+    if(st==='upg')run.debugFirstEnemy=$('enemy').value;
+    else spawnDebugEnemy($('enemy').value);
+  }
+  refreshDebug();
+}
+function spawnDebugEnemy(key){
   spawn(key,undefined,H*.65);
   if(key!=='mini')run.tot++;
-  panel.open=false;
+}
+$('startDebug').onclick=()=>startDebugRun(false);
+$('spawnEnemy').onclick=()=>{
+  if(st==='menu')startDebugRun(true);
+  else if(debugActive())spawnDebugEnemy($('enemy').value);
 };
+
 $('heal').onclick=()=>{if(debugActive())run.wall=run.max};
 $('clearWave').onclick=()=>{
   if(!debugActive())return;
@@ -1246,19 +1308,21 @@ $('lose').onclick=()=>{
   gameOver();
   panel.open=false;
 };
-$('fund').onclick=()=>{
+$('menuFund').onclick=$('fund').onclick=()=>{
   S.coins+=10000;
   saveDebug();
-  menu();
-  panel.open=false;
+  for(const balance of ui.querySelectorAll('[data-coin-balance]'))balance.textContent=S.coins;
+  refreshDebug();
 };
 panel.addEventListener('change',saveDebug);
-$('closeDebug').onclick=()=>{panel.open=false;if(st==='pause')resume()};
+$('closeDebug').onclick=()=>{panel.open=false};
+$('resumeDebug').onclick=()=>{if(st==='pause')resume();panel.open=false};
+
 $('exitDebug').onclick=()=>{saveDebug();location.reload()};
 let last=0;function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.033,(ts-last)/1000||0);last=ts;bud=6;
 const scale=st==='play'?speed:1;
 for(let i=0;i<scale&&st==='play';i++)upd(dt*Math.min(1,scale));
-if(testing&&panel.open)refreshDebug();
+if(testing)refreshDebug();
 if(st=='menu'){menuBalls(dt);E=ME;ME.forEach((e,i)=>{e.ph+=dt*5;e.y=(V*.54-6-topPad)/sy+(i%2)*8})}if(st!='pause'&&scale)fx(dt*scale);draw(dt*scale)}
 menu();requestAnimationFrame(loop);
 </script></body></html>
