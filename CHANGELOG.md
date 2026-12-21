@@ -1,4 +1,11 @@
 # Change log
+## 2026-12-21 - MagniFlick: combo bounce on shattered cores
+- Shattering a core now bounces the puck off its surface instead of letting it pass through at 85% speed. The bounce keeps 92% of the speed (5% more per chain step, up to five), never less than 380 px/s and never more than 900 px/s, so the puck can reach another core without flying out of control.
+- Cores shattered within 2 s of flight time of each other in one flick form a chain. Each bounce turns up to 8° toward the best-aligned core still standing within 330 px, 4° more per chain step, up to 20°.
+- Chain rewards: score is 250 × the chain count, each step after the first adds 10 Flux, and a x3 chain hands one flick back (once per flick, never above the stage's limit).
+- Feedback: debris flies the way the puck was heading, a second gold ring and a rising triad chord play from x2 on, "x2", "x3"… callouts float up from the core, and a COMBO counter with a timer bar shows at the bottom of the arena.
+- The aim preview now includes cores: a core the shot would shatter gets a dashed ring (and its chain count from the second on) and the line carries on along the bounce; a matching-pole core bounces the line as it does the puck.
+- The bounce runs inside the fixed 120 Hz step shared by live flight, Bullet-Time and the preview, so it is the same at any display rate. The start guide has a Combo Bounce line.
 ## 2026-12-21 - MagniFlick: interactive first-time tutorial
 - A new player's first Stage 1 run is now a five-step tutorial played on the real arena, in place of the five-card guide that used to open first: pull back and flick, tap to flip N ⇄ S while the puck slides, aim past the magnet and watch the line bend, press and hold for 0.35x Bullet-Time, then shatter the core. Each step waits for the player to do it.
 - A one-line coach strip at the top of the arena names the step and has a Skip button. The puck, magnet and core get a pulsing ring on their step, a hand shows the pull-back, tap and hold gestures, and the polarity and Focus buttons glow when they are the control to use. The strip takes no touches, drops to the bottom when the puck rests near the top, and fades while the puck or the aim line passes under it.
