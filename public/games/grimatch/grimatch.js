@@ -4,13 +4,14 @@
   const content = globalThis.GrimatchContent;
   const board = globalThis.GrimatchBoard;
   const sound = globalThis.GrimatchAudio;
+  const bossFX = globalThis.GrimatchBossFX;
   const get = id => document.getElementById(id);
   if (!content || !board) {
     get("boot-error").hidden = false;
     return;
   }
 
-  const { chapters, expedition, round } = content;
+  const { chapters, consumables, expedition, round } = content;
   const relicCatalog = [...content.relics, content.bossReward];
   const artPath = "grimatch-assets/";
   const inkedArtPath = `${artPath}inked/`;
@@ -45,7 +46,9 @@
   const storageKey = "grimatch.web.v1";
   const lanternIntroKey = "grimatch.web.lantern-intro.v1";
   const shopReserveKey = "grimatch.web.demo-gold.v1";
-  const emptyShopReserve = Object.freeze({ gold: 0, potions: 0, lanternUpgrades: 0 });
+  const emptyShopReserve = Object.freeze({ gold: 0, potions: 0, lanternUpgrades: 0,
+    ...Object.fromEntries(consumables.map(item => [item.key, 0])),
+  });
   const goldPack = 50;
   const goldPackPrice = "$0.99";
   const adGold = 15;
@@ -54,10 +57,12 @@
   const lampEnergy = 25;
   const lanternStatus = { lit: "Burns in combat", low: "Low light · refill soon", out: "Darkness drains health" };
   const potionHealing = 25;
+  const healingPotion = { key: "potions", name: "Healing Potion", price: 10, icon: "healing-potion.webp" };
   const lanternUpgradeEnergy = 20;
   const shopItems = [
-    { key: "potions", name: "Healing Potion", price: 10, icon: "healing-potion.webp" },
+    healingPotion,
     { key: "lanternUpgrades", name: "Lantern Upgrade", price: 25, icon: "lantern-upgrade.webp" },
+    ...consumables,
   ];
   const settings = { master: 0.8, music: 0.55, sfx: 0.8, motion: false, contrast: false };
   const discovered = new Set();
@@ -100,7 +105,7 @@
       if (saved === null) return emptyShopReserve;
       const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
       const legacyGold = typeof saved === "number" ? saved : saved.gold;
-      return { gold: count(legacyGold), potions: count(saved.potions), lanternUpgrades: count(saved.lanternUpgrades) };
+      return Object.fromEntries(Object.keys(emptyShopReserve).map(key => [key, count(key === "gold" ? legacyGold : saved[key])]));
     } catch {
       return emptyShopReserve;
     }
@@ -185,11 +190,13 @@
 
   function updateHud() {
     meter("health", run.health, run.maxHealth);
+    get("health-text").classList.toggle("critical", run.health <= run.maxHealth / 4);
     meter("lantern", run.lantern, run.maxLantern);
     const light = run.lantern === 0 ? "out" : run.lantern <= run.maxLantern / 5 ? "low" : "lit";
     const lantern = get("lantern-meter");
     if (lantern.dataset.light !== light) {
       lantern.dataset.light = light;
+      combatStage.dataset.light = light;
       setText(get("lantern-status"), lanternStatus[light]);
     }
     setText(get("armor"), run.armor);
@@ -197,6 +204,7 @@
     setText(get("time-label"), freezeExpeditionTimer ? "Timer frozen" : "Time left");
     setText(get("time"), clock(run.time));
     get("time").classList.toggle("danger", run.time <= 20);
+    renderPotionControl();
   }
 
   function renderEquippedRelics() {
@@ -284,29 +292,44 @@
 
   function clearCombatEffects() {
     clearBoardEffect();
+    combatStage.querySelectorAll(".impact").forEach(effect => effect.remove());
     clearTimeout(hintTimeout);
     for (const animation of signals.values()) animation.cancel();
     signals.clear();
-    for (const tile of tiles) tile.classList.remove("hinted", "clearing", "created", "triggered", "invalid");
+    for (const tile of tiles) tile.classList.remove("hinted", "clearing", "created", "triggered", "invalid", "consumable-targeted");
+  }
+
+  function updateExpeditionMusic() {
+    let mode = "explore";
+    if (run.phase === "combat") mode = run.fight.plan.type === "boss" ? "boss" : "combat";
+    sound?.scene(run.chapter.id, mode);
   }
 
   function showFrame(label, floor) {
     menuOpen = false;
     relicPreview.hidden = true;
     const fighting = run.phase === "combat";
-    if (!fighting) clearCombatEffects();
+    if (!fighting) {
+      if (run.fight) run.fight.consumable = null;
+      clearCombatEffects();
+    }
     get("menu").hidden = true;
     const screen = get("expedition");
     screen.hidden = false;
     screen.dataset.phase = run.phase;
     screen.dataset.chapter = run.chapter.id;
+    const bossFight = fighting && run.fight.plan.type === "boss";
+    screen.dataset.scene = bossFight ? run.fight.plan.enemy.id : run.chapter.id;
+    updateExpeditionMusic();
     const chapterNumber = chapters.indexOf(run.chapter) + 1;
     get("floor").textContent = `Chapter ${chapterNumber} · Floor ${floor} / ${run.chapter.floors}`;
     heading.textContent = label;
     get("combat").hidden = !fighting;
     journey.hidden = fighting;
     get("pause").hidden = run.phase === "ended";
+    setText(get("potion-status"), "");
     updateHud();
+    renderCombatConsumables();
     heading.focus({ preventScroll: true });
   }
 
@@ -319,11 +342,14 @@
     const maxLantern = 100 + modifiers.maximumLanternBonus;
     startingExpedition = true;
     try {
-      const { gold, potions, lanternUpgrades } = destination
+      const reserve = destination
         ? emptyShopReserve
         : (await changeShopReserve(() => emptyShopReserve)).before;
+      const { gold, potions, lanternUpgrades } = reserve;
+      const packed = consumables.filter(item => reserve[item.key] > 0);
       run = {
         rooms: 0, enemies: 0, gold, potions, earned: 0,
+        ...Object.fromEntries(consumables.map(item => [item.key, reserve[item.key]])),
         chaptersCleared: new Set(), debug: Boolean(destination),
         time: expedition.startingTime, health: maxHealth, maxHealth,
         lantern: Math.min(maxLantern, 60 + modifiers.maximumLanternBonus), maxLantern,
@@ -332,7 +358,8 @@
       upgradeLantern(lanternUpgrades);
       renderEquippedRelics();
       const supplies = [gold && `${gold} gold`, potions && `${potions} healing ${potions === 1 ? "potion" : "potions"}`,
-        lanternUpgrades && `+${lanternUpgrades * lanternUpgradeEnergy} lantern capacity`].filter(Boolean).join(" · ");
+        lanternUpgrades && `+${lanternUpgrades * lanternUpgradeEnergy} lantern capacity`,
+        ...packed.map(item => `${item.name} ×${reserve[item.key]}`)].filter(Boolean).join(" · ");
       enterChapter(destination ?? { chapter: chapters[0], message: supplies ? `Shop supplies · ${supplies}` : undefined });
     } finally {
       startingExpedition = false;
@@ -349,6 +376,7 @@
   }
 
   function showMenu() {
+    sound?.scene(chapters[0].id, "menu");
     menuOpen = true;
     clearCombatEffects();
     get("expedition").hidden = true;
@@ -668,14 +696,16 @@
     run.time += reward.time;
     run.rooms++;
     run.enemies++;
-    sound?.play("loot");
+    sound?.play(plan.type === "boss" ? "victory" : "loot");
+    const drop = plan.type === "boss" && run.chapter === chapters.at(-1) ? null : content.consumableDrop(plan.type);
+    if (drop) run[drop.key]++;
+    const message = drop ? `${reward.message} Found a ${drop.name}.` : reward.message;
     if (plan.type === "boss") {
-      sound?.play("boss");
-      completeChapter(plan.enemy, reward.message);
+      completeChapter(plan.enemy, message);
     } else if (plan.type === "elite") {
-      showRelics(() => showRoute(reward.message), reward.message);
+      showRelics(() => showRoute(message), message);
     } else {
-      showRoute(reward.message);
+      showRoute(message);
     }
   }
 
@@ -723,6 +753,7 @@
     reportProgress(progressLabels[reason]);
     const fallenRun = reason === "defeat" && run.phase === "combat" && !run.fight.enemy.dead ? run : null;
     run.phase = "ended";
+    if (reason === "defeat" || reason === "timeout") sound?.play("defeat");
     showFrame(headings[reason], run.floor);
     const result = el("div", "results");
     const bossDefeat = run.fight?.plan.type === "boss" ? run.fight.plan.enemy.defeatMessage : "";
@@ -807,6 +838,128 @@
     boardElement.append(tile);
     return tile;
   });
+  function consumableControl(item, action) {
+    const count = el("span", "consumable-count");
+    const icon = el("img", "consumable-icon");
+    icon.src = `${inkedArtPath}${item.icon}`;
+    icon.alt = "";
+    icon.width = icon.height = 22;
+    const control = button("", action, "consumable-control");
+    control.append(icon, el("span", "consumable-name", item.name), count);
+    return { item, control, count };
+  }
+
+  const potionControl = consumableControl(healingPotion, useHealingPotion);
+  potionControl.control.id = "use-healing-potion";
+  get("expedition-potion").append(potionControl.control);
+  const consumableControls = consumables.map(item => {
+    const view = consumableControl(item, () => armConsumable(item));
+    view.control.title = item.description;
+    get("consumable-items").append(view.control);
+    return view;
+  });
+
+  function renderPotionControl() {
+    const { control, count } = potionControl;
+    const available = run.phase !== "ended" && run.potions > 0;
+    const description = `Restores up to ${round(potionHealing * run.modifiers.healingMultiplier)} health.`;
+    control.hidden = !available;
+    control.disabled = !available || Boolean(run.fight?.locked) || run.health >= run.maxHealth;
+    if (control.title !== description) control.title = description;
+    const label = `Use Healing Potion, ${run.potions} remaining. ${description}`;
+    if (control.getAttribute("aria-label") !== label) control.setAttribute("aria-label", label);
+    setText(count, `×${run.potions}`);
+  }
+
+  function useHealingPotion() {
+    if (!run || menuOpen || panel.open || run.phase === "ended" || run.fight?.locked ||
+      !run.potions || run.health >= run.maxHealth) return;
+    const restored = heal(potionHealing);
+    if (!restored) return;
+    run.potions--;
+    sound?.play("potion");
+    updateHud();
+    renderCombatConsumables();
+    const notice = `Healing Potion restored ${restored} health.`;
+    if (run.phase === "combat") {
+      showImpact("keeper", "food", `+${restored}`, 0);
+      log(notice);
+      announce(notice, "boon");
+    } else {
+      setText(get("potion-status"), notice);
+    }
+  }
+
+  function renderCombatConsumables() {
+    const fight = run?.phase === "combat" ? run.fight : null;
+    const targeting = fight?.consumable;
+    get("combat-consumables").hidden = !fight || !consumables.some(item => run[item.key] > 0);
+    for (const { item, control, count } of consumableControls) {
+      const remaining = run?.[item.key] ?? 0;
+      control.disabled = !fight || fight.locked || !remaining;
+      control.setAttribute("aria-pressed", String(targeting?.item === item));
+      control.setAttribute("aria-label", `${item.name}, ${remaining} remaining. ${item.description}`);
+      setText(count, `×${remaining}`);
+    }
+    get("hint").disabled = Boolean(fight?.locked || targeting);
+    get("consumable-targeting").hidden = !targeting;
+    get("consumable-directions").hidden = targeting?.item.pattern !== "line";
+    get("consumable-row").setAttribute("aria-pressed", String(targeting?.direction === "row"));
+    get("consumable-column").setAttribute("aria-pressed", String(targeting?.direction === "column"));
+    setText(get("consumable-target-hint"), targeting?.item.targetHint ?? "");
+  }
+
+  function previewConsumable(position) {
+    const targeting = run?.fight?.consumable;
+    const positions = targeting && position !== null
+      ? board.targetPositions(run.fight.cells, targeting.item.pattern, position, targeting.direction) : [];
+    for (const [index, tile] of tiles.entries()) tile.classList.toggle("consumable-targeted", positions.includes(index));
+  }
+
+  function armConsumable(item) {
+    if (!canMove() || !run[item.key]) return;
+    if (run.fight.consumable?.item === item) {
+      cancelConsumable();
+      return;
+    }
+    run.fight.consumable = { item, direction: "row" };
+    run.fight.selected = null;
+    pointer = null;
+    clearTimeout(hintTimeout);
+    for (const tile of tiles) tile.classList.remove("hinted");
+    previewConsumable(null);
+    renderSelection();
+    renderCombatConsumables();
+  }
+
+  function cancelConsumable() {
+    const targeting = run.fight.consumable;
+    run.fight.consumable = null;
+    previewConsumable(null);
+    renderCombatConsumables();
+    consumableControls.find(({ item }) => item === targeting.item).control.focus({ preventScroll: true });
+  }
+
+  function setConsumableDirection(direction) {
+    const targeting = run?.fight?.consumable;
+    if (!canMove() || targeting?.item.pattern !== "line") return;
+    targeting.direction = direction;
+    previewConsumable(null);
+    renderCombatConsumables();
+  }
+
+  function useConsumable(position) {
+    const fight = run?.fight;
+    const targeting = fight?.consumable;
+    if (!canMove() || !targeting || !run[targeting.item.key]) return;
+    const { item, direction } = targeting;
+    const targets = board.targetPositions(fight.cells, item.pattern, position, direction);
+    if (!targets.length) return;
+    run[item.key]--;
+    fight.consumable = null;
+    previewConsumable(null);
+    return playTurn({ item, targets });
+  }
 
   function comboTier() {
     return comboTiers.find(tier => run.fight.combo >= tier.threshold);
@@ -830,7 +983,7 @@
     setText(intent, `${attack.name} · ${movesRemaining} ${movesRemaining === 1 ? "move" : "moves"}`);
     const effect = attack.ability === "applyCurse" ? `${attack.curseCount} curses`
       : `${enemy.expectedDamage(cells.filter(tile => tile.cursed).length)} damage`;
-    const counter = attack.interruptible ? ` · Interrupt with ${title(attack.interruptCategory)} ×${attack.interruptMatchSize}` : "";
+    const counter = attack.interruptible ? ` · ${title(attack.interruptCategory)} ×${attack.interruptMatchSize} to stop` : "";
     setText(get("intent-detail"), effect + counter);
     updateCombo(combo);
   }
@@ -875,8 +1028,9 @@
     run.fight = { plan, enemy, cells: board.generate(), combo: 0, idle: 0, selected: null, locked: false };
     get("enemy-portrait").src = plan.enemy.portrait;
     for (const image of fighters.enemy.querySelectorAll(".fighter-pose")) {
-      if (plan.enemy.hasPoses) image.src = `${posesPath}${plan.enemy.id}-${image.dataset.pose}.webp`;
-      else image.removeAttribute("src");
+      const pose = image.dataset.pose;
+      if (pose === "windup" && !plan.enemy.windup) image.removeAttribute("src");
+      else image.src = `${posesPath}${plan.enemy.id}-${pose}.${plan.enemy.poseFormat}`;
     }
     showFrame(plan.enemy.name, run.floor);
     get("combat-log").replaceChildren();
@@ -905,47 +1059,87 @@
     run.lantern += increase;
   }
 
-  function animateSignal(node, frames, duration) {
+  function animateSignal(node, frames, duration, delay = 0) {
     if (!useMotion()) return;
     signals.get(node)?.cancel();
-    const animation = node.animate(frames, { duration, easing: "ease-out" });
+    const animation = node.animate(frames, { duration, delay, easing: "ease-out" });
     signals.set(node, animation);
     animation.onfinish = () => {
       if (signals.get(node) === animation) signals.delete(node);
     };
   }
 
-  function animatePose(fighter, pose, motion) {
+  function animatePose(fighter, pose, motion, move) {
     if (!pose || !motion) return [];
     const image = fighter.querySelector(`.fighter-pose[data-pose="${pose}"]`);
     if (!image.complete || !image.naturalWidth) return [];
     const idle = fighter.querySelector(".fighter-idle");
     const { delay, duration } = motion.effect.getTiming();
-    const windup = pose === "hit" ? 0 : 65;
-    const timing = { delay: delay + windup, duration: duration - windup };
-    return [idle.animate({ visibility: ["hidden", "hidden"] }, timing),
-      image.animate({ visibility: ["visible", "visible"] }, timing)];
+    const windup = move && pose === "strike" && fighter.querySelector('[data-pose="windup"]');
+    const prep = windup?.naturalWidth ? move.contact * 0.59 : 0;
+    const start = pose === "hit" || prep ? 0 : 65;
+    const visible = { visibility: ["visible", "visible"] };
+    const animations = [
+      idle.animate({ visibility: ["hidden", "hidden"] }, { delay: delay + start, duration: duration - start }),
+      image.animate(visible, { delay: delay + start + prep, duration: duration - start - prep }),
+    ];
+    if (prep) animations.push(windup.animate(visible, { delay, duration: prep }));
+    return animations;
   }
 
-  async function playCombatAction(side, action, reaction = "") {
+  function showImpact(side, kind, text, delay) {
     if (!useMotion()) return;
-    Object.assign(combatStage.dataset, { side, action, reaction });
+    const burst = el("span", "impact");
+    Object.assign(burst.dataset, { side, kind });
+    burst.style.setProperty("--delay", `${delay}ms`);
+    for (let ray = 0; ray < 9; ray++) {
+      const spark = el("i");
+      spark.style.setProperty("--angle", `${ray * 40 + 12}deg`);
+      burst.append(spark);
+    }
+    burst.append(el("strong", "", text));
+    combatStage.append(burst);
+    Promise.allSettled(burst.getAnimations().map(a => a.finished)).then(() => burst.remove());
+  }
+
+  async function playCombatAction(side, action, reaction = "", amount = 0, effect) {
+    const move = bossFX?.moves[effect];
+    const contact = move?.contact ?? (action === "magic" ? 250 : 140);
+    if (move) {
+      if (move.cue) sound?.play(move.cue, { contact: useMotion() ? contact / 1000 : 0.08 });
+    } else if (action === "sword" || action === "magic") {
+      const cue = side === "keeper" ? action : action === "sword" ? "enemy" : "curse";
+      sound?.play(cue);
+    } else if (action !== "fall" && action !== "surge") {
+      sound?.play(action === "stagger" ? "shield" : action);
+      if (amount) showImpact(side, action, `+${amount}`, 100);
+    }
+    if (!useMotion()) return;
+    if (reaction) {
+      const victim = side === "keeper" ? "enemy" : "keeper";
+      const blocked = reaction === "guard";
+      showImpact(victim, blocked ? "guard" : action, blocked ? "Block" : `−${amount}`, contact);
+    }
+    Object.assign(combatStage.dataset, { side, action: move ? "boss" : action, reaction });
     const actor = fighters[side];
     const target = fighters[side === "keeper" ? "enemy" : "keeper"];
-    const actionMotion = actor.getAnimations();
+    if (move) combatStage.style.setProperty("--contact", `${contact}ms`);
+    const actionMotion = move ? [bossFX.animate(get("boss-fx"), actor, effect)] : actor.getAnimations();
     const reactionMotion = target.getAnimations();
     const animations = [...actionMotion, ...reactionMotion, ...combatEffect.getAnimations(),
-      ...animatePose(actor, actionPoses[action], actionMotion[0]),
+      ...animatePose(actor, move?.pose ?? actionPoses[action], actionMotion[0], move),
       ...animatePose(target, reaction === "hit" ? "hit" : "", reactionMotion[0])];
     await Promise.allSettled(animations.map(animation => animation.finished));
+    if (move) combatStage.style.removeProperty("--contact");
     delete combatStage.dataset.side;
     delete combatStage.dataset.action;
     delete combatStage.dataset.reaction;
   }
 
   async function playMatchActions(actions) {
-    for (const [action, hit] of actions) {
-      await playCombatAction("keeper", action, hit ? "hit" : "");
+    for (const [action, amount] of actions) {
+      const hit = amount && (action === "sword" || action === "magic");
+      await playCombatAction("keeper", action, hit ? "hit" : "", amount);
     }
   }
 
@@ -973,29 +1167,33 @@
   }
 
   function applyMatch({ category, size }, step, tier) {
+    run.fight.enemy.observeMatch(category, size);
+    const cascade = 1 + Math.min(0.4, (step - 1) * 0.1);
+    const amount = tileValues[category][Math.min(size, 6) - 3] * (tier[category] || 1) * cascade;
+    return applyTileEffect(category, amount, tier);
+  }
+
+  function applyTileEffect(category, amount, matchTier) {
     const { enemy } = run.fight;
     const mods = run.modifiers;
-    enemy.observeMatch(category, size);
     const multiplier = { sword: mods.swordDamageMultiplier, magic: mods.magicDamageMultiplier, gold: mods.goldMultiplier };
-    const cascade = 1 + Math.min(0.4, (step - 1) * 0.1);
-    const value = round(tileValues[category][Math.min(size, 6) - 3] * (tier[category] || 1) * cascade * (multiplier[category] || 1));
-    sound?.play(category === "gold" ? "loot" : category === "food" ? "match" : category);
+    const value = round(amount * (multiplier[category] || 1));
 
     let criticalHit = false;
     if (category === "sword" || category === "magic") {
-      const critical = Math.random() < tier.critical;
+      const critical = matchTier && Math.random() < matchTier.critical;
       const { appliedDamage, modifierText } = enemy.damage(category, value * (critical ? 2 : 1));
       const attack = category === "sword" ? "Sword strike" : "Magic attack";
       log(`${critical ? "Critical hit · " : ""}${attack} deals ${appliedDamage} damage${modifierText}.`);
       criticalHit = critical && appliedDamage > 0;
-      if (category === "sword" && mods.bloodstoneHealing > 0) {
+      if (matchTier && category === "sword" && mods.bloodstoneHealing > 0) {
         const restored = heal(mods.bloodstoneHealing);
         if (restored) log(`Bloodstone restores ${restored} health.`);
       }
     } else if (category === "shield") {
       run.armor += value;
       log(`Shield grants ${value} armor.`);
-      const delay = enemy.delay(mods.frozenHeartDelay);
+      const delay = matchTier ? enemy.delay(mods.frozenHeartDelay) : 0;
       if (delay) log(`Frozen Heart delays the enemy by ${delay} ${delay === 1 ? "move" : "moves"}.`);
     } else if (category === "food") {
       log(`Food restores ${heal(value)} health.`);
@@ -1011,7 +1209,6 @@
     const { enemy, cells } = run.fight;
     const turn = enemy.advance(cells.filter(tile => tile.cursed).length);
     if (!turn) return null;
-    if (turn.executed) sound?.play("enemy");
     if (turn.interrupted) {
       log(turn.message);
       return { headline: "Attack interrupted", detail: turn.attack.name, tone: "boon", action: "stagger" };
@@ -1020,7 +1217,7 @@
       const cursed = board.curse(cells, turn.curseCount);
       const detail = `${cursed.length} ${cursed.length === 1 ? "tile cursed" : "tiles cursed"}`;
       log(`${turn.attack.name} · ${detail}.`);
-      return { headline: turn.attack.name, detail, tone: "danger", cursed, action: "curse" };
+      return { headline: turn.attack.name, detail, tone: "danger", cursed, action: "curse", effect: turn.attack.effect };
     }
     const action = turn.attack.kind === "physical" ? "sword" : "magic";
     if (!turn.damage) {
@@ -1044,7 +1241,7 @@
     const detail = [before > run.health ? `−${before - run.health} health` : "",
       blocked ? `${blocked} blocked` : "", spark ? "Last Spark saved you" : ""].filter(Boolean).join(" · ");
     const reaction = before > run.health ? "hit" : blocked ? "guard" : "";
-    return { headline: turn.attack.name, detail, tone: "danger", action, reaction };
+    return { headline: turn.attack.name, detail, tone: "danger", action, reaction, amount: before - run.health, effect: turn.attack.effect };
   }
 
   function canMove() {
@@ -1065,6 +1262,8 @@
     boardElement.dataset.resolving = String(locked);
     boardElement.setAttribute("aria-busy", String(locked));
     for (const id of ["pause", "hint", "help", "settings", "lantern-help"]) get(id).disabled = locked;
+    renderPotionControl();
+    renderCombatConsumables();
   }
 
   function boardPitch() {
@@ -1128,7 +1327,7 @@
         index,
         frames: [
           { transform: `translateY(${-distance * pitch.y}px)`, opacity: fresh ? 0 : 1 },
-          { transform: "translateY(0)", opacity: 1, offset: 0.85 },
+          { transform: "translateY(3px) scale(1.02, .96)", opacity: 1, offset: 0.82 },
           { transform: "translateY(0)", opacity: 1 },
         ],
         options: { duration: 180 + Math.min(65, distance * 20),
@@ -1156,12 +1355,16 @@
     return { headline, detail, tone: "match" };
   }
 
-  async function swap(first, second) {
-    if (!canMove() || !board.adjacent(first, second)) return;
+  function swap(first, second) {
+    if (!canMove() || run.fight.consumable || !board.adjacent(first, second)) return;
+    return playTurn({ first, second });
+  }
+
+  async function playTurn(action) {
     const { fight } = run;
     updateLock(fight, true);
     try {
-      await resolveMove(fight, first, second);
+      await resolveMove(fight, action);
       if (run.health <= 0) await playCombatAction("keeper", "fall");
       else if (fight.enemy.dead) await playCombatAction("enemy", "fall");
     } finally {
@@ -1172,29 +1375,34 @@
     else if (fight.enemy.dead) completeFight();
   }
 
-  async function resolveMove(fight, first, second) {
+  async function resolveMove(fight, { first, second, item, targets }) {
     fight.selected = null;
     clearTimeout(hintTimeout);
     clearBoardEffect();
     const beforeMove = snapshot();
     const pitch = useMotion() ? boardPitch() : { x: 0, y: 0 };
-    sound?.play("swap");
-    await slideSwap(fight.cells, first, second, pitch);
-
-    let matches = board.findMatches(fight.cells);
-    if (!matches.length) {
-      fight.combo = Math.max(0, fight.combo - 30);
-      fight.idle = 0;
-      sound?.play("invalid");
-      const note = "No match. The enemy holds its attack.";
-      log(note);
-      announce(note, "danger");
-      showBoardEffect("No match", "Swap returned", "danger");
+    let matches = [];
+    if (item) {
+      log(`Used ${item.name}.`);
+      sound?.play(item.key);
+    } else {
+      sound?.play("swap");
       await slideSwap(fight.cells, first, second, pitch);
-      tiles[first].classList.add("invalid");
-      tiles[second].classList.add("invalid");
-      updateCombat();
-      return;
+      matches = board.findMatches(fight.cells);
+      if (!matches.length) {
+        fight.combo = Math.max(0, fight.combo - 30);
+        fight.idle = 0;
+        sound?.play("invalid");
+        const note = "No match. The enemy holds its attack.";
+        log(note);
+        announce(note, "danger");
+        showBoardEffect("No match", "Swap returned", "danger");
+        await slideSwap(fight.cells, first, second, pitch);
+        tiles[first].classList.add("invalid");
+        tiles[second].classList.add("invalid");
+        updateCombat();
+        return;
+      }
     }
 
     let step = 0;
@@ -1202,31 +1410,48 @@
     let unstable = false;
     let feedback;
     const specialEvents = new Set();
-    while (matches.length && step < 64 && !unstable) {
-      step++;
-      groups += matches.length;
-      fight.combo = Math.min(100, fight.combo + (step === 1 ? 18 : 24) * matches.length);
+    let pendingClear = targets;
+    while ((pendingClear || matches.length) && step < 64 && !unstable) {
       fight.idle = 0;
-      if (step > 1) {
-        sound?.play("cascade");
-        log(`Cascade ×${step}!`);
+      if (!pendingClear) {
+        step++;
+        groups += matches.length;
+        fight.combo = Math.min(100, fight.combo + (step === 1 ? 18 : 24) * matches.length);
+        if (step > 1) {
+          sound?.play("cascade", { chain: step });
+          log(`Cascade ×${step}!`);
+        }
       }
 
       const beforeStep = snapshot();
-      const resolution = board.resolve(fight.cells, matches, step === 1 ? first : undefined,
-        step === 1 ? second : undefined, { arcaneChance: run.modifiers.arcaneSpecialChance });
+      const resolution = pendingClear ? board.resolveClear(fight.cells, pendingClear)
+        : board.resolve(fight.cells, matches, step === 1 ? first : undefined,
+          step === 1 ? second : undefined, { arcaneChance: run.modifiers.arcaneSpecialChance });
       const tier = comboTier();
       let critical = false;
       const actions = new Map();
+      function recordAction(category, before) {
+        if (category === "gold") return;
+        const delta = category === "food" ? run.health - before.health
+          : category === "shield" ? run.armor - before.armor : before.enemyHealth - fight.enemy.health;
+        actions.set(category, (actions.get(category) || 0) + delta);
+      }
+      if (pendingClear && item.pattern === "kind") {
+        const { category } = fight.cells[pendingClear[0]];
+        applyTileEffect(category, tileValues[category][0] * pendingClear.length / 3);
+        recordAction(category, beforeStep);
+      }
       for (const match of matches) {
         const { category } = match;
-        const { health, dead } = fight.enemy;
+        const before = snapshot();
+        const { dead } = fight.enemy;
         critical = applyMatch(match, step, tier) || critical;
         const attacks = category === "sword" || category === "magic";
-        if (category !== "gold" && !(attacks && dead)) {
-          actions.set(category, actions.get(category) || fight.enemy.health < health);
-        }
+        if (!(attacks && dead)) recordAction(category, before);
       }
+      if (run.gold > beforeStep.gold) sound?.play("loot");
+      if (resolution.activations.some(event => event.special === "bomb")) sound?.play("blastCharges");
+      else if (resolution.activations.some(event => event.special === "lightning")) sound?.play("riftRunes");
       for (const { special } of resolution.created) {
         const text = `${specialLabels[special]} created`;
         specialEvents.add(text);
@@ -1241,7 +1466,7 @@
         const energy = Math.min(run.maxLantern - run.lantern, lampEnergy * resolution.lanterns);
         run.lantern += energy;
         log(`Lantern restores ${energy} energy.`);
-        if (energy) actions.set("lantern", false);
+        if (energy) actions.set("lantern", energy);
       }
 
       renderBoard();
@@ -1252,11 +1477,15 @@
       const afterStep = snapshot();
       const detail = describeChanges(beforeStep, afterStep);
       pulseChanges(beforeStep, afterStep);
-      feedback = matchFeedback(matches, resolution, step, critical, detail);
-      showBoardEffect(feedback.headline, feedback.detail, feedback.tone);
+      feedback = pendingClear ? { headline: item.name, detail: detail || `${resolution.positions.size} tiles cleared`, tone: "boon" }
+        : matchFeedback(matches, resolution, step, critical, detail);
+      if (feedback.tone !== "match" || !actions.size || !useMotion()) {
+        showBoardEffect(feedback.headline, feedback.detail, feedback.tone);
+      }
       const battleMotion = playMatchActions(actions);
       await clearMatches(resolution.positions);
       await Promise.all([dropTiles(fight.cells, resolution.positions, pitch), battleMotion]);
+      pendingClear = null;
       matches = board.findMatches(fight.cells);
       unstable = resolution.safetyLimitReached;
     }
@@ -1278,24 +1507,25 @@
       const phase = fight.enemy.phase;
       log(phase.transitionMessage);
       log(phase.hint);
-      response = { headline: phase.name, detail: phase.hint, tone: "boss", action: "surge" };
+      response = { headline: phase.name, detail: phase.hint, tone: "boss", action: "surge", effect: fight.plan.enemy.id };
     } else response = enemyTurn();
 
     renderBoard();
     updateHud();
     updateCombat();
     pulseChanges({ ...afterMatch, time: beforeMove.time }, snapshot());
-    const segments = new Set([feedback.headline, ...specialEvents, describeChanges(beforeMove, afterMatch)]);
+    const segments = new Set([item?.name, feedback.headline, ...specialEvents, describeChanges(beforeMove, afterMatch)]);
     if (response) {
       showBoardEffect(response.headline, response.detail, response.tone);
       segments.add(response.headline);
       segments.add(response.detail);
       for (const index of response.cursed || []) {
-        animateSignal(tiles[index], [{ filter: "brightness(1.65)", transform: "scale(.95)" }, {}], 425);
+        animateSignal(tiles[index], [{ filter: "brightness(1.65)", transform: "scale(.95)" }, {}], 425,
+          bossFX?.moves[response.effect]?.contact);
       }
     }
     announce([...segments].filter(Boolean).join(" · "), response?.tone || feedback.tone);
-    if (response) await playCombatAction("enemy", response.action, response.reaction);
+    if (response) await playCombatAction("enemy", response.action, response.reaction, response.amount, response.effect);
   }
 
   function eventIndex(event) {
@@ -1318,6 +1548,10 @@
     if (!canMove() || index === null) return;
     sound?.start();
     focusTile(index);
+    if (run.fight.consumable) {
+      useConsumable(index);
+      return;
+    }
     const { selected } = run.fight;
     if (selected !== null && board.adjacent(selected, index)) {
       swap(selected, index);
@@ -1331,7 +1565,7 @@
   boardElement.addEventListener("pointerdown", event => {
     ignoreClick = false;
     const index = eventIndex(event);
-    if (canMove() && event.isPrimary && event.button === 0 && index !== null) {
+    if (canMove() && !run.fight.consumable && event.isPrimary && event.button === 0 && index !== null) {
       pointer = { id: event.pointerId, index, x: event.clientX, y: event.clientY };
     }
   });
@@ -1356,6 +1590,16 @@
     if (pointer?.id === event.pointerId) pointer = null;
   });
 
+  boardElement.addEventListener("pointerover", event => {
+    if (run?.fight?.consumable && event.pointerType === "mouse") previewConsumable(eventIndex(event));
+  });
+  boardElement.addEventListener("pointerleave", () => {
+    if (run?.fight?.consumable) previewConsumable(null);
+  });
+  boardElement.addEventListener("focusin", event => {
+    if (run?.fight?.consumable) previewConsumable(eventIndex(event));
+  });
+
   boardElement.addEventListener("keydown", event => {
     const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     const direction = dirs[event.key];
@@ -1367,7 +1611,7 @@
   });
 
   function showHint() {
-    if (!canMove()) return;
+    if (!canMove() || run.fight.consumable) return;
     for (const tile of tiles) tile.classList.remove("hinted");
     clearTimeout(hintTimeout);
     const move = board.validMove(run.fight.cells);
@@ -1405,6 +1649,7 @@
       }
     } else {
       if (run.darknessElapsed === 0) {
+        sound?.play("darkness");
         const message = "The lantern goes dark. The dungeon starts draining health.";
         log(message);
         announce(message, "danger");
@@ -1448,6 +1693,7 @@
       "rewarded-ad": "Skip Ad", "lantern-intro": "Skip", "pause-shop": "Back", "pause-equipment": "Back",
       checkout: "Back", "pause-checkout": "Back", debug: "Back", "pause-debug": "Back",
       "debug-merchant": "Back", "pause-debug-merchant": "Back",
+      "debug-consumables": "Back", "pause-debug-consumables": "Back",
     };
     const closeLabel = closeLabels[mode] || "Close";
     panelClose.textContent = closeLabel;
@@ -1519,32 +1765,14 @@
     showPausePanel();
   }
 
-  function showPausePanel(message = "") {
+  function showPausePanel() {
     const actions = [button("Resume", () => panel.close(), "primary")];
-    if (run.potions) {
-      const potion = button(`Use Healing Potion (${run.potions})`, () => {
-        if (!run.potions || run.health >= run.maxHealth) return;
-        const restored = heal(potionHealing);
-        if (!restored) return;
-        run.potions--;
-        updateHud();
-        const notice = `Healing Potion restored ${restored} health.`;
-        if (run.phase === "combat") {
-          log(notice);
-          announce(notice, "boon");
-        }
-        showPausePanel(notice);
-      });
-      potion.disabled = run.health >= run.maxHealth;
-      actions.push(potion);
-    }
     const mainMenu = button("Main Menu", () => {
       panel.close();
       showMenu();
     });
     actions.push(button("Settings", () => showSettings(true)), button("Shop", () => showShop(true)),
       button("Equipment", () => showEquipment(true)), mainMenu);
-    if (message) actions.push(el("p", "shop-status", message));
     showPanel("pause", "Expedition Paused", ...actions);
   }
 
@@ -1558,8 +1786,8 @@
       onSkip();
     } else if (panelMode === "checkout" || panelMode === "pause-checkout") {
       showShop(panelMode === "pause-checkout");
-    } else if (panelMode === "debug-merchant" || panelMode === "pause-debug-merchant") {
-      showDebugSettings(panelMode === "pause-debug-merchant");
+    } else if (["debug-merchant", "pause-debug-merchant", "debug-consumables", "pause-debug-consumables"].includes(panelMode)) {
+      showDebugSettings(panelMode.startsWith("pause-"));
     } else if (panelMode === "debug" || panelMode === "pause-debug") {
       showSettings(panelMode === "pause-debug");
     } else if (["pause-settings", "pause-shop", "pause-equipment"].includes(panelMode)) showPausePanel();
@@ -1593,9 +1821,10 @@
     if (fromPause) {
       if (run.gold >= item.price) {
         run.gold -= item.price;
-        if (item.key === "potions") run.potions++;
-        else upgradeLantern();
+        if (item.key === "lanternUpgrades") upgradeLantern();
+        else run[item.key]++;
         updateHud();
+        renderCombatConsumables();
         bought = true;
       }
     } else {
@@ -1607,7 +1836,7 @@
       bought = before !== after;
     }
     if (bought) sound?.play("loot");
-    const destination = !fromPause ? "packed for the next expedition" : item.key === "potions" ? "added to your pack" : "applied";
+    const destination = !fromPause ? "packed for the next expedition" : item.key === "lanternUpgrades" ? "applied" : "added to your pack";
     showShop(fromPause, bought ? `${item.name} ${destination}.` : `You need ${item.price} gold for ${item.name}.`);
   }
 
@@ -1622,10 +1851,10 @@
       purchase.setAttribute("aria-label", `Buy ${item.name} for ${item.price} gold`);
       purchase.disabled = supplies.gold < item.price;
       const healing = round(potionHealing * (fromPause ? run.modifiers.healingMultiplier : 1));
-      const detail = item.key === "potions"
-        ? `Restores ${healing} health when used. Packed: ${supplies.potions}.`
-        : `Adds ${lanternUpgradeEnergy} lantern capacity and energy.${fromPause ? "" : ` Packed: ${supplies.lanternUpgrades}.`}`;
-      return shopOffer(item.name, detail, purchase, `${inkedArtPath}${item.icon}`);
+      let detail = item.key === "potions" ? `Restores ${healing} health when used.` : item.description;
+      if (item.key === "lanternUpgrades") detail = `Adds ${lanternUpgradeEnergy} lantern capacity and energy.`;
+      if (item.key !== "lanternUpgrades" || !fromPause) detail += ` Packed: ${supplies[item.key]}.`;
+      return shopOffer(item.name, detail, purchase, item.icon ? `${inkedArtPath}${item.icon}` : undefined);
     });
 
     const pack = shopOffer("Expedition Gold Pack", `${goldPack} gold · ${goldPackPrice}`,
@@ -1703,6 +1932,7 @@
     menuOpen = false;
     get("menu").hidden = true;
     get("expedition").hidden = false;
+    updateExpeditionMusic();
     if (run.phase === "merchant") renderMerchantRoom();
     lastTick = performance.now();
     heading.focus({ preventScroll: true });
@@ -1729,6 +1959,7 @@
         applySettings();
         save();
       });
+      if (key === "sfx") control.addEventListener("change", () => sound?.play("loot"));
       const label = el("label", "", name);
       label.append(control);
       fields.push(label);
@@ -1829,6 +2060,25 @@
     return picker;
   }
 
+  function showDebugConsumables(activeRun, fromPause) {
+    const status = el("p", "debug-status");
+    status.setAttribute("role", "status");
+    const rows = consumables.map(item => {
+      const details = () => `${item.description} In pack: ${activeRun[item.key]}.`;
+      const grant = button("Grant", () => {
+        if (run !== activeRun || run.phase === "ended") return;
+        activeRun[item.key]++;
+        setText(offer.querySelector("p"), details());
+        renderCombatConsumables();
+        setText(status, `Added ${item.name} to your pack.`);
+      });
+      grant.setAttribute("aria-label", `Grant ${item.name}`);
+      const offer = shopOffer(item.name, details(), grant, `${inkedArtPath}${item.icon}`);
+      return offer;
+    });
+    showPanel(fromPause ? "pause-debug-consumables" : "debug-consumables", "Grant Consumables", ...rows, status);
+  }
+
   function showDebugSettings(fromPause) {
     const activeRun = run && !menuOpen && run.phase !== "ended" ? run : null;
     const status = el("p", "debug-status");
@@ -1879,15 +2129,16 @@
         || (activeRun.debugMerchantStock ??= content.merchantStock(activeRun.gear, activeRun.relics));
       showPanel(fromPause ? "pause-debug-merchant" : "debug-merchant", "Lost Merchant", renderMerchant(stock));
     });
+    const supplies = button("Grant Consumables", () => showDebugConsumables(activeRun, fromPause));
     const defeat = button("Test Defeat", () => {
       activeRun.health = 0;
       panel.close();
       finish("defeat");
     });
-    restore.disabled = empty.disabled = merchant.disabled = !activeRun;
+    restore.disabled = empty.disabled = merchant.disabled = supplies.disabled = !activeRun;
     defeat.disabled = activeRun?.phase !== "combat";
     const actions = el("div", "debug-actions");
-    actions.append(gold, restore, empty, reset, merchant, defeat);
+    actions.append(gold, restore, empty, reset, merchant, supplies, defeat);
     const availability = !activeRun ? "Start or resume an expedition to test its resources."
       : activeRun.phase === "combat" ? "Test Defeat opens the defeat screen for this fight." : "Test Defeat is available during combat.";
     showPanel(fromPause ? "pause-debug" : "debug", "Debug Settings", timerLabel,
@@ -1917,6 +2168,7 @@
   window.addEventListener("keydown", event => {
     if (event.key !== "Escape" || panel.open) return;
     if (!relicPreview.hidden) relicPreview.hidden = true;
+    else if (run?.phase === "combat" && run.fight.consumable) cancelConsumable();
     else pause();
   });
   panel.addEventListener("cancel", event => {
@@ -1937,12 +2189,18 @@
   bind(panelClose, closePanel);
   bind(get("shop"), () => showShop());
   bind(get("hint"), showHint);
+  bind(get("consumable-row"), () => setConsumableDirection("row"));
+  bind(get("consumable-column"), () => setConsumableDirection("column"));
+  bind(get("cancel-consumable"), () => {
+    if (run?.fight?.consumable) cancelConsumable();
+  });
   bind(get("lantern-help"), showLanternHelp);
   bind(get("settings"), () => showSettings());
   bind(get("help"), () => showPanel("help", "How to Play",
     el("p", "", "Tap two adjacent tiles or drag a tile toward its neighbor. Match three or more in a line. A successful swap advances the enemy’s attack."),
     el("p", "", "Sword and Magic deal damage. Shield adds armor, Food restores health, and Gold fills your purse."),
     el("p", "", "Large matches can create Bomb, Bolt, or Lamp tiles. Match them again to clear tiles or restore lantern energy."),
+    el("p", "", "Buy combat consumables in the Shop or find them after a fight. Select one in combat, then target a tile. Using it takes one move."),
     el("p", "", "Lantern energy drains during combat. At zero, darkness damages you. Select the Lantern meter for refill tips."),
     el("p", "", "Choose a lit room on the map to recover, collect relics, or fight. Routes split and reconnect. Defeat each chapter boss to descend, or extract after clearing two rooms."),
     el("p", "", "On a keyboard, use the arrow keys to move between tiles and Enter or Space to select. Use Escape to pause.")));
