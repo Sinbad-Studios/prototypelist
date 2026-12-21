@@ -49648,9 +49648,25 @@ var Battle = class _Battle {
       return { ok: true };
     }
     if (command.type === "move") return this.move(command.unitId, command.cell);
+    if (command.type === "choose-starter") {
+      if (s2.starterIntro !== "choose" || s2.phase !== "preparation" || !FAMILIES.includes(command.family)) return { ok: false, reason: "Choose your starting team before the first wave." };
+      const free = this.legalCells(s2.roster[0]?.id), origin = s2.roster[0]?.cell;
+      if (origin) free.sort((a2, b2) => distance(cellPoint(a2, this.room), cellPoint(origin, this.room)) - distance(cellPoint(b2, this.room), cellPoint(origin, this.room)));
+      if (free.length < 3) return { ok: false, reason: "Not enough clear hero squares." };
+      const helper = FAMILIES[(FAMILIES.indexOf(command.family) + 1) % FAMILIES.length];
+      s2.commander = command.family;
+      s2.roster = [command.family, helper, command.family].map((family) => {
+        const unit = newUnit(s2, family);
+        unit.cell = free.shift();
+        return unit;
+      });
+      s2.starterIntro = "merge";
+      return { ok: true };
+    }
     if (command.type === "merge")
       return this.merge(command.firstId, command.secondId);
     if (command.type === "start-wave") {
+      if (s2.starterIntro === "choose" || s2.starterIntro === "merge") return { ok: false, reason: "Choose your team and merge the matching heroes first." };
       if (s2.phase !== "preparation")
         return { ok: false, reason: "Finish the current choice first." };
       if (!s2.roster.some((u2) => u2.cell))
@@ -49724,6 +49740,7 @@ var Battle = class _Battle {
     b2.attackFlash = 0.6;
     s2.roster = s2.roster.filter((u2) => u2 !== a2);
     s2.mergeCount++;
+    if (s2.starterIntro === "merge") s2.starterIntro = "done";
     s2.coins += this.effect("mergeCoins");
     s2.recruitAttack = s2.time + 8;
     s2.tutorialStep = Math.max(s2.tutorialStep, 3);
@@ -51283,12 +51300,8 @@ var PREVIEW_DATABASE = "critter-client-full-build-preview-v1";
 var PREVIEW_PROFILE = "client-full-build";
 var PREVIEW_DEFAULTS = { invincible: true, instantAbility: true, bossAtEntrance: false };
 function initializeFullBuildPreview(data) {
-  data.clientPreview ??= { ...PREVIEW_DEFAULTS };
-  if (data.profiles[PREVIEW_PROFILE]) {
-    data.activeProfileId = PREVIEW_PROFILE;
-    return;
-  }
-  const profile = newProfile(PREVIEW_PROFILE, "Client showcase");
+  data.clientPreview = { ...PREVIEW_DEFAULTS };
+  const existing = data.profiles[PREVIEW_PROFILE], profile = existing ?? newProfile(PREVIEW_PROFILE, "Client showcase");
   profile.essence = 999999;
   profile.unlockedCommanders = [...FAMILIES];
   profile.tutorialComplete = true;
@@ -51297,11 +51310,11 @@ function initializeFullBuildPreview(data) {
   profile.discoveredRelics = RELICS.map((r2) => r2.id);
   profile.seenEnemies = ENEMIES.map((e3) => e3.id);
   profile.unlockedSkins = SKIN_COLLECTIONS.flatMap((s2) => FAMILIES.map((f2) => skinEntitlement(f2, s2.id)));
-  profile.equippedSkins = { grove: "starlight", ember: "cosmetic", frost: "clockwork" };
+  if (!existing) profile.equippedSkins = { grove: "starlight", ember: "cosmetic", frost: "clockwork" };
   data.profiles[PREVIEW_PROFILE] = profile;
-  data.runs[PREVIEW_PROFILE] = null;
+  data.runs[PREVIEW_PROFILE] ??= null;
   data.activeProfileId = PREVIEW_PROFILE;
-  for (const product of PRODUCTS.filter((p2) => p2.benefit.type !== "essence")) data.store.purchases.push({ id: "preview-" + product.id, accountId: data.store.accountId, productId: product.id, state: "approved", at: 0, profileId: PREVIEW_PROFILE });
+  for (const product of PRODUCTS.filter((p2) => p2.benefit.type !== "essence")) if (!data.store.purchases.some((p2) => p2.id === "preview-" + product.id)) data.store.purchases.push({ id: "preview-" + product.id, accountId: data.store.accountId, productId: product.id, state: "approved", at: 0, profileId: PREVIEW_PROFILE });
   data.store.entitlements = [...new Set(PRODUCTS.flatMap((p2) => p2.entitlements))];
 }
 function previewRoom(stage, mode = "adventure", variant = 0) {
@@ -51365,6 +51378,13 @@ function campaignStage(run) {
 }
 
 // projects/critter-defense/src/game/services/NormalStageUrl.ts
+function normalStageSelection(search) {
+  const q2 = new URLSearchParams(search), stage = q2.get("stage") ?? q2.get("level");
+  if (!stage || !/^\d+$/.test(stage) || Number(stage) < 1 || Number(stage) > 21) return null;
+  const wave = q2.get("wave") ?? "1";
+  if (!/^\d+$/.test(wave) || Number(wave) < 1) return null;
+  return { stage: Number(stage), wave: Number(wave), restart: q2.get("restart") === "1" };
+}
 function selectNormalStage(existing, selection) {
   const { region, node, leg, room } = previewRoom(selection.stage, "adventure", existing ? existing.seed % 6 : 0);
   const desiredWave = Math.min(selection.wave, room.waves.length) - 1;
@@ -51406,6 +51426,23 @@ function selectNormalStage(existing, selection) {
     hero.cell = free.shift() ?? null;
   }
   return battle;
+}
+
+// projects/critter-defense/src/game/services/BrowserCheats.ts
+function browserCheats(search) {
+  const q2 = new URLSearchParams(search), flag = q2.get("godmode"), value = q2.get("gold"), amount = value !== null && /^\d+$/.test(value) ? Number(value) : NaN;
+  return { godmode: flag === null ? q2.get("preview") === "full" : flag === "1", gold: Number.isSafeInteger(amount) && amount >= 0 && amount <= 999999999 ? amount : null, stage: normalStageSelection(search) };
+}
+function applyGoldOnly(run, amount) {
+  run.coins = amount;
+}
+
+// projects/critter-defense/src/game/model/StarterIntro.ts
+function prepareStarterIntro(run) {
+  if (run.starterIntro) return false;
+  if (run.mode !== "adventure" || run.region !== 0 || run.node !== 0 || (run.encounterLeg ?? 0) !== 0 || run.wave !== 0 || run.phase !== "preparation" || run.enemyKills !== 0 || run.mergeCount !== 0 || run.roster.length !== 1 || run.roster[0].tier !== 0 || Object.keys(run.relics).length) return false;
+  run.starterIntro = "choose";
+  return true;
 }
 
 // projects/critter-defense/src/game/services/NativeSave.ts
@@ -52209,11 +52246,11 @@ function composeHighland(room, gate, art, bounds = { left: -800, right: 800, top
 
 // projects/critter-defense/src/game/render/ImageTiles.ts
 var IMAGE_TILES = {
-  grass: { file: "tile-garden-raised-grass-gloss-v2.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 888, anchorY: 389, diamondWidth: 1310, elevation: 45 },
-  tide: { file: "tile-tide-raised-grass-gloss-v2.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 888, anchorY: 389, diamondWidth: 1310, elevation: 45 },
-  ember: { file: "tile-lava-raised-obsidian-v1.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 888, anchorY: 389, diamondWidth: 1310, elevation: 45 },
-  road: { file: "tile-garden-lower-sand-gloss-v2.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 884, anchorY: 454, diamondWidth: 1434, elevation: 0 },
-  lavaRoad: { file: "tile-lava-lower-obsidian-v1.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 884, anchorY: 454, diamondWidth: 1434, elevation: 0 }
+  grass: { file: "tile-garden-raised-grass-matte-v3.png", sourceWidth: 1774, sourceHeight: 886, anchorX: 888, anchorY: 389, diamondWidth: 1310, elevation: 45 },
+  tide: { file: "tile-tide-raised-grass-matte-v3.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 888, anchorY: 389, diamondWidth: 1310, elevation: 45 },
+  ember: { file: "tile-lava-raised-obsidian-matte-v3.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 888, anchorY: 389, diamondWidth: 1310, elevation: 45 },
+  road: { file: "tile-garden-lower-sand-matte-v3.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 884, anchorY: 454, diamondWidth: 1434, elevation: 0 },
+  lavaRoad: { file: "tile-lava-lower-obsidian-matte-v3.png", sourceWidth: 1774, sourceHeight: 887, anchorX: 884, anchorY: 454, diamondWidth: 1434, elevation: 0 }
 };
 var imageTileArt = (room, kind) => IMAGE_TILES[kind === "road" ? room.region === "emberleaf-ruins" ? "lavaRoad" : "road" : room.region === "crystal-tide" ? "tide" : room.region === "emberleaf-ruins" ? "ember" : "grass"];
 function imageTileLayout(room, bounds) {
@@ -56614,7 +56651,9 @@ var BattleView = class {
         frame: null,
         grassTiles: tiles.filter((s2) => s2.label.startsWith("terrain-grass")).length,
         roadTiles: tiles.filter((s2) => s2.label.startsWith("terrain-road")).length,
-        wholeTileFrames: tiles.every((s2) => s2.texture.frame.x === 0 && s2.texture.frame.y === 0 && s2.texture.frame.width === 1774 && s2.texture.frame.height === 887 && Math.abs(s2.scale.x + s2.scale.y) < 1e-6),
+        // Compare the actual whole PNG source, not a historical canvas height;
+        // native generated outputs may differ by one transparent row.
+        wholeTileFrames: tiles.every((s2) => s2.texture.frame.x === 0 && s2.texture.frame.y === 0 && s2.texture.frame.width === s2.texture.source.width && s2.texture.frame.height === s2.texture.source.height && Math.abs(s2.scale.x + s2.scale.y) < 1e-6),
         depthSorted: this.actors.sortableChildren
       };
     }
@@ -58055,7 +58094,8 @@ var Game = class {
       () => this.screen === "battle" && (!this.hasRewardModal || this.modalOverride) && !this.busy && !this.reveal,
       (command) => this.command(command),
       () => this.renderFooter(),
-      () => this.settingsCache.tapPlacement
+      // The introductory gesture must work even with an older tap-only save.
+      () => this.settingsCache.tapPlacement && this.battle?.state.starterIntro !== "merge"
     );
     const layoutObserver = new ResizeObserver(() => this.layoutBattle());
     layoutObserver.observe(this.hud);
@@ -58134,13 +58174,29 @@ var Game = class {
         if (document.hidden) this.balanceRecorder?.flush();
       });
     });
-    const requestedStage = false ? normalStageSelection(location.search) : null;
-    if (requestedStage) {
-      this.battle = selectNormalStage(this.battle?.state ?? null, requestedStage);
+    const cheats = !Capacitor.isNativePlatform() ? browserCheats(location.search) : browserCheats(""), requestedStage = cheats.stage;
+    if (this.clientPreview) {
+      const selectedWave = requestedStage ? Math.min(requestedStage.wave, previewRoom(requestedStage.stage).room.waves.length) - 1 : 0;
+      const replace = !this.battle || requestedStage && (requestedStage.restart || campaignStage(this.battle.state) !== requestedStage.stage || this.battle.state.wave !== selectedWave || ["victory", "defeat"].includes(this.battle.state.phase));
+      if (replace) this.battle = createFullBuildBattle(requestedStage?.stage ?? 1, this.previewFamily, this.data.clientPreview);
+      else if (this.battle) {
+        fillPreviewTeam(this.battle);
+        maxPreviewRelics(this.battle);
+        this.battle.state.coins = 99999;
+        this.battle.state.essence = 5e3;
+        this.battle.state.abilityReadyAt = 0;
+      }
+      if (requestedStage && replace) this.battle.state.wave = selectedWave;
+    } else if (requestedStage) this.battle = selectNormalStage(this.battle?.state ?? null, requestedStage);
+    else if (cheats.gold !== null && !this.battle) this.battle = selectNormalStage(null, { stage: 1, wave: 1, restart: false });
+    if (this.battle && cheats.gold !== null) applyGoldOnly(this.battle.state, cheats.gold);
+    if (this.battle && !this.clientPreview && prepareStarterIntro(this.battle.state)) await this.checkpoint();
+    if (this.battle) {
       this.view.setBattle(this.battle);
-      await this.checkpoint();
-      this.navigate("battle");
-    } else this.navigate("home");
+      if (requestedStage || cheats.gold !== null || this.clientPreview) await this.checkpoint();
+    }
+    if (requestedStage || cheats.gold !== null) this.navigate("battle");
+    else this.navigate("home");
     if (false)
       window.__critterReview = { snapshot: () => this.observe() };
     requestAnimationFrame((time) => this.tick(time));
@@ -58158,9 +58214,9 @@ var Game = class {
   }
   get hasRewardModal() {
     return Boolean(
-      this.battle && !this.view.hasPendingProjectiles && ["recruit", "relic", "camp", "room-clear", "victory", "defeat"].includes(
+      this.battle && !this.view.hasPendingProjectiles && (this.battle.state.starterIntro === "choose" || ["recruit", "relic", "camp", "room-clear", "victory", "defeat"].includes(
         this.battle.state.phase
-      )
+      ))
     );
   }
   notify(message, duration = 5e3) {
@@ -58209,7 +58265,7 @@ var Game = class {
         (e3) => ["room", "win", "lose", "merge", "recruit"].includes(e3.type)
       ))
         void this.checkpoint().catch((error) => this.notify(String(error)));
-      const key = battle.state.phase + ":" + battle.state.wave + ":" + battle.state.pendingChoices.map((c2) => c2.id).join(",") + ":" + (!["battle", "preparation"].includes(battle.state.phase) && this.view.hasPendingProjectiles ? "projectiles" : "settled");
+      const key = battle.state.phase + ":" + (battle.state.starterIntro ?? "") + ":" + battle.state.wave + ":" + battle.state.pendingChoices.map((c2) => c2.id).join(",") + ":" + (!["battle", "preparation"].includes(battle.state.phase) && this.view.hasPendingProjectiles ? "projectiles" : "settled");
       if (key !== this.phaseKey) {
         this.phaseKey = key;
         this.modalOverride = false;
@@ -58295,6 +58351,7 @@ var Game = class {
       };
       return;
     }
+    const learningMerge = this.battle.state.starterIntro === "merge";
     const moving = command.type === "move" ? this.battle.state.roster.find((u2) => u2.id === command.unitId) : void 0;
     const wasDeployed = Boolean(moving?.cell);
     const previousTier = moving?.tier;
@@ -58302,9 +58359,9 @@ var Game = class {
     this.lastCommand = { type: command.type, ...result };
     if (result.ok && this.settingsCache.haptics && ["merge", "ability"].includes(command.type) && typeof navigator.vibrate === "function")
       navigator.vibrate(12);
-    if (result.ok && known) {
+    if (result.ok && known && !learningMerge) {
       const fresh = this.battle.state.roster.find(
-        (u2) => !known.has(u2.family + "-" + u2.tier)
+        (u2) => (command.type !== "merge" || u2.id === command.secondId) && !known.has(u2.family + "-" + u2.tier)
       );
       if (fresh) {
         this.reveal = { family: fresh.family, tier: fresh.tier };
@@ -58324,6 +58381,10 @@ var Game = class {
         const name = unitDefinition(moved.family, moved.tier).name;
         this.notify(!moved.cell ? `${name} moved to reserve. Not fighting.` : !wasDeployed ? `${name} returned to the field. Ready to fight.` : `${name} moved to the selected diamond.`);
       }
+    }
+    if (result.ok && learningMerge && this.battle.state.starterIntro === "done") {
+      this.enemyAlert = "Merged! Tier 2 ready.";
+      this.enemyAlertUntil = performance.now() + 2500;
     }
     if (this.input.selected && !this.battle.state.roster.some((u2) => u2.id === this.input.selected))
       this.input.select(null);
@@ -58524,8 +58585,13 @@ var Game = class {
    * Normal game progression, purchase receipts and telemetry are untouched. */
   previewLocation(enabled) {
     const url = new URL(location.href);
-    if (enabled) url.searchParams.set("preview", "full");
-    else url.searchParams.delete("preview");
+    url.searchParams.set("godmode", enabled ? "1" : "0");
+    if (enabled) {
+      url.searchParams.set("preview", "full");
+      url.searchParams.delete("gold");
+    } else {
+      for (const key of ["preview", "stage", "wave", "level", "gold", "restart"]) url.searchParams.delete(key);
+    }
     location.assign(url.href);
   }
   async changePreviewOptions(key) {
@@ -58818,7 +58884,8 @@ var Game = class {
             );
             this.view.setBattle(this.battle);
             this.input.select(null);
-            if (first) this.reveal = { family: commander.id, tier: 0 };
+            prepareStarterIntro(this.battle.state);
+            if (first && this.battle.state.starterIntro !== "choose") this.reveal = { family: commander.id, tier: 0 };
             await this.checkpoint();
             this.navigate("battle");
           },
@@ -58865,12 +58932,24 @@ var Game = class {
     if (this.hasRewardModal && !this.modalOverride) {
       this.hud.classList.add("hidden");
       this.footer.classList.add("hidden");
-      if (state.phase === "recruit" || state.phase === "relic") this.rewards();
+      if (state.starterIntro === "choose") this.starterLesson();
+      else if (state.phase === "recruit" || state.phase === "relic") this.rewards();
       else if (state.phase === "camp") this.camp();
       else if (state.phase === "room-clear") this.roomClear();
       else this.ending();
     }
     this.layoutBattle();
+  }
+  starterLesson() {
+    const content = this.panel("Choose your first hero", "Start with 3 heroes. Pick your favourite.");
+    content.dataset.screen = "starter-choice";
+    const choices = el("div", "starter-options");
+    for (const [family, label] of [["grove", "Grove"], ["ember", "Ember"], ["frost", "Frost"]]) {
+      const option = el("section", "starter-option");
+      option.append(image(this.unitPortrait(family, 0), unitDefinition(family, 0).name, "starter-avatar"), button(label, () => this.command({ type: "choose-starter", family }), { id: "starter-" + family, kind: "primary" }));
+      choices.append(option);
+    }
+    content.append(choices);
   }
   installCameraControls() {
     this.cameraControls.setAttribute("role", "group");
@@ -58965,11 +59044,14 @@ var Game = class {
     const state = this.battle?.state;
     if (!state) return;
     this.statHealth.textContent = Math.ceil(state.health) + "/" + state.maxHealth;
-    this.statCoins.textContent = String(state.coins);
-    this.statWave.textContent = (false ? "S" + campaignStage2(state) + " \xB7 " : "") + (state.wave + 1) + "/" + this.battle.room.waves.length;
-    if (false) {
+    this.statCoins.textContent = state.coins >= 1e6 ? Math.floor(state.coins / 1e5) / 10 + "M" : state.coins >= 1e5 ? Math.floor(state.coins / 1e3) + "K" : String(state.coins);
+    this.statCoins.title = String(state.coins);
+    this.statCoins.setAttribute("aria-label", "Gold " + state.coins);
+    this.statWave.textContent = (false ? "S" + campaignStage(state) + " \xB7 " : "") + (state.wave + 1) + "/" + this.battle.room.waves.length;
+    if (!Capacitor.isNativePlatform()) {
       const url = new URL(location.href);
-      url.searchParams.set("stage", String(campaignStage2(state)));
+      url.searchParams.set("godmode", this.clientPreview ? "1" : "0");
+      url.searchParams.set("stage", String(campaignStage(state)));
       url.searchParams.set("wave", String(state.wave + 1));
       url.searchParams.delete("restart");
       url.searchParams.delete("level");
@@ -58981,7 +59063,7 @@ var Game = class {
     if (enemyCount) enemyCount.textContent = this.enemyCountText();
     const startLabel = this.footer.querySelector('[data-action="start-wave"] span');
     if (startLabel) {
-      const next = state.autoWaveIn === void 0 ? "Start" : !state.roster.some((u2) => u2.cell) ? "Deploy" : `Next ${Math.ceil(state.autoWaveIn)}s`;
+      const next = state.starterIntro === "merge" ? "Merge first" : state.autoWaveIn === void 0 ? "Start" : !state.roster.some((u2) => u2.cell) ? "Deploy" : `Next ${Math.ceil(state.autoWaveIn)}s`;
       if (startLabel.textContent !== next) startLabel.textContent = next;
     }
     const ability = this.footer.querySelector('[data-action="ability"]');
@@ -59003,9 +59085,9 @@ var Game = class {
     if (state.phase === "preparation")
       actions.append(
         button(
-          "Start",
+          state.starterIntro === "merge" ? "Merge first" : "Start",
           () => this.command({ type: "start-wave" }),
-          { id: "start-wave", kind: "primary" }
+          { id: "start-wave", kind: "primary", disabled: state.starterIntro === "merge" }
         )
       );
     else if (this.modalOverride)
@@ -59034,7 +59116,13 @@ var Game = class {
     art.setAttribute("aria-hidden", "true");
     for (const part of ["left", "middle", "right"]) art.append(image("ui-status-" + part + ".png"));
     const copy = el("span", "battle-status-copy");
-    copy.append(el("span", "enemy-count", this.enemyCountText()), el("span", "selected-reach", selected?.cell && state.phase === "battle" && !this.battle.hasTargetInReach(selected) ? "No target in reach \xB7 " : ""), document.createTextNode((this.clientPreview ? "Preview \xB7 " : "") + text));
+    if (state.starterIntro === "merge") {
+      const lead = state.roster.find((u2) => state.roster.filter((other) => other.family === u2.family && other.tier === u2.tier).length >= 2);
+      copy.classList.add("merge-drag-copy");
+      copy.dataset.mergeHint = "true";
+      if (lead) copy.append(image(this.unitPortrait(lead.family, lead.tier), "Matching hero", "merge-drag-portrait"), image("ui-continue.png", "", "merge-drag-arrow"), image(this.unitPortrait(lead.family, lead.tier), "Matching hero", "merge-drag-portrait"));
+      copy.append(el("span", "", "Drag to merge"));
+    } else copy.append(el("span", "enemy-count", this.enemyCountText()), el("span", "selected-reach", selected?.cell && state.phase === "battle" && !this.battle.hasTargetInReach(selected) ? "No target in reach \xB7 " : ""), document.createTextNode((this.clientPreview ? "Preview \xB7 " : "") + text));
     statusText.append(copy);
     statusText.title = statusText.textContent ?? "";
     status.append(art, statusText);
@@ -59367,7 +59455,7 @@ var Game = class {
     );
     if (false) {
       const s2 = this.battle.state, room = this.battle.room;
-      content.append(article("Current battle", `Stage ${campaignStage2(s2)} / 21 \xB7 ${REGIONS[s2.region].name} \xB7 Wave ${s2.wave + 1} / ${room.waves.length} \xB7 ${s2.roster.filter((u2) => u2.cell).length} deployed heroes (${s2.roster.length} total) \xB7 ${s2.enemies.length} active enemies \xB7 ${room.waves[s2.wave]?.length ?? 0} scheduled this wave`));
+      content.append(article("Current battle", `Stage ${campaignStage(s2)} / 21 \xB7 ${REGIONS[s2.region].name} \xB7 Wave ${s2.wave + 1} / ${room.waves.length} \xB7 ${s2.roster.filter((u2) => u2.cell).length} deployed heroes (${s2.roster.length} total) \xB7 ${s2.enemies.length} active enemies \xB7 ${room.waves[s2.wave]?.length ?? 0} scheduled this wave`));
     }
     if (this.clientPreview) content.append(button("Preview controls", () => this.navigate("home"), { id: "preview-controls", kind: "primary" }));
     if (this.clientPreview) content.append(this.environmentSelector());
@@ -60219,7 +60307,7 @@ if (!root) throw Error("Game root missing");
 followViewport(root);
 initializePlatform().then(() => {
   const query = new URLSearchParams(location.search);
-  if (false) {
+  if (!Capacitor.isNativePlatform() && query.get("balance") === "lab") {
     const url = new URL(location.href);
     url.searchParams.delete("balance");
     url.searchParams.delete("preview");
@@ -60228,7 +60316,15 @@ initializePlatform().then(() => {
     history.replaceState(null, "", url.href);
     query.delete("preview");
   }
-  return new Game(root, !Capacitor.isNativePlatform() && query.get("preview") === "full").init();
+  let godmode = false;
+  if (!Capacitor.isNativePlatform()) {
+    const url = new URL(location.href);
+    godmode = browserCheats(url.search).godmode;
+    url.searchParams.set("godmode", godmode ? "1" : "0");
+    if (!godmode) url.searchParams.delete("preview");
+    if (url.href !== location.href) history.replaceState(null, "", url.href);
+  }
+  return new Game(root, godmode).init();
 }).catch((error) => {
   root.textContent = "Could not open the local game: " + String(error) + ". Reload to retry. Existing saves are kept.";
   console.error(error);

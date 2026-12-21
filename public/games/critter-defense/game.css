@@ -464,6 +464,10 @@ p {
   gap: 6px;
   padding: 5px 2px;
 }
+.starter-options { display:flex; justify-content:center; gap:8px; width:100%; }
+.starter-option { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.starter-option .art-button { width:100%; min-width:44px; min-height:48px; padding-inline:4px; }
+.starter-avatar { width:100%; height:96px; object-fit:contain; }
 .choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1142,3 +1146,7 @@ p {
   .stage { left: calc(100px + var(--safe-left)); right: calc(180px + var(--safe-right)); top: var(--safe-top); bottom: var(--safe-bottom); }
   .toast { left: calc(104px + var(--safe-left)); right: calc(184px + var(--safe-right)); bottom: calc(8px + var(--safe-bottom)); }
 }
+
+.merge-drag-copy { display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; }
+.merge-drag-portrait { width:24px; height:24px; object-fit:contain; }
+.merge-drag-arrow { width:18px; height:18px; object-fit:contain; }
