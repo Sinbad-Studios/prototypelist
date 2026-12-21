@@ -106,7 +106,7 @@ const { chromium } = require('playwright'),
       render();
       $('#site1').click();
       check($('#build-site').disabled, 'insufficient funds');
-      S.coins = 8030;
+      S.coins = 13211;
       render();
       directory();
       check(document.querySelectorAll('.estate-grid article').length === 12, 'directory');
@@ -428,10 +428,10 @@ const { chromium } = require('playwright'),
       $('#confirm-reset').click();
       check(!S.up.pow && S.coins === coins + 36, 'skill refund');
       const originalCoins = S.coins;
-      S.coins = 36;
+      S.coins = 79;
       render();
       $('#quantity').click();
-      check(quote(0).cost === 36 && quote(0).to === 2, 'affordable MAX');
+      check(quote(0).cost === 79 && quote(0).to === 2, 'affordable MAX');
       $('#upgrade').click();
       check(S.up.pow === 2 && S.coins === 0 && $('#upgrade').disabled, 'insufficient coins');
       $('.manage').click();
@@ -440,7 +440,7 @@ const { chromium } = require('playwright'),
       check(S.up.pow === 2 && S.coins === 0, 'cancel refund');
       $('#reset-0').click();
       $('#confirm-reset').click();
-      check(!skillLevel(0) && S.coins === 36, 'full cost returned');
+      check(!skillLevel(0) && S.coins === 79, 'full cost returned');
       const cost = skillTotals().remaining;
       S.coins = cost;
       render();

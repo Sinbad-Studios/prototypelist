@@ -348,7 +348,7 @@ function collect(m) {
     run.bonus = run.t + 12;
     run.arena = point(P);
     note('Bonus arena · gold rain!');
-    for (let j = 0; j < 22; j++) drop(offset(P, rnd() * tau, 30 + rnd() * 120), 'gold', 4);
+    for (let j = 0; j < 16; j++) drop(offset(P, rnd() * tau, 30 + rnd() * 120), 'gold', 2);
   }
   if (i === 8) burst(P, 110, 120, '🛢️');
 }
@@ -392,7 +392,7 @@ function finish(win, cause) {
       prev = ledger[stage] || 0,
       oldStars = stars();
     ledger[stage] = Math.max(n, prev);
-    bonus = Math.max(0, n - prev) * (game === 10 ? 100 : 50);
+    bonus = Math.max(0, n - prev) * (game === 10 ? 60 : 30);
     for (const [threshold, reward] of [
       [15, 'Secret Vault'],
       [30, 'Crown costumes'],
@@ -420,8 +420,10 @@ function finish(win, cause) {
     bonus += 200;
     r.earned.push('Daily bonus +200');
   }
+  const survivalCoins = Math.floor(t * 0.2),
+    victoryCoins = win ? 30 : 0;
   const gain = Math.floor(
-    (r.coins + t * 0.35 + bonus + 50 * win) *
+    (r.coins + survivalCoins + bonus + victoryCoins) *
       (1 + stat(22) * 0.1 + 0.25 * hero(15) + (game === 12 ? built(9) * 0.25 : 0)),
   );
   S.coins += gain;
@@ -445,5 +447,5 @@ function finish(win, cause) {
   save();
   win ? SFX.lvl() : SFX.over();
   window.Playtest?.progress(P.lvl, win ? 'victory' : 'game over');
-  showResults({ win, cause, t, old, before, xp, bonus, result, gain });
+  showResults({ survivalCoins, victoryCoins, win, cause, t, old, before, xp, bonus, result, gain });
 }

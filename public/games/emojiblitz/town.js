@@ -12,7 +12,7 @@ const villageNames = [
 const upgradeable = (i) => built(i) < buildingCap(i) && S.coins >= buildingPrice(i);
 const evolvedBonus = (level) => Math.max(0, level - 1) * 5;
 const hourly = (bank = built(2)) =>
-  60 * (0.5 + S.best / 120) * (1 + 0.05 * S.friends) * (1 + 0.25 * bank);
+  36 * (0.5 + S.best / 120) * (1 + 0.05 * S.friends) * (1 + 0.25 * bank);
 const townMotion = () => !S.effectsOff && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Credit time away once. Both claim screens spend the same persisted amount.
 function accrueAway(since) {

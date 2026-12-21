@@ -64,7 +64,7 @@ function resultAdvice(cause) {
     ? [5, 'Use area attacks to keep enemies back.']
     : [10, 'Vitality adds 10 HP per level.'];
 }
-function showResults({ win, cause, t, old, before, xp, bonus, result, gain }) {
+function showResults({ survivalCoins, victoryCoins, win, cause, t, old, before, xp, bonus, result, gain }) {
   const r = run,
     h = P.h,
     level = master(h),
@@ -85,13 +85,13 @@ function showResults({ win, cause, t, old, before, xp, bonus, result, gain }) {
     }
   }
   function rewards() {
-    const time = Math.floor(t * 0.35);
+
     return (
       resultLine('Collected', fmt(r.coins)) +
-      resultLine('Survival', fmt(time)) +
-      (win ? resultLine('Victory', '50') : '') +
+      resultLine('Survival', fmt(survivalCoins)) +
+      (win ? resultLine('Victory', fmt(victoryCoins)) : '') +
       (bonus ? resultLine(r.campaign ? 'New stars' : 'Bonus', fmt(bonus)) : '') +
-      resultLine('Coin boosts', fmt(gain - r.coins - time - 50 * win - bonus)) +
+      resultLine('Coin boosts', fmt(gain - r.coins - survivalCoins - victoryCoins - bonus)) +
       resultLine('Total coins', '+' + fmt(gain)) +
       resultLine(heroes[h][1] + ' mastery', '+' + fmt(xp) + ' XP') +
       resultLine(

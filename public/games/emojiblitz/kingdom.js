@@ -42,6 +42,7 @@ function createSave(data = {}) {
   };
   state.friends = +state.friends || 0;
   state.up = { pow: 0, vit: 0, spd: 0, rate: 0, mag: 0, greed: 0, ...state.up };
+  state.legacySkillRanks ??= { ...state.up };
   state.rescued ??= [];
   state.musicOff ??= state.mute;
   return state;
@@ -339,9 +340,9 @@ function map() {
   );
 }
 const cap = (i) => ([4, 15].includes(i) ? 2 : 5);
-function price(i, l) {
+function price(i, l, legacy = false) {
   return Math.floor(
-    ({ 0: 15, 1: 25, 2: 30, 3: 40, 4: 150, 10: 15, 20: 20, 21: 20, 22: 30 }[i] || 25) * 1.45 ** l,
+    ({ 0: 15, 1: 25, 2: 30, 3: 40, 4: 150, 10: 15, 20: 20, 21: 20, 22: 30 }[i] || 25) * (legacy ? 1.45 ** l : 2 * 1.65 ** l),
   );
 }
 function journal() {
@@ -375,7 +376,7 @@ function journal() {
       .join('')
   );
 }
-const buildingPrice = (i) => (i ? 80 * (1 + built(i)) : 100 + built(0) * 30);
+const buildingPrice = (i) => (i ? Math.round(140 * 1.8 ** built(i)) : 130 + built(0) * 45);
 const pages = {
   Settings: settings,
   Home: lobby,

@@ -34,7 +34,7 @@ const descriptors = [
   ['Coins earned at the end of a run', (l) => pct(10 * l)],
   ['Experience from gems', (l) => pct(15 * l)],
   ['Extra perk rerolls per run', bonus],
-  ['Power-up drop chance per kill', (l) => (2.5 + l * 0.8).toFixed(1) + '%'],
+  ['Power-up drop chance per kill', (l) => (1.7 + l * 0.4).toFixed(1) + '%'],
   ['Timed power-up duration', (l) => pct(20 * l)],
   ['Pal cooldown with Sanctuary', (l) => seconds(palCooldown(l))],
   ['Coins per weapon chest', (l) => 15 + 10 * l],
@@ -59,7 +59,7 @@ function skillTotals(branch = -1) {
     totals.levels += Math.min(l, cap(i));
     totals.limit += cap(i);
     if (l >= cap(i)) totals.filled++;
-    for (let j = 0; j < Math.max(cap(i), l); j++) totals[j < l ? 'spent' : 'remaining'] += price(i, j);
+    for (let j = 0; j < Math.max(cap(i), l); j++) totals[j < l ? 'spent' : 'remaining'] += price(i, j, j < (S.legacySkillRanks[skills[i][2]] || 0));
   }
   return totals;
 }
@@ -386,7 +386,10 @@ function manageSkills() {
           'Reset',
           () => {
             const before = S.coins;
-            for (const i of indices(reset)) delete S.up[skills[i][2]];
+            for (const i of indices(reset)) {
+              delete S.up[skills[i][2]];
+              delete S.legacySkillRanks[skills[i][2]];
+            }
             S.coins += t.spent;
             for (const i in S.skin) if (S.skin[i] === 4) S.skin[i] = 0;
             close();
