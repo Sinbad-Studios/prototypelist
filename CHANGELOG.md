@@ -4,6 +4,14 @@
 - Add a Dev mode switch under Settings > Developer (or add ?dev=1 to the address; ?dev=0 turns it off). It opens all 32 levels, every Marketplace car, ink, material and nitro tank to equip for free, shows unlimited coins and bulbs, and makes hints free. A red DEV badge shows next to the coins and in the game HUD.
 - Dev mode leaves real progress alone: wins in dev mode aren't saved, dev hint use is kept apart, and items equipped but never bought fall back to the defaults when it's switched off.
 
+## 2026-12-22 - EchoVault: pause menu, debug tools and fixed vault layouts
+
+- Every vault number now has one fixed layout, so a vault can be studied and replayed. Before, each try built a new maze.
+- Extra walls that would seal the way to the keycard or the hatch are left out. On phone-sized screens this could happen from Vault 9 on, and with fixed layouts a retry could not get around it. The first 60 vaults are checked at five screen sizes.
+- A ☰ button (or Escape) pauses the vault and opens a menu: Resume, Restart, Sonar Lab, Threat Intel and Exit to Main Menu. Escape closes an open Sonar Lab or Threat Intel first.
+- A DBG button opens testing tools: God Mode, full-map X-Ray, skip to the next vault, +1,000 shards and refill all gadgets.
+- Shorter shop texts and simpler synthesized sounds. The top bar is tighter so the new buttons fit on a 375 px wide phone.
+
 ## 2026-12-17 - Draw-a-Bridge: terrain, two-road levels and 8 new levels
 
 - Add curved terrain (rolling hills, steep slopes, valley pits, floating islands, overhangs) and rock ceilings for tunnels. Grass is drawn on any ground that faces up, and shape snapping uses every grass edge.
