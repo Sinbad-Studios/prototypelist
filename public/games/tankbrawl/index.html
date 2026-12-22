@@ -7,7 +7,7 @@
 <script src="/playtest/shim.js" data-game="tankbrawl"></script>
 <script src="/brand/splash.js"></script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='tankbrawl-bg' x1='0' y1='0' x2='0.4' y2='1'%3E%3Cstop offset='0' stop-color='%23ffc35a'/%3E%3Cstop offset='1' stop-color='%23e2457a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23tankbrawl-bg)'/%3E%3Cellipse cx='30' cy='4' rx='70' ry='34' fill='%23fff' opacity='.12'/%3E%3Ccircle cx='20' cy='68' r='12' fill='%23fff3c4' opacity='.85'/%3E%3Cpath d='M79 18 Q85 5 91.5 8.5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-dasharray='0.1 5.2'/%3E%3Ccircle cx='92' cy='10' r='3' fill='%2322183a'/%3E%3Cpath d='M-2 82 Q24 74 48 80.5 Q72 87 102 75 V102 H-2Z' fill='%233b2a66' stroke='%2322183a' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M-2 90 Q30 84 56 90 Q80 95 102 88 V102 H-2Z' fill='%232c1f4f'/%3E%3Cg transform='translate(48 81) scale(1.24)' stroke-linejoin='round' stroke-linecap='round'%3E%3Cellipse cx='0' cy='1' rx='25' ry='4' fill='%23000' opacity='.25'/%3E%3Cg transform='translate(0 -26) rotate(-42)'%3E%3Crect x='0' y='-3.5' width='21' height='7' rx='3' fill='%232b2540' stroke='%2322183a' stroke-width='2.6'/%3E%3Ccircle cx='24' cy='0' r='5' fill='%2336c5b4' stroke='%2322183a' stroke-width='2.6'/%3E%3C/g%3E%3Crect x='-21' y='-11' width='42' height='12' rx='6' fill='%232b2540' stroke='%2322183a' stroke-width='2.6'/%3E%3Cg fill='%238c84a8'%3E%3Ccircle cx='-14' cy='-5' r='3.6'/%3E%3Ccircle cx='-5' cy='-5' r='3.6'/%3E%3Ccircle cx='4' cy='-5' r='3.6'/%3E%3Ccircle cx='13' cy='-5' r='3.6'/%3E%3C/g%3E%3Cg fill='none' stroke='%23c9c2df' stroke-width='2'%3E%3Cpolyline points='-13,-10 -7,-11.4 -13,-12.8 -7,-14.2 -13,-15.6 -7,-17 -13,-18.4'/%3E%3Cpolyline points='6,-10 12,-11.4 6,-12.8 12,-14.2 6,-15.6 12,-17 6,-18.4'/%3E%3C/g%3E%3Crect x='-19' y='-15' width='38' height='5' rx='2.5' fill='%2316796d' stroke='%2322183a' stroke-width='2.6'/%3E%3Cline x1='-17' y1='-21' x2='-19' y2='-44' stroke='%2322183a' stroke-width='2'/%3E%3Cpath d='M-19 -44 Q-25 -42 -31 -39 L-19 -35Z' fill='%23ffd166' stroke='%2322183a' stroke-width='1.6'/%3E%3Ccircle cx='0' cy='-26' r='13' fill='%2336c5b4' stroke='%2322183a' stroke-width='2.6'/%3E%3Crect x='-12.5' y='-26' width='25' height='4' fill='%2316796d'/%3E%3Cellipse cx='-5' cy='-32' rx='4.5' ry='2.5' transform='rotate(-29 -5 -32)' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='6' cy='-28' r='3.4' fill='%2322183a'/%3E%3Ccircle cx='6.9' cy='-28.9' r='1.4' fill='%237dfcff'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="claude:search" content="Tank Brawl is a turn-based artillery game played in the browser. Pick one of four tank classes, each with its own shell and charged special shot, then lob shells over destructible terrain while the wind shifts every turn. Play free-for-all or team battles up to 3 v 3 against AI or hot-seat friends, grab parachuting supply crates and use power-ups like Double Shot; it resembles classic artillery and worms-style tank games.">
+<meta name="claude:search" content="Tank Brawl is an artillery game played in the browser, turn-based or real-time against the AI. Pick one of six tank classes, each with its own shell and charged special shot, then lob shells over destructible terrain on seven maps, from windy sky islands to a low-gravity moon, while the wind shifts. Play free-for-all or team battles up to 3 v 3 against AI or hot-seat friends, grab parachuting supply crates and use power-ups like Double Shot; it resembles classic artillery and worms-style tank games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -50,8 +50,8 @@ h3{font-size:18px;margin-bottom:6px}
 #start,#start2{width:100%;font-size:20px;min-height:50px}
 #start2{display:none;margin-top:16px}
 .mapdesc{min-height:2.8em}.mapdesc b{color:#fff}
-.maps,.tanks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.maps{grid-template-columns:repeat(5,minmax(0,1fr))}
+.maps,.tanks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.maps{grid-template-columns:repeat(4,minmax(0,1fr))}
 .maps button,.tanks button{min-height:0;padding:0;border-radius:12px;overflow:hidden;background:var(--panel);text-align:left;border:3px solid transparent}
 .maps button[aria-pressed=true],.tanks button[aria-pressed=true]{border-color:var(--y)}
 .maps canvas,.tanks canvas{display:block;width:100%}
@@ -63,11 +63,11 @@ h3{font-size:18px;margin-bottom:6px}
 .sub{margin:clamp(8px,1.4vh,16px) 0 6px}
 #home:has(.pick) .tanks canvas{aspect-ratio:24/8.5}
 @media(max-height:640px) and (min-width:901px){#home:has(.pick) .tanks small,#home:has(.pick) .maps small{display:none}}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:6px;margin-top:8px}
-.pick{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;background:#ffffff0a;border-radius:12px;padding:3px 6px}
-.pick .who{display:flex;align-items:center;gap:4px;font-weight:800;font-size:14px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(470px,1fr));gap:6px;margin-top:8px}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;background:#ffffff0a;border-radius:12px;padding:3px 6px}
+.pick .who{display:flex;align-items:center;gap:4px;font-weight:800;font-size:14px;white-space:nowrap}
 .pick canvas{width:48px;height:30px;flex:none}
-.pick .seg{gap:4px}.pick .seg button{min-height:32px;padding:4px 6px;font-size:13px}
+.pick .seg{gap:4px}.pick .seg button{flex:1 0 auto;min-height:32px;padding:4px 8px;font-size:13px;white-space:nowrap}
 .snd{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
 .snd button{min-height:38px;padding:6px 14px;font-size:15px}
 .snd .alt2{background:var(--t);color:#0f2d2a}
@@ -81,10 +81,12 @@ h3{font-size:18px;margin-bottom:6px}
 .how div{background:#ffffff0a;border-radius:16px;padding:16px}
 .how ul{margin:0;padding-left:18px;color:#eee;font-size:15px}.how li{margin:4px 0}
 kbd{background:#ffffff22;border-radius:5px;padding:0 6px;font:800 13px Nunito,sans-serif;white-space:nowrap}
+/* six tank cards get narrow beside the settings column: drop the weapon line there (the hint below names them) */
+@media(min-width:901px) and (max-width:1200px){.tanks small:last-child{display:none}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.panel{position:static}.snd{margin-left:0}
   /* phones: settings first, then map and tank, with Start at the very bottom */
   #start{display:none}#start2{display:block}}
-@media(max-width:600px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}.tanks{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:minmax(0,1fr)}.picks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}.tanks{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:minmax(0,1fr)}.picks{grid-template-columns:minmax(0,1fr)}.pick .seg{flex-wrap:wrap}}
 /* ---------- play ---------- */
 #play{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--bg)}
 body.playing #play{display:flex}body.playing #home{display:none}
@@ -127,12 +129,13 @@ body.touch #stage{border-radius:0;box-shadow:none}
 <main id="home">
   <div class="top">
     <h1>TANK <b>BRAWL</b></h1>
-    <p>Turn-based artillery for up to six tanks. Pick your tank, set your angle, charge your shot, read the wind, and be the last one standing.</p>
+    <p>Artillery for up to six tanks: take turns, or battle the AI in real time. Pick your tank, set your angle, charge your shot, read the wind, and be the last one standing.</p>
     <div class="snd"><button id="howBtn" class="alt2">How to play</button><button id="tMusic">Music on</button><button id="tSfx">Sound on</button></div>
   </div>
   <div class="grid">
     <section class="panel">
       <div><h3>Opponents are</h3><div class="seg" data-set="mode"><button data-v="cpu">AI</button><button data-v="friends">Friends (same keyboard)</button></div></div>
+      <div id="paceBox"><h3>Pace</h3><div class="seg" data-set="pace"><button data-v="classic">Classic turns</button><button data-v="realtime">Real-time</button></div><p class="hint" id="paceHint"></p></div>
       <div><h3>Match type</h3><div class="seg" data-set="format"><button data-v="ffa">Free-for-all</button><button data-v="teams">Teams</button></div></div>
       <div id="oppBox"><h3 id="oppTitle">Number of opponents</h3><div class="seg" data-set="opp"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
       <div id="teamBox"><h3>Team size</h3><div class="seg" data-set="teamSize"><button data-v="1">1 v 1</button><button data-v="2">2 v 2</button><button data-v="3">3 v 3</button></div></div>
@@ -159,21 +162,25 @@ body.touch #stage{border-radius:0;box-shadow:none}
       <li>Hold <kbd>Space</kbd> to charge power, release to fire</li>
       <li><kbd>1</kbd> normal shot, <kbd>2</kbd> special shot when its meter is full</li>
       <li><kbd>M</kbd> turns the music on or off</li>
-      <li>On a phone: arrows on the left, hold FIRE (bottom right), and tap the bottom bar to pick shells and power-ups</li></ul></div>
+      <li>On a phone: arrows on the left, hold FIRE (bottom right), and tap the bottom bar to pick shells and power-ups</li>
+      <li>Real-time (against the AI): everyone drives and fires at once. After each shot your tank reloads (Spark 4 s; Bouncer, Driller and Hornet 5 s; Brute and Hunter 6 s). Fuel refills while you stand still, and the wind shifts every 12 s</li></ul></div>
     <div><h3>Tanks and specials</h3><ul>
       <li>Brute: tough and slow; special Meteor is a huge blast</li>
       <li>Bouncer: shells bounce once; special Cluster splits into bomblets</li>
       <li>Driller: shells dig through rock; special Bunker Buster bores deep</li>
       <li>Spark: fast, shots shrug off wind; special Laser cuts straight through everything</li>
-      <li>The special meter fills when you deal or take damage, and a little every turn</li></ul></div>
+      <li>Hornet: shells split into three at the top of their arc; special Swarm splits into seven</li>
+      <li>Hunter: shells home in on the nearest enemy as they fall; special Predator locks on from twice as far</li>
+      <li>The special meter fills when you deal or take damage, and a little every turn (or over time in real-time)</li></ul></div>
     <div><h3>Power-ups and crates</h3><ul>
       <li><kbd>3</kbd> Double: a second shell follows the exact same path</li>
       <li><kbd>4</kbd> Triple: three smaller shells in a fan</li>
       <li><kbd>5</kbd> Heal: +35 HP, does not end your turn</li>
-      <li><kbd>6</kbd> Calm: the wind drops to zero for this turn</li>
+      <li><kbd>6</kbd> Calm: the wind drops to zero for this turn (10 seconds in real-time)</li>
       <li>You start with one of each. Supply crates parachute in every few turns: drive into one or shoot it for an extra power-up, +50 special or +30 HP</li>
+      <li>Volcano Isle is ringed by lava, and Moon Craters has low gravity and no wind, so ease off the power</li>
       <li>In team games you can't hurt your teammates</li>
-      <li>A tank loses at most half its max HP in one turn</li></ul></div>
+      <li>A tank loses at most half its max HP in one turn (in real-time, within 3 seconds)</li></ul></div>
   </section>
   </dialog>
 </main>
@@ -199,33 +206,41 @@ body.touch #stage{border-radius:0;box-shadow:none}
 <script>
 {
 const $=id=>document.getElementById(id);
-const W=1600,H=900,WATER=800,HUD=64,G=0.22,MAXV=21,WIND_K=0.0035,TURN_TIME=30;
+const W=1600,H=900,WATER=800,HUD=64,MAXV=21,WIND_K=0.0035,TURN_TIME=30,WIND_EVERY=720;
+let G=0.22; // gravity: the map sets it when a battle starts (the moon is lighter)
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function mulberry(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const CLASSES={
-  brute:{name:'Brute',hp:130,fuel:80,speed:0.7,desc:'Thick armour and slow tracks. The Slug hits hard, and the Meteor special leaves a crater the size of a house.',
+  brute:{name:'Brute',hp:130,fuel:80,speed:0.7,reload:6,desc:'Thick armour and slow tracks. The Slug hits hard, and the Meteor special leaves a crater the size of a house.',
     shot:{name:'Slug',kind:'normal',radius:44,dmg:38,color:'#ffb347'},
     special:{name:'Meteor',kind:'normal',radius:95,dmg:62,color:'#ff5a36'}},
-  bouncer:{name:'Bouncer',hp:100,fuel:120,speed:0.9,desc:'Shells bounce once off the ground before they burst. The Cluster special splits into five bomblets on impact.',
+  bouncer:{name:'Bouncer',hp:100,fuel:120,speed:0.9,reload:5,desc:'Shells bounce once off the ground before they burst. The Cluster special splits into five bomblets on impact.',
     shot:{name:'Bounce Ball',kind:'bounce',bounces:1,radius:36,dmg:33,color:'#7dfcff'},
     special:{name:'Cluster',kind:'cluster',radius:40,dmg:28,color:'#c7f464'}},
-  driller:{name:'Driller',hp:105,fuel:110,speed:0.9,desc:'Shells dig through rock before they blow, so cover and ceilings stop helping. The Bunker Buster bores through whole hills.',
+  driller:{name:'Driller',hp:105,fuel:110,speed:0.9,reload:5,desc:'Shells dig through rock before they blow, so cover and ceilings stop helping. The Bunker Buster bores through whole hills.',
     shot:{name:'Drill',kind:'drill',drill:30,radius:40,dmg:34,color:'#ffd166'},
     special:{name:'Bunker Buster',kind:'drill',drill:190,radius:62,dmg:52,color:'#ff7b54'}},
-  spark:{name:'Spark',hp:85,fuel:180,speed:1.25,desc:'Fragile but quick, and its Zapper shots barely feel the wind. The Laser special fires a straight beam through everything in its path.',
+  spark:{name:'Spark',hp:85,fuel:180,speed:1.25,reload:4,desc:'Fragile but quick, and its Zapper shots barely feel the wind. The Laser special fires a straight beam through everything in its path.',
     shot:{name:'Zapper',kind:'normal',windMul:0.35,radius:32,dmg:31,color:'#c3a6ff'},
-    special:{name:'Laser',kind:'laser',radius:10,dmg:48,color:'#ff4df0'}}};
+    special:{name:'Laser',kind:'laser',radius:10,dmg:48,color:'#ff4df0'}},
+  hornet:{name:'Hornet',hp:95,fuel:140,speed:1.05,reload:5,desc:'Stinger shells split into three at the top of their arc and rain down over a wide area. The Swarm special splits into seven.',
+    shot:{name:'Stinger',kind:'split',split:3,spread:1.5,radius:28,dmg:20,color:'#ffe04a'},
+    special:{name:'Swarm',kind:'split',split:7,spread:1.2,radius:30,dmg:21,color:'#ff9f1c'}},
+  hunter:{name:'Hunter',hp:110,fuel:100,speed:0.85,reload:6,desc:'Seeker shells lock on to the nearest enemy once they start to fall and curve in for the hit. The Predator special locks on from much further away and hits harder.',
+    shot:{name:'Seeker',kind:'homing',home:170,radius:34,dmg:29,color:'#7ee35b'},
+    special:{name:'Predator',kind:'homing',home:380,radius:62,dmg:50,color:'#3dffa8'}}};
 const CLASS_KEYS=Object.keys(CLASSES);
 const ITEMS=[{k:'double',name:'Double'},{k:'triple',name:'Triple'},{k:'heal',name:'Heal'},{k:'calm',name:'Calm'}];
 const CRATES=[['double','+1 Double'],['triple','+1 Triple'],['heal','+1 Heal'],['calm','+1 Calm'],['sp','+50 Special'],['repair','+30 HP']];
 const COLORS=[['Red','#ff6b5b','#a8352a'],['Teal','#36c5b4','#16796d'],['Gold','#ffc94a','#a8791a'],['Violet','#a98bff','#5d44b3'],['Lime','#9be15d','#4f8a24'],['Pink','#ff8ad8','#a8458c']];
 const TEAMS=[{name:'Red team',flag:'#ff4f45',tanks:[['Red','#ff6b5b','#a8352a'],['Orange','#ff9f43','#b0621a'],['Gold','#ffc94a','#a8791a']]},
              {name:'Blue team',flag:'#3fa9ff',tanks:[['Teal','#36c5b4','#16796d'],['Blue','#4ea7ff','#1d5fa8'],['Violet','#a98bff','#5d44b3']]}];
-const DIFF={easy:{ang:7,pow:9,item:0.15,delay:80,hint:'Wild guesses and slow aim. Picks a random target and rarely uses power-ups or specials.'},
-  medium:{ang:3,pow:4,item:0.4,delay:55,hint:'Reads the wind and goes for the best shot, but still misses now and then.'},
-  hard:{ang:0.4,pow:0.6,hit:0.5,item:0.75,delay:40,hint:'Sharp aim that lands about half its shots, hunts weak tanks and spends specials and power-ups smartly.'}};
+// slow and react are for real-time: the AI reloads slow× as long as the tank's normal time, and waits react frames after reloading before it aims
+const DIFF={easy:{ang:7,pow:9,item:0.15,delay:80,slow:1.6,react:80,hint:'Wild guesses and slow aim. Picks a random target and rarely uses power-ups or specials.'},
+  medium:{ang:3,pow:4,item:0.4,delay:55,slow:1.25,react:40,hint:'Reads the wind and goes for the best shot, but still misses now and then.'},
+  hard:{ang:0.4,pow:0.6,hit:0.5,item:0.75,delay:40,slow:1,react:15,hint:'Sharp aim that lands about half its shots, hunts weak tanks and spends specials and power-ups smartly.'}};
 
 // ---------- terrain building ----------
 function waves(r,specs){const ws=specs.map(([a,f])=>({a,f:f*(0.7+r()*0.6)*Math.PI*2/W,p:r()*6.3}));return x=>{let s=0;for(const o of ws)s+=Math.sin(x*o.f+o.p)*o.a;return s}}
@@ -259,7 +274,32 @@ const MAPS=[
    for(let i=0;i<4;i++){const cx=(isl[i].x+isl[i+1].x)/2+(r()-.5)*40,top=260+r()*170,w=22+r()*14;
     for(let x=cx-w*2.4;x<=cx+w*2.4;x++){const u=Math.abs(x-cx)/w;span(m,x,u<1?top+u*u*20:top+20+(u-1)**2*500,H)}
     disc(m,cx,top+170+r()*120,15+r()*8,0)}
-   island(m,r,W/2+(r()-.5)*400,200+r()*80,60,35)}}];
+   island(m,r,W/2+(r()-.5)*400,200+r()*80,60,35)}},
+ {id:'volcano',name:'Volcano Isle',wind:10,clouds:4,cloud:'#5a4650',fall:'fell in the lava!',desc:'A smoking volcano with a crater to hide in, a black rock ridge and a sea of lava all around. Anything that falls in is gone.',
+  pal:{sky:['#1d0b1c','#5e1f2a','#d0582e'],orb:'#ff9a4a',ox:250,oy:230,or:46,hills:'#3d1822',g:['#6a5c66','#5d505a','#3f343e'],top:'#3c2f38',bot:'#140c12',strata:'#d9481f',burnt:'#0d070a',water:'#ff5a1f',foam:'#ffd166aa',drop:'#ffb347'},
+  gen(m,r){const f=waves(r,[[30,1],[14,3],[6,7]]),cx=W/2+(r()-.5)*160,sd=r()<.5?-1:1;
+   for(let x=0;x<W;x++){const t=x/W,u=(x-cx)/85;
+    let y=700+f(x)*0.7-380*Math.exp(-(((x-cx)/260)**2))-150*Math.exp(-(((x-cx-sd*560)/130)**2));
+    if(Math.abs(u)<1)y+=120*(1-u*u); // the crater
+    y+=280*(1-ss(0,.09,t))+280*ss(.91,1,t); // the shore drops away into lava at both ends
+    span(m,x,clamp(y,150,H),H)}
+   island(m,r,cx-sd*(470+r()*90),300+r()*60,70,45)}},
+ {id:'desert',name:'Desert Ruins',wind:11,clouds:2,cloud:'#fff6e6',fall:'sank in the oasis!',desc:'Dunes around a stepped pyramid with a tomb passage to hide in, and stone columns to duck behind. An oasis waits at one end.',
+  pal:{sky:['#4aa3e0','#9fd7f2','#fff1cf'],orb:'#fffbe6',ox:1340,oy:140,or:62,hills:'#e9c98d',g:['#f6d98f','#efcd7c','#d6aa5e'],top:'#d8a45a',bot:'#7a4b22',strata:'#c08a44',burnt:'#3a2614',water:'#2fa7b8'},
+  gen(m,r){const f=waves(r,[[34,1.5],[20,3.2],[7,8]]),cx=W/2+(r()-.5)*180,side=r()<.5?-1:1,g=[];
+   for(let x=0;x<W;x++){const t=side>0?x/W:1-x/W,dune=610+f(x)+300*ss(.9,1,t), // the far end dips into an oasis
+     step=200+Math.floor(Math.abs(x-cx)/14)*15; // pyramid steps, each low enough to drive up
+    g[x]=Math.min(dune,step);span(m,x,g[x],H)}
+   const e=r()<.5?-1:1;for(let d=0;d<=280;d+=3)disc(m,cx+e*d,470,23,0);disc(m,cx,458,38,0); // a tomb passage in from one side, ending in a chamber
+   for(const k of[-1,1])for(let j=0;j<2;j++){const px=cx+k*(390+j*190+(r()-.5)*50),base=g[clamp(px|0,0,W-1)],top=base-(j?110+r()*50:200+r()*70);
+    for(let x=px-14;x<=px+14;x++)span(m,x,top,H);for(let x=px-24;x<=px+24;x++)span(m,x,top-14,top)}}},
+ {id:'moon',name:'Moon Craters',wind:0,grav:0.13,clouds:0,cloud:'#ffffff',stars:true,fall:'drifted into the void!',desc:'Low gravity and no wind: shells sail much further, so ease off the power. Deep craters, floating rocks and an endless drop at both ends.',
+  pal:{sky:['#03030c','#0b0a22','#1c1946'],orb:'#5fa8ff',ox:1240,oy:170,or:58,hills:'#29273f',g:['#e2e0ea','#d3d1de','#a29fb6'],top:'#8d8aa2',bot:'#26243a',strata:'#aaa7c0',burnt:'#16141f',water:'#120d2c',foam:'#9d8cff66',drop:'#bcb2ff'},
+  gen(m,r){const f=waves(r,[[26,1],[12,3],[4,9]]),cr=[...Array(5)].map((_,i)=>({x:(i+0.5)*W/5+(r()-.5)*120,R:70+r()*70,d:60+r()*70}));
+   for(let x=0;x<W;x++){const t=x/W;let y=560+f(x)+320*(1-ss(0,.08,t))+320*ss(.92,1,t);
+    for(const c of cr){const u=Math.abs(x-c.x)/c.R;if(u<1)y+=c.d*(1-u*u);y-=18*Math.exp(-(((u-1)*c.R/26)**2))} // bowl plus a raised rim
+    span(m,x,y,H)}
+   island(m,r,W*0.3+(r()-.5)*120,250+r()*60,70,40);island(m,r,W*0.7+(r()-.5)*120,230+r()*60,60,35)}}];
 
 function makeTerrain(map,seed,c2d){
   const m=new Uint8Array(W*H),b=new Uint8Array(W*H);map.gen(m,mulberry(seed));
@@ -279,15 +319,17 @@ function paint(T,x0,x1){
 function renderBg(c,map,r){
   const x=c.getContext('2d'),p=map.pal,g=x.createLinearGradient(0,0,0,WATER);
   p.sky.forEach((s,i)=>g.addColorStop(i/(p.sky.length-1),s));x.fillStyle=g;x.fillRect(0,0,W,H);
-  if(map.id==='frost')for(let i=0;i<170;i++){x.fillStyle=`rgba(255,255,255,${r()*0.7+0.2})`;const s=r()*2+1;x.fillRect(r()*W,r()*H*0.65,s,s)}
+  if(map.id==='frost'||map.stars)for(let i=0;i<170;i++){x.fillStyle=`rgba(255,255,255,${r()*0.7+0.2})`;const s=r()*2+1;x.fillRect(r()*W,r()*H*0.65,s,s)}
   const gl=x.createRadialGradient(p.ox,p.oy,p.or*0.5,p.ox,p.oy,p.or*3.2);gl.addColorStop(0,p.orb+'aa');gl.addColorStop(1,p.orb+'00');
   x.fillStyle=gl;x.fillRect(0,0,W,H);x.fillStyle=p.orb;x.beginPath();x.arc(p.ox,p.oy,p.or,0,7);x.fill();
+  if(map.id==='moon'){x.save();x.clip();x.fillStyle='#5fbf6a';for(const[dx,dy,rx,ry]of[[-22,-14,22,14],[14,8,18,24],[-8,30,14,8]]){x.beginPath();x.ellipse(p.ox+dx,p.oy+dy,rx,ry,0.5,0,7);x.fill()}
+   x.fillStyle='#0b0a2299';x.beginPath();x.arc(p.ox+26,p.oy-10,p.or,0,7);x.fill();x.restore()} // the Earth, half in shadow
   const f=waves(r,[[60,1],[25,3],[8,8]]);x.fillStyle=p.hills+'bb';x.beginPath();x.moveTo(0,H);
   for(let i=0;i<=W;i+=10)x.lineTo(i,H*0.56+f(i));x.lineTo(W,H);x.fill();
 }
-function drawSea(x,col,fr){
+function drawSea(x,col,fr,foam='#ffffff70'){
   x.fillStyle=col+'d9';x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=16)x.lineTo(i,WATER+Math.sin(i*0.03+fr*0.05)*3);x.lineTo(W,H);x.fill();
-  x.strokeStyle='#ffffff70';x.lineWidth=2;x.beginPath();for(let i=0;i<=W;i+=16)x.lineTo(i,WATER+Math.sin(i*0.03+fr*0.05)*3);x.stroke();
+  x.strokeStyle=foam;x.lineWidth=2;x.beginPath();for(let i=0;i<=W;i+=16)x.lineTo(i,WATER+Math.sin(i*0.03+fr*0.05)*3);x.stroke();
 }
 
 // ---------- audio: everything is synthesized with Web Audio, no files ----------
@@ -300,7 +342,10 @@ const Snd=(()=>{
     meadow:{bpm:122,root:62,prog:[[0,1],[7,1],[9,0],[5,1]],lead:'square',seed:11},
     sky:{bpm:96,root:65,prog:[[0,1],[4,0],[9,0],[7,1]],lead:'triangle',seed:23},
     canyon:{bpm:128,root:57,prog:[[0,0],[10,1],[8,1],[7,1]],lead:'sawtooth',seed:31},
-    frost:{bpm:88,root:62,prog:[[0,0],[8,1],[3,1],[10,1]],lead:'triangle',seed:47}};
+    frost:{bpm:88,root:62,prog:[[0,0],[8,1],[3,1],[10,1]],lead:'triangle',seed:47},
+    volcano:{bpm:134,root:52,prog:[[0,0],[8,1],[10,1],[7,0]],lead:'sawtooth',seed:59},
+    desert:{bpm:112,root:62,prog:[[0,0],[1,1],[10,0],[0,0]],lead:'square',seed:67},
+    moon:{bpm:84,root:64,prog:[[0,1],[9,0],[2,0],[7,1]],lead:'sine',seed:71}};
   for(const k in THEMES){const th=THEMES[k],r=mulberry(th.seed);th.mel=[];
     for(let b=0;b<8;b++){const[ro,maj]=th.prog[b%4],ch=[0,maj?4:3,7,maj?11:10,2];
       for(let s=0;s<16;s++)th.mel.push(s%2===0&&r()<(s%4===0?0.7:0.35)?th.root+12+(ro+ch[r()<0.8?r()*3|0:3+(r()*2|0)])%12:0)}}
@@ -365,6 +410,7 @@ const Snd=(()=>{
     lose:()=>[392,349,311,262].forEach((f,i)=>tone(f,i===3?0.7:0.25,{type:'triangle',v:0.14,t:i*0.22})),
     bounce:()=>{tone(240,0.2,{f2:620,v:0.28});tone(620,0.15,{f2:300,v:0.12,t:0.12})},
     laser:()=>{tone(1500,0.9,{type:'sawtooth',f2:260,v:0.08});nz(0.8,{type:'bandpass',f:3200,f2:700,q:3,v:0.18})},
+    split:()=>{tone(900,0.12,{type:'square',f2:420,v:0.07});nz(0.15,{type:'highpass',f:2500,v:0.12})},
     drill:()=>nz(0.45,{type:'bandpass',f:160,f2:520,q:5,v:0.4}),
     pickup:()=>{tone(988,0.08,{type:'square',v:0.08});tone(1318,0.28,{type:'square',v:0.08,t:0.08})},
     ready:()=>[659,880,1175].forEach((f,i)=>tone(f,0.2,{type:'triangle',v:0.11,t:i*0.07})),
@@ -419,7 +465,26 @@ const HULL={
     g.fillStyle=gl;g.beginPath();g.ellipse(0,-20,11,9,0,Math.PI,0);g.closePath();g.fill();g.stroke();
     g.fillStyle='#ffffffb0';g.beginPath();g.ellipse(-4,-25,3,1.6,-0.4,0,7);g.fill();
     g.strokeStyle=ol;g.lineWidth=1.5;g.beginPath();g.moveTo(8,-27);g.lineTo(12,-38);g.stroke();
-    g.fillStyle=o.dead?'#555':((time>>4)%2?'#ff4df0':'#ffd166');g.beginPath();g.arc(12,-39,2.3,0,7);g.fill()}};
+    g.fillStyle=o.dead?'#555':((time>>4)%2?'#ff4df0':'#ffd166');g.beginPath();g.arc(12,-39,2.3,0,7);g.fill()},
+  hornet(g,c,d,ol,time,o){
+    g.fillStyle=d;g.strokeStyle=ol;g.lineWidth=2;g.beginPath();g.moveTo(-22,-11);g.lineTo(-17,-20);g.lineTo(15,-20);g.lineTo(23,-11);g.closePath();g.fill();g.stroke();
+    g.save();g.beginPath();g.moveTo(-19,-12);g.lineTo(-16,-18);g.lineTo(14,-18);g.lineTo(20,-12);g.closePath();g.clip();
+    g.fillStyle=c;g.fillRect(-20,-19,42,8);g.fillStyle='#1d1830';for(let k=-16;k<22;k+=8)g.fillRect(k,-19,3.5,8);g.restore();
+    const fl=o.dead?0:Math.sin(time*0.9)*0.25; // wings flutter
+    g.fillStyle='#e8f6ffb0';g.strokeStyle=ol;g.lineWidth=1.2;
+    for(const[sx,rot]of[[-3,0.5+fl],[3,0.85-fl]]){g.save();g.translate(sx,-27);g.rotate(rot);g.beginPath();g.ellipse(-9,0,10,4.5,0,0,7);g.fill();g.stroke();g.restore()}
+    g.lineWidth=2;g.fillStyle=c;g.beginPath();g.ellipse(1,-25,12,7.5,0,0,7);g.fill();g.stroke();
+    g.save();g.clip();g.fillStyle='#1d1830';g.fillRect(-6,-33,3.5,16);g.fillRect(1,-33,3.5,16);g.restore();
+    g.fillStyle='#ffffff90';g.beginPath();g.ellipse(-3,-29,3.5,1.6,-0.3,0,7);g.fill();
+    g.strokeStyle=ol;g.lineWidth=1.5;g.beginPath();g.moveTo(9,-30);g.quadraticCurveTo(12,-40,17,-40);g.stroke();g.fillStyle=ol;g.beginPath();g.arc(17,-40,1.8,0,7);g.fill()},
+  hunter(g,c,d,ol,time,o){
+    g.fillStyle=d;g.strokeStyle=ol;g.lineWidth=2;g.beginPath();g.moveTo(-23,-11);g.lineTo(-19,-21);g.lineTo(12,-21);g.lineTo(24,-11);g.closePath();g.fill();g.stroke();
+    g.fillStyle=c;g.beginPath();g.moveTo(-20,-16);g.lineTo(-18,-21);g.lineTo(11,-21);g.lineTo(18,-16);g.closePath();g.fill();
+    g.strokeStyle=ol;g.beginPath();g.moveTo(-12,-21);g.lineTo(-9,-32);g.lineTo(8,-32);g.lineTo(12,-21);g.closePath();g.fill();g.stroke();
+    g.fillStyle=o.dead?'#555':'#7ee35b';g.beginPath();g.roundRect(1,-29,8,4,2);g.fill();
+    g.strokeStyle=ol;g.lineWidth=1.5;g.beginPath();g.moveTo(-5,-32);g.lineTo(-5,-37);g.stroke();
+    const sw=o.dead?1:Math.cos(time*0.08); // the radar dish turns
+    g.fillStyle='#d4d7e2';g.beginPath();g.ellipse(-5,-40,Math.max(1.5,Math.abs(sw)*8),4,0,0,7);g.fill();g.stroke()}};
 const BARREL={
   brute(g,c,d,ol){g.fillStyle='#2b2540';g.strokeStyle=ol;g.lineWidth=2;g.beginPath();g.roundRect(0,-5,25,10,3);g.fill();g.stroke();
     g.fillStyle=d;g.beginPath();g.roundRect(23,-6.5,8,13,2);g.fill();g.stroke();g.fillStyle='#ffffff30';g.fillRect(2,-4,20,2)},
@@ -431,7 +496,11 @@ const BARREL={
     for(let k=off;k<22;k+=5){g.beginPath();g.moveTo(11+k,-8);g.lineTo(11+k+4,8);g.stroke()}g.restore()},
   spark(g,c,d,ol,time,o){g.fillStyle='#2b2540';g.strokeStyle=ol;g.lineWidth=2;g.beginPath();g.roundRect(0,-2.5,30,5,2);g.fill();g.stroke();
     const glow=o.glow?`hsl(${300+Math.sin(time*0.2)*20},100%,65%)`:'#c3a6ff';g.fillStyle=glow;
-    for(const x of[9,16,23]){g.beginPath();g.roundRect(x-1.5,-4.5,3,9,1.5);g.fill()}}};
+    for(const x of[9,16,23]){g.beginPath();g.roundRect(x-1.5,-4.5,3,9,1.5);g.fill()}},
+  hornet(g,c,d,ol){g.fillStyle='#2b2540';g.strokeStyle=ol;g.lineWidth=2;g.beginPath();g.roundRect(0,-4,16,8,3);g.fill();g.stroke();
+    g.fillStyle=c;g.beginPath();g.moveTo(14,-5.5);g.lineTo(31,0);g.lineTo(14,5.5);g.closePath();g.fill();g.stroke();g.fillStyle='#1d1830';g.fillRect(19,-3.5,3,7)},
+  hunter(g,c,d,ol){g.fillStyle='#2b2540';g.strokeStyle=ol;g.lineWidth=2;g.beginPath();g.roundRect(0,-3,31,6,2);g.fill();g.stroke();
+    g.fillStyle=c;g.beginPath();g.moveTo(5,-3);g.lineTo(10,-9);g.lineTo(15,-3);g.closePath();g.fill();g.stroke();g.fillStyle='#7ee35b';g.fillRect(27,-2,3,4)}};
 function drawTankArt(g,o){
   const{x,y}=o,f=o.f||1,time=o.time||0,ol='#1d1830';
   const c=o.dead?'#56565f':o.white?'#ffffff':o.color,d=o.dead?'#34343b':o.dark;
@@ -447,9 +516,11 @@ function drawTankArt(g,o){
 }
 
 // ---------- settings + front page ----------
-let S={mode:'cpu',diff:'medium',opp:2,map:'meadow',format:'ffa',teamSize:2,cls:'bouncer',picks:[]};
+let S={mode:'cpu',pace:'realtime',diff:'medium',opp:2,map:'meadow',format:'ffa',teamSize:2,cls:'bouncer',picks:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('boomarc')||'{}'))}catch(e){}
 if(!CLASSES[S.cls])S.cls='bouncer';
+// Real-time is the default pace: earlier visits saved Classic without anyone choosing it, so only a pace the player picked sticks
+if(!S.paceChosen)S.pace='realtime';
 if(!Array.isArray(S.picks))S.picks=[];
 // the colour and team a player slot gets, shared by the pickers and startGame
 const slotCol=i=>S.format==='teams'?TEAMS[i%2].tanks[i>>1]:COLORS[i];
@@ -458,21 +529,21 @@ const save=()=>{try{localStorage.setItem('boomarc',JSON.stringify(S))}catch(e){}
 const previews={};
 {const big=document.createElement('canvas');big.width=W;big.height=H;const bx=big.getContext('2d');
  const tc=document.createElement('canvas');tc.width=W;tc.height=H;const tx=tc.getContext('2d');
- for(const mp of MAPS){const T=makeTerrain(mp,7,tx);tx.putImageData(T.img,0,0);renderBg(big,mp,mulberry(3));bx.drawImage(tc,0,0);drawSea(bx,mp.pal.water,0);
+ for(const mp of MAPS){const T=makeTerrain(mp,7,tx);tx.putImageData(T.img,0,0);renderBg(big,mp,mulberry(3));bx.drawImage(tc,0,0);drawSea(bx,mp.pal.water,0,mp.pal.foam);
   const pc=document.createElement('canvas');pc.width=800;pc.height=450;pc.getContext('2d').drawImage(big,0,0,800,450);previews[mp.id]=pc}
- // mystery card for the random map: the four maps darkened behind a big question mark
- const rc=document.createElement('canvas');rc.width=800;rc.height=450;const rx=rc.getContext('2d');
- MAPS.forEach((m,i)=>rx.drawImage(previews[m.id],(i%2)*400,(i>>1)*225,400,225));
+ // mystery card for the random map: every map darkened behind a big question mark
+ const rc=document.createElement('canvas');rc.width=800;rc.height=450;const rx=rc.getContext('2d'),gc=Math.ceil(Math.sqrt(MAPS.length)),gr=Math.ceil(MAPS.length/gc);
+ for(let i=0;i<gc*gr;i++)rx.drawImage(previews[MAPS[i%MAPS.length].id],(i%gc)*800/gc,Math.floor(i/gc)*450/gr,800/gc,450/gr);
  rx.fillStyle='#1b1530d0';rx.fillRect(0,0,800,450);rx.textAlign='center';rx.font='220px "Lilita One",Impact,sans-serif';
  rx.fillStyle='#c4512f';rx.fillText('?',406,318);rx.fillStyle='#ffd166';rx.fillText('?',400,310);previews.random=rc}
-const MAP_CARDS=[...MAPS.map(m=>({id:m.id,name:m.name,sub:'Wind up to '+m.wind})),{id:'random',name:'Random',sub:'Surprise me'}];
+const MAP_CARDS=[...MAPS.map(m=>({id:m.id,name:m.name,sub:m.wind?'Wind up to '+m.wind:'No wind · low gravity'})),{id:'random',name:'Random',sub:'Surprise me'}];
 $('maps').innerHTML=MAP_CARDS.map(m=>`<button data-map="${m.id}"><canvas width="320" height="180"></canvas><span>${m.name}<small>${m.sub}</small></span></button>`).join('');
 for(const b of $('maps').children){b.querySelector('canvas').getContext('2d').drawImage(previews[b.dataset.map],0,0,320,180);b.onclick=()=>{S.map=b.dataset.map;Snd.click();refresh()}}
 $('tanks').innerHTML=CLASS_KEYS.map(k=>{const c=CLASSES[k];return`<button data-cls="${k}"><canvas width="240" height="130"></canvas><span><b>${c.name}</b><small>HP ${c.hp} · Fuel ${c.fuel}</small><small>${c.shot.name} · special ${c.special.name}</small></span></button>`}).join('');
 for(const b of $('tanks').children){const g=b.querySelector('canvas').getContext('2d');g.translate(112,116);g.scale(2.5,2.5);
   drawTankArt(g,{x:0,y:0,f:1,cls:b.dataset.cls,color:'#ff6b5b',dark:'#a8352a',flag:'#ffd166',angle:35,time:0});
   b.onclick=()=>{S.cls=b.dataset.cls;Snd.click();refresh()}}
-for(const seg of document.querySelectorAll('[data-set]'))for(const b of seg.children)b.onclick=()=>{const k=seg.dataset.set;S[k]=k==='opp'||k==='teamSize'?+b.dataset.v:b.dataset.v;Snd.click();refresh()};
+for(const seg of document.querySelectorAll('[data-set]'))for(const b of seg.children)b.onclick=()=>{const k=seg.dataset.set;S[k]=k==='opp'||k==='teamSize'?+b.dataset.v:b.dataset.v;if(k==='pace')S.paceChosen=true;Snd.click();refresh()};
 function refresh(){
   save();
   for(const seg of document.querySelectorAll('[data-set]'))for(const b of seg.children)b.setAttribute('aria-pressed',String(b.dataset.v==String(S[seg.dataset.set])));
@@ -480,16 +551,18 @@ function refresh(){
   for(const b of $('tanks').children)b.setAttribute('aria-pressed',String(b.dataset.cls===S.cls));
   const teams=S.format==='teams';
   $('oppBox').classList.toggle('hidden',teams);$('teamBox').classList.toggle('hidden',!teams);
-  $('diffBox').classList.toggle('off',S.mode!=='cpu');$('diffHint').textContent=DIFF[S.diff].hint;
+  $('diffBox').classList.toggle('off',S.mode!=='cpu');$('paceBox').classList.toggle('off',S.mode!=='cpu');
+  const rtSel=S.mode==='cpu'&&S.pace==='realtime';
+  $('paceHint').textContent=S.mode!=='cpu'?'Friends always take turns.':rtSel?'Everyone drives and fires at once. After each shot your tank reloads for a few seconds.':'Everyone takes turns: aim, fire, then watch the others.';$('diffHint').textContent=DIFF[S.diff].hint;
   $('oppTitle').textContent=S.mode==='cpu'?'Number of AI opponents':'Number of friends joining you';
   const dot=c=>`<i style="background:${c[1]}"></i>`;
   $('dots').innerHTML=teams?TEAMS[0].tanks.slice(0,S.teamSize).map(dot).join('')+'<em>vs</em>'+TEAMS[1].tanks.slice(0,S.teamSize).map(dot).join('')+`<span>${S.mode==='cpu'?(S.teamSize>1?'you + AI allies vs AI tanks':'you vs one AI'):'players alternate teams'}</span>`
     :COLORS.slice(0,S.opp+1).map(dot).join('')+`<span>${S.opp+1} tanks, free-for-all</span>`;
   const mc=MAP_CARDS.find(m=>m.id===S.map),mp=MAPS.find(m=>m.id===S.map);
-  $('pvName').textContent=mc.name+':';$('pvDesc').textContent=mp?mp.desc:'One of the four maps, picked when the battle starts. No peeking.';
+  $('pvName').textContent=mc.name+':';$('pvDesc').textContent=mp?mp.desc:`One of the ${MAPS.length} maps, picked when the battle starts. No peeking.`;
   const fr=S.mode==='friends';
   $('tankTitle').textContent=fr?"Player 1's tank":'Your tank';
-  $('tankHint').textContent=CLASSES[S.cls].desc+(fr?'':' AI tanks are picked at random.');
+  $('tankHint').textContent=CLASSES[S.cls].desc+(rtSel?` Reloads in ${CLASSES[S.cls].reload} s.`:'')+(fr?'':' AI tanks are picked at random.');
   // friends: one tank picker per extra player (Random keeps it a surprise)
   const rows=[];
   if(fr)for(let i=1;i<playerCount();i++){const pick=S.picks[i]||'random',col=slotCol(i);
@@ -511,6 +584,8 @@ let mode='home',map=MAPS[0],T=null,M=new Uint8Array(W*H),tanks=[],turn=0,turnCou
 let parts=[],rings=[],floats=[],beams=[],crates=[];
 let shake=0,timer=TURN_TIME,banner='',bannerT=0,settleT=0,aiDelay=0,charging=false,frame=0,clouds=[],streaks=[];
 const keys={};let quitArm=0;
+// real-time (AI matches only): no turns. rtEnd counts down after the last fight is decided; later holds Double's second shells
+let rt=false,later=[],rtEnd=0,rtClock=0,calmT=0,windT=0,crateT=0,fireHeld=false,planFrame=-1;
 const solid=(x,y)=>{x|=0;y|=0;return x>=0&&x<W&&y>=0&&y<H&&M[y*W+x]===1};
 const teamMode=()=>S.format==='teams';
 const enemies=(a,b)=>a!==b&&a.team!==b.team;
@@ -536,7 +611,7 @@ function spawnPoints(n){
 function makeTank(p,o){const c=CLASSES[o.cls];
   return{x:p.x,y:p.y,vy:0,fall:0,hp:c.hp,maxHp:c.hp,angle:45,facing:p.x<W/2?1:-1,cls:o.cls,color:o.col[1],dark:o.col[2],flag:o.flag,team:o.team,
     name:o.name,cpu:o.cpu,you:o.you,fuel:c.fuel,weapon:0,sp:0,power:0,alive:true,flash:0,plan:null,lastPow:null,armed:null,place:0,
-    wheel:0,recoil:0,items:{double:1,triple:1,heal:1,calm:1}}}
+    wheel:0,recoil:0,cd:0,cdMax:1,react:0,movedAt:-99,items:{double:1,triple:1,heal:1,calm:1}}}
 function muzzle(t,ang=t.angle,f=t.facing){const a=ang*Math.PI/180;return{x:t.x+Math.cos(a)*f*29,y:t.y-26-Math.sin(a)*29,a}}
 const supported=t=>{const y=Math.round(t.y)+1;return solid(t.x-6,y)||solid(t.x,y)||solid(t.x+6,y)};
 function tryMove(t,dir){
@@ -545,7 +620,7 @@ function tryMove(t,dir){
   const maxLift=16;
   let ny=Math.round(t.y),lift=0;while(solid(nx+dir*7,ny)&&lift<maxLift){ny--;lift++}
   if(solid(nx+dir*7,ny)||solid(nx,ny-30))return false;
-  t.x=nx;t.y=ny;t.fuel=Math.max(0,t.fuel-0.3-lift*0.05);t.wheel+=sp*1.6;let drop=0;while(!supported(t)&&drop<4){t.y++;drop++}
+  t.x=nx;t.y=ny;t.fuel=Math.max(0,t.fuel-0.3-lift*0.05);t.movedAt=frame;t.wheel+=sp*1.6;let drop=0;while(!supported(t)&&drop<4){t.y++;drop++}
   if(frame%5===0)parts.push({x:t.x-dir*22,y:t.y-18,vx:-dir*0.6,vy:-0.5,r:3,life:26,max:26,c:'#ffffff55'});
   return true;
 }
@@ -554,14 +629,15 @@ function tankPhysics(t){
   if(!supported(t)){t.vy=Math.min(t.vy+G,12);t.fall+=t.vy;let px=Math.floor(t.fall);t.fall-=px;while(px-->0&&!supported(t))t.y++;if(supported(t)){t.vy=0;t.fall=0}}
   else{t.vy=0;t.fall=0}
   let lift=0;while(solid(t.x,Math.round(t.y))&&lift<30){t.y--;lift++}
-  if(t.alive&&t.y>WATER&&t.hp>0){t.hp=0;splash(t.x);Snd.splash();say(t.name+' fell in the sea!')}
+  if(t.alive&&t.y>WATER&&t.hp>0){t.hp=0;splash(t.x);Snd.splash();say(t.name+' '+(map.fall||'fell in the sea!'))}
   if(t.flash>0)t.flash--;t.recoil*=0.8;
   if(t.alive&&t.hp<t.maxHp*0.35&&frame%9===0)parts.push({x:t.x+rand(-8,8),y:t.y-28,vx:wind*0.04,vy:-0.7,r:3.5,life:45,max:45,c:'#2a2a3366'});
 }
 const grounded=()=>tanks.every(t=>t.y>H||supported(t));
 function damage(t,dmg,owner){
-  // no one-shot kills: a tank loses at most half its max HP in a single turn (Double, Triple and Cluster included)
-  dmg=Math.min(Math.round(dmg),Math.round(t.maxHp*0.5)-(t.turnDmg||0));if(dmg<=0)return;t.turnDmg=(t.turnDmg||0)+dmg;t.hp=Math.max(0,t.hp-dmg);t.flash=24;t.sp=Math.min(100,t.sp+dmg*0.7);
+  // no one-shot kills: a tank loses at most half its max HP in a single turn (Double, Triple and Cluster included);
+  // in real-time turnDmg drains away over 3 seconds instead of resetting each turn
+  dmg=Math.min(Math.round(dmg),Math.round(t.maxHp*0.5)-Math.ceil(t.turnDmg||0));if(dmg<=0)return;t.turnDmg=(t.turnDmg||0)+dmg;t.hp=Math.max(0,t.hp-dmg);t.flash=24;t.sp=Math.min(100,t.sp+dmg*0.7);
   floats.push({x:t.x,y:t.y-70,text:'-'+dmg,c:t===owner?'#ffb0b0':'#fff',t:70});
   if(owner&&enemies(owner,t))owner.sp=Math.min(100,owner.sp+dmg);
 }
@@ -587,6 +663,8 @@ const mkShot=(x,y,vx,vy,w,owner)=>({x,y,vx,vy,w,owner,age:0,trail:[],bounces:w.b
 function advance(s,live){
   const w=s.w,laser=w.kind==='laser',px=s.x,py=s.y;
   if(!laser){s.vx+=wind*WIND_K*(w.windMul??1);s.vy+=G}
+  if(w.kind==='split'&&!s.splitDone&&s.vy>=0&&s.age>3){s.splitDone=true;s.splitNow=true} // stepShots adds the extra shells (the AI's aim test follows the middle one)
+  if(w.home&&s.vy>0)steer(s);
   const nx=px+s.vx,ny=py+s.vy,stepLen=Math.hypot(nx-px,ny-py)/4;
   for(let k=1;k<=4;k++){const x=px+(nx-px)*k/4,y=py+(ny-py)*k/4;
     if(laser){
@@ -608,19 +686,25 @@ function advance(s,live){
   }
   s.x=nx;s.y=ny;s.age++;return null;
 }
+// Seeker shells: once falling, curve toward the nearest enemy within w.home px
+function steer(s){let best=null,bd=s.w.home;
+  for(const t of tanks)if(t.alive&&enemies(s.owner,t)){const d=Math.hypot(t.x-s.x,t.y-14-s.y);if(d<bd){bd=d;best=t}}
+  s.lock=best;if(!best)return;
+  s.vx=clamp(s.vx*0.97+(best.x-s.x)/bd*0.32,-11,11);s.vy+=(best.y-14-s.y)/bd*0.12}
 function fire(t){
   const cls=CLASSES[t.cls],special=t.weapon===1,base=special?cls.special:cls.shot,sp=t.power/100*MAXV;
-  const tri=!special&&t.armed==='triple',w=tri?{...base,radius:base.radius*0.8,dmg:Math.round(base.dmg*0.7)}:base;
+  const tri=!special&&t.armed==='triple',w=tri?{...base,radius:base.radius*0.8,dmg:Math.round(base.dmg*0.7)}:base,n0=shots.length;
   if(base.kind==='laser'){const m=muzzle(t);shots.push(mkShot(m.x,m.y,Math.cos(m.a)*t.facing*26,-Math.sin(m.a)*26,w,t));Snd.laser()}
   else{for(const a of tri?[t.angle-5,t.angle,t.angle+5]:[t.angle]){const m=muzzle(t,a);shots.push(mkShot(m.x,m.y,Math.cos(m.a)*t.facing*sp,-Math.sin(m.a)*sp,w,t))}
     Snd.fire(special||w.radius>42)}
-  if(!special&&t.armed==='double'){pending={...shots[0]};pendT=40}
+  if(!special&&t.armed==='double'){if(rt)later.push({p:{...shots[n0]},t:40});else{pending={...shots[n0]};pendT=40}}
   if(!special&&t.armed){t.items[t.armed]--;t.armed=null}
   if(special){t.sp=0;t.weapon=0;say(base.name+'!')}
-  t.lastPow=t.power;t.lastAng=t.angle;t.lastFace=t.facing;t.power=0;charging=false;t.recoil=7;
+  t.lastPow=t.power;t.lastAng=t.angle;t.lastFace=t.facing;t.power=0;if(!t.cpu)charging=false;t.recoil=7;
   const m=muzzle(t);for(let i=0;i<10;i++)parts.push({x:m.x,y:m.y,vx:Math.cos(m.a)*t.facing*rand(1,3.5),vy:-Math.sin(m.a)*rand(1,3.5),r:rand(3,6),life:28,max:28,c:i<3?'#ffd166cc':'#ffffff44'});
-  mode='flying';
+  if(rt)t.cd=t.cdMax=reloadOf(t);else mode='flying';
 }
+const reloadOf=t=>Math.round(CLASSES[t.cls].reload*60*(t.cpu?DIFF[S.diff].slow:1));
 function boom(x,y,r,water){
   if(water)splash(x);else carve(x,y,r);shake=Math.max(shake,r/4);Snd.boom(r,water);rings.push({x,y,r:4,max:r*1.3,t:1});
   for(let i=0;i<40;i++){const a=rand(0,6.28),v=rand(1,6)*r/40;
@@ -633,9 +717,10 @@ function explode(h,w,owner){
   for(const c of crates)if(!c.dead&&(c===h.crate||Math.hypot(c.x-h.x,c.y-11-h.y)<R))collect(owner,c);
   if(w.kind==='cluster'&&!w.child)for(let i=0;i<5;i++)shots.push(mkShot(h.x,h.y-8,rand(-4.5,4.5),rand(-8.5,-4),{kind:'normal',radius:26,dmg:17,color:w.color,child:true},owner));
   if(hurt)Snd.hit(h.tank&&h.tank!==owner);
+  if(rt&&!owner.you)return; // real-time: only your own shots get a banner, or the AI's would bury the screen
   if(h.tank&&enemies(owner,h.tank))say('Direct hit!');else if(!hitAny&&!bannerT)say(['Missed!','So close…','Whiff!'][Math.random()*3|0]);
 }
-function splash(x){for(let i=0;i<30;i++)parts.push({x:x+rand(-14,14),y:WATER,vx:rand(-2,2),vy:rand(-7,-2),r:rand(2,4),life:50,max:50,c:'#d8f1ff',g:true})}
+function splash(x){for(let i=0;i<30;i++)parts.push({x:x+rand(-14,14),y:WATER,vx:rand(-2,2),vy:rand(-7,-2),r:rand(2,4),life:50,max:50,c:map.pal.drop||'#d8f1ff',g:true})}
 
 // ---------- turns ----------
 function say(t){banner=t;bannerT=95}
@@ -643,11 +728,11 @@ function say(t){banner=t;bannerT=95}
 let matchNo=0;const report=label=>{try{window.Playtest?.progress(matchNo,label)}catch(e){}};
 function startGame(){
   map=S.map==='random'?MAPS[Math.random()*MAPS.length|0]:MAPS.find(m=>m.id===S.map);const seed=Math.random()*1e9|0;
-  T=makeTerrain(map,seed,tctx);M=T.m;tctx.clearRect(0,0,W,H);tctx.putImageData(T.img,0,0);renderBg(bgc,map,mulberry(seed+1));
+  G=map.grav||0.22;T=makeTerrain(map,seed,tctx);M=T.m;tctx.clearRect(0,0,W,H);tctx.putImageData(T.img,0,0);renderBg(bgc,map,mulberry(seed+1));
   const teams=teamMode(),n=teams?S.teamSize*2:S.opp+1,pts=shuffle(spawnPoints(n)),list=[];
   for(let i=0;i<pts.length;i++){
     const team=teams?i%2:i,col=teams?TEAMS[team].tanks[i>>1]:COLORS[i],you=S.mode==='cpu'&&i===0;
-    list.push(makeTank(pts[i],{cls:i===0?S.cls:S.mode==='friends'&&CLASSES[S.picks[i]]?S.picks[i]:CLASS_KEYS[Math.random()*4|0],col,team,flag:teams?TEAMS[team].flag:col[1],
+    list.push(makeTank(pts[i],{cls:i===0?S.cls:S.mode==='friends'&&CLASSES[S.picks[i]]?S.picks[i]:CLASS_KEYS[Math.random()*CLASS_KEYS.length|0],col,team,flag:teams?TEAMS[team].flag:col[1],
       cpu:S.mode==='cpu'&&i>0,you,name:S.mode==='cpu'?(you?'You':col[0]):'Player '+(i+1)}))}
   // Player 1 (you, against the AI) always goes first, then the others in order; in teams the list already alternates Red, Blue, Red, Blue
   tanks=list;
@@ -656,8 +741,14 @@ function startGame(){
   streaks=[...Array(45)].map(()=>({x:rand(0,W),y:rand(20,WATER-40),l:rand(20,60),v:rand(0.6,1.4)}));
   quitArm=0;$('quit').textContent='Quit to menu';setPop(false);Snd.music(map.id);
   $('over').classList.add('hidden');document.body.classList.add('playing');document.activeElement?.blur();fit();
-  beginTurn(0);if(S.map==='random')say(map.name+'!');
-  matchNo++;report(`match start · ${map.name} · ${teamMode()?'teams':'free-for-all'} · ${S.mode==='cpu'?S.diff+' AI':'friends'}`);
+  rt=S.mode==='cpu'&&S.pace==='realtime';later=[];rtEnd=0;rtClock=0;calmT=0;fireHeld=false;charging=false;
+  if(rt){
+    // everyone at once: you (always tank 0) can fire right away; the AI tanks start 2-4.5 s in, spread out so they don't all fire together
+    turn=0;mode='live';wind=Math.round(rand(-map.wind,map.wind));windT=WIND_EVERY;crateT=720;
+    for(const t of tanks){t.cd=t.cpu?Math.round(rand(120,270)):0;t.cdMax=Math.max(1,t.cd);t.drive=null;t.plan=null}
+    Snd.turn(true);say(S.map==='random'?map.name+' · Fight!':'Fight!');
+  }else{beginTurn(0);if(S.map==='random')say(map.name+'!')}
+  matchNo++;report(`match start · ${map.name} · ${teamMode()?'teams':'free-for-all'} · ${S.mode==='cpu'?S.diff+' AI':'friends'}${rt?' · real-time':''}`);
 }
 function beginTurn(i){
   turn=i;const t=tanks[i],cls=CLASSES[t.cls];turnCount++;
@@ -706,12 +797,14 @@ function evalHit(t,r,w,targets){
   for(const o of tanks){if(!o.alive||(o!==t&&o.team===t.team))continue;const d=Math.hypot(o.x-r.x,o.y-14-r.y);if(targets.includes(o))minD=Math.min(minD,d);
     if(d<R||r.tank===o){const dmg=w.dmg*(1-0.7*Math.min(1,d/R))+(r.tank===o?10:0);
       if(o===t)v-=dmg*2.5;else if(targets.includes(o))v+=dmg+(Math.min(dmg,o.maxHp*0.5)>=o.hp?25:0)+(1-o.hp/o.maxHp)*10;else v+=dmg*0.5}}
-  if(w.kind==='cluster'&&v>0)v*=1.6;if(r.crate)v+=6;
+  if(w.kind==='cluster'&&v>0)v*=1.6;else if(w.kind==='split'&&v>0)v*=1.2;if(r.crate)v+=6;
   return v*100-minD;
 }
 function aiPlan(t,D,w,targets){
   let best={v:-1e9,a:45,p:60,f:t.facing};
-  for(const f of[-1,1])for(let a=10;a<=86;a+=4)for(let p=20;p<=100;p+=4){const v=evalHit(t,simulate(t,a,p,f,w),w,targets);if(v>best.v)best={v,a,p,f}}
+  // with a single target (real-time), only shots facing it are worth testing: half the work
+  const fs=targets.length===1&&targets[0]?[Math.sign(targets[0].x-t.x)||1]:[-1,1];
+  for(const f of fs)for(let a=10;a<=86;a+=4)for(let p=20;p<=100;p+=4){const v=evalHit(t,simulate(t,a,p,f,w),w,targets);if(v>best.v)best={v,a,p,f}}
   const b0={...best};best.v=-1e9; // refine, preferring shots that still land if the aim is slightly off
   for(let a=b0.a-3;a<=b0.a+3;a++)for(let p=b0.p-3;p<=b0.p+3;p++){if(a<0||a>90||p<5||p>100)continue;
     const ev=q=>evalHit(t,simulate(t,a,clamp(q,5,100),b0.f,w),w,targets),v=(ev(p)*2+ev(p-D.pow-0.5)+ev(p+D.pow+0.5))/4;
@@ -756,21 +849,52 @@ function cpuThink(t){
     if(t.drive<=0)aiDelay=15;return}
   if(!t.plan){
     if(t.items.heal&&t.hp<t.maxHp*0.45&&Math.random()<D.item+0.3)useItem(t,'heal');
-    if(t.items.calm&&cls.shot.windMul===undefined&&Math.abs(wind)>=map.wind*0.6&&Math.random()<D.item)useItem(t,'calm');
-    const foes=tanks.filter(o=>o.alive&&enemies(t,o)),targets=S.diff==='easy'?[foes[Math.random()*foes.length|0]]:foes;
-    let plan={...aiPlan(t,D,cls.shot,targets),weapon:0};
-    if(t.sp>=100&&Math.random()<D.item+0.3){const alt=cls.special.kind==='laser'?laserPlan(t,D,targets):aiPlan(t,D,cls.special,targets);
-      if(alt&&alt.v>plan.v*0.9)plan={...alt,weapon:1}}
-    t.plan=plan;t.weapon=plan.weapon;t.lastV=plan.v;
-    if(plan.weapon===0&&plan.v>1500&&Math.random()<D.item){const k=t.items.double?'double':t.items.triple?'triple':null;if(k){t.armed=k;Snd.arm();say(t.name+' arms '+ITEMS.find(i=>i.k===k).name+'!')}}
-    if(plan.weapon===1)say(t.name+' readies '+cls.special.name+'!');
-    aiDelay=20;return;
+    makePlan(t);aiDelay=20;return;
   }
   const p=t.plan;t.facing=p.f;
   if(Math.abs(t.angle-p.angle)>1){t.angle+=Math.sign(p.angle-t.angle);return}
   t.angle=p.angle;
   if(t.weapon===1&&cls.special.kind==='laser'){fire(t);return}
   t.power=Math.min(p.power,t.power+1.3);if(t.power>=p.power)fire(t);
+}
+// pick the shot (and maybe Calm, a special, or Double/Triple) from where everyone stands right now
+function makePlan(t){
+  const D=DIFF[S.diff],cls=CLASSES[t.cls];
+  if(t.items.calm&&map.wind>0&&cls.shot.windMul===undefined&&Math.abs(wind)>=map.wind*0.6&&Math.random()<D.item)useItem(t,'calm');
+  const foes=tanks.filter(o=>o.alive&&enemies(t,o));let targets=S.diff==='easy'?[foes[Math.random()*foes.length|0]]:foes;
+  // real-time: each AI keeps one target, preferring the enemy the fewest other AIs are on, so they don't all gang up on you
+  if(rt){const load=o=>tanks.filter(a=>a!==t&&a.alive&&a.cpu&&a.focus===o).length;
+    if(!t.focus||!t.focus.alive||!foes.includes(t.focus)||Math.random()<0.3){const m=Math.min(...foes.map(load)),c=foes.filter(o=>load(o)===m);t.focus=c[Math.random()*c.length|0]}
+    targets=[t.focus]}
+  let plan={...aiPlan(t,D,cls.shot,targets),weapon:0};
+  if(t.sp>=100&&Math.random()<D.item+0.3){const alt=cls.special.kind==='laser'?laserPlan(t,D,targets):aiPlan(t,D,cls.special,targets);
+    if(alt&&alt.v>plan.v*0.9)plan={...alt,weapon:1}}
+  t.plan=plan;t.weapon=plan.weapon;t.lastV=plan.v;if(rt&&plan.v<1000)t.focus=null; // no good line on this one: try someone else next time
+  if(plan.weapon===0&&plan.v>1500&&Math.random()<D.item){const k=t.items.double?'double':t.items.triple?'triple':null;if(k){t.armed=k;Snd.arm();say(t.name+' arms '+ITEMS.find(i=>i.k===k).name+'!')}}
+  if(plan.weapon===1)say(t.name+' readies '+cls.special.name+'!');
+}
+// real-time AI: drive around while reloading, stop just before it's ready, wait its reaction time, then plan, aim and fire.
+// Only one AI plans per frame (planning simulates hundreds of shots), so they never all stall the game on the same frame.
+function cpuLive(t){
+  const D=DIFF[S.diff],cls=CLASSES[t.cls];
+  if(t.items.heal&&t.hp<t.maxHp*0.45&&frame%180===0&&Math.random()<D.item+0.3)useItem(t,'heal');
+  if(!t.plan){
+    if(t.cd>30){
+      if(t.drive==null){t.drive=0;const foes=tanks.filter(o=>o.alive&&enemies(t,o));
+        const near=foes.reduce((a,o)=>!a||Math.abs(o.x-t.x)<Math.abs(a.x-t.x)?o:a,null),poor=t.lastV!=null&&t.lastV<1000;
+        if(near&&(poor||Math.random()<0.55)){const toward=Math.sign(near.x-t.x)||1;
+          t.driveDir=poor?(Math.abs(near.x-t.x)<260?-toward:toward):(Math.random()<0.5?-1:1);t.drive=rand(45,140)}}
+      if(t.drive>0){if(!safeAhead(t,t.driveDir)||!tryMove(t,t.driveDir))t.drive=0;else t.drive-=0.9*cls.speed}
+      return}
+    if(t.cd>0)return;
+    if(t.react>0){t.react--;return}
+    if(planFrame===frame)return;planFrame=frame;
+    makePlan(t);return}
+  const p=t.plan;t.facing=p.f;
+  if(Math.abs(t.angle-p.angle)>1.5){t.angle+=Math.sign(p.angle-t.angle)*1.5;return}
+  t.angle=p.angle;
+  if(!(t.weapon===1&&cls.special.kind==='laser')){t.power=Math.min(p.power,t.power+1.6);if(t.power<p.power)return}
+  fire(t);t.plan=null;t.drive=null;t.react=Math.round(D.react*rand(0.6,1.4));
 }
 
 // ---------- items + input ----------
@@ -779,13 +903,15 @@ function useItem(t,k){
   if(!t.items[k]){say('No '+nm+' left');return}
   if(k==='heal'){if(t.hp>=t.maxHp){say('Already at full HP');return}const h=Math.min(35,t.maxHp-t.hp);t.hp+=h;t.items.heal--;
     floats.push({x:t.x,y:t.y-70,text:'+'+h,c:'#7ee35b',t:70});Snd.heal();say(t.you?'Healed!':t.name+' heals')}
-  else if(k==='calm'){t.items.calm--;wind=0;Snd.calm();say('The wind dies down')}
+  else if(k==='calm'){if(!map.wind){say('There is no wind here to calm');return}t.items.calm--;wind=0;if(rt)calmT=600;Snd.calm();say(rt?(t.you?'':t.name+': ')+'No wind for 10 s':'The wind dies down')}
   else{if(t.weapon===1){say(nm+' works with your normal shot');return}t.armed=t.armed===k?null:k;if(t.armed){Snd.arm();say(nm+' armed')}else Snd.click()}
 }
-const human=()=>mode==='aim'&&tanks[turn]&&!tanks[turn].cpu;
-function pressFire(){if(!human()||charging)return;const t=tanks[turn];
+// in real-time, tanks[turn] is always you (tank 0)
+const human=()=>(mode==='aim'||mode==='live'&&!rtEnd)&&tanks[turn]&&!tanks[turn].cpu&&tanks[turn].alive;
+// fireHeld: in real-time, holding fire while reloading starts the charge the moment the reload ends
+function pressFire(){fireHeld=true;if(!human()||charging)return;const t=tanks[turn];if(rt&&t.cd>0)return;
   if(t.weapon===1&&CLASSES[t.cls].special.kind==='laser'){fire(t);return}charging=true;t.power=0}
-function releaseFire(){if(human()&&charging)fire(tanks[turn])}
+function releaseFire(){fireHeld=false;if(human()&&charging)fire(tanks[turn])}
 function command(code){
   if(!human())return;const t=tanks[turn],cls=CLASSES[t.cls];
   if(code==='Digit1'){t.weapon=0;Snd.click()}
@@ -799,7 +925,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyM'&&!e.repeat){Snd.toggle('music');syncSnd()}
 });
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')releaseFire()});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;fireHeld=false});
 // ---------- touch: on-screen pad, tappable HUD, fullscreen ----------
 const isTouch=()=>matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',isTouch());
@@ -836,6 +962,7 @@ function update(){
   for(const c of clouds){c.x+=(0.1+wind*0.03)*c.s;if(c.x>W+150)c.x=-150;if(c.x<-150)c.x=W+150}
   for(const s of streaks){s.x+=(wind*0.55+(wind>=0?0.3:-0.3))*s.v;if(s.x>W+60)s.x=-60;if(s.x<-60)s.x=W+60}
   for(const t of tanks)tankPhysics(t);
+  if(map.id==='volcano'&&frame%4===0)parts.push({x:rand(0,W),y:WATER-2,vx:rand(-0.3,0.3)+wind*0.03,vy:-rand(1,2.4),r:rand(1.5,3),life:50,max:50,c:'#ffb347'});
   for(const c of crates)crateUpdate(c);crates=crates.filter(c=>!c.dead);
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.g)p.vy+=G*0.8;else{p.vx*=0.95;p.vy*=0.95;p.r*=1.02}p.life--}
   parts=parts.filter(p=>p.life>0);
@@ -849,35 +976,71 @@ function update(){
     if(t.hp<=0){charging=false;t.power=0;mode='settling';settleT=30}
     else if(t.cpu)cpuThink(t);
     else{const sec=Math.ceil(timer);timer-=1/60;if(Math.ceil(timer)!==sec&&sec<=6&&timer>0)Snd.tick();
-      let moved=false;if(keys.ArrowLeft||keys.KeyA)moved=tryMove(t,-1);else if(keys.ArrowRight||keys.KeyD)moved=tryMove(t,1);
-      if(moved&&frame%7===0)Snd.tread();
-      if(keys.ArrowUp||keys.KeyW)t.angle=Math.min(90,t.angle+0.5);
-      if(keys.ArrowDown||keys.KeyS)t.angle=Math.max(0,t.angle-0.5);
-      if(charging)t.power=Math.min(100,t.power+1.1);
+      humanControls(t);
       if(timer<=0){if(charging)fire(t);else{say('Time up!');mode='settling';settleT=40}}}
   }else if(mode==='flying'){
-    for(const s of shots){
-      const laser=s.w.kind==='laser';
-      if(!laser){s.trail.push([s.x,s.y]);if(s.trail.length>50)s.trail.shift();if(frame%2)parts.push({x:s.x,y:s.y,vx:0,vy:0,r:2.5,life:22,max:22,c:'#fff5'})}
-      const h=advance(s,true);
-      if(laser){for(const[x,y]of s.cuts)carve(x,y,9);s.cuts.length=0;
-        for(const t of s.zaps){damage(t,s.w.dmg,s.owner);Snd.hit(true);rings.push({x:t.x,y:t.y-14,r:4,max:40,t:1})}
-        if(s.zaps.length)say('Zapped!');s.zaps.length=0}
-      if(s.bounced){s.bounced=false;Snd.bounce()}
-      if(s.dug){s.dug=false;Snd.drill()}
-      if(s.digging&&frame%2)parts.push({x:s.x,y:s.y,vx:rand(-1.5,1.5),vy:rand(-2,0),r:rand(2,3.5),life:20,max:20,c:'#8a6a55',g:true});
-      if(h){s.dead=true;
-        if(laser)beams.push({x1:s.sx,y1:s.sy,x2:h.x,y2:h.y,c:s.w.color,t:1});
-        else if(h.out)say('Out of bounds!');else explode(h,s.w,s.owner)}}
-    shots=shots.filter(s=>!s.dead);
+    stepShots();
     if(!shots.length){if(pending){if(--pendT<=0){const p=pending;pending=null;shots.push(mkShot(p.sx,p.sy,p.vx,p.vy,p.w,p.owner));Snd.fire(false);say('Double shot!')}}else{mode='settling';settleT=55}}
   }else if(mode==='settling'){
     settleT--;const alive=tanks.filter(t=>t.alive).length;
     for(const t of tanks)if(t.alive&&t.hp<=0){t.alive=false;t.place=alive;Snd.death();settleT=Math.max(settleT,70);if(t.y<WATER)boom(t.x,t.y-12,30);say(t.you?'You are out!':t.name+' is out!')}
     if(settleT<=0&&grounded())nextTurn();
+  }else if(mode==='live')updateLive();
+  Snd.charge((mode==='aim'||mode==='live')&&tanks[turn]?tanks[turn].power:0);
+  const ws=shots.find(s=>s.w.kind!=='laser');Snd.whistle((mode==='flying'||mode==='live')&&ws?ws.vy:null);
+}
+function humanControls(t){
+  let moved=false;if(keys.ArrowLeft||keys.KeyA)moved=tryMove(t,-1);else if(keys.ArrowRight||keys.KeyD)moved=tryMove(t,1);
+  if(moved&&frame%7===0)Snd.tread();
+  if(keys.ArrowUp||keys.KeyW)t.angle=Math.min(90,t.angle+0.5);
+  if(keys.ArrowDown||keys.KeyS)t.angle=Math.max(0,t.angle-0.5);
+  if(charging)t.power=Math.min(100,t.power+1.1);
+}
+// one frame of a real-time match: timers, every tank, every shell, then knock-outs
+function updateLive(){
+  rtClock++;
+  if(calmT>0){wind=0;if(--calmT===0)windT=0}
+  else if(--windT<=0){wind=Math.round(rand(-map.wind,map.wind));windT=WIND_EVERY}
+  if(--crateT<=0){crateT=900;if(crates.length<3&&Math.random()<0.85)spawnCrate()}
+  for(const t of tanks){if(!t.alive)continue;const cls=CLASSES[t.cls];
+    if(t.cd>0)t.cd--;
+    if(frame-t.movedAt>30)t.fuel=Math.min(cls.fuel,t.fuel+cls.fuel/540); // refills in 9 s while standing still
+    t.turnDmg=Math.max(0,(t.turnDmg||0)-t.maxHp*0.5/180);
+    t.sp=Math.min(100,t.sp+0.02);
+    if(rtEnd)continue;
+    if(t.cpu){cpuLive(t);continue}
+    humanControls(t);
+    if(fireHeld&&!charging&&t.cd<=0)pressFire();
+    if(t.sp>=100&&!t.spReady){t.spReady=true;Snd.ready();say(cls.special.name+' ready! Press 2')}else if(t.sp<100)t.spReady=false;
   }
-  Snd.charge(mode==='aim'&&tanks[turn]?tanks[turn].power:0);
-  const ws=shots.find(s=>s.w.kind!=='laser');Snd.whistle(mode==='flying'&&ws?ws.vy:null);
+  stepShots();
+  for(const l of later)if(--l.t<=0){const p=l.p;if(p.owner.alive){shots.push(mkShot(p.sx,p.sy,p.vx,p.vy,p.w,p.owner));Snd.fire(false);if(p.owner.you)say('Double shot!')}}
+  later=later.filter(l=>l.t>0);
+  const alive=tanks.filter(t=>t.alive).length;
+  for(const t of tanks)if(t.alive&&t.hp<=0){t.alive=false;t.place=alive;t.plan=null;if(t.you){charging=false;t.power=0}
+    Snd.death();if(t.y<WATER)boom(t.x,t.y-12,30);say(t.you?(teamMode()&&tanks.some(o=>o.alive&&o.team===t.team)?'You are out! Your team fights on':'You are out!'):t.name+' is out!')}
+  if(!rtEnd){const left=tanks.filter(t=>t.alive),you=tanks.find(t=>t.you);
+    if(new Set(left.map(t=>t.team)).size<=1||(!teamMode()&&!you.alive))rtEnd=90}
+  else if(--rtEnd<=0){mode='over';showOver()}
+}
+function stepShots(){
+    for(const s of shots){
+      const laser=s.w.kind==='laser';
+      if(!laser){s.trail.push([s.x,s.y]);if(s.trail.length>50)s.trail.shift();if(frame%2)parts.push({x:s.x,y:s.y,vx:0,vy:0,r:2.5,life:22,max:22,c:'#fff5'})}
+      const h=advance(s,true);
+      if(s.splitNow){s.splitNow=false;const n=s.w.split,cw={kind:'normal',radius:s.w.radius,dmg:s.w.dmg,color:s.w.color,child:true};Snd.split();
+        for(let i=0;i<n;i++){const o=i-(n-1)/2;if(o)shots.push(mkShot(s.x,s.y,s.vx+o*s.w.spread,s.vy+rand(-0.4,0.4),cw,s.owner))}
+        for(let i=0;i<8;i++)parts.push({x:s.x,y:s.y,vx:rand(-2,2),vy:rand(-2,2),r:rand(2,4),life:20,max:20,c:s.w.color+'cc'})}
+      if(laser){for(const[x,y]of s.cuts)carve(x,y,9);s.cuts.length=0;
+        for(const t of s.zaps){damage(t,s.w.dmg,s.owner);Snd.hit(true);rings.push({x:t.x,y:t.y-14,r:4,max:40,t:1})}
+        if(s.zaps.length&&(!rt||s.owner.you||s.zaps.some(z=>z.you)))say('Zapped!');s.zaps.length=0}
+      if(s.bounced){s.bounced=false;Snd.bounce()}
+      if(s.dug){s.dug=false;Snd.drill()}
+      if(s.digging&&frame%2)parts.push({x:s.x,y:s.y,vx:rand(-1.5,1.5),vy:rand(-2,0),r:rand(2,3.5),life:20,max:20,c:'#8a6a55',g:true});
+      if(h){s.dead=true;
+        if(laser)beams.push({x1:s.sx,y1:s.sy,x2:h.x,y2:h.y,c:s.w.color,t:1});
+        else if(h.out){if(!rt||s.owner.you)say('Out of bounds!')}else explode(h,s.w,s.owner)}}
+    shots=shots.filter(s=>!s.dead);
 }
 
 // ---------- drawing ----------
@@ -887,7 +1050,7 @@ function drawTank(t,active){
   if(t.y>WATER+30)return;
   const sy=x=>{for(let y=Math.round(t.y)-14;y<=t.y+14;y++)if(solid(x,y))return y;return t.y};
   const tilt=Math.atan2(sy(t.x+9)-sy(t.x-9),18)*0.8;
-  if(active&&!t.cpu&&mode==='aim')drawAim(t);
+  if(active&&!t.cpu&&(mode==='aim'||mode==='live'))drawAim(t);
   drawTankArt(ctx,{x:t.x,y:t.y,f:t.facing,cls:t.cls,color:t.color,dark:t.dark,flag:t.flag,angle:t.alive?t.angle:-12,tilt,wheel:t.wheel,
     recoil:t.recoil,white:t.flash%6>2,dead:!t.alive,glow:t.alive&&t.sp>=100,time:frame});
   if(!t.alive){if(frame%8===0)parts.push({x:t.x+rand(-6,6),y:t.y-24,vx:wind*0.05,vy:-0.8,r:4,life:50,max:50,c:'#3338'});return}
@@ -896,6 +1059,8 @@ function drawTank(t,active){
   ctx.fillStyle='#0009';rr(t.x-26,t.y-60,52,8,4);ctx.fill();
   if(t.hp>0){ctx.fillStyle=hpCol(t.hp/t.maxHp);rr(t.x-26,t.y-60,52*t.hp/t.maxHp,8,4);ctx.fill()}
   if(teamMode()){ctx.fillStyle=t.flag;ctx.fillRect(t.x-26,t.y-51,52,2)}
+  // real-time: a reload bar under the HP bar, so you can see when each tank can fire again
+  if(rt&&t.cd>0){ctx.fillStyle='#0009';rr(t.x-26,t.y-48,52,5,2.5);ctx.fill();ctx.fillStyle=t.you?'#ffd166':'#9fe8ff';rr(t.x-26,t.y-48,52*(1-t.cd/t.cdMax),5,2.5);ctx.fill()}
   if(active){const b=Math.sin(frame*0.15)*4;ctx.fillStyle='#ffd166';ctx.beginPath();ctx.moveTo(t.x-9,t.y-94+b);ctx.lineTo(t.x+9,t.y-94+b);ctx.lineTo(t.x,t.y-81+b);ctx.fill()}
 }
 // aim guide: a short arrow from the barrel with the angle at its tip
@@ -932,6 +1097,8 @@ function drawShot(s){
   if(w.kind==='drill'){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(s.vy,s.vx));ctx.fillStyle=w.color;ctx.strokeStyle='#1d1830';ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-5);ctx.lineTo(-6,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
   else{ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fill();ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.arc(s.x-r*0.35,s.y-r*0.35,r*0.35,0,7);ctx.fill()}
+  if(s.lock&&s.lock.alive){const L=s.lock,R=26+Math.sin(frame*0.4)*3;ctx.strokeStyle=w.color;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(L.x,L.y-14,R,0,7);ctx.stroke();
+    ctx.beginPath();for(const a of[0,1.57,3.14,4.71]){ctx.moveTo(L.x+Math.cos(a)*(R-7),L.y-14+Math.sin(a)*(R-7));ctx.lineTo(L.x+Math.cos(a)*(R+7),L.y-14+Math.sin(a)*(R+7))}ctx.stroke()}
   if(s.y<0){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(s.x,6);ctx.lineTo(s.x-8,20);ctx.lineTo(s.x+8,20);ctx.fill()}
 }
 function drawHud(){
@@ -947,7 +1114,11 @@ function drawHud(){
     ctx.fillStyle='#0008';rr(186,y-9,76,10,5);ctx.fill();if(o.hp>0){ctx.fillStyle=hpCol(o.hp/o.maxHp);rr(186,y-9,76*o.hp/o.maxHp,10,5);ctx.fill()}
     ctx.globalAlpha=1});
   ctx.fillStyle='#0007';rr(W/2-140,12,280,56,14);ctx.fill();
-  ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='800 14px Nunito,sans-serif';ctx.fillText(wind?'WIND '+Math.abs(wind)+(Math.abs(wind)>=map.wind*0.7?' · STRONG':''):'NO WIND',W/2,32);
+  ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='800 14px Nunito,sans-serif';
+  // real-time: Calm shows its seconds left, and the wind warns 2 s before it shifts
+  const still=!map.wind,shifting=rt&&!still&&!calmT&&windT<120&&(frame>>3)%2;
+  ctx.fillText(rt&&calmT?'CALM · '+Math.ceil(calmT/60)+' s':(wind?'WIND '+Math.abs(wind)+(Math.abs(wind)>=map.wind*0.7?' · STRONG':''):still?'NO WIND · LOW GRAVITY':'NO WIND')+(shifting?' · SHIFTING':''),W/2,32);
+  if(rt&&!still){const f=calmT?calmT/600:windT/WIND_EVERY;ctx.fillStyle='#ffffff22';rr(W/2-110,61,220,3,1.5);ctx.fill();ctx.fillStyle=calmT?'#7ee35b':windT<120?'#ffd166':'#9fe8ff88';rr(W/2-110,61,220*f,3,1.5);ctx.fill()}
   const len=Math.abs(wind)*7,dir=Math.sign(wind);ctx.strokeStyle=ctx.fillStyle='#9fe8ff';ctx.lineWidth=5;ctx.lineCap='round';
   if(wind){ctx.beginPath();ctx.moveTo(W/2-dir*len,50);ctx.lineTo(W/2+dir*len,50);ctx.stroke();ctx.beginPath();ctx.moveTo(W/2+dir*(len+10),50);ctx.lineTo(W/2+dir*len,42);ctx.lineTo(W/2+dir*len,58);ctx.fill()}
   else{ctx.beginPath();ctx.arc(W/2,50,5,0,7);ctx.fill()}
@@ -955,6 +1126,9 @@ function drawHud(){
   if(!t.cpu&&mode==='aim'){const f=clamp(timer/TURN_TIME,0,1);ctx.strokeStyle='#ffffff22';ctx.lineWidth=5;ctx.beginPath();ctx.arc(36,y+32,20,0,7);ctx.stroke();
     ctx.strokeStyle=timer<5?'#ff5d5d':'#ffd166';ctx.beginPath();ctx.arc(36,y+32,20,-Math.PI/2,-Math.PI/2+f*Math.PI*2);ctx.stroke();
     ctx.fillStyle='#fff';ctx.font='18px "Lilita One",Impact,sans-serif';ctx.fillText(Math.ceil(timer),36,y+39)}
+  else if(rt&&t.alive){const f=t.cd>0?1-t.cd/t.cdMax:1;ctx.strokeStyle='#ffffff22';ctx.lineWidth=5;ctx.beginPath();ctx.arc(36,y+32,20,0,7);ctx.stroke();
+    ctx.strokeStyle=t.cd>0?'#9fe8ff':'#7ee35b';ctx.beginPath();ctx.arc(36,y+32,20,-Math.PI/2,-Math.PI/2+f*Math.PI*2);ctx.stroke();
+    ctx.fillStyle=t.cd>0?'#fff':'#7ee35b';ctx.font=(t.cd>0?'18px':'14px')+' "Lilita One",Impact,sans-serif';ctx.fillText(t.cd>0?Math.ceil(t.cd/60):'FIRE',36,y+(t.cd>0?39:37))}
   ctx.textAlign='left';ctx.fillStyle=t.color;ctx.font='24px "Lilita One",Impact,sans-serif';ctx.fillText(t.name,70,y+30);
   ctx.fillStyle='#fff';ctx.font='800 14px Nunito,sans-serif';ctx.fillText(cls.name+' · Angle '+Math.round(t.angle)+'°',70,y+52);
   const px=260,pw=400;ctx.fillStyle='#0008';rr(px,y+18,pw,28,9);ctx.fill();
@@ -971,7 +1145,8 @@ function drawHud(){
   const ready=t.sp>=100;slot(952,160,2,cls.special.name,t.weapon===1?'on':ready?'ready':'',ready?'READY':Math.floor(t.sp)+'%',ready?null:t.sp/100);
   ITEMS.forEach((it,i)=>{const n=t.items[it.k];slot(1120+i*120,112,i+3,it.name+(n>1?' ×'+n:''),t.armed===it.k?'on':n?'':'off','')});
   // a player's first 3 turns: point at the power-ups (players often miss them); gone once they use one
-  if(!t.cpu&&mode==='aim'&&!t.usedItem&&(t.tipTurns||0)<=3&&ITEMS.some(it=>t.items[it.k]))powerTip(y);
+  // (in real-time: the first 25 seconds)
+  if(!t.cpu&&(mode==='aim'&&(t.tipTurns||0)<=3||mode==='live'&&t.alive&&rtClock<1500)&&!t.usedItem&&ITEMS.some(it=>t.items[it.k]))powerTip(y);
 }
 function powerTip(y){
   const touch=document.body.classList.contains('touch'),pulse=0.55+0.45*Math.sin(frame*0.12);
@@ -995,13 +1170,13 @@ function draw(){
   for(const s of streaks){ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-Math.sign(wind||1)*s.l*(0.3+Math.abs(wind)/10),s.y);ctx.stroke()}
   ctx.globalAlpha=1;ctx.drawImage(tcv,0,0);
   for(const c of crates)drawCrate(c);
-  tanks.forEach((t,i)=>drawTank(t,mode==='aim'&&i===turn));
+  tanks.forEach((t,i)=>drawTank(t,(mode==='aim'||mode==='live'&&t.alive)&&i===turn));
   for(const s of shots)drawShot(s);
   for(const b of beams){ctx.globalAlpha=b.t;ctx.strokeStyle=b.c;ctx.lineWidth=7*b.t+1;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x1,b.y1);ctx.lineTo(b.x2,b.y2);ctx.stroke()}
   for(const p of parts){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
   ctx.globalAlpha=1;
   for(const r of rings){ctx.strokeStyle=`rgba(255,240,200,${r.t})`;ctx.lineWidth=6*r.t;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,7);ctx.stroke()}
-  drawSea(ctx,map.pal.water,frame);
+  drawSea(ctx,map.pal.water,frame,map.pal.foam);
   ctx.textAlign='center';ctx.font='30px "Lilita One",Impact,sans-serif';
   for(const f of floats){ctx.globalAlpha=Math.min(1,f.t/30);ctx.fillStyle=f.c;ctx.fillText(f.text,f.x,f.y)}
   ctx.globalAlpha=1;ctx.restore();
@@ -1021,7 +1196,8 @@ let acc=0,last=performance.now();
 function loop(now){acc+=Math.min(200,now-last);last=now;
   if(mode!=='home'&&!portraitPause()){while(acc>=1000/60){update();acc-=1000/60}draw()}else acc=0;
   requestAnimationFrame(loop)}
-requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
