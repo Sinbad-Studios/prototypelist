@@ -1,4 +1,12 @@
 # Change log
+
+## 2026-12-22 - Brain Twist: difficulty modes, 100 levels per mode and dev mode
+
+- Add Easy, Medium and Hard modes, each with its own saved progress. The original 20 levels became Medium, and existing saves carry over there. Easy hints are free and pop up after two wrong answers; Hard hints and skips cost more.
+- Grow each mode to 100 levels. Levels 21-30 add deliberately silly levels, sneakier interactions and a new trick where the answer is tapped inside the question text. Levels 31-100 mix about 70 hand-written riddles with seeded puzzle templates (odd colour, odd letter, counting, maths, sequences, number-size traps, hidden objects, balloons, clocks, letter counting, tap-in-order and colour-word tricks) that ramp in difficulty and are the same on every play. The level picker is paged in groups of 20.
+- Add dev mode: use the Dev mode switch at the top of the home screen (or open with #dev) to unlock every level, make hints and skips free and show Prev / Hint / Solution / Solve / Next buttons. Solution gives step-by-step instructions and the answer for all 300 levels, and Show me makes the correct item glow on tap puzzles.
+- Fix drags that could drop the object on the first move: the item is brought to the front before the pointer is captured.
+
 ## 2026-12-21 - MagniFlick: combo bounce on shattered cores
 - Shattering a core now bounces the puck off its surface instead of letting it pass through at 85% speed. The bounce keeps 92% of the speed (5% more per chain step, up to five), never less than 380 px/s and never more than 900 px/s, so the puck can reach another core without flying out of control.
 - Cores shattered within 2 s of flight time of each other in one flick form a chain. Each bounce turns up to 8° toward the best-aligned core still standing within 330 px, 4° more per chain step, up to 20°.
