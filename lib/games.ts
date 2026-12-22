@@ -394,6 +394,17 @@ export const GAMES: Game[] = [
     "icon": "/games/pasada/assets/pasada.svg",
     "external": false
   },
+  {
+    "slug": "petdefense",
+    "title": "Pet Defense",
+    "author": "wnoveno",
+    "category": "Strategy",
+    "description": "Cats and dogs team up to defend the food bowl from rodents, reptiles and insects. Place pets to build dog packs, lone-hunter cats and odd-couple combos, pick 2 of 3 upgrade paths per pet, and counter each wave's traits.",
+    "notes": "First playable build of the Paws vs Pests design: Backyard map, 10 pets, 18 pests and 3 bosses on Easy, Medium and Hard. Art generated locally with ComfyUI (SDXL).",
+    "src": "/games/petdefense/index.html",
+    "icon": "/games/petdefense/assets/pet-tabby.png",
+    "external": false
+  },
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);
