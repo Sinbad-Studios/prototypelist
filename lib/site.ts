@@ -45,3 +45,6 @@ export function isOpenInternalPath(pathname: string): boolean {
  * Override with NEXT_PUBLIC_GAMES_ORIGIN, e.g. a local static server in dev.
  */
 export const GAMES_ORIGIN = (process.env.NEXT_PUBLIC_GAMES_ORIGIN || 'https://sinbad-studios.github.io').replace(/\/+$/, '');
+
+/** Browser only: whether a message origin is a game host (this site or GAMES_ORIGIN). */
+export const isGameOrigin = (origin: string) => origin === location.origin || origin === GAMES_ORIGIN;

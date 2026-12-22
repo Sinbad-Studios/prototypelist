@@ -2,19 +2,17 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
-import { GAMES_ORIGIN } from '@/lib/site';
+import { isGameOrigin } from '@/lib/site';
 import { Tracker } from '@/lib/tracker';
 import type { BugCategory } from '@/lib/bugs';
 import { BugReportDialog } from './BugReportDialog';
 import { RatingDialog } from './RatingDialog';
+import { RecordButton } from './RecordButton';
 import { PlayerGate } from './PlayerBar';
 import { useFavorites } from './useFavorites';
 import { usePlayer } from './usePlayer';
 
 type GameInfo = { slug: string; title: string; src: string; external: boolean };
-
-/** The playtest site itself (games still in public/games) or the GitHub Pages host. */
-const isGameOrigin = (origin: string) => origin === location.origin || origin === GAMES_ORIGIN;
 
 export function PlaySession({ game }: { game: GameInfo }) {
   const { state, registered } = usePlayer();
@@ -108,6 +106,7 @@ export function PlaySession({ game }: { game: GameInfo }) {
             🐞 Report a bug
           </button>
         )}
+        {userId && <RecordButton frame={frame} slug={game.slug} />}
         <a className="play-random" href={`/play/random?not=${encodeURIComponent(game.slug)}`}>🎲 Play another random game</a>
       </header>
       {ready ? (

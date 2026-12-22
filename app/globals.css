@@ -294,6 +294,11 @@ body:has(> .sb) {
 .sb .play-shell header .play-fav, .sb .play-shell header .play-bug { color: var(--cream-muted); }
 .sb .play-shell header .play-bug:hover { color: var(--gold); }
 .sb .play-shell header .play-fav:hover, .sb .play-shell header .play-fav[aria-pressed="true"] { color: var(--gold); }
+.play-shell header .play-rec[aria-pressed="true"] { color: oklch(.68 .2 25); }
+.play-shell header .play-rec:disabled { opacity: .6; cursor: progress; }
+.play-shell header .play-rec-note { font-size: .85em; color: #9b978e; }
+.sb .play-shell header .play-rec[aria-pressed="true"] { color: oklch(.72 .19 25); }
+.sb .play-shell header .play-rec-note { color: var(--cream-muted); }
 .sb .play-shell header strong { font-family: var(--font-display); font-weight: 800; color: var(--gold); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
