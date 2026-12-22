@@ -18,8 +18,11 @@ export default function AdminLogin() {
     });
     setBusy(false);
     if (error) { setError(error.message); return; }
-    router.replace('/admin');
-    router.refresh();
+    // ?next= is set by proxy.ts when a gallery page sent you here; same-site paths only.
+    const next = new URLSearchParams(window.location.search).get('next');
+    const safe = next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/admin';
+    if (safe === '/admin') { router.replace(safe); router.refresh(); }
+    else window.location.assign(safe);   // full load, so the proxy sees the new session cookie
   }
 
   return (

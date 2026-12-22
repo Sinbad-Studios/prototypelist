@@ -10,11 +10,11 @@ function tileOf(g: Game, withAuthor: boolean, top: ReadonlySet<string>): AppGame
   return { slug: g.slug, ...(top.has(g.slug) && { top: true }), title: g.title, category: g.category, description: g.description, ...(g.icon && { icon: g.icon }), ...(withAuthor && (!g.hideStudioBranding || g.showAuthorCredit) && { author: g.author }) };
 }
 
-/** Games grouped into one tab per status, for only the statuses given. */
-export async function GameList({ statuses }: { statuses: readonly GameStatus[] }) {
+/** Games grouped into one tab per status, for only the statuses given. editable adds a status dropdown to each tile (internal list). */
+export async function GameList({ statuses, editable = false }: { statuses: readonly GameStatus[]; editable?: boolean }) {
   const [status, top] = await Promise.all([loadStatuses(), loadTopSlugs()]);
   const stages: Stage[] = STATUSES.filter((s) => statuses.includes(s.key)).map((s) => {
-    const games = favoritesFirst(GAMES.filter((g) => (status[g.slug] ?? DEFAULT_STATUS) === s.key).map((g) => tileOf(g, true, top)), new Set());
+    const games = favoritesFirst(GAMES.filter((g) => (status[g.slug] ?? DEFAULT_STATUS) === s.key).map((g) => ({ ...tileOf(g, true, top), ...(editable && { status: s.key }) })), new Set());
     return {
       key: s.key,
       label: s.short,

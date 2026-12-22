@@ -5,7 +5,7 @@ import { publicOrigin } from '@/lib/site';
 
 // Internal preview list: every game in every status, nothing tracked.
 // The public list for players is app/pub/page.tsx.
-// Status changes in the dashboard show up on the next page load.
+// Each tile has a status dropdown (admins only: proxy.ts gates this page, and the action re-checks).
 export const dynamic = 'force-dynamic';
 
 export default function Home() {
@@ -21,7 +21,7 @@ export default function Home() {
         Internal preview: plays here aren&apos;t tracked.
         {publicSite && <> Player feedback happens on the <a href={publicSite}>public site →</a></>}
       </p>
-      <GameList statuses={STATUSES.map((s) => s.key)} />
+      <GameList statuses={STATUSES.map((s) => s.key)} editable />
     </main>
   );
 }

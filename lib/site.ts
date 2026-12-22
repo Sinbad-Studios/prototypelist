@@ -30,6 +30,16 @@ export function isPublicHost(hostname: string): boolean {
 }
 
 /**
+ * On the internal host, every page needs a dashboard admin login except these:
+ * /admin does its own check (and holds the login, forgot and reset pages),
+ * /auth finishes email links, /account is the player account flow, /api is called by pages.
+ * Static files (public/games, images, scripts) never reach the proxy and stay open.
+ */
+export function isOpenInternalPath(pathname: string): boolean {
+  return /^\/(admin|auth|account|api)(\/|$)/.test(pathname);
+}
+
+/**
  * Origin that hosts game builds moved out of public/games (GitHub Pages, one
  * ss-<slug> repo per game). The play page accepts shim messages from it.
  * Override with NEXT_PUBLIC_GAMES_ORIGIN, e.g. a local static server in dev.

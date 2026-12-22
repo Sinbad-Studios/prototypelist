@@ -40,7 +40,7 @@
 
 The site is a Next.js app (deploy on Vercel) backed by Supabase. One deployment serves two hosts, and `proxy.ts` tells them apart by hostname:
 
-- **Internal site** (any host other than `PUBLIC_HOST`): for the team.
+- **Internal site** (any host other than `PUBLIC_HOST`): for the team. Every page needs the same admin sign-in as the dashboard (`proxy.ts`). Signed-out visitors go to `/admin/login` and return to the page they asked for. `/admin`, `/auth`, `/account` and `/api` stay open, and so do raw files under `public/games/`.
   - `/` lists every game as icon tiles (with category and author; description on hovering the icon) in sticky tabs: **Testing & approval**, **Pre-approved**, **Approved, moving forward** and **Shelved**. A link at the top goes to `/admin`.
   - `/play/<slug>` runs the game in a frame. Nothing is tracked and there's no registration or rating.
 - **Public site** (`PUBLIC_HOST`): where player feedback happens.

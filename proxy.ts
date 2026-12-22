@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { isPublicHost } from '@/lib/site';
+import { isOpenInternalPath, isPublicHost } from '@/lib/site';
 
 // 1. Routes by host (see lib/site.ts). On the public host, / and /play/<slug>
 //    are served from app/pub, and admin/auth pages don't exist.
@@ -30,10 +30,16 @@ export async function proxy(request: NextRequest) {
   // Every response we build (including after a cookie refresh) keeps the rewrite.
   const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
 
+  // 3. The internal gallery (list, /play, /references) is for dashboard admins only.
+  const gated = !isPublicHost(host) && !isOpenInternalPath(pathname);
+
   let response = pass();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return response;
+  if (!url || !key) {
+    // Without auth configured nobody can sign in, so fail closed rather than leave the gallery open.
+    return gated ? new NextResponse('Sign-in is not configured', { status: 503 }) : response;
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -48,8 +54,22 @@ export async function proxy(request: NextRequest) {
   });
 
   // Do not put code between createServerClient and getClaims.
-  await supabase.auth.getClaims();
-  return response;
+  const { data } = await supabase.auth.getClaims();
+  if (!gated) return response;
+
+  // Same rule as checkAdmin(): a real (non-anonymous) user with app_metadata.role 'admin'.
+  const claims = data?.claims;
+  if (claims && !claims.is_anonymous && claims.app_metadata?.role === 'admin') return response;
+
+  // Signed out: the dashboard login, then back here. Signed in but not an admin:
+  // /admin explains that and offers sign-out.
+  const to = request.nextUrl.clone();
+  to.search = '';
+  if (claims && !claims.is_anonymous) to.pathname = '/admin';
+  else { to.pathname = '/admin/login'; to.searchParams.set('next', pathname + request.nextUrl.search); }
+  const redirect = NextResponse.redirect(to);
+  response.cookies.getAll().forEach((c) => redirect.cookies.set(c));   // keep a refreshed session
+  return redirect;
 }
 
 export const config = {

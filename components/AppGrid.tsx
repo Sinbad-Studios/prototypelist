@@ -4,8 +4,12 @@ import { useState } from 'react';
 import { usePlayer } from '@/components/player/usePlayer';
 import { useFavorites } from '@/components/player/useFavorites';
 import { favoritesFirst } from '@/lib/favorites';
+import type { GameStatus } from '@/lib/config';
+import { StatusPicker } from '@/components/StatusPicker';
 
-export type AppGame = { slug: string; title: string; category: string; description: string; author?: string; icon?: string; top?: boolean };
+export type AppGame = { slug: string; title: string; category: string; description: string; author?: string; icon?: string; top?: boolean;
+  /** Set on the internal list only: shows a status dropdown under the tile. */
+  status?: GameStatus };
 
 // Card colour per category, like the coloured cards on sinbadstudios.com.
 const TONES = 6;
@@ -31,7 +35,7 @@ function keepTipOnScreen(wrap: HTMLElement | null) {
 export function AppCard({ game, favorite = false }: { game: AppGame; favorite?: boolean }) {
   const descId = `desc-${game.slug}`;
   return (
-    <li className={`app tone-${tone(game.category)}`}>
+    <li className={`app tone-${tone(game.category)}${game.status ? ' editable' : ''}`}>
       <Link href={`/play/${game.slug}`} aria-describedby={descId}
         onFocus={(e) => keepTipOnScreen(e.currentTarget.querySelector<HTMLElement>('.app-icon-wrap'))}>
         <span className="app-icon-wrap" onPointerEnter={(e) => keepTipOnScreen(e.currentTarget)}>
@@ -45,6 +49,7 @@ export function AppCard({ game, favorite = false }: { game: AppGame; favorite?: 
         {game.author && <span className="app-meta">by {game.author}</span>}
         <span className="app-tag">{game.category}</span>
       </Link>
+      {game.status && <StatusPicker slug={game.slug} title={game.title} status={game.status} />}
     </li>
   );
 }

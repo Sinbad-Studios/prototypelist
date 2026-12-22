@@ -426,7 +426,9 @@ function Detail({ game, data, dark, metric, onClose, onTip, onTipEnd }: {
             <ul className="plain">
               {history.map((h) => (
                 <li key={h.changed_at} className="muted">
-                  {new Date(h.changed_at).toLocaleString()}: {h.from_status ? statusLabel(h.from_status) : 'new'} → {statusLabel(h.to_status)}
+                  {new Date(h.changed_at).toLocaleString()}: {h.from_status === h.to_status
+                    ? `Comment (${statusLabel(h.to_status)})`
+                    : `${h.from_status ? statusLabel(h.from_status) : 'new'} → ${statusLabel(h.to_status)}`}
                   {h.note && <span style={{ color: 'var(--fg)' }}> · {h.note}</span>}
                 </li>
               ))}
