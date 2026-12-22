@@ -523,6 +523,16 @@ ICONS['vanguardduel'] = (('#23559d', '#0d1635'), f'''
 <path d="M50 20L58 31 50 41 42 31Z" fill="#ff5356" {S}/>
 {sparkle(82, 15, 7, '#fff2b7')}{sparkle(16, 74, 5, '#fff2b7')}''')
 
+ICONS['horse-rush'] = (('#7fd36b', '#2f8a3c'), f'''
+<path d="M8 40H24M5 52H21M9 64H23" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<path d="M32 88L35 54Q37 31 52 22L57 12 62 23Q74 29 82 45Q86 54 80 58Q74 61 66 55L59 51Q55 68 61 88Z" fill="#b8733d" {S}/>
+<path d="M35 54Q31 37 44 24L50 21Q40 34 41 50L39 64Z" fill="#4a2a1a" {S}/>
+<path d="M66 55Q74 61 80 58Q86 54 82 45L74 50Z" fill="#e8b98a"/>
+<circle cx="63" cy="35" r="3.4" fill="{OL}"/>
+<circle cx="78" cy="51" r="2" fill="{OL}"/>
+<path d="M40 70Q50 66 60 70" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
+{sparkle(84, 18, 7, '#fff2b7')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'

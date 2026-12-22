@@ -405,6 +405,17 @@ export const GAMES: Game[] = [
     "icon": "/games/petdefense/assets/pet-tabby.png",
     "external": false
   },
+  {
+    "slug": "horse-rush",
+    "title": "Horse Rush",
+    "author": "mikerenevo",
+    "category": "Racing",
+    "description": "Race your horse against seven rivals in a side-view sprint. Tap to stop the meter in the green zone for speed boosts, earn coins, and customize your horse and jockey.",
+    "notes": "Portrait only.",
+    "src": "/games/horse-rush/index.html",
+    "external": false,
+    "progressTracking": "session-only"
+  },
 ];
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);
