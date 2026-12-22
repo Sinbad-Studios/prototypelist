@@ -49345,7 +49345,7 @@ function bossPhase(hp, maxHp) {
 var SPECIALISTS = ["runner", "shield", "healer", "hexer", "sapper", "petal-dasher", "banner-moth", "spore-bomber", "blink-stalker", "aegis-warden"];
 function specialistPressure(kind, crowd, stage, revision) {
   const enabled = balanceRevision(revision) === 1 && !crowd && stage >= 8 && SPECIALISTS.includes(kind);
-  return enabled ? { health: stage >= 17 ? 1 : stage >= 12 ? 1.5 : 4, speed: 1.3, slowCap: 0.08 } : { health: 1, speed: 1, slowCap: 1 };
+  return enabled ? { health: stage >= 17 ? 1 : stage >= 12 ? 1.5 : 2, speed: 1.3, slowCap: 0.25 } : { health: 1, speed: 1, slowCap: 1 };
 }
 function encounterHealthFloor(room, kind, revision) {
   if (balanceRevision(revision) !== 1 || !BOSSES.includes(kind) && !MINIBOSSES.includes(kind)) return 0;
@@ -49648,6 +49648,7 @@ var Battle = class _Battle {
       return { ok: true };
     }
     if (command.type === "move") return this.move(command.unitId, command.cell);
+    if (command.type === "swap") return this.swapReserve(command.firstId, command.secondId);
     if (command.type === "choose-starter") {
       if (s2.starterIntro !== "choose" || s2.phase !== "preparation" || !FAMILIES.includes(command.family)) return { ok: false, reason: "Choose your starting team before the first wave." };
       const free = this.legalCells(s2.roster[0]?.id), origin = s2.roster[0]?.cell;
@@ -49712,6 +49713,17 @@ var Battle = class _Battle {
     if (placement.kind === "merge") return this.merge(id, placement.targetId);
     unit.cell = { ...cell };
     s2.tutorialStep = Math.max(s2.tutorialStep, 1);
+    return { ok: true };
+  }
+  /** Exchange existing heroes atomically: a full bench needs no temporary ninth
+   * field slot. Preserve both IDs, tiers, attack clocks and target hit cooldowns. */
+  swapReserve(firstId, secondId) {
+    const s2 = this.state, a2 = s2.roster.find((unit) => unit.id === firstId), b2 = s2.roster.find((unit) => unit.id === secondId);
+    if (!["preparation", "battle"].includes(s2.phase) || !a2 || !b2 || a2 === b2 || Boolean(a2.cell) === Boolean(b2.cell))
+      return { ok: false, reason: "Choose one reserve and one deployed guardian." };
+    const field = a2.cell ? a2 : b2, reserve = a2.cell ? b2 : a2, cell = { ...field.cell };
+    field.cell = null;
+    reserve.cell = cell;
     return { ok: true };
   }
   /** Read-only placement uses the exact same validation as a real move. */
@@ -51377,9 +51389,60 @@ function campaignStage(run) {
   return Math.min(21, run.region * 7 + (run.node >= 4 ? 6 : Math.min(5, run.node * 2 + (run.encounterLeg ?? 0))) + 1);
 }
 
+// projects/critter-defense/src/game/services/BrowserQuery.ts
+var CONTROL_KEYS = ["godmode", "gold", "stage", "wave", "level", "restart"];
+var isControl = (key) => CONTROL_KEYS.some((value) => value === key);
+function browserQuery(search) {
+  const query = new URLSearchParams(search);
+  for (const parameter of ["cheat", "cheats"]) {
+    const compact = query.get(parameter);
+    if (compact === null) continue;
+    const supplied = /* @__PURE__ */ new Map();
+    for (const item of compact.split(",")) {
+      const match = /^([a-z]+):([0-9]+)$/.exec(item.trim());
+      if (match && isControl(match[1])) {
+        query.set(match[1], match[2]);
+        supplied.set(match[1], match[2]);
+      }
+    }
+    if (parameter === "cheats") {
+      if (query.has("gold") && Number(query.get("gold")) === 0) query.delete("gold");
+      if (query.has("wave") && Number(query.get("wave")) === 0) query.delete("wave");
+      if (supplied.has("stage") || supplied.has("level")) {
+        const stage = supplied.get("stage"), level = supplied.get("level");
+        const selected = Number(stage) > 0 ? stage : Number(level) > 0 ? level : null;
+        query.delete("stage");
+        query.delete("level");
+        if (selected) query.set("stage", selected);
+      }
+    }
+  }
+  return query;
+}
+function updateBrowserQuery(url, changes2) {
+  const compact = url.searchParams.has("cheat"), plural = url.searchParams.has("cheats") || !compact && !CONTROL_KEYS.some((key) => url.searchParams.has(key)), query = browserQuery(url.search);
+  for (const [key, value] of Object.entries(changes2)) {
+    if (value === null) query.delete(key);
+    else query.set(key, value);
+  }
+  if (plural) {
+    const level = query.get("stage") ?? query.get("level") ?? "0";
+    const settings = ["godmode:" + (query.get("godmode") ?? "0"), "gold:" + (query.get("gold") ?? "0"), "level:" + level, "stage:" + level, "wave:" + (query.get("wave") ?? "0")];
+    if (query.get("restart") === "1") settings.push("restart:1");
+    for (const key of CONTROL_KEYS) query.delete(key);
+    query.delete("cheat");
+    query.set("cheats", settings.join(","));
+  } else if (compact) {
+    const settings = CONTROL_KEYS.filter((key) => query.has(key)).map((key) => key + ":" + query.get(key));
+    for (const key of CONTROL_KEYS) query.delete(key);
+    query.set("cheat", settings.join(","));
+  }
+  url.search = query.toString().replace(/(^|&)cheats=([^&]*)/, (_, prefix, value) => prefix + "cheats=" + value.replaceAll("%3A", ":").replaceAll("%2C", ","));
+}
+
 // projects/critter-defense/src/game/services/NormalStageUrl.ts
 function normalStageSelection(search) {
-  const q2 = new URLSearchParams(search), stage = q2.get("stage") ?? q2.get("level");
+  const q2 = browserQuery(search), stage = q2.get("stage") ?? q2.get("level");
   if (!stage || !/^\d+$/.test(stage) || Number(stage) < 1 || Number(stage) > 21) return null;
   const wave = q2.get("wave") ?? "1";
   if (!/^\d+$/.test(wave) || Number(wave) < 1) return null;
@@ -51430,7 +51493,7 @@ function selectNormalStage(existing, selection) {
 
 // projects/critter-defense/src/game/services/BrowserCheats.ts
 function browserCheats(search) {
-  const q2 = new URLSearchParams(search), flag = q2.get("godmode"), value = q2.get("gold"), amount = value !== null && /^\d+$/.test(value) ? Number(value) : NaN;
+  const q2 = browserQuery(search), flag = q2.get("godmode"), value = q2.get("gold"), amount = value !== null && /^\d+$/.test(value) ? Number(value) : NaN;
   return { godmode: flag === null ? q2.get("preview") === "full" : flag === "1", gold: Number.isSafeInteger(amount) && amount >= 0 && amount <= 999999999 ? amount : null, stage: normalStageSelection(search) };
 }
 function applyGoldOnly(run, amount) {
@@ -51949,8 +52012,11 @@ function frame(content, className = "") {
   const box = el("section", "frame " + className), art = el("div", "frame-art");
   art.setAttribute("aria-hidden", "true");
   for (let row = 0; row < 3; row++)
-    for (let col = 0; col < 5; col++)
-      art.append(image("ui-frame-" + row + "-" + col + ".png"));
+    for (let col = 0; col < 5; col++) {
+      const slice = el("span", "frame-slice");
+      slice.append(image("ui-frame-" + row + "-" + col + ".png"));
+      art.append(slice);
+    }
   box.append(art, content);
   return box;
 }
@@ -52093,15 +52159,15 @@ function attachDialogScroll(frame2, content) {
   content.tabIndex = 0;
   const displayScale = () => frame2.getBoundingClientRect().height / Math.max(1, frame2.offsetHeight);
   let borderTouchY = null;
-  const isControl = (target) => target instanceof Element && Boolean(target.closest("button,input,select,textarea,a"));
+  const isControl2 = (target) => target instanceof Element && Boolean(target.closest("button,input,select,textarea,a"));
   frame2.addEventListener("wheel", (event) => {
-    if (content.contains(event.target) || isControl(event.target)) return;
+    if (content.contains(event.target) || isControl2(event.target)) return;
     if (content.scrollHeight <= content.clientHeight) return;
     event.preventDefault();
     content.scrollTop += event.deltaY * (event.deltaMode === 1 ? 16 : 1) / displayScale();
   }, { passive: false });
   frame2.addEventListener("touchstart", (event) => {
-    borderTouchY = event.touches.length === 1 && !content.contains(event.target) && !isControl(event.target) ? event.touches[0].clientY : null;
+    borderTouchY = event.touches.length === 1 && !content.contains(event.target) && !isControl2(event.target) ? event.touches[0].clientY : null;
   }, { passive: true });
   frame2.addEventListener("touchmove", (event) => {
     if (borderTouchY === null || event.touches.length !== 1) return;
@@ -56664,6 +56730,11 @@ var BattleView = class {
     this.cameraPan = { x: 0, y: 0 };
     this.onCameraChange?.();
   }
+  /** HUD/footer remain over the full scenery canvas, but a fitted battlefield
+   * must keep playable squares inside their measured clear area. */
+  setHudClearance(top, bottom) {
+    this.hudClearance = { top: Math.max(0, top), bottom: Math.max(0, bottom) };
+  }
   zoomBy(factor, clientX, clientY) {
     const next = Math.max(1, Math.min(2.4, this.zoom * factor));
     if (next === this.zoom) return;
@@ -56700,6 +56771,7 @@ var BattleView = class {
   catalogue;
   battle = null;
   scale = 1;
+  hudClearance = { top: 0, bottom: 0 };
   ox = 0;
   oy = 0;
   selected = null;
@@ -56762,6 +56834,9 @@ var BattleView = class {
     this.impacts = this.impacts.slice(-40);
   }
   /** Read-only render observation for private browser QA; never changes combat. */
+  get heroPresentation() {
+    return [...this.units].map(([id, figure]) => ({ id, sheet: figure.key }));
+  }
   get activeAbilityEffects() {
     return this.hintSprites.filter((sprite) => sprite.visible && sprite.label.startsWith("commander-")).length;
   }
@@ -57113,14 +57188,15 @@ var BattleView = class {
     this.oy = this.cameraCenterY + (this.fitCenterY + this.cameraPan.y) * this.scale;
     if (this.battle?.room.tileBoard) {
       const room = this.battle.room, points = [...room.routes.flat(), ...availableCells(room.grid).map((c2) => cellPoint(c2, room))], left = Math.min(...points.map((p2) => p2.x)) - 300, right = Math.max(...points.map((p2) => p2.x)) + 300, tileTop = Math.max(...points.map((p2) => p2.y)) + 300, tileBottom = Math.min(...points.map((p2) => p2.y)) - 180;
-      this.scale = Math.min(width / (right - left), height / (tileTop - tileBottom)) * this.zoom;
-      const px = Math.max(0, (right - left - width / this.scale) / 2), py = Math.max(0, (tileTop - tileBottom - height / this.scale) / 2);
+      const clearHeight = Math.max(1, height - this.hudClearance.top - this.hudClearance.bottom), centerY = this.hudClearance.top + clearHeight / 2;
+      this.scale = Math.min(width / (right - left), clearHeight / (tileTop - tileBottom)) * this.zoom;
+      const px = Math.max(0, (right - left - width / this.scale) / 2), py = Math.max(0, (tileTop - tileBottom - clearHeight / this.scale) / 2);
       this.cameraPan.x = Math.max(-px, Math.min(px, this.cameraPan.x));
       this.cameraPan.y = Math.max(-py, Math.min(py, this.cameraPan.y));
       this.fitCenterY = (tileTop + tileBottom) / 2;
-      this.cameraCenterY = height / 2;
+      this.cameraCenterY = centerY;
       this.ox = width / 2 - ((left + right) / 2 + this.cameraPan.x) * this.scale;
-      this.oy = height / 2 + (this.fitCenterY + this.cameraPan.y) * this.scale;
+      this.oy = centerY + (this.fitCenterY + this.cameraPan.y) * this.scale;
     }
     const board = this.battle?.room.wholeBoard;
     if (board) {
@@ -57462,7 +57538,7 @@ var BattleView = class {
           this.placement[isMerge ? "merge" : "valid"]++;
         }
         if (this.aim) {
-          const other = this.hitUnit({ x: this.aim.x, y: this.aim.y + HERO_FOOT_HEIGHT }), cell = other && other.id !== unit.id ? other.cell : this.nearestCell(this.drag ?? this.aim, unit.id);
+          const cell = this.nearestCell(this.drag ?? this.aim, unit.id);
           const option = cell ? battle.placementAt(unit.id, cell) : { kind: "blocked" };
           const kind = option.kind === "merge" ? "merge" : option.kind === "move" || option.kind === "current" ? "valid" : "blocked";
           const p2 = cell ? this.platformPoint(cell) : this.drag ?? this.aim;
@@ -57819,6 +57895,10 @@ var PointerInput = class {
   get gestureActive() {
     return this.pointerId !== null || this.cameraGesture;
   }
+  /** Read-only diagnostic for the private review build; never issues input. */
+  get observation() {
+    return { pointerId: this.pointerId, pointers: [...this.pointers.keys()], moved: this.moved, pressed: this.pressed, selected: this.selected, cameraGesture: this.cameraGesture, cameraDrag: this.cameraDrag, panCandidate: this.panCandidate };
+  }
   /** A background/pause transition must never leave an old finger ID locked. */
   cancel() {
     this.pointers.clear();
@@ -57857,6 +57937,8 @@ var PointerInput = class {
     const point = this.view.modelPoint(e3.clientX, e3.clientY), unit = this.view.hitUnit(point), selected = this.battle()?.state.roster.find(
       (u2) => u2.id === this.selected
     );
+    const reserveCell = selected && !selected.cell ? this.view.nearestCell(this.view.groundPoint(point), selected.id) : null;
+    const placingReserve = selected && reserveCell && this.battle().placementAt(selected.id, reserveCell).kind === "move";
     this.start = { x: e3.clientX, y: e3.clientY };
     this.moved = false;
     this.pressed = unit?.id ?? null;
@@ -57865,7 +57947,7 @@ var PointerInput = class {
     this.cameraLast = { x: e3.clientX, y: e3.clientY };
     const foot = unit ? this.battle().unitPoint(unit) : point;
     this.offset = { x: point.x - foot.x, y: point.y - foot.y };
-    if (unit && (!selected || unit.id === selected.id || unit.family !== selected.family || unit.tier !== selected.tier || unit.tier === 3))
+    if (unit && !placingReserve && (!selected || unit.id === selected.id || unit.family !== selected.family || unit.tier !== selected.tier || unit.tier === 3))
       this.select(unit.id);
     this.surface.setPointerCapture(e3.pointerId);
   }
@@ -57941,7 +58023,12 @@ var PointerInput = class {
         this.moved ? this.dragPoint(point) : this.view.groundPoint(point),
         this.selected
       );
-      if (hit && hit.id !== this.selected)
+      const selected = battle.state.roster.find((unit) => unit.id === this.selected);
+      if (!this.moved && selected && !selected.cell && cell && battle.placementAt(selected.id, cell).kind === "move")
+        this.issue({ type: "move", unitId: selected.id, cell });
+      else if (this.moved && cell)
+        this.issue({ type: "move", unitId: this.selected, cell });
+      else if (!this.moved && hit && hit.id !== this.selected)
         this.issue({ type: "merge", firstId: this.selected, secondId: hit.id });
       else if (cell && (this.moved || !hit))
         this.issue({ type: "move", unitId: this.selected, cell });
@@ -58039,6 +58126,7 @@ var Game = class {
   lastHud = 0;
   phaseKey = "";
   toastTimer = 0;
+  toastScope = "notice";
   enemyAlert = "";
   enemyAlertUntil = 0;
   warningDirector = new WarningDirector();
@@ -58219,8 +58307,9 @@ var Game = class {
       ))
     );
   }
-  notify(message, duration = 5e3) {
+  notify(message, duration = 5e3, scope = "notice") {
     window.clearTimeout(this.toastTimer);
+    this.toastScope = scope;
     const text = el("p", "notice-copy", message);
     text.setAttribute("role", "status");
     const notice = el("section", "notice-panel");
@@ -58258,7 +58347,7 @@ var Game = class {
           this.enemyAlert = "";
           this.enemyAlertUntil = 0;
           this.renderFooter();
-          this.notify(danger.message === "Core hit" ? "Core breached! Reinforce the final approach." : danger.message, 2600);
+          this.notify(danger.message === "Core hit" ? "Core breached! Reinforce the final approach." : danger.message, 2600, "combat");
         }
       }
       if (events.some(
@@ -58299,6 +58388,8 @@ var Game = class {
     const battle = this.battle;
     return {
       screen: this.screen,
+      input: this.input.observation,
+      heroes: this.view.heroPresentation,
       terrain: this.view.terrainPresentation,
       environment: this.view.environmentPresentation,
       monsters: this.view.monsterPresentation,
@@ -58355,13 +58446,15 @@ var Game = class {
     const moving = command.type === "move" ? this.battle.state.roster.find((u2) => u2.id === command.unitId) : void 0;
     const wasDeployed = Boolean(moving?.cell);
     const previousTier = moving?.tier;
-    const known = command.type === "merge" || command.type === "choose" ? new Set(this.profile.discoveredUnits) : null, result = this.battle.issue(command);
+    const placement = moving && command.type === "move" && command.cell ? this.battle.placementAt(moving.id, command.cell) : null;
+    const mergeTargetId = command.type === "merge" ? command.secondId : placement?.kind === "merge" ? placement.targetId : void 0;
+    const known = mergeTargetId || command.type === "choose" ? new Set(this.profile.discoveredUnits) : null, result = this.battle.issue(command);
     this.lastCommand = { type: command.type, ...result };
-    if (result.ok && this.settingsCache.haptics && ["merge", "ability"].includes(command.type) && typeof navigator.vibrate === "function")
+    if (result.ok && this.settingsCache.haptics && (mergeTargetId || command.type === "ability") && typeof navigator.vibrate === "function")
       navigator.vibrate(12);
     if (result.ok && known && !learningMerge) {
       const fresh = this.battle.state.roster.find(
-        (u2) => (command.type !== "merge" || u2.id === command.secondId) && !known.has(u2.family + "-" + u2.tier)
+        (u2) => (mergeTargetId === void 0 || u2.id === mergeTargetId) && !known.has(u2.family + "-" + u2.tier)
       );
       if (fresh) {
         this.reveal = { family: fresh.family, tier: fresh.tier };
@@ -58369,17 +58462,21 @@ var Game = class {
       }
     }
     if (!result.ok) {
-      this.notify(result.reason ?? "Action unavailable.");
+      this.notify(result.reason ?? "Action unavailable.", 5e3, ["move", "merge", "swap", "ability"].includes(command.type) ? "combat" : "notice");
       void this.audio.play("invalid").catch(() => void 0);
     } else if (command.type === "ability") {
       const commander = COMMANDERS.find((c2) => c2.id === this.battle.state.commander);
-      this.notify(`${commander.ability}! ${commander.abilityEffect}.`);
+      this.notify(`${commander.ability}! ${commander.abilityEffect}.`, 5e3, "combat");
+    } else if (command.type === "swap") {
+      void this.audio.play("place").catch(() => void 0);
+      const pair = this.battle.state.roster.filter((unit) => unit.id === command.firstId || unit.id === command.secondId), field = pair.find((unit) => unit.cell), reserve = pair.find((unit) => !unit.cell);
+      if (field && reserve) this.notify(`${unitDefinition(field.family, field.tier).name} ready. ${unitDefinition(reserve.family, reserve.tier).name} is in reserve.`, 5e3, "combat");
     } else if (command.type === "move") {
       void this.audio.play("place").catch(() => void 0);
       const moved = this.battle.state.roster.find((u2) => u2.id === command.unitId);
       if (moved && moved.tier === previousTier) {
         const name = unitDefinition(moved.family, moved.tier).name;
-        this.notify(!moved.cell ? `${name} moved to reserve. Not fighting.` : !wasDeployed ? `${name} returned to the field. Ready to fight.` : `${name} moved to the selected diamond.`);
+        this.notify(!moved.cell ? `${name} moved to reserve. Not fighting.` : !wasDeployed ? `${name} returned to the field. Ready to fight.` : `${name} moved to the selected diamond.`, 5e3, "combat");
       }
     }
     if (result.ok && learningMerge && this.battle.state.starterIntro === "done") {
@@ -58388,11 +58485,16 @@ var Game = class {
     }
     if (this.input.selected && !this.battle.state.roster.some((u2) => u2.id === this.input.selected))
       this.input.select(null);
-    if (result.ok && !["move", "pause"].includes(command.type))
+    if (result.ok && (mergeTargetId || !["move", "pause"].includes(command.type)))
       void this.checkpoint().catch((error) => this.notify(String(error)));
     this.render();
   }
   navigate(screen) {
+    if (screen === "home" && !Capacitor.isNativePlatform()) {
+      const url = new URL(location.href);
+      updateBrowserQuery(url, { stage: null, level: null, wave: null, restart: null, gold: null });
+      if (url.href !== location.href) history.replaceState(null, "", url.href);
+    }
     if (screen === "store" && this.screen !== "store") {
       this.shopNotice = "";
       const equipped = this.profile.equippedSkins[this.shopFamily];
@@ -58492,7 +58594,7 @@ var Game = class {
     }
     const p2 = this.profile, content = this.panel(
       "The Three Sanctuaries",
-      "21 stages across three regions. Recruit and merge an anime guardian team, counter fast packs and armored escorts, and defeat three bosses. Progress saves locally between stages."
+      "21 stages across three regions. Recruit and merge a chibi guardian team, counter fast packs and armored escorts, and defeat three bosses. Progress saves locally between stages."
     );
     if (!Capacitor.isNativePlatform()) content.append(button("Full-build preview", () => this.previewLocation(true), { id: "full-build-preview", kind: "secondary" }));
     const portraits = el("div", "hero-strip");
@@ -58585,13 +58687,9 @@ var Game = class {
    * Normal game progression, purchase receipts and telemetry are untouched. */
   previewLocation(enabled) {
     const url = new URL(location.href);
-    url.searchParams.set("godmode", enabled ? "1" : "0");
-    if (enabled) {
-      url.searchParams.set("preview", "full");
-      url.searchParams.delete("gold");
-    } else {
-      for (const key of ["preview", "stage", "wave", "level", "gold", "restart"]) url.searchParams.delete(key);
-    }
+    if (enabled && !url.searchParams.has("cheat")) url.searchParams.set("preview", "full");
+    else url.searchParams.delete("preview");
+    updateBrowserQuery(url, { godmode: enabled ? "1" : "0", gold: null, ...!enabled ? { stage: null, wave: null, level: null, restart: null } : {} });
     location.assign(url.href);
   }
   async changePreviewOptions(key) {
@@ -58930,6 +59028,10 @@ var Game = class {
     this.renderFooter();
     const state = this.battle.state;
     if (this.hasRewardModal && !this.modalOverride) {
+      if (this.toastScope === "combat") {
+        window.clearTimeout(this.toastTimer);
+        this.toastBox.replaceChildren();
+      }
       this.hud.classList.add("hidden");
       this.footer.classList.add("hidden");
       if (state.starterIntro === "choose") this.starterLesson();
@@ -58987,6 +59089,8 @@ var Game = class {
       if (this.battle?.room.wholeBoard || this.battle?.room.tileBoard) {
         this.stage.style.top = "0px";
         this.stage.style.bottom = "0px";
+        const canvas2 = this.stage.getBoundingClientRect(), displayScale2 = Number(this.root.dataset.viewportScale ?? 1);
+        this.view.setHudClearance((this.hud.getBoundingClientRect().bottom - canvas2.top) / displayScale2 + 8, (canvas2.bottom - this.footer.getBoundingClientRect().top) / displayScale2 + 8);
         this.view.render(this.settingsCache.reducedEffects, this.settingsCache.reducedText);
         return;
       }
@@ -59003,6 +59107,8 @@ var Game = class {
   }
   unitReveal() {
     if (!this.reveal || !this.battle) return;
+    window.clearTimeout(this.toastTimer);
+    this.toastBox.replaceChildren();
     this.battle.issue({ type: "pause", value: true });
     this.hud.classList.add("hidden");
     this.footer.classList.add("hidden");
@@ -59048,13 +59154,9 @@ var Game = class {
     this.statCoins.title = String(state.coins);
     this.statCoins.setAttribute("aria-label", "Gold " + state.coins);
     this.statWave.textContent = (false ? "S" + campaignStage(state) + " \xB7 " : "") + (state.wave + 1) + "/" + this.battle.room.waves.length;
-    if (!Capacitor.isNativePlatform()) {
+    if (this.screen === "battle" && !Capacitor.isNativePlatform()) {
       const url = new URL(location.href);
-      url.searchParams.set("godmode", this.clientPreview ? "1" : "0");
-      url.searchParams.set("stage", String(campaignStage(state)));
-      url.searchParams.set("wave", String(state.wave + 1));
-      url.searchParams.delete("restart");
-      url.searchParams.delete("level");
+      updateBrowserQuery(url, { godmode: this.clientPreview ? "1" : "0", stage: String(campaignStage(state)), wave: String(state.wave + 1), restart: null, level: null });
       if (url.href !== location.href) history.replaceState(null, "", url.href);
     }
     const enemyCount = this.footer.querySelector(".enemy-count");
@@ -59138,6 +59240,8 @@ var Game = class {
   }
   team() {
     this.teamOpen = true;
+    window.clearTimeout(this.toastTimer);
+    this.toastBox.replaceChildren();
     const state = this.battle.state, content = this.panel(
       "Your team & relics",
       "Select a hero to place it. Same-family heroes of the same tier merge; the highest tier is four. Combat is paused while this panel is open."
@@ -59167,7 +59271,7 @@ var Game = class {
             this.battle.issue({ type: "pause", value: false });
             this.modalOverride = true;
             this.input.select(unit.id);
-            if (!unit.cell) this.notify(`${unitDefinition(unit.family, unit.tier).name} selected. Tap an empty diamond.`);
+            if (!unit.cell) this.notify(`${unitDefinition(unit.family, unit.tier).name} selected. Tap an empty diamond.`, 5e3, "combat");
             this.render();
           },
           { id: "team-" + unit.id }
@@ -59181,6 +59285,38 @@ var Game = class {
         this.input.select(unit.id);
         this.command({ type: "move", unitId: unit.id, cell: null });
       }, { id: "reserve-" + unit.id }));
+      const selected = state.roster.find((candidate) => candidate.id === this.input.selected);
+      if (selected && !selected.cell && unit.cell) {
+        const action = el("div", "reserve-merge-action");
+        action.append(
+          image(this.unitPortrait(unit.family, unit.tier), unitDefinition(unit.family, unit.tier).name, "reserve-merge-portrait"),
+          button("Swap", () => {
+            this.busy = false;
+            this.teamOpen = false;
+            this.battle.issue({ type: "pause", value: false });
+            this.modalOverride = true;
+            this.command({ type: "swap", firstId: selected.id, secondId: unit.id });
+          }, { id: "swap-reserve-" + unit.id }),
+          image(this.unitPortrait(selected.family, selected.tier), unitDefinition(selected.family, selected.tier).name, "reserve-merge-portrait")
+        );
+        action.querySelector("button")?.setAttribute("aria-label", `Swap ${unitDefinition(selected.family, selected.tier).name} into ${unitDefinition(unit.family, unit.tier).name}'s field position`);
+        row.append(action);
+      }
+      if (selected && !selected.cell && !unit.cell && selected.id !== unit.id && selected.family === unit.family && selected.tier === unit.tier && unit.tier < 3) {
+        const result = unitDefinition(unit.family, unit.tier + 1), action = el("div", "reserve-merge-action");
+        action.append(
+          image(this.unitPortrait(result.family, result.tier), result.name, "reserve-merge-portrait"),
+          button("Merge", () => {
+            this.busy = false;
+            this.teamOpen = false;
+            this.battle.issue({ type: "pause", value: false });
+            this.modalOverride = true;
+            this.command({ type: "merge", firstId: selected.id, secondId: unit.id });
+          }, { id: "merge-reserve-" + unit.id })
+        );
+        action.querySelector("button")?.setAttribute("aria-label", "Merge matching reserves into " + result.name);
+        row.append(action);
+      }
       content.append(row);
     }
     for (const [id, count2] of Object.entries(state.relics)) {
@@ -59251,32 +59387,42 @@ var Game = class {
       "A moment of shelter",
       "Choose one camp action. Your team and relics carry into the boss battle. Run coins: " + battle.state.coins
     );
-    content.append(
-      button(
-        "Rest \xB7 restore 25% core health",
-        () => this.command({ type: "camp", action: "rest" }),
-        { id: "camp-rest", kind: "primary" }
-      )
-    );
+    const rest = el("section", "choice camp-card");
+    rest.append(image("ui-heart.png", "Core health", "portrait"), article("Rest", "Restore 25% core health."), button("Rest", () => this.command({ type: "camp", action: "rest" }), { id: "camp-rest", kind: "primary" }));
+    rest.querySelector("button").setAttribute("aria-label", "Rest: restore 25% core health");
+    content.append(rest);
     content.append(article(event.name, event.description));
-    for (const option of event.options)
-      content.append(
-        button(
-          option.label + " \xB7 " + option.description,
-          () => this.command({ type: "camp", action: "event", offer: option.id }),
-          { id: "camp-event-" + option.id }
-        )
-      );
+    for (const option of event.options) {
+      const card = el("section", "choice camp-card"), effects = el("div", "camp-effects");
+      for (const [file, value, label] of [["ui-heart.png", option.health, "Core health"], ["ui-coin.png", option.coins, "Run coins"], ["ui-essence.png", option.essence, "Essence"]]) if (value) {
+        const effect = el("div", "camp-effect");
+        effect.setAttribute("aria-label", label + ": " + (value > 0 ? "+" : "") + value);
+        effect.append(image(file, "", "icon"), el("span", "", (value > 0 ? "+" : "") + value));
+        effects.append(effect);
+      }
+      if (option.relic) {
+        const effect = el("div", "camp-effect");
+        effect.append(image("ui-star.png", "Random relic", "icon"), el("span", "", "Relic"));
+        effects.append(effect);
+      }
+      const choose = button(option.label, () => this.command({ type: "camp", action: "event", offer: option.id }), { id: "camp-event-" + option.id, disabled: battle.state.coins + option.coins < 0 });
+      choose.setAttribute("aria-label", option.label + ". " + option.description);
+      card.append(effects, choose);
+      content.append(card);
+    }
     for (const id of battle.shopOffers()) {
       const relic2 = relicDefinition(id);
-      content.append(
-        article(relic2.name, relic2.description),
-        button(
-          "Buy \xB7 " + battle.price(id) + " run coins",
-          () => this.command({ type: "camp", action: "shop", offer: id }),
-          { disabled: battle.state.coins < battle.price(id) }
-        )
+      const card = el("section", "choice camp-card"), price = el("div", "camp-effect camp-price");
+      price.append(image("ui-coin.png", "", "icon"), el("span", "", String(battle.price(id))));
+      price.setAttribute("aria-label", battle.price(id) + " run coins");
+      const buy = button(
+        "Buy",
+        () => this.command({ type: "camp", action: "shop", offer: id }),
+        { id: "camp-buy-" + id, disabled: battle.state.coins < battle.price(id) }
       );
+      buy.setAttribute("aria-label", "Buy " + relic2.name + " for " + battle.price(id) + " run coins");
+      card.append(image("relic-" + id + ".png", relic2.name, "portrait"), article(relic2.name, relic2.description), price, buy);
+      content.append(card);
     }
   }
   roomClear() {
@@ -59413,6 +59559,8 @@ var Game = class {
     content.append(cards);
   }
   ending() {
+    window.clearTimeout(this.toastTimer);
+    this.toastBox.replaceChildren();
     const state = this.battle.state, won = state.phase === "victory", retreated = !won && state.health > 0, content = this.panel(
       won ? "The sanctuaries shine again" : retreated ? "Returned safely" : "The core has fallen",
       won ? "Liora, Akari and Mizuki watch the three sanctuaries light the night. The road is safe, and another journey awaits." : retreated ? "You chose to end this journey. Earned Essence is banked; your next journey starts with a fresh team." : "Enemies breached your gates. Split your team across the routes, relocate toward danger, merge matching heroes and interrupt threatening groups."
@@ -59426,7 +59574,7 @@ var Game = class {
       )
     );
     const rewarded = this.data.ads.rewardedRuns.includes(state.id);
-    content.append(
+    if (rewarded || Math.floor(state.essence * 0.5) > 0) content.append(
       button(
         rewarded ? "Bonus already claimed" : "Watch video \xB7 +" + Math.floor(state.essence * 0.5) + " Essence",
         async () => {
@@ -59753,7 +59901,7 @@ var Game = class {
       ),
       article(
         "Original art and audio",
-        "The approved anime artwork and new scenery, enemies, UI, cosmetic outfits and release art were generated for this project. Original procedural music and sound effects are composed in TypeScript. Third-party software/fonts keep their original notices below."
+        "The chibi heroes, cute monsters, scenery, UI, cosmetic outfits and release art were generated for this project. Original procedural music and sound effects are composed in TypeScript. Third-party software/fonts keep their original notices below."
       )
     );
     const result = await (await fetch(assetUrl("license-notices.json"))).json();
@@ -60311,8 +60459,8 @@ initializePlatform().then(() => {
     const url = new URL(location.href);
     url.searchParams.delete("balance");
     url.searchParams.delete("preview");
-    if (!url.searchParams.has("stage")) url.searchParams.set("stage", "1");
-    if (!url.searchParams.has("wave")) url.searchParams.set("wave", "1");
+    const controls = browserQuery(url.search);
+    updateBrowserQuery(url, { stage: controls.get("stage") ?? "1", wave: controls.get("wave") ?? "1" });
     history.replaceState(null, "", url.href);
     query.delete("preview");
   }
@@ -60320,7 +60468,7 @@ initializePlatform().then(() => {
   if (!Capacitor.isNativePlatform()) {
     const url = new URL(location.href);
     godmode = browserCheats(url.search).godmode;
-    url.searchParams.set("godmode", godmode ? "1" : "0");
+    updateBrowserQuery(url, { godmode: godmode ? "1" : "0" });
     if (!godmode) url.searchParams.delete("preview");
     if (url.href !== location.href) history.replaceState(null, "", url.href);
   }

@@ -383,6 +383,16 @@ button:active {
   min-height: 0;
   object-fit: fill;
 }
+.frame-slice {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+.frame-slice > img {
+  position: absolute;
+  inset: 0;
+}
 .overlay {
   position: absolute;
   inset: 0;
@@ -917,7 +927,8 @@ p {
 }
 .notice-art img { height: 100%; width: auto; flex: 0 0 auto; }
 .notice-art img:nth-child(2) { width: 1px; min-width: 0; flex: 1 1 0; object-fit: fill; }
-.notice-copy { font-family: GameSans, sans-serif; font-size: 12px; font-weight: 600; line-height: 15px; max-height: 48px; margin: 0; overflow: auto; overflow-wrap: anywhere; pointer-events: auto; }
+/* Status notices are read by assistive technology without stealing gameplay touches. */
+.notice-copy { font-family: GameSans, sans-serif; font-size: 12px; font-weight: 600; line-height: 15px; max-height: 48px; margin: 0; overflow: auto; overflow-wrap: anywhere; pointer-events: none; }
 .footer-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1092,6 +1103,25 @@ p {
   flex: 1 1 150px;
   max-width: 300px;
 }
+.reserve-merge-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+.reserve-merge-portrait {
+  width: 46px;
+  height: 62px;
+  object-fit: contain;
+}
+.reserve-merge-action > .art-button {
+  flex: 0 1 160px;
+  min-width: 44px;
+  /* Leave subpixel portrait-shell scaling room above the 44px touch minimum. */
+  min-height: 46px;
+}
 .footer-actions > .art-button {
   min-height: 44px;
   height: 44px;
@@ -1150,3 +1180,13 @@ p {
 .merge-drag-copy { display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; }
 .merge-drag-portrait { width:24px; height:24px; object-fit:contain; }
 .merge-drag-arrow { width:18px; height:18px; object-fit:contain; }
+
+/* Layout only: camp choices use the existing generated item/resource PNGs. */
+.camp-card { display:grid; grid-template-columns:64px minmax(0,1fr); gap:6px 10px; width:100%; align-items:center; }
+.camp-card > .portrait { width:64px; height:64px; object-fit:contain; }
+.camp-card > .entry { text-align:left; }
+.camp-card > .camp-effect, .camp-card > .camp-effects, .camp-card > .art-button { grid-column:1 / -1; }
+.camp-card .art-button { min-height:48px; aspect-ratio:auto; }
+.camp-effects { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+.camp-effect { display:flex; align-items:center; justify-content:center; gap:6px; }
+.camp-effect .icon { width:28px; height:28px; object-fit:contain; }
