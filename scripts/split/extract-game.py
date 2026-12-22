@@ -195,7 +195,10 @@ def main():
 
         run('gh', 'repo', 'create', f'{ORG}/{name}', '--public',
             '--description', f'{titles.get(slug, slug)}: playtest build, served by GitHub Pages')
-        run('git', 'remote', 'add', 'origin', f'git@github.com:{ORG}/{name}.git', cwd=repo)
+        run('git', 'remote', 'add', 'origin', f'https://github.com/{ORG}/{name}.git', cwd=repo)
+        # HTTPS with gh's credentials (an SSH key may belong to another account); big builds
+        # need a larger buffer or GitHub answers HTTP 400.
+        run('git', 'config', 'http.postBuffer', '524288000', cwd=repo)
         run('git', 'push', '-q', '-u', 'origin', 'main', cwd=repo)
         run('gh', 'api', '-X', 'POST', f'repos/{ORG}/{name}/pages',
             '-f', 'source[branch]=main', '-f', 'source[path]=/', capture=True)
