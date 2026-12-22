@@ -283,7 +283,7 @@ export const GAMES: Game[] = [
     "title": "Ember Hollow",
     "author": "judeibay",
     "category": "Puzzle",
-    "description": "Guide Ember, a small living flame, across a floating forest island to relight ten cold hearths. Push rune stones, slide on ice, weigh down plates to open gates, ride streams and portals, dodge chasing shades and aim sunbeams with mirrors. Every room has an optimal path, and coins buy hints when you are stuck.",
+    "description": "Guide Ember, a small living flame, across a floating forest island to relight a hundred cold hearths in ten worlds. Push rune stones, slide on ice, grow and shrink in the Cinder Caves, ride streams and portals, dodge chasing shades and aim sunbeams with mirrors. Sealed hearths hide a second puzzle of their own. Every room has an optimal path, and coins buy hints when you are stuck.",
     "src": "/games/emberhollow/index.html",
     "external": false
   },
