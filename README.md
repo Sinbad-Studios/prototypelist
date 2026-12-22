@@ -117,8 +117,9 @@ Each host has its own sign-in, and admin sign-in only works on `localhost`. With
 Each game has its own public repo, `Sinbad-Studios/ss-<slug>`, published by GitHub Pages at `https://sinbad-studios.github.io/ss-<slug>/`. This repo only holds the playtest site: the catalog, tracking, ratings and admin.
 
 - **Update a game:** push to `main` in its `ss-<slug>` repo. Pages republishes it in a minute or two; the playtest site needs no deploy.
-- **How tracking crosses origins:** each game loads `https://play.sinbadstudios.com/playtest/shim.js`. The shim posts level progress and a throttled "player active" ping to the play page, which accepts them from `NEXT_PUBLIC_GAMES_ORIGIN` (default `https://sinbad-studios.github.io`). Opened directly, a game redirects to its `/play/<slug>` page.
-- **Test a game locally:** serve a folder containing the `ss-<slug>` checkout (e.g. `npx serve ..` from the repo) and set `NEXT_PUBLIC_GAMES_ORIGIN` in `.env.local` to that server, e.g. `http://localhost:3000`.
+- **How tracking crosses origins:** each game loads `https://play.sinbadstudios.com/playtest/shim.js`. The shim posts level progress and a throttled "player active" ping to the play page, which accepts them from `NEXT_PUBLIC_GAMES_ORIGIN` (default `https://sinbad-studios.github.io`). Opened directly, a game redirects to its `/play/<slug>` page, except from a local dev server or a `file://` page.
+- **Play a game locally on its own:** from its `ss-<slug>` checkout run `python3 -m http.server 8000` (or `npx serve`) and open `http://localhost:8000/`. On `localhost`, `127.0.0.1`, `[::1]`, `*.localhost` and `file://` the shim skips the redirect; progress isn't tracked there.
+- **Test a game locally inside the playtest site:** serve the folder that holds the `ss-<slug>` checkouts on a spare port (`python3 -m http.server 8080 -d ~/projects/ss-games`), set `NEXT_PUBLIC_GAMES_ORIGIN=http://localhost:8080` in `.env.local`, restart `npm run dev` and open `http://localhost:3000/play/<slug>`.
 - `scripts/split/extract-game.py` was used to move games out of this repo with their history.
 
 ### Adding a game
