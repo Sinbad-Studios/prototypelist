@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#3fa9f5">
 <title>Brain Twist</title>
-<meta name="claude:search" content="Brain Twist is a tricky brain-teaser puzzle game with 20 levels of lateral-thinking riddles. Players tap, drag objects and words, and type answers to outsmart sneaky questions, using lightbulb hints or skipping hard levels. It has a bright cartoon look with a pink brain mascot, similar to tricky-puzzle mobile games.">
+<meta name="claude:search" content="Brain Twist is a tricky brain-teaser puzzle game with Easy, Medium and Hard modes of 100 lateral-thinking riddles and puzzles each, from silly to sneaky, for kids through adults. Players tap, drag objects and words, and type answers to outsmart sneaky questions, using lightbulb hints or skipping hard levels. It has a bright cartoon look with a pink brain mascot, similar to tricky-puzzle mobile games.">
 <script src="/playtest/shim.js" data-game="brain-twist"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -42,7 +42,29 @@ body.playing #app{height:100vh;height:100dvh}
 #home{position:relative}
 #homeTop{position:absolute;top:0;right:0}
 #homeTop .ib{position:relative;z-index:2}
-@media (orientation:landscape) and (max-height:560px){#home{display:none;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 18px}#home.on{display:flex}#home .hl{display:flex;flex-direction:column;align-items:center}#grid{max-width:340px}}
+@media (orientation:landscape) and (max-height:560px){#home{display:none;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 18px}#home.on{display:flex}#home .hl{display:flex;flex-direction:column;align-items:center}.lvwrap{max-width:360px}}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mode{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:6px 4px 5px;font-family:'Baloo 2';font-weight:800;font-size:19px;line-height:1.05;box-shadow:0 4px 0 var(--ink);min-height:52px}
+.mode small{display:block;font:800 12px/1.3 Nunito,sans-serif;opacity:.8}
+.mode.on{background:var(--mc);transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+#pages{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pg{flex:1 0 auto;min-width:58px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:800 14px/1 Nunito,sans-serif;padding:8px 6px;min-height:40px}
+.pg.on{background:var(--mc)}.pg.full{box-shadow:inset 0 -4px 0 #7ee08a}
+#devbar{display:none}
+#devbadge{position:absolute;top:0;left:0;z-index:2;display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font:800 14px/1 Nunito,sans-serif;padding:0 12px 0 8px;height:clamp(40px,11vw,48px)}
+#devbadge .sw{width:34px;height:20px;border-radius:10px;background:#d9d4e3;border:2px solid var(--ink);position:relative;transition:background .15s}
+#devbadge .sw::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:transform .15s}
+body.dev #devbadge{background:#2b2140;color:#7ee08a}body.dev #devbadge .sw{background:#7ee08a}body.dev #devbadge .sw::after{transform:translateX(14px)}
+body.dev #devbar{display:flex;gap:6px;flex:none;margin:-2px 0 8px}
+#devbar button{flex:1;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#2b2140;color:#7ee08a;font:800 13px/1 Nunito,sans-serif;padding:0 4px}
+#devbar button:disabled{opacity:.4}
+#devbar button:first-child,#devbar button:last-child{flex:.6}
+.ans{font-size:20px;background:#eafbe6;border:2px solid var(--ink);border-radius:12px;padding:6px 10px}
+.devglow{animation:devglow .9s ease-in-out 4}
+@keyframes devglow{50%{filter:drop-shadow(0 0 4px #1fbf5a) drop-shadow(0 0 10px #1fbf5a);opacity:.55}}
+.lvwrap{width:100%;display:flex;flex-direction:column;gap:10px}
+#lvl{line-height:1}
+#lvmode{display:block;width:max-content;margin:0 auto 3px;padding:0 8px;font:800 11px/1.4 Nunito,sans-serif;color:var(--ink);background:var(--mc,#ffd23f);border:2px solid var(--ink);border-radius:8px;-webkit-text-stroke:0;text-shadow:none}
 #grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,2.4vw,10px);width:100%;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px;box-shadow:0 6px 0 var(--ink)}
 #grid button{aspect-ratio:1;border:3px solid var(--ink);border-radius:14px;background:#e8f4ff;font-family:'Baloo 2';font-weight:800;font-size:20px;position:relative}
 #grid button.done{background:#7ee08a}
@@ -53,13 +75,14 @@ body.playing #app{height:100vh;height:100dvh}
 </style>
 <section id="home" class="screen on">
   <div id="homeTop"><button class="ib snd" aria-label="Sound on or off"></button></div>
+  <button id="devbadge" aria-pressed="false"><span class="sw"></span>Dev mode</button>
   <div class="hl">
   <div id="homeMasc"></div>
   <h1>Brain <span>Twist</span></h1>
   <p class="sub">Sneaky puzzles. Think twice!</p>
   <button id="play" class="btn">Play</button>
   </div>
-  <div id="grid"></div>
+  <div class="lvwrap"><div id="modes" role="group" aria-label="Difficulty"></div><div id="pages" role="group" aria-label="Level pages"></div><div id="grid"></div></div>
   <button id="reset" class="small" style="background:none;border:0;text-decoration:underline">Reset progress</button>
 </section>
 
@@ -78,6 +101,7 @@ body.playing #app{height:100vh;height:100dvh}
 #bulbs:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #bulbs svg{width:clamp(24px,7vw,30px);height:clamp(24px,7vw,30px)}
 #q{flex:none;background:var(--card);border:3px solid var(--ink);border-radius:20px 20px 0 0;border-bottom:0;padding:12px 14px 6px;font-family:'Baloo 2';font-weight:800;font-size:clamp(19px,5.6vw,24px);line-height:1.15;text-align:center}
+.qt{display:inline-block;cursor:pointer;padding:4px 7px;margin:-4px -7px}
 .w{display:inline-block;color:#1fbf5a;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .ghost{position:fixed;transform:translate(-50%,-60%) rotate(-6deg);pointer-events:none;font-family:'Baloo 2';font-weight:800;font-size:28px;color:#1fbf5a;z-index:50;text-shadow:0 3px 0 rgba(0,0,0,.2)}
 #wrap{position:relative;flex:1;min-height:150px;background:var(--card);border:3px solid var(--ink);border-top:0;border-radius:0 0 20px 20px;box-shadow:0 6px 0 var(--ink);overflow:hidden}
@@ -111,11 +135,12 @@ body.playing #app{height:100vh;height:100dvh}
 <section id="game" class="screen">
   <div id="top">
     <button class="ib" id="homeBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#2b2140" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div id="lvl">Level <span id="lvn">1</span><span id="lvstar" role="button" aria-label="star">★</span></div>
+    <div id="lvl"><small id="lvmode">Easy</small>Level <span id="lvn">1</span><span id="lvstar" role="button" aria-label="star">★</span></div>
     <button id="bulbs" aria-label="Hint"><svg viewBox="0 0 32 32"><path d="M16 4a9 9 0 0 0-5 16.5V24h10v-3.5A9 9 0 0 0 16 4z" fill="#ffd23f" stroke="#2b2140" stroke-width="2.5" stroke-linejoin="round"/><rect x="11.5" y="24" width="9" height="4" rx="1.5" fill="#c8c8d8" stroke="#2b2140" stroke-width="2.5"/></svg><span id="bn">5</span></button>
     <button class="ib" id="skipBtn" aria-label="Skip level"><svg viewBox="0 0 24 24" fill="#2b2140"><path d="M4 5l9 7-9 7zM13 5l9 7-9 7z"/></svg></button>
     <button class="ib snd" aria-label="Sound on or off"></button>
   </div>
+  <div id="devbar"><button id="dvPrev" aria-label="Previous level">◀</button><button id="dvHint">Hint</button><button id="dvAns">Solution</button><button id="dvWin">✓ Solve</button><button id="dvNext" aria-label="Next level">▶</button></div>
   <div id="play-area">
   <div id="stagecol">
   <div id="q"></div>
@@ -186,7 +211,7 @@ function sndIcons(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=st
 
 function tap(el,fn,quiet){el.style.cursor='pointer';el.addEventListener('click',e=>{e.stopPropagation();if(el._dragged)return;if(!quiet&&!solved)SFX.tap();fn(e)})}
 function drag(g,o={}){g.style.cursor='grab';let off=null,sx,sy;
-  g.addEventListener('pointerdown',e=>{if(solved||g._lock)return;e.stopPropagation();e.preventDefault();g.setPointerCapture(e.pointerId);const p=svgPt(e);off={x:p.x-g._x,y:p.y-g._y};sx=p.x;sy=p.y;g._dragged=false;SFX.pick();if(o.front!==false)g.parentNode.appendChild(g)});
+  g.addEventListener('pointerdown',e=>{if(solved||g._lock)return;e.stopPropagation();e.preventDefault();if(o.front!==false&&g.parentNode.lastChild!==g)g.parentNode.appendChild(g);try{g.setPointerCapture(e.pointerId)}catch(_){}const p=svgPt(e);off={x:p.x-g._x,y:p.y-g._y};sx=p.x;sy=p.y;g._dragged=false;SFX.pick()});
   g.addEventListener('pointermove',e=>{if(!off)return;const p=svgPt(e);if(dist(p.x,p.y,sx,sy)>6)g._dragged=true;place(g,Math.max(0,Math.min(360,p.x-off.x)),Math.max(0,Math.min(400,p.y-off.y)));o.move&&o.move(g._x,g._y)});
   const end=()=>{if(!off)return;off=null;if(g._dragged){SFX.drop();o.drop&&o.drop(g._x,g._y)}setTimeout(()=>g._dragged=false,0)};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)}
@@ -347,7 +372,7 @@ const L=[
   drag(sun,{front:false,drop(x,y){if(y>320){SFX.whoosh();sun.remove();sky.setAttribute('fill','#1d2357');stars.setAttribute('opacity',1);cry.setAttribute('display','none');slp.removeAttribute('display');win()}}})}},
 
 {q:'Tap the square with a different color.',hint:'Look for the one that\'s just a tiny bit lighter.',why:'Sharp eyes! That one was a touch lighter.',
- setup(){bg('#fff');const odd=Math.floor(Math.random()*25),h=Math.floor(Math.random()*360);for(let i=0;i<25;i++){const r=S('rect',{x:30+(i%5)*61,y:30+Math.floor(i/5)*61,width:54,height:54,rx:10,fill:`hsl(${h},65%,${i===odd?63:55}%)`});tap(r,()=>i===odd?win():fail(),1)}}},
+ setup(){bg('#fff');const odd=Math.floor(Math.random()*25),h=Math.floor(Math.random()*360);for(let i=0;i<25;i++){const r=S('rect',{x:30+(i%5)*61,y:30+Math.floor(i/5)*61,width:54,height:54,rx:10,fill:`hsl(${h},65%,${i===odd?63:55}%)`});if(i===odd)mark(r);tap(r,()=>i===odd?win():fail(),1)}}},
 
 {q:'What has to be broken before you can use it?',hint:'Think about breakfast.',why:'You have to crack an egg before you can cook it.',
  setup(){bg('#fffbe8');S('ellipse',{...O,'stroke-width':5,cx:180,cy:200,rx:80,ry:104,fill:'#fff'});S('path',{...O,'stroke-width':4,d:'M108 190 l20 -18 l18 20 l20 -22 l18 20 l20 -20 l18 22 l20 -18',fill:'none'});T(180,365,'?',50,'#ff5c8a');
@@ -358,51 +383,576 @@ const L=[
   opts(['wrong','misspelled','incorrectly','always'],2)}}
 ];
 
+
+/* ---------- extra drawing helpers ---------- */
+function balloon(x,y,c,p){const b=G(x,y,1,p);S('path',{...O,d:'M0 38 q-8 20 4 40 q10 18 -2 36',fill:'none','stroke-width':2},b);S('ellipse',{...O,cx:0,cy:0,rx:32,ry:40,fill:c},b);S('path',{...O,d:'M-5 39 h10 l-5 7z',fill:c},b);S('ellipse',{cx:-11,cy:-15,rx:7,ry:12,fill:'#fff',opacity:.6},b);return b}
+function fish(x,y,sc,c){const f=G(x,y,sc);S('path',{...O,d:'M34 0 L64 -24 L64 24Z',fill:c},f);S('ellipse',{...O,cx:0,cy:0,rx:46,ry:30,fill:c},f);S('path',{...O,d:'M8 -27 q10 27 0 54',fill:'none','stroke-width':2},f);S('circle',{cx:-24,cy:-7,r:7,fill:'#fff',stroke:'#2b2140','stroke-width':2},f);S('circle',{cx:-25,cy:-7,r:3.5,fill:'#2b2140'},f);return f}
+function apple(x,y,p,r){r=r||16;S('circle',{...O,cx:x,cy:y,r,fill:'#ff4d4d'},p);S('path',{...O,d:`M${x} ${y-r} q2 -8 6 -10`,fill:'none'},p);S('ellipse',{cx:x+7,cy:y-r-5,rx:6,ry:3,fill:'#3fa34d'},p)}
+function oddGrid(n,diff){const sz=300/n,gp=Math.max(4,sz*.12),odd=Math.floor(Math.random()*n*n),h=Math.floor(Math.random()*360);for(let i=0;i<n*n;i++){const x=30+(i%n)*sz,y=50+Math.floor(i/n)*sz,r=S('rect',{x:x+gp/2,y:y+gp/2,width:sz-gp,height:sz-gp,rx:sz*.18,fill:`hsl(${h},65%,${i===odd?55+diff:55}%)`});if(i===odd)mark(r);tap(r,()=>i===odd?win():fail(),1)}}
+function face(g,type){const ang=type==='angry';S('circle',{...O,cx:0,cy:0,r:42,fill:ang?'#ff7a6b':'#ffd23f'},g);
+ const eyes=()=>{S('circle',{cx:-14,cy:-8,r:5,fill:'#2b2140'},g);S('circle',{cx:14,cy:-8,r:5,fill:'#2b2140'},g)};
+ if(type==='happy'){eyes();S('path',{...O,d:'M-20 8 Q0 32 20 8',fill:'#fff'},g)}
+ if(type==='sad'){eyes();S('path',{...O,d:'M-18 24 Q0 6 18 24',fill:'none'},g);S('path',{d:'M14 0 q-5 9 0 13 q5 -4 0 -13',fill:'#5ac8fa',stroke:'#2b2140','stroke-width':1.5},g)}
+ if(ang){eyes();S('path',{...O,d:'M-26 -22 L-8 -14 M26 -22 L8 -14 M-14 20 H14',fill:'none'},g)}
+ if(type==='sleepy'){S('path',{...O,d:'M-21 -8 q7 6 14 0 M7 -8 q7 6 14 0',fill:'none'},g);S('circle',{...O,cx:0,cy:18,r:5,fill:'#c0392b'},g);T(36,-36,'z',22,'#7a5cff',g)}}
+function cloud(x,y,sc){const c=G(x,y,sc||1);puff(c,[[-34,6,24],[0,-8,32],[34,6,24],[0,14,22]],'#fff');return c}
+function bunny(g){[[-14],[14]].forEach(([x])=>{S('ellipse',{...O,cx:x,cy:-82,rx:11,ry:32,fill:'#fff'},g);S('ellipse',{cx:x,cy:-80,rx:5,ry:22,fill:'#ffb3c7'},g)});
+ S('ellipse',{...O,cx:0,cy:20,rx:44,ry:40,fill:'#fff'},g);S('circle',{...O,cx:0,cy:-38,r:30,fill:'#fff'},g);
+ S('circle',{cx:-10,cy:-42,r:4.5,fill:'#2b2140'},g);S('circle',{cx:10,cy:-42,r:4.5,fill:'#2b2140'},g);S('path',{...O,d:'M-5 -32 h10 l-5 6z',fill:'#ff7fa6'},g)}
+function dog(g){S('path',{d:'M75 5 q25 -20 18 -40',fill:'none',stroke:'#2b2140','stroke-width':9,'stroke-linecap':'round'},g);
+ [[-25],[45]].forEach(([x])=>S('rect',{...O,x,y:35,width:18,height:34,rx:7,fill:'#c98b5a'},g));
+ S('ellipse',{...O,cx:20,cy:20,rx:62,ry:36,fill:'#d9a066'},g);S('circle',{...O,cx:-48,cy:-18,r:34,fill:'#d9a066'},g);
+ S('ellipse',{...O,cx:-30,cy:-28,rx:13,ry:26,fill:'#8b5a2b',transform:'rotate(-15 -30 -28)'},g);
+ S('circle',{cx:-58,cy:-26,r:5,fill:'#2b2140'},g);S('ellipse',{cx:-80,cy:-12,rx:8,ry:6,fill:'#2b2140'},g);return S('path',{...O,d:'M-74 2 q8 6 16 0',fill:'none'},g)}
+function bone(g){[[-32,-8],[-32,8],[32,-8],[32,8]].forEach(([x,y])=>S('circle',{cx:x,cy:y,r:13,fill:'#2b2140'},g));S('rect',{x:-33,y:-11,width:66,height:22,fill:'#2b2140'},g);
+ [[-32,-8],[-32,8],[32,-8],[32,8]].forEach(([x,y])=>S('circle',{cx:x,cy:y,r:10,fill:'#fffaf0'},g));S('rect',{x:-32,y:-8,width:64,height:16,fill:'#fffaf0'},g)}
+function bee(g){S('ellipse',{...O,cx:-6,cy:-22,rx:12,ry:16,fill:'#e8f6ff',opacity:.9},g);S('ellipse',{...O,cx:10,cy:-22,rx:12,ry:16,fill:'#e8f6ff',opacity:.9},g);
+ S('path',{...O,d:'M30 0 l12 0',fill:'none'},g);S('ellipse',{...O,cx:0,cy:0,rx:32,ry:20,fill:'#ffd23f'},g);S('path',{d:'M-6 -19 V19 M10 -18 V18',stroke:'#2b2140','stroke-width':6},g);
+ S('circle',{cx:-20,cy:-5,r:4,fill:'#2b2140'},g)}
+function flower(g,c){S('path',{d:'M0 0 V90',stroke:'#3fa34d','stroke-width':6},g);S('ellipse',{...O,cx:18,cy:60,rx:16,ry:7,fill:'#5cc46a',transform:'rotate(-30 18 60)'},g);
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;S('circle',{...O,cx:Math.cos(a)*22,cy:Math.sin(a)*22,r:15,fill:c||'#ff8fb6'},g)}S('circle',{...O,cx:0,cy:0,r:14,fill:'#ffd23f'},g)}
+function sun(g){for(let i=0;i<8;i++)S('path',{...O,d:'M0 -44 V-58',transform:`rotate(${i*45})`,'stroke-width':5,stroke:'#ff9f00'},g);S('circle',{...O,cx:0,cy:0,r:34,fill:'#ffd23f'},g)}
+function kitten(g){S('polygon',{...O,points:'-30,-12 -26,-48 -6,-26',fill:'#ff9f43'},g);S('polygon',{...O,points:'30,-12 26,-48 6,-26',fill:'#ff9f43'},g);S('circle',{...O,cx:0,cy:0,r:32,fill:'#ff9f43'},g);
+ S('circle',{cx:-12,cy:-4,r:5,fill:'#2b2140'},g);S('circle',{cx:12,cy:-4,r:5,fill:'#2b2140'},g);S('path',{...O,d:'M-8 10 q4 5 8 0 q4 5 8 0',fill:'none'},g);S('path',{...O,d:'M-4 4 h8 l-4 4z',fill:'#ff7fa6'},g)}
+
+/* ---------- EASY: ages 6+ ---------- */
+const EASY=[
+{q:'Tap the red balloon.',hint:'Red is the colour of a strawberry.',why:'Yes! That balloon is red.',
+ setup(){bg('#bfe6ff');S('rect',{x:0,y:340,width:360,height:60,fill:'#7ccf6a'});[['#ffd23f',70,150],['#ff3b3b',180,120],['#3fa9f5',290,160]].forEach(([c,x,y])=>{const b=balloon(x,y,c);tap(b,()=>c==='#ff3b3b'?win():fail(),1)})}},
+{q:'Tap the biggest fish.',hint:'Look for the one that takes up the most space.',why:'Great job! That fish is the biggest.',
+ setup(){bg('#5ac8fa');S('rect',{x:0,y:350,width:360,height:50,fill:'#f4d48c'});[[90,110,.65,'#ffd23f'],[190,250,1.45,'#ff8fb6'],[280,120,.95,'#7ee08a']].forEach(([x,y,s,c],i)=>{const f=fish(x,y,s,c);tap(f,()=>i===1?win():fail(),1)})}},
+{q:'How many apples are on the tree?',hint:'Point at each apple and count out loud.',why:'There are 5 apples. Good counting!',
+ setup(){bg('#e3f6ff');S('rect',{x:0,y:350,width:360,height:50,fill:'#8fd16f'});S('rect',{...O,x:162,y:220,width:36,height:135,fill:'#9a6233'});const c=S('g',{});puff(c,[[120,170,60],[180,120,70],[240,170,60],[180,210,55]],'#3fa34d');
+  [[120,160],[170,110],[225,150],[150,215],[245,205]].forEach(([x,y])=>apple(x,y,c,17));pad(5)}},
+{q:'Give the dog its bone.',hint:'Drag the bone over to the dog.',why:'Woof! The dog loves its bone.',
+ setup(){bg('#fff1d6');S('rect',{x:0,y:330,width:360,height:70,fill:'#c8e6a0'});const d=G(130,280);const m=dog(d);tap(d,()=>toast('Woof! I\'m hungry!'));
+  const b=G(270,110);bone(b);drag(b,{drop(x,y){if(dist(x,y,90,270)<110){b.remove();m.setAttribute('d','M-76 0 q10 12 20 0');T(-48,-70,'♥',40,'#ff5c8a',d);win()}}})}},
+{q:'Which animal can fly?',hint:'Which one has wings and feathers?',why:'Birds can fly with their wings!',
+ setup(){bg('#bfe6ff');cloud(90,80);cloud(270,120,.8);S('path',{...O,d:'M40 300 Q180 270 330 310',fill:'none','stroke-width':12,stroke:'#8b5a2b'});
+  S('path',{...O,d:'M120 290 Q180 340 240 290Z',fill:'#c98f5a'});[[160,282],[185,278],[208,284]].forEach(([x,y])=>S('ellipse',{...O,cx:x,cy:y,rx:11,ry:14,fill:'#e8f6ff'}));opts(['Fish','Bird','Cat','Cow'],1)}},
+{q:'Find the hidden kitten.',hint:'Move the boxes to look behind them.',why:'Meow! You found the kitten.',
+ setup(){bg('#fdf0ff');S('rect',{x:0,y:300,width:360,height:100,fill:'#d7c3ee'});const k=G(270,290);kitten(k);tap(k,()=>win(),1);
+  [[80,'#e0a86b'],[180,'#d9955a'],[275,'#e7b57d']].forEach(([x,c])=>{const b=G(x,280);S('rect',{...O,x:-50,y:-50,width:100,height:90,rx:6,fill:c},b);S('path',{...O,d:'M-50 -50 L0 -25 L50 -50',fill:'none'},b);drag(b)})}},
+{q:'Tap the square with a different colour.',hint:'One square is a little lighter than the rest.',why:'Sharp eyes!',setup(){bg('#fff');oddGrid(3,17)}},
+{q:'What is 2 + 2 ?',hint:'Count all the apples.',why:'2 apples and 2 more apples make 4!',
+ setup(){bg('#fffbe8');apple(70,200,svg,26);apple(130,200,svg,26);T(180,215,'+',60);apple(230,200,svg,26);apple(290,200,svg,26);pad(4)}},
+{q:'Make it daytime.',hint:'Push the moon down behind the hills.',why:'Good morning! The sun is up.',
+ setup(){const sky=S('rect',{x:0,y:0,width:360,height:400,fill:'#1d2357'});const sn=G(270,90);sun(sn);sn.setAttribute('display','none');
+  const stars=S('g',{});[[40,60],[110,40],[220,70],[320,40],[300,170]].forEach(([x,y])=>S('polygon',{points:starPts(7),fill:'#fff6a8',transform:`translate(${x} ${y})`},stars));
+  const m=G(150,120);S('circle',{...O,cx:0,cy:0,r:36,fill:'#fff6c8'},m);S('circle',{cx:10,cy:-8,r:6,fill:'#e9df9f'},m);S('circle',{cx:-12,cy:12,r:4,fill:'#e9df9f'},m);
+  S('path',{d:'M0 310 Q90 260 180 300 T360 290 V400 H0Z',fill:'#2f7a3a'});
+  drag(m,{front:false,drop(x,y){if(y>290){m.remove();stars.remove();sky.setAttribute('fill','#9fdcff');sn.removeAttribute('display');win()}}})}},
+{q:'Tap the circle.',hint:'A circle is round like a ball.',why:'Yes! That shape is a circle.',
+ setup(){bg('#f2fbff');const a=G(95,120);S('rect',{...O,x:-48,y:-48,width:96,height:96,rx:6,fill:'#3fa9f5'},a);const b=G(265,120);S('polygon',{...O,points:'0,-55 55,45 -55,45',fill:'#7ee08a'},b);
+  const c=G(265,285);S('polygon',{...O,points:starPts(58),fill:'#ffd23f'},c);const d=G(95,285);S('circle',{...O,cx:0,cy:0,r:52,fill:'#ff8fb6'},d);
+  [a,b,c].forEach(e=>tap(e,()=>fail(),1));tap(d,()=>win(),1)}},
+{q:'Help the bee get to the flower.',hint:'Drag the bee onto the flower.',why:'Buzz buzz! The bee found the flower.',
+ setup(){bg('#e3f6ff');S('rect',{x:0,y:330,width:360,height:70,fill:'#8fd16f'});const f=G(270,240);flower(f,'#ff8fb6');const b=G(80,100);bee(b);
+  drag(b,{drop(x,y){if(dist(x,y,270,240)<70){place(b,262,205);T(180,60,'♥',40,'#ff5c8a');win()}}})}},
+{q:'Which one is a fruit?',hint:'Which one can you eat?',why:'A banana is a yummy fruit!',
+ setup(){bg('#fff4e0');S('path',{...O,'stroke-width':5,d:'M70 200 L100 320 H260 L290 200Z',fill:'#d9a066'});S('path',{...O,d:'M80 240 H280 M90 280 H270',fill:'none'});S('path',{...O,'stroke-width':6,d:'M110 200 Q180 110 250 200',fill:'none'});T(180,180,'?',60,'#ff5c8a');opts(['Car','Banana','Shoe','Hat'],1)}},
+{q:'Turn on the TV.',hint:'What do you use to turn on a TV from the sofa?',why:'Click! You used the remote.',
+ setup(){bg('#ffe9d6');S('rect',{x:0,y:320,width:360,height:80,fill:'#c98b5a'});S('path',{...O,d:'M150 70 L120 30 M210 70 L240 30',fill:'none'});S('rect',{...O,'stroke-width':5,x:70,y:70,width:220,height:160,rx:16,fill:'#2f3442'});
+  const scr=S('rect',{x:86,y:86,width:188,height:128,rx:8,fill:'#111'});S('rect',{...O,x:150,y:230,width:60,height:20,fill:'#2f3442'});tap(scr,()=>toast('The TV has no buttons…'));
+  const r=G(270,330);S('rect',{...O,x:-16,y:-36,width:32,height:72,rx:8,fill:'#4a4f5c'},r);S('circle',{cx:0,cy:-22,r:6,fill:'#ff3b3b'},r);[[-6,0],[6,0],[-6,14],[6,14]].forEach(([x,y])=>S('circle',{cx:x,cy:y,r:3.5,fill:'#c9ccd6'},r));
+  tap(r,()=>{const bars=S('g',{});['#ff5c8a','#ffd23f','#7ee08a','#3fa9f5','#7a5cff'].forEach((c,i)=>S('rect',{x:86+i*37.6,y:86,width:37.6,height:128,fill:c},bars));SFX.zap();win()},1)}},
+{q:'Pop 3 bubbles.',hint:'Tap on the bubbles.',why:'Pop, pop, pop! Nice tapping.',
+ setup(){bg('#d9f3ff');let n=0;[[80,110,34],[200,90,28],[290,170,38],[120,250,30],[240,300,36]].forEach(([x,y,r])=>{const b=G(x,y);S('circle',{cx:0,cy:0,r,fill:'#bfe9ff',opacity:.8,stroke:'#3fa9f5','stroke-width':3},b);S('ellipse',{cx:-r*.35,cy:-r*.35,rx:r*.2,ry:r*.32,fill:'#fff',transform:`rotate(35 ${-r*.35} ${-r*.35})`},b);
+  b.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x}px,${y-10}px)`},{transform:`translate(${x}px,${y}px)`}],{duration:1800+r*20,iterations:Infinity});
+  tap(b,()=>{SFX.pop();b.remove();if(++n===3)win()},1)})}},
+{q:'How many legs does a spider have?',hint:'Count the legs on both sides.',why:'Spiders have 8 legs — 4 on each side!',
+ setup(){bg('#f4f0ff');S('path',{d:'M180 0 V140',stroke:'#9a93ab','stroke-width':2});const g=G(180,210);
+  [[-1],[1]].forEach(([s])=>[-30,-10,10,30].forEach(a=>S('path',{...O,'stroke-width':6,d:`M0 0 L${s*70} ${a-30} L${s*100} ${a*1.6+30}`,fill:'none'},g)));
+  S('ellipse',{...O,cx:0,cy:10,rx:40,ry:46,fill:'#3d3352'},g);S('circle',{...O,cx:0,cy:-40,r:24,fill:'#3d3352'},g);S('circle',{cx:-8,cy:-44,r:6,fill:'#fff'},g);S('circle',{cx:8,cy:-44,r:6,fill:'#fff'},g);S('circle',{cx:-8,cy:-44,r:3,fill:'#2b2140'},g);S('circle',{cx:8,cy:-44,r:3,fill:'#2b2140'},g);pad(8)}},
+{q:'Put the ice cream in the freezer!',hint:'Drag the ice cream inside the open freezer.',why:'Brrr! Now it won\'t melt.',
+ setup(){bg('#fff1e0');S('rect',{x:0,y:360,width:360,height:40,fill:'#e2c7a4'});S('rect',{...O,'stroke-width':4,x:180,y:80,width:150,height:280,rx:12,fill:'#fff'});S('rect',{x:192,y:92,width:126,height:256,rx:6,fill:'#cfeeff'});S('rect',{x:192,y:210,width:126,height:5,fill:'#9cc9e6'});S('rect',{...O,'stroke-width':4,x:330,y:80,width:22,height:280,rx:6,fill:'#eef3fb'});
+  const ic=G(80,250);S('path',{...O,d:'M-22 0 L0 70 L22 0Z',fill:'#e8b46a'},ic);S('circle',{...O,cx:0,cy:-14,r:26,fill:'#ff8fb6'},ic);S('circle',{cx:8,cy:-30,r:5,fill:'#ff3b3b'},ic);
+  drag(ic,{drop(x,y){if(x>190&&x<320&&y>90&&y<350){tween(ic,255,140,150);T(255,330,'❄',36,'#3fa9f5');win()}}})}},
+{q:'Find the star.',hint:'Look up at the very top of the screen.',why:'The star was next to the level number!',
+ setup(){bg('#bfe6ff');[[90,90,1],[260,70,.8],[180,210,1.2],[80,300,.7],[280,290,.9]].forEach(([x,y,s])=>{const c=cloud(x,y,s);tap(c,()=>toast('Just a fluffy cloud.'))});cur.onStar=()=>{SFX.star();$('lvstar').classList.add('got');win()}}},
+{q:'Tap the happy face.',hint:'Find the one with a big smile.',why:'That face is so happy!',
+ setup(){bg('#fffbe8');[['sad',95,120],['angry',265,120],['sleepy',95,290],['happy',265,290]].forEach(([t,x,y])=>{const g=G(x,y,1.3);face(g,t);tap(g,()=>t==='happy'?win():fail(),1)})}},
+{q:'Feed the bunny.',hint:'Bunnies love crunchy orange food.',why:'Crunch crunch! Bunnies love carrots.',
+ setup(){bg('#eafbe6');S('rect',{x:0,y:330,width:360,height:70,fill:'#8fd16f'});const bn=G(100,280);bunny(bn);
+  const ca=G(270,110);S('path',{...O,d:'M-12 -30 L0 40 L12 -30Z',fill:'#ff9f43'},ca);S('path',{...O,d:'M0 -30 l-10 -18 M0 -30 l0 -20 M0 -30 l10 -18',fill:'none',stroke:'#3fa34d','stroke-width':5},ca);
+  const ck=G(270,260);S('rect',{...O,x:-34,y:-20,width:68,height:44,rx:6,fill:'#ffb3c7'},ck);S('path',{...O,d:'M-34 -6 H34',fill:'none',stroke:'#fff','stroke-width':5},ck);S('circle',{...O,cx:0,cy:-28,r:8,fill:'#ff3b3b'},ck);
+  drag(ca,{drop(x,y){if(dist(x,y,100,250)<90){ca.remove();T(100,170,'♥',40,'#ff5c8a');win()}}});
+  drag(ck,{drop(x,y){if(dist(x,y,100,250)<90){fail();toast('Too sweet for a bunny!');tween(ck,270,260,300)}}})}},
+{q:'Tap the biggest number.',hint:'Think about which number means the most, not which looks biggest.',why:'9 is the biggest number, even when it\'s written small!',
+ setup(){bg('#fff');[['3',110,260,170,'#ffb400'],['9',290,130,46,'#7a5cff'],['6',280,330,72,'#ff5c8a']].forEach(([t,x,y,fs,c])=>{const e=S('text',{x,y,'font-size':fs,fill:c,stroke:'#2b2140','stroke-width':fs>100?5:2.5,'paint-order':'stroke','text-anchor':'middle',class:'num'});e.textContent=t;tap(e,()=>t==='9'?win():fail(),1)})}}
+];
+
+/* ---------- HARD: ages 14+ ---------- */
+const HQ='How many times does the letter E appear in this question?';
+const HARD=[
+{q:'Find the Q.',hint:'Look for the tiny tail at the bottom right of a letter.',why:'Found it! Q has a little tail that O doesn\'t.',
+ setup(){bg('#fff');const n=8,odd=Math.floor(Math.random()*n*n);for(let i=0;i<n*n;i++){const e=T(33+(i%n)*42,62+Math.floor(i/n)*42,i===odd?'Q':'O',28,'#2b2140');e.setAttribute('class','num');if(i===odd)mark(e);tap(e,()=>i===odd?win():fail(),1)}}},
+{q:'What comes next?',hint:'Add the two numbers before it.',why:'Each number is the sum of the two before it: 5 + 8 = 13.',
+ setup(){bg('#eef6ff');[1,1,2,3,5,8,'?'].forEach((v,i)=>{const x=40+(i%4)*93,y=130+Math.floor(i/4)*120;S('rect',{...O,x:x-36,y:y-50,width:72,height:72,rx:14,fill:v==='?'?'#ffd23f':'#fff'});T(x,y,String(v),40)});pad(13)}},
+{q:'In a race, you pass the runner in 2nd place. What place are you in now?',hint:'You took their spot — not the leader\'s.',why:'You passed 2nd place, so now you\'re 2nd, not 1st.',
+ setup(){bg('#ffe6d6');S('rect',{x:0,y:160,width:360,height:150,fill:'#e0764a'});[190,235,280].forEach(y=>S('path',{d:`M0 ${y} H360`,stroke:'#fff','stroke-width':3,'stroke-dasharray':'14 10'}));
+  [[260,190,'1st','#3fa9f5'],[170,235,'2nd','#7ee08a'],[110,280,'You','#ff5c8a']].forEach(([x,y,t,c])=>{S('circle',{...O,cx:x,cy:y-6,r:18,fill:c});T(x,y+26,t,16)});opts(['1st','2nd','3rd','Last'],1)}},
+{q:'Tap the square with a different colour.',hint:'The difference is tiny. Tilt your screen if you need to.',why:'Incredible eyesight!',setup(){bg('#fff');oddGrid(6,5)}},
+{q:'How many squares can you see?',hint:'Count the 1×1, the 2×2 and the 3×3 squares.',why:'9 small + 4 medium + 1 big = 14 squares.',
+ setup(){bg('#fffbe8');S('rect',{...O,'stroke-width':5,x:60,y:50,width:240,height:240,fill:'#d9f1ff'});S('path',{...O,'stroke-width':5,d:'M140 50 V290 M220 50 V290 M60 130 H300 M60 210 H300',fill:'none'});pad(14)}},
+{q:'Make the plant grow.',hint:'Plants need water AND sunlight.',why:'Sunshine plus water — it bloomed!',
+ setup(){bg('#cfe9f7');S('rect',{x:0,y:340,width:360,height:60,fill:'#8fd16f'});const sn=G(80,80);sun(sn);
+  const pot=G(200,330);S('path',{...O,d:'M-34 -30 L-26 20 H26 L34 -30Z',fill:'#d9734a'},pot);const pl=S('g',{},pot);S('path',{d:'M0 -30 V-60',stroke:'#3fa34d','stroke-width':5},pl);S('ellipse',{...O,cx:-10,cy:-55,rx:10,ry:5,fill:'#5cc46a'},pl);
+  let wet=false;const sunny=()=>dist(cl._x,cl._y,80,80)>90;
+  const check=()=>{if(wet&&sunny()){pl.innerHTML='';const f=G(0,-112,.9,pl);flower(f,'#ff5c8a');win()}};
+  const cl=cloud(84,88,1.25);drag(cl,{drop:check});
+  const can=G(290,140);S('path',{...O,d:'M-30 -10 L-60 -30',fill:'none','stroke-width':7},can);S('rect',{...O,x:-30,y:-24,width:56,height:44,rx:8,fill:'#3fa9f5'},can);S('path',{...O,d:'M26 -14 q20 0 14 24',fill:'none','stroke-width':6},can);
+  drag(can,{drop(x,y){if(dist(x,y,240,230)<90){wet=true;for(let i=0;i<5;i++)S('path',{d:`M${185+i*8} 250 v14`,stroke:'#3fa9f5','stroke-width':3,'stroke-linecap':'round'});tween(can,290,140,300);sunny()?check():toast('Wet, but it still needs sunlight…')}}})}},
+{q:'A bat and a ball cost $1.10. The bat costs $1.00 more than the ball. How many cents is the ball?',hint:'If the ball were 10¢, the bat would be $1.10 — total $1.20. Too much!',why:'Ball 5¢ + bat $1.05 = $1.10, and the bat is exactly $1.00 more.',
+ setup(){bg('#eafbe6');S('path',{...O,d:'M60 300 L250 110 Q265 95 280 110 Q290 125 275 140 L85 325 Z',fill:'#d9a066'});S('circle',{...O,cx:270,cy:290,r:32,fill:'#fff'});S('path',{d:'M248 270 q22 20 0 42 M292 270 q-22 20 0 42',fill:'none',stroke:'#ff3b3b','stroke-width':3});pad(5)}},
+{q:'Tap the third biggest circle.',hint:'Find the biggest, then the next one, then the one after that.',why:'Spot on — that\'s the third biggest.',
+ setup(){bg('#fff');[[90,105,56,'#ff8fb6'],[265,85,32,'#3fa9f5'],[255,235,48,'#7ee08a'],[95,335,22,'#ffd23f'],[105,230,42,'#7a5cff'],[275,345,16,'#ff9f43']].forEach(([x,y,r,c])=>{const e=S('circle',{...O,cx:x,cy:y,r,fill:c});tap(e,()=>r===42?win():fail(),1)})}},
+{q:'What is half of 2 + 2 ?',hint:'Take half of the first 2, then add.',why:'Half of 2 is 1, and 1 + 2 = 3.',
+ setup(){bg('#fff');S('rect',{...O,'stroke-width':6,x:30,y:90,width:300,height:180,rx:14,fill:'#2f5d50'});T(180,200,'½ of 2 + 2',50,'#fff');pad(3)}},
+{q:'Make it <span class="w" data-w="RAIN">RAIN</span> on the flowers.',hint:'Words in the question can move — drop it on the cloud.',why:'The flowers perk right up after the rain.',
+ setup(){bg('#dbe9f2');S('rect',{x:0,y:330,width:360,height:70,fill:'#8fd16f'});const c=cloud(180,90,1.5);
+  const fl=[70,180,290].map(x=>{const g=S('g',{transform:`translate(${x} 280) scale(.6) rotate(55 0 90)`});g._x=x;flower(g,'#b39ddb');return g});
+  cur.onWord=(w,p)=>{if(p.x>80&&p.x<280&&p.y>30&&p.y<160){for(let i=0;i<18;i++)S('path',{d:`M${90+i*10} ${140+(i%3)*20} l-4 14`,stroke:'#3fa9f5','stroke-width':3,'stroke-linecap':'round'});fl.forEach(h=>h.setAttribute('transform',`translate(${h._x} 280) scale(.6)`));win()}}}},
+{q:'Mary\'s father has five daughters: Nana, Nene, Nini and Nono. What is the fifth daughter\'s name?',hint:'Read the very first word again.',why:'The fifth daughter is Mary herself!',
+ setup(){bg('#fdf0ff');[50,115,180,245,310].forEach((x,i)=>{S('circle',{...O,cx:x,cy:200,r:24,fill:'#ffd9b8'});S('path',{...O,d:`M${x-26} 250 q26 -40 52 0Z`,fill:['#ff8fb6','#7ee08a','#3fa9f5','#ffd23f','#7a5cff'][i]});T(x,290,i<4?['Nana','Nene','Nini','Nono'][i]:'?',16)});opts(['Nunu','Mary','Nina','Nono'],1)}},
+{q:'Light up all 4 bulbs.',hint:'Each bulb also flips its neighbours. Try the two bulbs at the ends.',why:'All lit! Each tap flips a bulb and its neighbours.',
+ setup(){bg('#2b2648');S('path',{d:'M20 110 H340',stroke:'#9a93ab','stroke-width':4});const on=[0,0,0,0],B=[];
+  const paint=()=>B.forEach((b,i)=>{b.g.setAttribute('opacity',on[i]?.5:0);b.c.setAttribute('fill',on[i]?'#fff59a':'#6c6788')});
+  [60,140,220,300].forEach((x,i)=>{const g=S('circle',{cx:x,cy:200,r:60,fill:'#ffe27a',opacity:0});S('path',{d:`M${x} 110 V160`,stroke:'#9a93ab','stroke-width':3});S('rect',{...O,x:x-12,y:158,width:24,height:16,fill:'#c9ccd6'});const c=S('circle',{...O,cx:x,cy:200,r:28,fill:'#6c6788'});B.push({g,c});
+   tap(c,()=>{[i-1,i,i+1].forEach(k=>{if(k>=0&&k<4)on[k]^=1});paint();SFX.click();if(on.every(Boolean))win()},1)});paint()}},
+{q:'How many times can you subtract 5 from 25?',hint:'After you subtract once, is it still 25?',why:'Only once — after that you\'re subtracting from 20, not 25.',
+ setup(){bg('#fff');S('rect',{...O,'stroke-width':6,x:30,y:100,width:300,height:160,rx:14,fill:'#2f5d50'});T(180,200,'25 − 5 = ?',54,'#fff');opts(['5 times','Once','4 times','Forever'],1)}},
+{q:'Tap the numbers from smallest to biggest.',hint:'Negative numbers come first. ¼ is smaller than ½.',why:'−3, −1, ¼, ½, 2 — perfect order!',
+ setup(){bg('#eef6ff');const V=[['2',2,90,110],['−1',-1,260,100],['½',.5,180,220],['−3',-3,90,330],['¼',.25,270,320]],order=V.map(v=>v[1]).sort((a,b)=>a-b);let k=0;const els=[];
+  V.forEach(([t,v,x,y])=>{const g=G(x,y);const r=S('rect',{...O,x:-42,y:-38,width:84,height:76,rx:16,fill:'#fff'},g);T(0,14,t,40,'#2b2140',g);els.push(r);
+   tap(g,()=>{if(r.getAttribute('fill')!=='#fff')return;if(v===order[k]){r.setAttribute('fill','#7ee08a');SFX.tap();if(++k===5)win()}else{fail();k=0;els.forEach(e=>e.setAttribute('fill','#fff'))}},1)})}},
+{q:'The clock shows 10 o\'clock. What hour will it show 5 hours later?',hint:'Count forward past 12.',why:'10 + 5 hours goes past 12 and lands on 3 o\'clock.',
+ setup(){bg('#fff8ec');S('circle',{...O,'stroke-width':6,cx:180,cy:200,r:130,fill:'#fff'});for(let h=1;h<=12;h++){const a=h*Math.PI/6;T(180+Math.sin(a)*104,212-Math.cos(a)*104,String(h),26)}
+  S('path',{...O,'stroke-width':8,d:`M180 200 L${180+Math.sin(10*Math.PI/6)*60} ${200-Math.cos(10*Math.PI/6)*60}`,fill:'none'});S('path',{...O,'stroke-width':5,d:'M180 200 V95',fill:'none'});S('circle',{cx:180,cy:200,r:8,fill:'#2b2140'});pad(3)}},
+{q:'Open the safe. The code is the number of sides of each shape, in order.',hint:'Count the sides of each shape from left to right.',why:'Triangle 3, square 4, hexagon 6 → 346.',
+ setup(){bg('#e6e9f0');S('rect',{...O,'stroke-width':6,x:40,y:60,width:280,height:280,rx:18,fill:'#7d8597'});S('rect',{...O,x:60,y:80,width:240,height:240,rx:10,fill:'#9aa3b5'});
+  S('polygon',{...O,points:'105,170 140,230 70,230',fill:'#ffd23f'});S('rect',{...O,x:150,y:170,width:60,height:60,fill:'#7ee08a'});S('polygon',{...O,points:hexpts(260,200,34),fill:'#ff8fb6'});S('circle',{...O,cx:180,cy:285,r:18,fill:'#c9ccd6'});pad(346)}},
+{q:'Tap the number that doesn\'t belong.',hint:'Five of these can only be divided by 1 and themselves.',why:'9 = 3 × 3. All the others are prime numbers.',
+ setup(){bg('#fff');[['2',90,110],['3',180,110],['5',270,110],['9',90,270],['11',180,270],['7',270,270]].forEach(([t,x,y])=>{const g=G(x,y);S('circle',{...O,cx:0,cy:0,r:44,fill:'#e8f4ff'},g);T(0,16,t,46,'#2b2140',g);tap(g,()=>t==='9'?win():fail(),1)})}},
+{q:'Unscramble the word: T E N L A P',hint:'It\'s something you\'d find in space.',why:'TENLAP → PLANET.',
+ setup(){bg('#1d2357');[[60,60],[300,80],[200,40],[40,300],[320,330]].forEach(([x,y])=>S('polygon',{points:starPts(6),fill:'#fff6a8',transform:`translate(${x} ${y})`}));
+  S('circle',{...O,cx:180,cy:200,r:80,fill:'#ff9f43'});S('ellipse',{cx:180,cy:200,rx:130,ry:26,fill:'none',stroke:'#ffd23f','stroke-width':8});S('path',{d:'M120 170 q60 20 120 0 M115 220 q65 15 130 0',stroke:'#e0762b','stroke-width':6,fill:'none'});opts(['Planet','Tablet','Pallet','Lantern'],0)}},
+{q:HQ,hint:'Count every E, big or small, in the question itself.',why:'There are '+(HQ.match(/e/gi)||[]).length+' E\'s in that question.',
+ setup(){bg('#fffbe8');S('circle',{...O,'stroke-width':10,cx:160,cy:180,r:80,fill:'#e8f6ff'});S('path',{...O,'stroke-width':18,d:'M220 240 L300 320',fill:'none',stroke:'#8b5a2b'});T(160,210,'E',90,'#ff5c8a');pad((HQ.match(/e/gi)||[]).length)}},
+{q:'Don\'t touch anything for 5 seconds.',hint:'Patience! Keep your fingers off the screen.',why:'Self-control is a brain skill too!',
+ setup(){bg('#fff0f3');const b=G(180,180);S('ellipse',{...O,cx:0,cy:30,rx:96,ry:30,fill:'#9a2235'},b);S('ellipse',{...O,cx:0,cy:10,rx:90,ry:44,fill:'#ff3b5c'},b);T(0,22,'PRESS ME',28,'#fff',b);
+  const t=T(180,330,'5',64,'#2b2140');let left=5;const tick=()=>{if(solved)return;left--;t.textContent=left;if(left<=0){stop();win()}};let iv=setInterval(tick,1000);
+  const touch=e=>{if(solved||e.target.closest('#ov'))return;fail();left=5;t.textContent=5;clearInterval(iv);iv=setInterval(tick,1000)};
+  document.addEventListener('pointerdown',touch,true);const stop=()=>{clearInterval(iv);document.removeEventListener('pointerdown',touch,true)};cur.cleanup=stop}}
+];
+function hexpts(cx,cy,r){const p=[];for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1))}return p.join(' ')}
+
+
+
+/* ---------- more helpers ---------- */
+function board(lines,fs){S('rect',{...O,'stroke-width':6,x:24,y:80,width:312,height:220,rx:14,fill:'#2f5d50'});[].concat(lines).forEach((t,i,a)=>T(180,200-(a.length-1)*(fs||44)*.6+i*(fs||44)*1.2,t,fs||44,'#fff'))}
+function turtle(g){[[-26],[22]].forEach(([x])=>S('ellipse',{...O,cx:x,cy:14,rx:10,ry:8,fill:'#8fd16f'},g));S('circle',{...O,cx:50,cy:-2,r:14,fill:'#8fd16f'},g);S('circle',{cx:55,cy:-5,r:3,fill:'#2b2140'},g);
+ S('path',{...O,d:'M-44 10 A44 36 0 0 1 44 10 Z',fill:'#3fa34d'},g);S('path',{...O,d:'M-20 -14 l10 -10 h20 l10 10 l-10 10 h-20z',fill:'#5cc46a','stroke-width':2},g)}
+function pig(g){S('path',{...O,d:'M48 -6 q14 -6 8 -16 q-8 -2 -4 8',fill:'none'},g);[[-30],[22]].forEach(([x])=>S('rect',{...O,x,y:20,width:14,height:24,rx:5,fill:'#ff9fbe'},g));
+ S('ellipse',{...O,cx:6,cy:4,rx:50,ry:34,fill:'#ffb3cc'},g);S('polygon',{...O,points:'-60,-30 -54,-54 -38,-36',fill:'#ff9fbe'},g);S('circle',{...O,cx:-44,cy:-10,r:28,fill:'#ffb3cc'},g);
+ S('ellipse',{...O,cx:-68,cy:-4,rx:12,ry:10,fill:'#ff8fb0'},g);S('circle',{cx:-72,cy:-4,r:2.5,fill:'#2b2140'},g);S('circle',{cx:-64,cy:-4,r:2.5,fill:'#2b2140'},g);S('circle',{cx:-46,cy:-20,r:4,fill:'#2b2140'},g);return S('path',{...O,d:'M-56 12 q6 -2 12 0',fill:'none'},g)}
+function hen(g){S('ellipse',{...O,cx:0,cy:0,rx:54,ry:38,fill:'#fff'},g);S('path',{...O,d:'M-10 -6 q22 26 44 0',fill:'#ececf4'},g);S('circle',{...O,cx:-42,cy:-34,r:22,fill:'#fff'},g);
+ S('path',{...O,d:'M-52 -54 q4 -12 10 -4 q4 -12 10 0 q6 -8 8 6',fill:'#ff3b3b'},g);S('path',{...O,d:'M-64 -34 l-14 5 l14 5z',fill:'#ffb400'},g);S('circle',{cx:-48,cy:-38,r:3.5,fill:'#2b2140'},g);S('path',{...O,d:'M44 -20 l20 -16 l-2 22 l16 -6 l-14 18',fill:'#fff'},g)}
+function person(g,c){S('circle',{...O,cx:0,cy:-40,r:16,fill:'#ffd9b8'},g);S('path',{...O,d:'M-18 0 q18 -40 36 0Z',fill:c||'#3fa9f5'},g);S('circle',{cx:-5,cy:-42,r:2.5,fill:'#2b2140'},g);S('circle',{cx:5,cy:-42,r:2.5,fill:'#2b2140'},g)}
+function sunFace(g){sun(g);const z=S('g',{},g);S('path',{...O,d:'M-16 -6 q6 5 12 0 M4 -6 q6 5 12 0',fill:'none'},z);S('path',{...O,d:'M-6 14 q6 3 12 0',fill:'none'},z);T(48,-40,'z z',22,'#7a5cff',z);return z}
+
+/* ---------- EASY 21-30: silly ones ---------- */
+EASY.push(
+{q:'Help the turtle win the race.',hint:'Who says the finish line has to stay put?',why:'You moved the finish line — the turtle wins! Sneaky.',
+ setup(){bg('#bfe6ff');S('rect',{x:0,y:240,width:360,height:100,fill:'#f4d48c'});S('rect',{x:0,y:340,width:360,height:60,fill:'#8fd16f'});
+  const r=G(250,285,.42);bunny(r);T(280,210,'z z',22,'#7a5cff');const t=G(70,300);turtle(t);tap(t,()=>toast('So… very… slow…'));
+  const f=G(325,250);S('path',{...O,'stroke-width':5,d:'M0 40 V-60',fill:'none'},f);S('path',{...O,d:'M0 -60 h36 v26 h-36z',fill:'#fff'},f);S('path',{d:'M0 -60 h12 v13 h-12z M24 -60 h12 v13 h-12z M12 -47 h12 v13 h-12z',fill:'#2b2140'},f);
+  drag(f,{drop(x,y){if(dist(x,y,110,280)<75){T(70,230,'1st!',30,'#ff5c8a');win()}}})}},
+{q:'Turn that frown upside down.',hint:'Do exactly what it says!',why:'Ha! A frown upside down is a smile.',
+ setup(){bg('#fffbe8');const g=G(180,200,2.2);const inner=S('g',{},g);face(inner,'sad');tap(g,()=>{inner.setAttribute('transform','rotate(180)');SFX.skip();win()},1)}},
+{q:'Make the pig happy.',hint:'What do pigs love to roll around in?',why:'Oink! Pigs love a good mud bath.',
+ setup(){bg('#eafbe6');S('rect',{x:0,y:280,width:360,height:120,fill:'#8fd16f'});S('ellipse',{...O,cx:90,cy:340,rx:75,ry:30,fill:'#8b5a2b'});
+  S('path',{...O,d:'M215 300 h120 v30 q0 30 -30 30 h-60 q-30 0 -30 -30z',fill:'#fff'});puff(S('g',{}),[[240,300,12],[265,294,14],[292,300,12],[318,296,11]],'#d9f3ff');
+  const p=G(190,140);const mo=pig(p);tap(p,()=>toast('Oink? (I want something…)'));
+  drag(p,{drop(x,y){if(dist(x,y,100,320)<80){place(p,100,315);mo.setAttribute('d','M-58 8 q8 10 16 0');T(100,240,'OINK!',28,'#ff5c8a');win()}else if(x>200&&y>260){fail();toast('Pigs love mud, not baths!');tween(p,190,140,300)}}})}},
+{q:'Make the monster laugh.',hint:'Tickle, tickle…',why:'Hee hee! Monsters are very ticklish.',
+ setup(){bg('#e9f8ef');const m=G(170,230);puff(m,[[0,0,70],[-50,50,30],[50,50,30]],'#a78bfa');S('circle',{...O,cx:0,cy:-24,r:24,fill:'#fff'},m);const pu=S('circle',{cx:0,cy:-22,r:10,fill:'#2b2140'},m);
+  const mouth=S('path',{...O,d:'M-24 26 H24',fill:'none'},m);S('path',{...O,d:'M-60 -50 l-10 -30 M60 -50 l10 -30',fill:'none','stroke-width':5},m);tap(m,()=>toast('Grr! That\'s not funny.'));
+  const fe=G(300,90);S('path',{...O,d:'M0 40 Q-24 0 0 -50 Q24 0 0 40Z',fill:'#ffd23f'},fe);S('path',{...O,d:'M0 40 V-40 M0 -10 l-12 -10 M0 10 l12 -10',fill:'none','stroke-width':2},fe);
+  drag(fe,{drop(x,y){if(dist(x,y,170,250)<90){mouth.setAttribute('d','M-30 18 Q0 60 30 18Z');mouth.setAttribute('fill','#c0392b');T(170,120,'HA HA HA!',30,'#ff5c8a');win()}}})}},
+{q:'What has ears but cannot hear?',hint:'Think about something that grows on a farm.',why:'Corn grows in "ears" — but it can\'t hear a thing!',
+ setup(){bg('#fff4d6');S('rect',{x:0,y:290,width:360,height:110,fill:'#c8e6a0'});S('path',{...O,'stroke-width':5,d:'M110 290 V170 L180 110 L250 170 V290Z',fill:'#e5484d'});S('rect',{...O,x:155,y:220,width:50,height:70,fill:'#fff'});T(180,90,'?',50,'#ff5c8a');
+  opts(['A rabbit','Corn','A dog','A cat'],1)}},
+{q:'What goes up but never comes down?',hint:'It goes up once a year, on a special day.',why:'Your age! It only ever goes up.',
+ setup(){bg('#fff0f6');S('rect',{...O,x:90,y:220,width:180,height:90,rx:12,fill:'#ffb3c7'});S('path',{...O,d:'M90 250 q22 18 45 0 q22 18 45 0 q22 18 45 0 q22 18 45 0',fill:'none',stroke:'#fff','stroke-width':6});
+  [120,160,200,240].forEach(x=>{S('rect',{...O,x:x-5,y:180,width:10,height:40,fill:'#7ee08a'});S('path',{d:`M${x} 160 q8 10 0 18 q-8 -8 0 -18`,fill:'#ffb400'})});opts(['A balloon','Your age','A ball','A bird'],1)}},
+{q:'Tap the word that says BIG.',hint:'Read the words — don\'t look at their size.',why:'That word says BIG — even though it\'s tiny!',
+ setup(){bg('#fff');[['SMALL',180,170,86,'#3fa9f5'],['BIG',90,310,26,'#ff5c8a'],['TINY',250,300,52,'#7ee08a']].forEach(([t,x,y,fs,c])=>{const e=S('text',{x,y,'font-size':fs,fill:c,stroke:'#2b2140','stroke-width':3,'paint-order':'stroke','text-anchor':'middle',class:'num'});e.textContent=t;tap(e,()=>t==='BIG'?win():fail(),1)})}},
+{q:'The snowman is cold. Give him a hat.',hint:'Drag the hat onto his head.',why:'Toasty! Well… as toasty as a snowman gets.',
+ setup(){bg('#d9f1ff');S('rect',{x:0,y:320,width:360,height:80,fill:'#fff'});const s=G(140,0);[[290,60],[205,45],[140,34]].forEach(([y,r])=>S('circle',{...O,cx:0,cy:y,r,fill:'#fff'},s));
+  S('circle',{cx:-11,cy:134,r:4,fill:'#2b2140'},s);S('circle',{cx:11,cy:134,r:4,fill:'#2b2140'},s);S('path',{...O,d:'M0 142 l24 6 l-24 4z',fill:'#ff9f43'},s);S('path',{...O,d:'M-40 200 l-40 -30 M40 200 l40 -30',fill:'none',stroke:'#8b5a2b','stroke-width':5},s);
+  T(205,140,'brrr',22,'#3fa9f5');const h=G(290,250);S('rect',{...O,x:-34,y:-4,width:68,height:10,rx:4,fill:'#2b2140'},h);S('rect',{...O,x:-22,y:-46,width:44,height:44,rx:4,fill:'#3d3352'},h);S('rect',{x:-22,y:-14,width:44,height:8,fill:'#ff5c8a'},h);
+  drag(h,{drop(x,y){if(dist(x,y,140,104)<55){place(h,140,104);win()}}})}},
+{q:'Wake up the sleepy sun.',hint:'Keep tapping the sun!',why:'Good morning, sunshine!',
+ setup(){const sky=S('rect',{x:0,y:0,width:360,height:400,fill:'#9fb8d6'});S('rect',{x:0,y:310,width:360,height:90,fill:'#8fd16f'});const g=G(180,170,1.6);const z=sunFace(g);let n=0;
+  tap(g,()=>{n++;SFX.boop();
+   if(n<3){toast(['Five more minutes…','Mmm… no…'][n-1]);return}z.innerHTML='';S('circle',{cx:-10,cy:-6,r:5,fill:'#2b2140'},z);S('circle',{cx:10,cy:-6,r:5,fill:'#2b2140'},z);S('path',{...O,d:'M-14 8 Q0 24 14 8',fill:'#fff'},z);sky.setAttribute('fill','#9fdcff');win()},1)}},
+{q:'How many eyes does the alien have?',hint:'Don\'t forget the antennas.',why:'Five eyes — two of them on its antennas!',
+ setup(){bg('#1d2357');S('rect',{x:0,y:330,width:360,height:70,fill:'#5b4a8a'});const a=G(180,240);
+  puff(a,[[0,0,70],[0,-60,46]],'#7ee08a');S('path',{...O,'stroke-width':4,d:'M-26 -96 L-60 -140 M26 -96 L60 -140',fill:'none'},a);[[-60,-150],[60,-150],[-22,-60],[22,-60],[0,-24]].forEach(([x,y])=>{S('circle',{...O,cx:x,cy:y,r:12,fill:'#fff'},a);S('circle',{cx:x,cy:y+2,r:5,fill:'#2b2140'},a)});
+  S('path',{...O,d:'M-20 20 Q0 36 20 20',fill:'none'},a);pad(5)}}
+);
+
+/* ---------- MEDIUM 21-30 ---------- */
+L.push(
+{q:'Turn off the light.',hint:'Where is the light really coming from?',why:'The light was the sun! Closing the curtain did the trick.',
+ setup(){const room=S('rect',{x:0,y:0,width:360,height:400,fill:'#ffe7b8'});S('rect',{x:0,y:330,width:360,height:70,fill:'#c98b5a'});
+  S('rect',{...O,'stroke-width':5,x:170,y:60,width:140,height:140,fill:'#9fdcff'});S('circle',{cx:250,cy:110,r:26,fill:'#ffd23f'});S('path',{...O,d:'M240 60 V200 M170 130 H310',fill:'none'});
+  const lamp=G(70,250);S('rect',{...O,x:-5,y:0,width:10,height:80,fill:'#d0c6e8'},lamp);S('path',{...O,d:'M-35 0 L-22 -50 H22 L35 0Z',fill:'#ff9fc0'},lamp);tap(lamp,()=>toast('That lamp is already off!'));
+  const sw=G(120,150);S('rect',{...O,x:-12,y:-18,width:24,height:36,rx:4,fill:'#fff'},sw);S('rect',{x:-4,y:-10,width:8,height:10,rx:2,fill:'#2b2140'},sw);tap(sw,()=>toast('Click… nothing changed.'));
+  const dark=S('rect',{x:-700,y:-700,width:1760,height:1800,fill:'#1a1530',opacity:0,'pointer-events':'none'});
+  const c=G(400,130);S('rect',{...O,x:-75,y:-80,width:150,height:160,fill:'#e5484d'},c);S('path',{d:'M-40 -80 V80 M0 -80 V80 M40 -80 V80',stroke:'#b8323a','stroke-width':4},c);
+  drag(c,{front:true,drop(x,y){if(x>190&&x<300&&y>80&&y<185){place(c,240,130);c._lock=true;svg.appendChild(dark);dark.setAttribute('opacity',.55);win()}}})}},
+{q:'Help the man cross the river.',hint:'Who says rivers can\'t move?',why:'You moved the whole river. Problem solved!',
+ setup(){bg('#8fd16f');const fl=G(180,60);S('path',{...O,'stroke-width':4,d:'M0 30 V-30',fill:'none'},fl);S('path',{...O,d:'M0 -30 l30 10 l-30 10z',fill:'#ff5c8a'},fl);
+  const m=G(180,350);person(m,'#ff9f43');tap(m,()=>toast('I can\'t swim!'));
+  const r=G(180,200);S('rect',{x:-200,y:-45,width:400,height:90,fill:'#3fa9f5'},r);S('path',{d:'M-170 -10 q15 -10 30 0 t30 0 M60 15 q15 -10 30 0 t30 0 M-60 20 q15 -10 30 0 t30 0',stroke:'#bfe6ff','stroke-width':4,fill:'none'},r);
+  const cr=G(-60,0,.8,r);S('ellipse',{...O,cx:0,cy:0,rx:60,ry:14,fill:'#3fa34d'},cr);S('circle',{cx:-30,cy:-10,r:6,fill:'#fff',stroke:'#2b2140','stroke-width':2},cr);tap(cr,()=>toast('SNAP! Not a good bridge.'));
+  drag(r,{front:false,drop(x,y){if(y>370||y<24){m.parentNode.appendChild(m);tween(m,180,90,700,win)}}})}},
+{q:'Pop the balloon.',hint:'Find something sharp.',why:'POP! Cacti are excellent balloon poppers.',
+ setup(){bg('#fff4d6');S('rect',{x:0,y:340,width:360,height:60,fill:'#f4d48c'});const b=balloon(180,110,'#ff5c8a');let i=0;const spots=[[80,90],[290,140],[200,60],[100,200],[270,90]];
+  tap(b,()=>{const [x,y]=spots[i++%spots.length];tween(b,x,y,180);toast(['Too slow!','Nope!','Missed me!','Hee hee!'][i%4])},1);
+  const c=G(80,320);S('path',{...O,d:'M-26 0 L-20 34 H20 L26 0Z',fill:'#d9734a'},c);S('rect',{...O,x:-14,y:-70,width:28,height:72,rx:14,fill:'#3fa34d'},c);S('rect',{...O,x:14,y:-46,width:20,height:12,rx:6,fill:'#3fa34d'},c);
+  for(let k=0;k<6;k++)S('path',{d:`M${k%2?14:-14} ${-60+k*10} l${k%2?6:-6} -2`,stroke:'#2b2140','stroke-width':2},c);
+  drag(c,{drop(x,y){if(dist(x,y-50,b._x,b._y)<60){SFX.pop();b.remove();T(x,y-60,'POP!',34,'#ff5c8a');win()}}})}},
+{q:'How many animals of each kind did Moses take on the ark?',hint:'Who built the ark?',why:'None — it was Noah\'s ark, not Moses\'!',
+ setup(){bg('#bfe6ff');S('rect',{x:0,y:300,width:360,height:100,fill:'#3fa9f5'});S('path',{...O,'stroke-width':5,d:'M40 240 H320 L280 310 H80Z',fill:'#a0522d'});S('rect',{...O,x:120,y:180,width:120,height:60,fill:'#c98b5a'});
+  S('circle',{...O,cx:150,cy:165,r:14,fill:'#aab4c6'});S('path',{...O,d:'M210 180 v-40 l10 -6',fill:'none','stroke-width':6,stroke:'#e0b44a'});pad(0)}},
+{q:'Wake up Dad.',hint:'Who gives the slobberiest wake-up kisses?',why:'Nothing beats a slobbery dog kiss!',
+ setup(){bg('#ffe9d6');S('rect',{x:0,y:330,width:360,height:70,fill:'#c98b5a'});S('rect',{...O,x:40,y:200,width:250,height:80,rx:10,fill:'#7a5cff'});S('rect',{...O,x:40,y:240,width:250,height:60,fill:'#9b84ff'});
+  S('ellipse',{...O,cx:85,cy:200,rx:40,ry:16,fill:'#fff'});const h=G(95,180);S('circle',{...O,cx:0,cy:0,r:26,fill:'#ffd9b8'},h);const ey=S('path',{...O,d:'M-14 -2 q5 4 10 0 M4 -2 q5 4 10 0',fill:'none'},h);const zz=T(60,-30,'Z z z',22,'#7a5cff',h);
+  const cl=G(320,300);S('circle',{...O,cx:0,cy:0,r:22,fill:'#fff'},cl);S('path',{...O,d:'M0 0 V-12 M0 0 h9',fill:'none'},cl);tap(cl,()=>toast('RING RING! …he snores louder.'));
+  const d=G(270,140,.45);dog(d);drag(d,{drop(x,y){if(dist(x,y,110,170)<90){zz.remove();ey.setAttribute('d','');S('circle',{cx:-8,cy:-2,r:4,fill:'#2b2140'},h);S('circle',{cx:8,cy:-2,r:4,fill:'#2b2140'},h);T(95,130,'EW! OK, I\'m up!',22,'#ff5c8a');win()}}})}},
+{q:'How many eggs are there?',hint:'Is the hen sitting on something?',why:'The hen was hiding two eggs: 5 in total!',
+ setup(){bg('#fff4d6');S('rect',{x:0,y:300,width:360,height:100,fill:'#e8c27a'});S('path',{...O,d:'M30 300 Q180 360 330 300',fill:'#c98f5a'});
+  [[80,290],[120,296],[160,292],[230,294],[270,292]].forEach(([x,y])=>S('ellipse',{...O,cx:x,cy:y,rx:15,ry:19,fill:'#fffaf0'}));const h=G(255,255);hen(h);drag(h);pad(5)}},
+{q:'What can you hold without ever touching it?',hint:'Take a deep one…',why:'Your breath! You can hold it without touching it.',
+ setup(){bg('#e3f6ff');const g=G(180,200,2);face(g,'happy');S('circle',{cx:-30,cy:10,r:12,fill:'#ff8fb6',opacity:.7},g);S('circle',{cx:30,cy:10,r:12,fill:'#ff8fb6',opacity:.7},g);T(290,90,'?',50,'#ff5c8a');opts(['A breath','A ball','A cup','A pencil'],0)}},
+{q:'Divide 30 by half and add 10. What do you get?',hint:'Dividing by a half is not the same as halving.',why:'30 ÷ ½ = 60 (dividing by a half doubles it), plus 10 = 70.',
+ setup(){bg('#fff');board(['30 ÷ ½ + 10','= ?'],44);pad(70)}},
+{q:'Find the treasure. <span class="qt" data-t="x">X</span> marks the spot.',hint:'There\'s an X somewhere other than the map.',why:'The X in the question marked the spot. Arr!',
+ setup(){bg('#bfe6ff');S('path',{...O,'stroke-width':5,d:'M30 60 L320 50 L330 340 L40 350Z',fill:'#f4e1b0'});S('path',{d:'M70 300 q60 -80 120 -40 t120 -160',fill:'none',stroke:'#c98f5a','stroke-width':4,'stroke-dasharray':'10 8'});
+  [[90,110],[250,250],[150,200],[280,110],[110,290]].forEach(([x,y])=>{const g=G(x,y);S('path',{d:'M-14 -14 L14 14 M14 -14 L-14 14',stroke:'#e5484d','stroke-width':7,'stroke-linecap':'round'},g);S('circle',{cx:0,cy:0,r:22,fill:'transparent'},g);tap(g,()=>{fail();toast('Just sand. Keep looking!')},1)});
+  cur.onQ=t=>{if(t==='x'){const c=G(180,200);S('rect',{...O,x:-40,y:-24,width:80,height:50,rx:8,fill:'#a0522d'},c);S('rect',{...O,x:-40,y:-40,width:80,height:20,rx:8,fill:'#c98b5a'},c);S('rect',{x:-8,y:-20,width:16,height:14,fill:'#ffd23f'},c);win()}}}},
+{q:'Which weighs more: a pound of bricks or two pounds of feathers?',hint:'Read the numbers carefully.',why:'Two pounds beats one pound — feathers or not!',
+ setup(){bg('#fff');S('path',{...O,'stroke-width':6,d:'M180 120 V320 M120 330 H240 M70 140 L290 100',fill:'none'});S('path',{...O,d:'M40 140 h60 l-10 40 h-40z',fill:'#e5484d'});S('path',{...O,d:'M260 100 h60 l-10 40 h-40z',fill:'#fff'});
+  T(70,210,'1 lb',24);T(290,170,'2 lb',24);opts(['Bricks','Feathers','The same'],1)}}
+);
+
+/* ---------- HARD 21-30 ---------- */
+HARD.push(
+{q:'Make this number bigger. You can\'t add anything.',hint:'Turn it around.',why:'Flip a 6 upside down and it becomes a 9!',
+ setup(){bg('#fffbe8');const g=S('g',{});const t=S('text',{x:180,y:290,'font-size':230,'text-anchor':'middle',class:'num',fill:'#7a5cff',stroke:'#2b2140','stroke-width':6,'paint-order':'stroke'},g);t.textContent='6';
+  let r=0;tap(g,()=>{r+=180;g.style.transformOrigin='180px 210px';g.style.transition='transform .4s';g.style.transform=`rotate(${r}deg)`;if(r%360===180)setTimeout(win,420)},1)}},
+{q:'A rooster lays an egg on top of a roof. Which side does it roll down?',hint:'Who lays eggs?',why:'Roosters don\'t lay eggs — hens do!',
+ setup(){bg('#bfe6ff');S('rect',{...O,x:90,y:220,width:180,height:120,fill:'#fff4d6'});S('path',{...O,'stroke-width':5,d:'M60 230 L180 120 L300 230Z',fill:'#e5484d'});const h=G(180,98,.6);hen(h);opts(['Left','Right','Neither','It stays on top'],2)}},
+{q:'An electric train heads north. The wind blows east. Which way does the smoke go?',hint:'What kind of train is it?',why:'Electric trains don\'t make smoke!',
+ setup(){bg('#e3f6ff');S('rect',{x:0,y:300,width:360,height:100,fill:'#8fd16f'});S('path',{d:'M0 300 H360',stroke:'#7d8597','stroke-width':8});
+  S('rect',{...O,x:60,y:200,width:200,height:90,rx:16,fill:'#3fa9f5'});[90,140,190].forEach(x=>S('rect',{...O,x,y:220,width:36,height:30,rx:4,fill:'#e8f6ff'}));S('path',{...O,d:'M160 200 L140 170 L180 150',fill:'none'});
+  [90,230].forEach(x=>S('circle',{...O,cx:x,cy:292,r:14,fill:'#4a4f5c'}));T(310,100,'→',50,'#7d8597');T(310,140,'wind',16);opts(['North','East','West','There is no smoke'],3)}},
+{q:'How many times does the digit 9 appear when you write the numbers 1 to 100?',hint:'Count the 9s in 9, 19 … 89, then look closely at 90 to 99.',why:'Nine in 9–89, plus eleven in 90–99 (99 has two): 20.',
+ setup(){bg('#fff');board(['1, 2, 3 … 98, 99, 100','How many 9s?'],30);pad(20)}},
+{q:'What letter comes next? O, T, T, F, F, S, S, E, …',hint:'Count: one, two, three…',why:'They\'re the first letters of One, Two, Three … Eight, Nine.',
+ setup(){bg('#eef6ff');'OTTFFSSE?'.split('').forEach((c,i)=>{const x=46+(i%5)*67,y=140+Math.floor(i/5)*110;S('rect',{...O,x:x-28,y:y-46,width:56,height:66,rx:12,fill:c==='?'?'#ffd23f':'#fff'});T(x,y,c,40)});opts(['N','T','E','O'],0)}},
+{q:'Tap the smallest circle<span class="qt" data-t="dot">.</span>',hint:'Look very closely at the question itself.',why:'The full stop at the end of the question was the smallest circle!',
+ setup(){bg('#fff');[[90,120,60],[250,110,40],[110,290,26],[230,260,16],[300,330,9],[200,360,6]].forEach(([x,y,r])=>{const c=S('circle',{...O,cx:x,cy:y,r,fill:'#7a5cff'});const hit=S('circle',{cx:x,cy:y,r:Math.max(r,18),fill:'transparent'});[c,hit].forEach(e=>tap(e,()=>fail(),1))});
+  cur.onQ=t=>{if(t==='dot')win()}}},
+{q:'Escape the room.',hint:'Vases can hide things… and they break.',why:'Smash, grab, escape. Very sneaky!',
+ setup(){bg('#e9e1f7');S('rect',{x:0,y:330,width:360,height:70,fill:'#a07c5a'});const door=S('rect',{...O,'stroke-width':4,x:240,y:110,width:90,height:220,rx:6,fill:'#7a4a2b'});S('circle',{...O,cx:318,cy:225,r:7,fill:'#ffd23f'});
+  let key=false,got=false;tap(door,()=>{if(!got){toast('Locked.');return}door.setAttribute('fill','#2b2140');win()},1);
+  S('rect',{...O,x:30,y:230,width:150,height:14,rx:4,fill:'#c98b5a'});S('path',{...O,d:'M45 244 V330 M165 244 V330',fill:'none','stroke-width':6});
+  const pic=G(110,120);S('rect',{...O,'stroke-width':5,x:-50,y:-40,width:100,height:80,fill:'#9fdcff'},pic);S('path',{d:'M-46 30 L-10 -10 L20 20 L46 -6 V36 H-46Z',fill:'#5cc46a'},pic);drag(pic);
+  const v=G(100,195);S('path',{...O,d:'M-18 -30 h36 l-6 10 q22 20 6 54 h-36 q-16 -34 6 -54z',fill:'#3fa9f5'},v);
+  drag(v,{drop(x,y){if(y>300){v.remove();SFX.pop();[[-20,0],[0,6],[18,-2]].forEach(([dx,dy])=>S('path',{...O,d:`M${x+dx} ${y+dy} l10 -8 l6 10z`,fill:'#3fa9f5'}));
+   const k=G(x+30,y+12);S('circle',{...O,cx:-10,cy:0,r:8,fill:'#ffd23f'},k);S('path',{...O,d:'M-2 -3 H18 V3 H14 V8 H10 V3 H-2Z',fill:'#ffd23f'},k);tap(k,()=>{got=true;k.remove();SFX.star();toast('Got the key!')},1)}else if(y<240&&dist(x,y,100,195)>40){tween(v,100,195,250)}}})}},
+{q:'The toy dinosaur is hungry. Feed it.',hint:'Look closely — it\'s not a real dinosaur.',why:'Toys don\'t eat food — they need batteries!',
+ setup(){bg('#eafbe6');S('rect',{x:0,y:330,width:360,height:70,fill:'#8fd16f'});const d=G(140,240);S('path',{...O,'stroke-width':4,d:'M-90 40 Q-60 -10 -10 -20 L10 -90 Q30 -110 60 -95 Q70 -80 50 -70 L30 -60 L40 10 Q40 50 0 50Z',fill:'#7ee08a'},d);
+  S('circle',{cx:42,cy:-88,r:5,fill:'#2b2140'},d);S('rect',{...O,x:-30,y:0,width:50,height:26,rx:4,fill:'#2b2140'},d);T(-5,18,'LOW',13,'#ff3b3b',d);[[-50],[10]].forEach(([x])=>S('rect',{...O,x,y:40,width:18,height:40,rx:5,fill:'#7ee08a'},d));
+  tap(d,()=>toast('BZZT… battery… low…'));
+  const items=[['leaf',290,90],['steak',290,200],['bat',290,300]];items.forEach(([n,x,y])=>{const g=G(x,y);
+   if(n==='leaf')S('path',{...O,d:'M-26 10 Q0 -40 26 -10 Q0 30 -26 10Z',fill:'#3fa34d'},g);
+   if(n==='steak'){S('ellipse',{...O,cx:0,cy:0,rx:32,ry:22,fill:'#c0392b'},g);S('ellipse',{cx:8,cy:-4,rx:8,ry:6,fill:'#fff'},g)}
+   if(n==='bat'){S('rect',{...O,x:-30,y:-14,width:56,height:28,rx:5,fill:'#ffd23f'},g);S('rect',{...O,x:26,y:-6,width:6,height:12,fill:'#c9ccd6'},g);T(-2,7,'+ −',16,'#2b2140',g)}
+   drag(g,{drop(px,py){if(dist(px,py,140,220)<90){if(n==='bat'){g.remove();T(140,150,'ROAR!',34,'#ff5c8a');win()}else{fail();toast('It\'s a toy! It can\'t eat that.');tween(g,x,y,300)}}}})})}},
+{q:'Two fathers and two sons go fishing. They each catch one fish, but only 3 fish are caught. How?',hint:'Can one person be a father AND a son?',why:'Grandpa, Dad and son: two fathers and two sons, but only three people.',
+ setup(){bg('#bfe6ff');S('rect',{x:0,y:250,width:360,height:150,fill:'#3fa9f5'});S('path',{...O,'stroke-width':5,d:'M50 240 H310 L280 290 H80Z',fill:'#c98b5a'});
+  [[110,'#7d8597'],[180,'#3fa9f5'],[250,'#ff9f43']].forEach(([x,c],i)=>{const g=G(x,232,i===2?.75:1);person(g,c)});opts(['One fish got away','There are only 3 people','One of them cheated','They shared a fish'],1)}},
+{q:'If you have me, you want to share me. If you share me, you no longer have me. What am I?',hint:'Psst… it\'s something you whisper.',why:'A secret! Once you share it, it\'s not yours alone any more.',
+ setup(){bg('#fdf0ff');const a=G(110,230,1.2);person(a,'#7a5cff');const b=G(250,230,1.2);person(b,'#ff8fb6');S('path',{...O,d:'M150 160 q30 -20 60 0',fill:'none','stroke-dasharray':'6 6'});T(180,120,'psst…',26,'#7a5cff');opts(['Money','A secret','A cake','A friend'],1)}}
+);
+
+
+/* ---------- levels 31-100: seeded generators + riddle banks ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1)),pick=(r,a)=>a[Math.floor(r()*a.length)];
+const CY={};function cyc(key,arr,r){CY[key]=(CY[key]==null?ri(r,0,arr.length-1):CY[key]+1);return arr[CY[key]%arr.length]}
+function shuf(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const BGS=['#fffbe8','#eef6ff','#fdf0ff','#eafbe6','#fff4e0','#f2fbff','#fff0f3'];
+function cells(r,n,area){const [x0,y0,x1,y1]=area||[40,60,320,320],cols=6,rows=5,out=[];for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)out.push([x0+(i+.5)*(x1-x0)/cols+(r()-.5)*14,y0+(j+.5)*(y1-y0)/rows+(r()-.5)*14]);return shuf(r,out).slice(0,n)}
+function seqBoxes(vals){vals.forEach((v,i)=>{const per=vals.length<=4?vals.length:Math.ceil(vals.length/2),x=180+((i%per)-(per-1)/2)*84,y=150+Math.floor(i/per)*110;S('rect',{...O,x:x-38,y:y-48,width:76,height:72,rx:14,fill:v==='?'?'#ffd23f':'#fff'});T(x,y,String(v),String(v).length>3?24:String(v).length>2?30:38)})}
+function thinker(){const s=S('svg',{x:95,y:95,width:170,height:170,viewBox:'0 0 120 120'});s.innerHTML=MASC.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');puff(S('g',{}),[[268,82,26],[300,70,20],[236,74,18]],'#fff');T(268,96,'?',38,'#ff5c8a');S('circle',{...O,cx:240,cy:122,r:7,fill:'#fff'});S('circle',{...O,cx:228,cy:140,r:4,fill:'#fff'})}
+
+/* Template levels. d = difficulty 0/1/2, t = ramp 0..1 within the new levels */
+const TPL={
+ oddColor(r,d,t){const n=[3,4,6][d]+(t>.55?1:0),diff=Math.max([9,5,3][d],Math.round([16,8,5][d]-t*[7,3,2][d]));
+  return{q:'Tap the square with a different colour.',sol:'Tap the slightly lighter square — press Show me to see it.',hint:'One square is slightly lighter. Look slowly, row by row.',why:'Sharp eyes!',setup(){bg('#fff');oddGrid(n,diff)}}},
+ oddSymbol(r,d,t){const P=[[['O','X'],['A','H'],['3','8'],['C','O'],['T','L']],[['E','F'],['b','d'],['M','N'],['8','B'],['C','G'],['p','q']],[['O','Q'],['R','P'],['5','S'],['V','Y'],['m','n'],['6','b']]][d];
+  const [base,odd]=cyc('sym'+d,P,r),n=[4,6,8][d]+(t>.6&&d<2?1:0),fs=[44,34,28][d];
+  return{q:`Find the ${odd}.`,sol:`Tap the ${odd} — press Show me to see where it is.`,hint:`It looks a lot like ${base}. Check every row.`,why:`There it was — one ${odd} hiding among the ${base}s!`,
+   setup(){bg('#fff');const sz=300/n,k=Math.floor(Math.random()*n*n);for(let i=0;i<n*n;i++){const e=T(30+sz/2+(i%n)*sz,50+sz/2+fs*.35+Math.floor(i/n)*sz,i===k?odd:base,fs,'#2b2140');e.setAttribute('class','num');if(i===k)mark(e);tap(e,()=>i===k?win():fail(),1)}}}},
+ count(r,d,t){const kinds=[['apples',(x,y)=>apple(x,y,svg,15)],['stars',(x,y)=>S('polygon',{...O,points:starPts(18),fill:'#ffd23f',transform:`translate(${x} ${y})`})],['fish',(x,y)=>fish(x,y,.32,'#ff9f43')]];
+  const [name,draw]=cyc('cnt'+d,kinds,r);
+  if(d===0){const c=ri(r,3,6+Math.round(t*4)),P=cells(r,c);return{q:`How many ${name} can you see?`,hint:'Point at each one and count out loud.',why:`There are ${c} ${name}. Good counting!`,setup(){bg(pick(rng(c),BGS));P.forEach(([x,y])=>draw(x,y));pad(c)}}}
+  if(d===1){const v=ri(r,4,7+Math.round(t*3)),h=ri(r,1,3),P=cells(r,v,[40,50,320,250]),H=[[120,330],[180,320],[240,330]].slice(0,h);
+   return{q:`How many ${name} are there?`,sol:`Drag the bush aside to see ${h} hidden ${name}, then type ${v+h}.`,hint:'Is something hiding a few of them?',why:`${v} you could see plus ${h} hiding under the bush: ${v+h}!`,setup(){bg('#e3f6ff');S('rect',{x:0,y:290,width:360,height:110,fill:'#8fd16f'});P.forEach(([x,y])=>draw(x,y));H.forEach(([x,y])=>draw(x,y));const b=G(180,330);puff(b,[[-70,8,42],[-20,-12,50],[40,0,46],[80,14,34]],'#3fa34d');drag(b);pad(v+h)}}}
+  const red=ri(r,4,7+Math.round(t*4)),green=ri(r,4,8),P=cells(r,red+green,[40,60,320,330]),cols=shuf(r,Array(red).fill('#ff4d4d').concat(Array(green).fill('#5cc46a')));
+  return{q:'How many RED apples are there?',hint:'Count only the red ones — ignore the green.',why:`${red} red apples (and ${green} green ones you didn't need).`,setup(){bg('#fffbe8');P.forEach(([x,y],i)=>{S('circle',{...O,cx:x,cy:y,r:15,fill:cols[i]});S('path',{...O,d:`M${x} ${y-15} q2 -8 6 -10`,fill:'none'})});pad(red)}}},
+ math(r,d,t){let e,a,why,hint='Work it out step by step.';
+  if(d===0){const x=ri(r,1,5+Math.round(t*4)),y=ri(r,1,5+Math.round(t*4));if(r()<.6||x===y){e=`${x} + ${y}`;a=x+y}else{const [p,q]=x>y?[x,y]:[y,x];e=`${p} − ${q}`;a=p-q}why=`${e} = ${a}.`}
+  else if(d===1){const x=ri(r,2,9),y=ri(r,2,9),z=ri(r,2,6+Math.round(t*4)),k=ri(r,0,2);
+   if(k===0){e=`${x} + ${y} × ${z}`;a=x+y*z;why=`Multiply first: ${y} × ${z} = ${y*z}, then + ${x} = ${a}.`}else if(k===1){e=`(${x} + ${y}) × ${z}`;a=(x+y)*z;why=`Brackets first: ${x+y} × ${z} = ${a}.`}else{e=`${x*z} ÷ ${z} + ${y}`;a=x+y;why=`${x*z} ÷ ${z} = ${x}, then + ${y} = ${a}.`}hint='Multiply and divide before you add — but brackets come first of all.'}
+  else{const k=ri(r,0,3);
+   if(k===0){const p=pick(r,[10,20,25,50,75]),n=pick(r,[40,80,120,200,360,400]);e=`${p}% of ${n}`;a=p*n/100;why=`${p}% of ${n} = ${n} × ${p/100} = ${a}.`;hint='10% is a tenth, 25% a quarter, 50% a half.'}
+   else if(k===1){const x=ri(r,6,9+Math.round(t*6)),y=ri(r,2,12);e=`${x}² − ${y}`;a=x*x-y;why=`${x}² = ${x*x}, minus ${y} = ${a}.`;hint='x² means x × x.'}
+   else if(k===2){const x=ri(r,2,12)*2,y=ri(r,2,9);e=`half of ${x} + ${y}`;a=x/2+y;why=`Half of ${x} is ${x/2}, plus ${y} = ${a}.`;hint='Take half of the first number only.'}
+   else{const x=ri(r,11,25),y=ri(r,3,9);e=`${x} × ${y} − ${x}`;a=x*y-x;why=`${x} × ${y} = ${x*y}, minus ${x} = ${a}. (That's ${x} × ${y-1}!)`}}
+  return{q:`What is ${e} ?`,hint,why,setup(){bg('#fff');board([e,'= ?'],e.length>12?36:46);pad(a)}}},
+ seq(r,d,t){let v,a,why,hint;
+  if(d===0){const s=ri(r,1,9),k=ri(r,1,2+Math.round(t*3));v=[0,1,2,3,4].map(i=>s+i*k);a=s+5*k;why=`It goes up by ${k} each time: ${v[4]} + ${k} = ${a}.`;hint='How much does it go up each time?'}
+  else if(d===1){const k=ri(r,0,2);if(k===0){const s=ri(r,1,4),m=ri(r,2,3);v=[0,1,2,3,4].map(i=>s*m**i);a=s*m**5;why=`Each number is ${m===2?'doubled':'tripled'}: ${v[4]} × ${m} = ${a}.`}else if(k===1){const o=ri(r,1,4);v=[o,o+1,o+2,o+3,o+4].map(n=>n*n);a=(o+5)**2;why=`They're square numbers: ${o+5} × ${o+5} = ${a}.`}else{const s=ri(r,1,6);v=[s];for(let i=1;i<5;i++)v.push(v[i-1]+i);a=v[4]+5;why=`The gap grows by 1 each time (+1, +2, +3, +4), so next is +5: ${a}.`}hint='Look at how the gaps between numbers change.'}
+  else{const k=ri(r,0,3);if(k===0){let x=ri(r,1,3),y=ri(r,2,4);v=[x,y];for(let i=2;i<6;i++)v.push(v[i-1]+v[i-2]);a=v[4]+v[5];why=`Each number is the sum of the two before it: ${v[4]} + ${v[5]} = ${a}.`;hint='Try adding neighbours together.'}
+   else if(k===1){const s=ri(r,2,8),u=ri(r,3,6),dn=ri(r,1,u-1);v=[s];for(let i=1;i<6;i++)v.push(v[i-1]+(i%2?u:-dn));a=v[5]+u;why=`It alternates: +${u}, −${dn}, +${u}… so ${v[5]} + ${u} = ${a}.`;hint='Two different steps take turns.'}
+   else if(k===2){const pr=[2,3,5,7,11,13,17,19,23,29,31],o=ri(r,0,4);v=pr.slice(o,o+6);a=pr[o+6];why=`They're the prime numbers. The next prime after ${v[5]} is ${a}.`;hint='Each number can only be divided by 1 and itself.'}
+   else{const o=ri(r,1,3);v=[o,o+1,o+2,o+3,o+4].map(n=>n*(n+1)/2);a=(o+5)*(o+6)/2;why=`Triangle numbers — the gaps go up by one each time. Next is ${a}.`;hint='Look at the gaps: they grow by one.'}}
+  const show=v.concat('?');return{q:'What number comes next?',hint,why,setup(){bg(pick(rng(a),BGS));seqBoxes(show);pad(a)}}},
+ bigNum(r,d,t){const big=r()<.6;let L;
+  if(d===0){const ns=shuf(r,[1,2,3,4,5,6,7,8,9]).slice(0,4);L=ns.map(n=>[String(n),n])}
+  else if(d===1){const pool=shuf(r,[['0.5',.5],['0.25',.25],['0.75',.75],['0.8',.8],['0.09',.09],['0.6',.6],['0.45',.45],['1.2',1.2]]);L=pool.slice(0,4)}
+  else{const pool=shuf(r,[['−7',-7],['−2',-2],['½',.5],['¾',.75],['−½',-.5],['0',0],['⅓',1/3],['−10',-10],['1.5',1.5]]);L=pool.slice(0,4)}
+  const vals=L.map(x=>x[1]),target=big?Math.max(...vals):Math.min(...vals),order=L.slice().sort((a,b)=>big?b[1]-a[1]:a[1]-b[1]);
+  const fs=new Map(order.map((x,i)=>[x[0],[40,60,90,140][i]]));const spots=shuf(r,[[100,180],[260,150],[110,340],[260,330]]);
+  return{q:`Tap the ${big?'biggest':'smallest'} number.`,sol:`Tap ${L.find(x=>x[1]===target)[0]}.`,hint:big?'Think about value, not size on screen.':'The smallest value might be drawn the biggest. Negatives are smaller than zero.',why:`${L.find(x=>x[1]===target)[0]} is the ${big?'biggest':'smallest'} — no matter how it's drawn!`,
+   setup(){bg('#fff');L.forEach(([s,v],i)=>{const f=fs.get(s)*(s.length>2?.7:1),[x,y]=spots[i];const e=S('text',{x,y,'font-size':f,fill:['#ff5c8a','#3fa9f5','#7a5cff','#ffb400'][i],stroke:'#2b2140','stroke-width':3,'paint-order':'stroke','text-anchor':'middle',class:'num'});e.textContent=s;if(v===target)mark(e);tap(e,()=>v===target?win():fail(),1)})}}},
+ pop(r,d,t){const n=[3,4,5][d]+(t>.5?1:0),hid=d,cols=['#ff5c8a','#ffd23f','#7a5cff','#3fa9f5','#ff9f43','#7ee08a'],P=cells(r,n-hid,[40,70,320,230]);
+  return{q:`Pop all ${n} balloons.`,sol:hid?`Tap every balloon, and drag the ${hid>1?'two clouds':'cloud'} aside to find the ${hid>1?'hidden ones':'hidden one'}.`:'Tap every balloon.',hint:hid?'Some balloons are hiding behind the clouds.':'Tap each balloon.',why:hid?'Found the hidden ones behind the clouds!':'Pop, pop, pop!',
+   setup(){bg('#bfe6ff');S('rect',{x:0,y:350,width:360,height:50,fill:'#7ccf6a'});let c=0;const mk=(x,y,k)=>{const b=balloon(x,y,cols[k%6]);b.setAttribute('transform',b.getAttribute('transform').replace('scale(1)','scale(.8)'));tap(b,()=>{SFX.pop();b.remove();if(++c===n)win()},1)};
+    P.forEach(([x,y],k)=>mk(x,y,k));[[90,300],[260,290]].slice(0,hid).forEach(([x,y],k)=>{mk(x,y,k+3);const cl=cloud(x,y+8,1.1);drag(cl)})}}},
+ hide(r,d,t){const n=[3,4,6][d],k=ri(r,0,n-1),thing=cyc('hid'+d,['key','coin','kitten'],r),fake=d===2?(k+1+ri(r,0,n-2))%n:-1;
+  return{q:`Find the hidden ${thing}.`,sol:`It's under box ${k+1} (counting left to right${n>4?', top row first':''}). Drag that box aside and tap the ${thing}.`+(fake>=0?` Box ${fake+1} hides a fake.`:''),hint:'Drag the boxes aside to look under them.'+(d===2?' Careful — not everything shiny is real.':''),why:`There's the ${thing}!`,
+   setup(){bg('#fdf0ff');S('rect',{x:0,y:300,width:360,height:100,fill:'#d7c3ee'});const cols=n>4?3:n,pos=[...Array(n)].map((_,i)=>[60+(i%cols+.5)*(240/cols),n>4?(i<3?170:300):290]);
+    pos.forEach(([x,y],i)=>{if(i===k||i===fake){const g=G(x,y);if(thing==='kitten'&&i===k){g._s=.7;place(g,x,y);kitten(g)}else{const real=i===k;if(thing==='coin'){S('circle',{...O,cx:0,cy:0,r:18,fill:real?'#ffd23f':'#c9ccd6'},g);T(0,7,real?'$':'?',18,'#2b2140',g)}else{S('circle',{...O,cx:-12,cy:0,r:10,fill:real?'#ffd23f':'#c9ccd6'},g);S('path',{...O,d:'M-2 -3 H20 V3 H16 V8 H12 V3 H-2Z',fill:real?'#ffd23f':'#c9ccd6'},g)}}if(i===k)mark(g);tap(g,()=>i===k?win():(fail(),toast('That one\'s a fake!')),1)}});
+    pos.forEach(([x,y],i)=>{const b=G(x,y-10);S('rect',{...O,x:-38,y:-38,width:76,height:66,rx:6,fill:['#e0a86b','#d9955a','#e7b57d'][i%3]},b);S('path',{...O,d:'M-38 -38 L0 -20 L38 -38',fill:'none'},b);drag(b)})}}},
+ clock(r,d,t){const h=ri(r,1,12),k=ri(r,2,d===2?20:9),fw=d<2||r()<.5;let q,a,why;
+  if(d===0){q='What time is it? (Just the hour.)';a=h;why=`The short hand points to ${h}, so it's ${h} o'clock.`}
+  else{a=fw?((h-1+k)%12)+1:((h-1-k%12+24)%12)+1;q=`The clock shows ${h} o'clock. What hour will it show ${k} hours ${fw?'later':'earlier'}?`;why=`Counting ${fw?'forward':'back'} ${k} hours from ${h} lands on ${a}.`}
+  return{q,hint:d?'Count around the clock face, past 12 if you need to.':'Look at the short hand.',why,
+   setup(){bg('#fff8ec');S('circle',{...O,'stroke-width':6,cx:180,cy:200,r:130,fill:'#fff'});for(let n=1;n<=12;n++){const g=n*Math.PI/6;T(180+Math.sin(g)*104,212-Math.cos(g)*104,String(n),26)}
+    const g=h*Math.PI/6;S('path',{...O,'stroke-width':8,d:`M180 200 L${180+Math.sin(g)*60} ${200-Math.cos(g)*60}`,fill:'none'});S('path',{...O,'stroke-width':5,d:'M180 200 V95',fill:'none'});S('circle',{cx:180,cy:200,r:8,fill:'#2b2140'});pad(a)}}},
+ letters(r,d,t){if(d===0){const w=cyc('word',['BANANA','APPLE','PEPPER','BUBBLE','COCONUT','PUPPY','KITTEN','LETTER'],r),cnt={};for(const c of w)cnt[c]=(cnt[c]||0)+1;const L=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+   return{q:`How many ${L}'s are in the word ${w}?`,hint:'Point at each letter.',why:`${w} has ${cnt[L]} ${L}'s.`,setup(){bg('#fffbe8');board(w,50);pad(cnt[L])}}}
+  const L=cyc('let'+d,d===1?['T','S','O','N','E']:['E','T','I','H','R'],r),q=`How many times does the letter ${L} appear in this question?`,a=(q.match(new RegExp(L,'gi'))||[]).length;
+  return{q,hint:'Count every one in the question itself, big or small — including the one on its own.',why:`There are ${a} ${L}'s in that question.`,setup(){bg('#fffbe8');S('circle',{...O,'stroke-width':10,cx:160,cy:180,r:80,fill:'#e8f6ff'});S('path',{...O,'stroke-width':18,d:'M220 240 L300 320',fill:'none',stroke:'#8b5a2b'});T(160,210,L,90,'#ff5c8a');pad(a)}}},
+ order(r,d,t){let V;if(d===0){const s=ri(r,1,4),k=ri(r,1,2);V=[0,1,2,3,4].map(i=>[String(s+i*k),s+i*k])}
+  else if(d===1){V=shuf(r,[...Array(40)].map((_,i)=>i*3+11)).slice(0,5).map(n=>[String(n),n])}
+  else V=shuf(r,[['−4',-4],['−1',-1],['¼',.25],['½',.5],['2',2],['0.1',.1],['−0.5',-.5],['3',3],['⅔',2/3]]).slice(0,5);
+  const sorted=V.slice().sort((a,b)=>a[1]-b[1]).map(x=>x[0]),spots=shuf(r,[[90,110],[260,100],[180,220],[90,330],[270,320]]);
+  return{q:'Tap the numbers from smallest to biggest.',sol:`Tap ${sorted.join(', ')} in that order.`,hint:d===2?'Negatives come first, then fractions under 1.':'Find the smallest one first.',why:`${sorted.join(', ')} — perfect order!`,
+   setup(){bg('#eef6ff');let k=0;const els=[];V.forEach(([s,v],i)=>{const [x,y]=spots[i],g=G(x,y),rc=S('rect',{...O,x:-42,y:-38,width:84,height:76,rx:16,fill:'#fff'},g);T(0,14,s,s.length>2?30:40,'#2b2140',g);els.push(rc);
+    tap(g,()=>{if(rc.getAttribute('fill')!=='#fff')return;if(s===sorted[k]){rc.setAttribute('fill','#7ee08a');SFX.tap();if(++k===V.length)win()}else{fail();k=0;els.forEach(e=>e.setAttribute('fill','#fff'))}},1)})}}},
+ stroop(r,d,t){const C={RED:'#ff3b3b',BLUE:'#2f7ae5',GREEN:'#1fae4b',YELLOW:'#f2c200',PURPLE:'#8b5cf6'},names=shuf(r,Object.keys(C)).slice(0,4);let ink=[],q,ok,why,hint;
+  if(d===2){const m=ri(r,0,3),oth=[0,1,2,3].filter(i=>i!==m);ink[m]=names[m];oth.forEach((i,j)=>ink[i]=names[oth[(j+1)%3]]);ok=m;q='Tap the word whose colour matches what it says.';why=`${names[m]} is written in ${names[m].toLowerCase()}. All the others lie!`;hint='Read each word, then check its ink colour.'}
+  else{const s=ri(r,1,3);ink=names.map((_,i)=>names[(i+s)%4]);const tgt=pick(r,names);
+   if(d===0){ok=names.indexOf(tgt);q=`Tap the word that says ${tgt}.`;why=`That word says ${tgt}, even though it's not written in ${tgt.toLowerCase()}!`;hint='Read the letters — ignore the colours.'}
+   else{ok=ink.indexOf(tgt);q=`Tap the word written in ${tgt.toLowerCase()} ink.`;why=`That word is written in ${tgt.toLowerCase()} ink — whatever it says.`;hint='Look at the colour, not the word.'}}
+  return{q,sol:`Tap ${names[ok]}.`,hint,why,setup(){bg('#fff');names.forEach((n,i)=>{const e=S('text',{x:180,y:105+i*78,'font-size':54,'text-anchor':'middle',class:'num',fill:C[ink[i]],stroke:'#2b2140','stroke-width':1.5,'paint-order':'stroke'});e.textContent=n;if(i===ok)mark(e);tap(e,()=>i===ok?win():fail(),1)})}}}
+};
+
+const RIDDLES=[
+[ // easy
+['What has a face and two hands but no arms or legs?',['A clock','A dog','A tree','A car'],'A clock has a face and two hands!'],
+['What gets wetter the more it dries?',['A towel','The sun','A rock','A sock'],'A towel gets wet while it dries you.'],
+['What has keys but can\'t open locks?',['A piano','A door','A box','A car'],'A piano has lots of keys!'],
+['What has legs but can\'t walk?',['A table','A cat','A bird','A frog'],'A table has four legs but never goes anywhere.'],
+['What has a neck but no head?',['A bottle','A giraffe','A snake','A duck'],'A bottle has a neck!'],
+['What can you catch but not throw?',['A cold','A ball','A frisbee','A stick'],'You can catch a cold — achoo!'],
+['What is full of holes but still holds water?',['A sponge','A bucket','A cup','A bottle'],'A sponge is full of holes and still soaks up water.'],
+['What has one eye but can\'t see?',['A needle','A pirate','A fish','A cat'],'A sewing needle has an "eye" for the thread.'],
+['What has teeth but can\'t bite?',['A comb','A shark','A dog','A lion'],'A comb has teeth for your hair.'],
+['What has a thumb and four fingers but is not alive?',['A glove','A hand','A monkey','A shoe'],'A glove!'],
+['What goes up when the rain comes down?',['An umbrella','A kite','A bird','A cloud'],'Up goes the umbrella!'],
+['What can fill a room but takes up no space?',['Light','Water','Toys','Balloons'],'Light fills a room but takes no space.'],
+['What has a bed but never sleeps?',['A river','A cat','A baby','A hotel'],'A river has a riverbed!'],
+['Which month has the fewest letters?',['May','June','July','March'],'May has only 3 letters.'],
+['What do you call a bear with no teeth?',['A gummy bear','A teddy bear','A cub','A panda'],'A gummy bear!'],
+['Which is heavier: a kilo of apples or a kilo of feathers?',['The same','The apples','The feathers','Neither'],'A kilo is a kilo!'],
+['If you call a dog\'s tail a leg, how many legs does it have?',['4','5','3','6'],'Still 4 — calling a tail a leg doesn\'t make it one!'],
+['What can you hear but not see or touch?',['A sound','A rock','A book','A chair'],'You can only hear a sound.'],
+['What is always in front of you but you can never see it?',['The future','Your shoes','A wall','The sky'],'The future is always ahead of you!'],
+['What animal is always at a baseball game?',['A bat','A cat','A cow','A fish'],'A bat — the kind you hit with!'],
+['What starts with T, ends with T, and has T in it?',['A teapot','A cup','A table','A turtle'],'T-eapot with tea (T) in it!'],
+['What do you call a fish with no eye?',['A fsh','A shark','A tuna','A goldfish'],'Fish without the "i" is a fsh!'],
+['What kind of room has no doors or windows?',['A mushroom','A bedroom','A kitchen','A classroom'],'A mushroom!'],
+['What runs but never walks?',['Water','A dog','A horse','A kid'],'Water runs — down the tap and the river!'],
+['What goes up and down but never moves?',['Stairs','A ball','A yo-yo','A plane'],'Stairs go up and down but stay put.']],
+[ // medium
+['The more you take, the more you leave behind. What are they?',['Footsteps','Coins','Photos','Cookies'],'The more steps you take, the more footsteps you leave.'],
+['What can travel around the world while staying in a corner?',['A stamp','A plane','A spider','A map'],'A stamp stays in the corner of an envelope.'],
+['What has cities but no houses, forests but no trees, and water but no fish?',['A map','A painting','A dream','A book'],'A map!'],
+['I speak without a mouth and hear without ears. What am I?',['An echo','A ghost','A parrot','A phone'],'An echo!'],
+['What disappears as soon as you say its name?',['Silence','A ghost','Magic','Darkness'],'Say "silence" and it\'s gone.'],
+['What belongs to you, but other people use it more than you?',['Your name','Your phone','Your bike','Your money'],'Other people say your name far more than you do.'],
+['What can be cracked, made, told and played?',['A joke','An egg','A game','A code'],'You can crack, make, tell and play a joke.'],
+['What has a head and a tail but no body?',['A coin','A snake','A worm','A fish'],'A coin has heads and tails.'],
+['A man was out in the rain with no umbrella or hat, but not a hair on his head got wet. How?',['He was bald','He ran fast','It was light rain','He stood under a tree'],'He was bald!'],
+['What 5-letter word becomes shorter when you add two letters to it?',['Short','Small','Brief','Quick'],'Short + er = shorter!'],
+['What word contains all 26 letters?',['Alphabet','Everything','Dictionary','Letters'],'The alphabet contains all 26 letters.'],
+['There are 3 apples and you take away 2. How many do you have?',['2','1','3','0'],'You took 2, so you have 2!'],
+['A doctor gives you 3 pills: take one every half hour. How many minutes until they\'re all gone?',['60','90','30','120'],'Now, after 30 and after 60 minutes: 60 minutes.'],
+['What comes once in a minute, twice in a moment, but never in a thousand years?',['The letter M','Time','A second','Luck'],'The letter M!'],
+['What has a mouth but never talks, and runs but never walks?',['A river','A clock','A car','A dog'],'A river has a mouth and runs.'],
+['Forward I\'m heavy, but backward I\'m not. What am I?',['Ton','Rock','Iron','Lead'],'TON backwards is NOT.'],
+['What has 13 hearts but no other organs?',['A deck of cards','An octopus','A hospital','A valentine'],'A deck has 13 hearts.'],
+['Which is correct: "the yolk of the egg is white" or "the yolk of the egg are white"?',['Neither — yolks are yellow','"is white"','"are white"','Both'],'Egg yolks are yellow!'],
+['What goes through cities and fields but never moves?',['A road','A train','A river','The wind'],'A road!'],
+['A red house is made of red bricks, a blue house of blue bricks. What is a greenhouse made of?',['Glass','Green bricks','Plants','Wood'],'Greenhouses are made of glass.'],
+['What can you keep after giving it to someone?',['Your word','A gift','Money','A cookie'],'You keep your word after giving it.'],
+['What runs all around a yard without moving?',['A fence','A dog','The wind','A hose'],'A fence runs round the yard.'],
+['A plane crashes on the border of two countries. Where do they bury the survivors?',['Nowhere — they\'re alive','Country A','Country B','At sea'],'You don\'t bury survivors!'],
+['What has words but never speaks?',['A book','A parrot','A radio','A phone'],'A book is full of words.'],
+['What invention lets you look right through a wall?',['A window','X-ray glasses','A telescope','A mirror'],'A window!']],
+[ // hard
+['A father is 4 times as old as his son. In 20 years he\'ll be twice as old. How old is the son now?',['10','5','15','20'],'Son 10, father 40. In 20 years: 30 and 60.'],
+['5 machines make 5 widgets in 5 minutes. How long do 100 machines take to make 100 widgets?',['5 minutes','100 minutes','20 minutes','1 minute'],'Each machine makes one widget in 5 minutes.'],
+['A patch of lily pads doubles every day and covers the lake on day 48. When did it cover half?',['Day 47','Day 24','Day 46','Day 12'],'It doubles daily, so half the day before: day 47.'],
+['Which is bigger: half of a quarter, or a quarter of a half?',['They\'re equal','Half of a quarter','A quarter of a half','Neither exists'],'Both are one eighth.'],
+['In a dark room you find a candle, a wood stove and a gas lamp, and one match. What do you light first?',['The match','The candle','The stove','The lamp'],'You have to light the match first!'],
+['Before Mount Everest was discovered, what was the highest mountain on Earth?',['Mount Everest','K2','Kangchenjunga','Mont Blanc'],'It was still Everest — just undiscovered.'],
+['I\'m an odd number. Take away one letter and I become even. What am I?',['Seven','Three','Nine','Eleven'],'SEVEN minus S is EVEN.'],
+['How many letters are in "the alphabet"?',['11','26','24','13'],'T-H-E A-L-P-H-A-B-E-T: 11 letters.'],
+['A man pushes his car to a hotel and tells the owner he\'s bankrupt. Why?',['He\'s playing Monopoly','His car broke down','He lost his job','He was robbed'],'It\'s a game of Monopoly!'],
+['How can you add eight 8s to get exactly 1000?',['888 + 88 + 8 + 8 + 8','800 + 200','8 × 125','It\'s impossible'],'888 + 88 + 8 + 8 + 8 = 1000.'],
+['A clock strikes 6 times in 5 seconds. How long does it take to strike 12?',['11 seconds','10 seconds','12 seconds','6 seconds'],'6 strikes have 5 gaps (1 s each); 12 strikes have 11 gaps.'],
+['A brick weighs 1 kg plus half a brick. How much does a whole brick weigh?',['2 kg','1.5 kg','1 kg','3 kg'],'If half a brick is 1 kg, the whole brick is 2 kg.'],
+['How many birthdays does the average person have?',['One','About 75','365','About 80'],'You\'re only born once — everything after is an anniversary!'],
+['What can go up a chimney down, but can\'t go down a chimney up?',['An umbrella','Smoke','A bird','Santa'],'A closed umbrella fits; an open one doesn\'t.'],
+['A bus driver goes the wrong way down a one-way street past ten police cars, and isn\'t stopped. Why?',['He was walking','It was night','The police were busy','The bus was empty'],'He was on foot!'],
+['The day before yesterday I was 21. Next year I\'ll be 24. When is my birthday?',['December 31','January 1','In summer','Today'],'Said on January 1: 21 on Dec 30, 22 on Dec 31, 23 this year, 24 next year.'],
+['Three doctors say Bill is their brother. Bill says he has no brothers. How?',['The doctors are his sisters','Bill is lying','They\'re cousins','Bill is adopted'],'The doctors are all women — his sisters.'],
+['If two\'s company and three\'s a crowd, what are four and five?',['Nine','A party','A team','A big crowd'],'4 + 5 = 9!'],
+['What comes next: 1, 11, 21, 1211, 111221, …?',['312211','1112221','122211','111222'],'Each term describes the last: "three 1s, two 2s, one 1" = 312211.'],
+['A bowl has six apples and you take away four. How many do you have?',['4','2','6','0'],'You took four, so you have four.'],
+['How far can a dog run into the woods?',['Halfway','All the way','1 km','Until it\'s tired'],'After halfway it\'s running OUT of the woods.'],
+['Mr. Smith has 4 daughters. Each daughter has one brother. How many children does he have?',['5','8','4','6'],'Four daughters share the same one brother: 5 children.'],
+['What is 3/7 chicken, 2/3 cat and 2/4 goat?',['Chicago','Cheetah','Chimera','Catgoat'],'CHI-cken + CA-t + GO-at = CHICAGO.'],
+['What can you put in a bucket to make it lighter?',['A hole','Air','Water','Feathers'],'A hole!'],
+['What is the only number spelled with its letters in alphabetical order?',['Forty','Eight','Fifty','Seventy'],'F-O-R-T-Y: every letter comes later in the alphabet.']]
+];
+
+function riddleLevel(r,d,[q,o,why]){const ans=o[0],opt=shuf(r,o);return{q,hint:d===0?'Think about everyday things around you.':d===1?'Take every word literally.':'Read it slowly — the trick is in the wording.',why,setup(){bg(pick(rng(q.length),BGS));thinker();opts(opt,opt.indexOf(ans))}}}
+
+function buildExtra(d,count){const r=rng(9001+d*7919),order=['oddColor','oddSymbol','count','math','seq','bigNum','pop','hide','clock','letters','order','stroop'],rid=shuf(r,RIDDLES[d]),out=[];let j=0,k=0;
+ for(let i=0;i<count;i++){const t=i/(count-1);if(i%3===1&&k<rid.length)out.push(riddleLevel(r,d,rid[k++]));else out.push(TPL[order[j++%order.length]](r,d,t))}return out}
+EASY.push(...buildExtra(0,100-EASY.length));L.push(...buildExtra(1,100-L.length));HARD.push(...buildExtra(2,100-HARD.length));
+
+
+/* ---------- dev-mode solutions for the hand-made levels (1-30 of each mode) ---------- */
+const SOLS={easy:['Tap the red balloon in the middle.','Tap the big pink fish in the middle.','Type 5, then OK.','Drag the bone onto the dog.','Choose "Bird".','Drag the right-hand box aside, then tap the kitten.','Tap the slightly lighter square.','Type 4, then OK.','Drag the moon down behind the hills.','Tap the pink circle (bottom left).','Drag the bee onto the flower.','Choose "Banana".','Tap the remote control on the floor.','Tap any 3 bubbles.','Type 8, then OK.','Drag the ice cream into the open freezer.','Tap the ★ next to the level number at the top.','Tap the happy face (bottom right).','Drag the carrot (not the cake) onto the bunny.','Tap the small 9.',
+ 'Drag the finish flag right up to the turtle.','Tap the sad face to flip it upside down.','Drag the pig into the mud puddle (bottom left), not the bath.','Drag the feather onto the monster\'s belly.','Choose "Corn".','Choose "Your age".','Tap the tiny word BIG.','Drag the top hat onto the snowman\'s head.','Tap the sun 3 times.','Type 5, then OK.'],
+medium:['Tap 42 (bottom left).','Choose "Same weight".','Drag the doormat aside, then tap the key.','Drag the fish onto the cat.','Type 6, then OK.','Tap the mouse.','Drag the word GREEN from the question onto the traffic light.','Type 6, then OK.','Pop the 4 balloons, drag the bush aside and pop the 5th.','Choose "All of them".','Drag the plug into the wall socket.','Tap the 4 stars, then the ★ next to the level number.','Tap the tree 3 times, then drag the banana to the monkey.','Choose "Same length".','Tap the fridge door to open it, drag the elephant inside, then tap the door to close it.','Type 9, then OK.','Drag the sun down below the ground.','Tap the slightly lighter square.','Choose "An egg".','Choose "incorrectly".',
+ 'Drag the red curtain (right edge) over the window.','Drag the river to the very top or bottom of the screen.','Drag the cactus up to the balloon.','Type 0, then OK.','Drag the dog onto Dad\'s face.','Drag the hen aside to see 2 more eggs, then type 5.','Choose "A breath".','Type 70, then OK.','Tap the X in the question text.','Choose "Feathers".'],
+hard:['Tap the Q (the O with a small tail).','Type 13, then OK.','Choose "2nd".','Tap the slightly lighter square.','Type 14, then OK.','Drag the cloud off the sun, then drag the watering can to the plant.','Type 5, then OK.','Tap the purple circle (middle left).','Type 3, then OK.','Drag the word RAIN from the question onto the cloud.','Choose "Mary".','Tap the 1st bulb and the 4th bulb.','Choose "Once".','Tap −3, −1, ¼, ½, 2 in that order.','Type 3, then OK.','Type 346, then OK.','Tap 9.','Choose "Planet".','Type 8, then OK.','Don\'t touch anything until the countdown reaches 0.',
+ 'Tap the 6 to flip it into a 9.','Choose "Neither".','Choose "There is no smoke".','Type 20, then OK.','Choose "N".','Tap the full stop at the end of the question.','Drag the vase onto the floor, tap the key, then tap the door.','Drag the battery onto the dinosaur.','Choose "There are only 3 people".','Choose "A secret".']};
+function mark(el){cur.target=el}
+/* ---------- difficulty modes ---------- */
+const PACKS={easy:EASY,medium:L,hard:HARD};
+for(const m in SOLS)SOLS[m].forEach((t,i)=>{if(PACKS[m][i]&&!PACKS[m][i].sol)PACKS[m][i].sol=t});
+const MODES={easy:{name:'Easy',col:'#7ee08a',hint:0,skip:1},medium:{name:'Medium',col:'#ffd23f',hint:1,skip:2},hard:{name:'Hard',col:'#ff8a9a',hint:2,skip:3}};
+const ORDER=['easy','medium','hard'];
+
 /* ---------- state ---------- */
-let st={done:[],bulbs:5,hinted:{}},cur={},lv=0,solved=false;
-try{const s=JSON.parse(localStorage.getItem('nogginKnots'));if(s&&Array.isArray(s.done))st=Object.assign(st,s)}catch(e){}
+let st={prog:{easy:[],medium:[],hard:[]},mode:'easy',bulbs:5,hinted:{}},cur={},lv=0,solved=false;
+try{const s=JSON.parse(localStorage.getItem('nogginKnots'));if(s){if(Array.isArray(s.done)&&!s.prog){s.prog={easy:[],medium:s.done,hard:[]};s.mode='medium';s.hinted={}}delete s.done;if(s.prog)st=Object.assign(st,s,{prog:Object.assign({easy:[],medium:[],hard:[]},s.prog)})}}catch(e){}
+if(!MODES[st.mode])st.mode='easy';
 const save=()=>{try{localStorage.setItem('nogginKnots',JSON.stringify(st))}catch(e){}};
+let mode=st.mode,P=PACKS[mode];
+const D=()=>st.prog[mode],M=()=>MODES[mode];
 
 const MASC=`<svg viewBox="0 0 120 120" class="masc" aria-hidden="true"><g fill="#2b2140">${[[60,52,38],[30,48,24],[90,48,24],[44,26,22],[76,26,22],[40,72,24],[80,72,24]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+4}"/>`).join('')}<ellipse cx="44" cy="104" rx="14" ry="8"/><ellipse cx="76" cy="104" rx="14" ry="8"/></g><g fill="#ff8fb6">${[[60,52,38],[30,48,24],[90,48,24],[44,26,22],[76,26,22],[40,72,24],[80,72,24]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><ellipse cx="44" cy="104" rx="10" ry="5" fill="#ffd23f"/><ellipse cx="76" cy="104" rx="10" ry="5" fill="#ffd23f"/><path d="M30 30q10-10 20 0M70 28q10-10 20 2M58 18q4 10-2 18" stroke="#d9567f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="47" cy="56" r="12" fill="#fff" stroke="#2b2140" stroke-width="3"/><circle cx="73" cy="56" r="12" fill="#fff" stroke="#2b2140" stroke-width="3"/><circle cx="50" cy="58" r="5" fill="#2b2140"/><circle cx="76" cy="58" r="5" fill="#2b2140"/><path d="M48 76q12 12 24 0" stroke="#2b2140" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="34" cy="72" r="5" fill="#ff5c8a" opacity=".6"/><circle cx="86" cy="72" r="5" fill="#ff5c8a" opacity=".6"/></svg>`;
 $('homeMasc').innerHTML=MASC;
 
-const unlocked=i=>i===0||st.done[i]||st.done[i-1];
-function renderHome(){$('grid').innerHTML=L.map((_,i)=>`<button data-i="${i}" class="${st.done[i]?'done':''} ${!st.done[i]&&unlocked(i)?'cur':''}" ${unlocked(i)?'':'disabled'}>${i+1}</button>`).join('')}
+const unlocked=i=>st.dev||i===0||D()[i]||D()[i-1];
+const cost=k=>st.dev?0:M()[k];
+let page={};
+function setMode(m){mode=st.mode=m;P=PACKS[m];save();document.documentElement.style.setProperty('--mc',MODES[m].col);renderHome()}
+function renderHome(){
+  $('modes').innerHTML=ORDER.map(m=>{const n=st.prog[m].filter(Boolean).length;return `<button class="mode${m===mode?' on':''}" data-m="${m}" style="--mc:${MODES[m].col}" aria-pressed="${m===mode}">${MODES[m].name}<small>${n}/${PACKS[m].length} solved</small></button>`}).join('');
+  const pages=Math.ceil(P.length/20);if(page[mode]==null){const nx=P.findIndex((_,k)=>!D()[k]);page[mode]=Math.max(0,Math.floor((nx<0?0:nx)/20))}const pg=page[mode];
+  $('pages').innerHTML=[...Array(pages)].map((_,p)=>{const done=P.slice(p*20,p*20+20).every((_,k)=>D()[p*20+k]);return `<button class="pg${p===pg?' on':''}${done?' full':''}" data-p="${p}">${p*20+1}–${Math.min(P.length,p*20+20)}</button>`}).join('');
+  $('grid').innerHTML=P.slice(pg*20,pg*20+20).map((_,k)=>{const i=pg*20+k;return `<button data-i="${i}" class="${D()[i]?'done':''} ${!D()[i]&&unlocked(i)&&!st.dev?'cur':''}" ${unlocked(i)?'':'disabled'}>${i+1}</button>`}).join('');
+  document.body.classList.toggle('dev',!!st.dev);$('devbadge').setAttribute('aria-pressed',String(!!st.dev));$('bn').textContent=st.dev?'∞':st.bulbs}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));document.body.classList.toggle('playing',id==='game');scrollTo(0,0)}
 /* stretch full-width sky/ground bands past the 360x400 frame so wide or tall screens have no blank edges */
 function bleed(){[...svg.children].forEach(r=>{if(r.tagName!=='rect')return;const x=+r.getAttribute('x'),y=+r.getAttribute('y'),w=+r.getAttribute('width'),h=+r.getAttribute('height');if(x!==0||w!==360)return;r.setAttribute('x',-700);r.setAttribute('width',1760);if(y+h>=400)r.setAttribute('height',h+700);if(y===0){r.setAttribute('y',-700);r.setAttribute('height',+r.getAttribute('height')+700)}})}
 
-function start(i){lv=i;solved=false;cur={};svg.innerHTML='';below.innerHTML='';$('lvstar').classList.remove('got');$('lvn').textContent=i+1;qEl.innerHTML=L[i].q;$('bn').textContent=st.bulbs;
+function start(i){try{cur.cleanup&&cur.cleanup()}catch(e){}lv=i;solved=false;cur={};svg.innerHTML='';$('xmark').classList.remove('on');below.innerHTML='';$('lvstar').classList.remove('got');$('lvn').textContent=i+1;$('lvmode').textContent=M().name;qEl.innerHTML=P[i].q;$('bn').textContent=st.dev?'∞':st.bulbs;$('dvPrev').disabled=i===0;$('dvNext').disabled=i===P.length-1;
   qEl.querySelectorAll('.w').forEach(sp=>sp.addEventListener('pointerdown',e=>{if(solved)return;e.preventDefault();const gh=document.createElement('div');gh.className='ghost';gh.textContent=sp.textContent;document.body.appendChild(gh);sp.style.opacity=.25;
     SFX.pick();const mv=ev=>{gh.style.left=ev.clientX+'px';gh.style.top=ev.clientY+'px'};mv(e);
     const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);gh.remove();sp.style.opacity='';SFX.drop();cur.onWord&&cur.onWord(sp.dataset.w,svgPt(ev))};
     addEventListener('pointermove',mv);addEventListener('pointerup',up)}));
-  L[i].setup();bleed();show('game');try{window.Playtest?.progress(i+1,'level '+(i+1))}catch(e){}}
+  qEl.querySelectorAll('.qt').forEach(sp=>sp.addEventListener('click',()=>{if(!solved&&cur.onQ){SFX.tap();cur.onQ(sp.dataset.t)}}));
+  P[i].setup();bleed();show('game');try{window.Playtest?.progress(i+1,mode+' level '+(i+1))}catch(e){}}
 
-function win(){if(solved)return;solved=true;st.done[lv]=true;if(lv===L.length-1&&L.every((_,k)=>st.done[k]))try{window.Playtest?.progress(lv+1,'won')}catch(e){}st.bulbs++;save();$('bn').textContent=st.bulbs;SFX.good();
-  setTimeout(()=>{SFX.fanfare();const last=lv===L.length-1;const w=['Brilliant!','Genius!','Sneaky!','Nailed it!','Big brain!'][Math.floor(Math.random()*5)];
-    modal(`${MASC}<h2>${last?'You did it!':w}</h2><p>${L[lv].why}${last?'<br><br>All 20 twists solved. You\'re a true Brain Twist master!':''}</p><p style="font-size:14px;margin-top:-8px">+1 lightbulb</p><button class="btn" id="nx">${last?'Back to menu':'Next level'}</button>`);
-    $('nx').onclick=()=>{closeModal();last?goHome():start(lv+1)}},650)}
-let ft;function fail(){SFX.bad();const w=$('wrap'),x=$('xmark');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');x.classList.add('on');clearTimeout(ft);ft=setTimeout(()=>x.classList.remove('on'),650);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+function win(){if(solved)return;solved=true;D()[lv]=true;if(lv===P.length-1&&P.every((_,k)=>D()[k]))try{window.Playtest?.progress(lv+1,'won')}catch(e){}st.bulbs++;save();$('bn').textContent=st.dev?'∞':st.bulbs;SFX.good();
+  setTimeout(()=>{SFX.fanfare();const last=lv===P.length-1,nx=ORDER[ORDER.indexOf(mode)+1];const w=['Brilliant!','Genius!','Sneaky!','Nailed it!','Big brain!'][Math.floor(Math.random()*5)];
+    modal(`${MASC}<h2>${last?'You did it!':w}</h2><p>${P[lv].why}${last?(P.every((_,k)=>D()[k])?`<br><br>All ${P.length} ${M().name} twists solved!${nx?` Ready for ${MODES[nx].name}?`:' You\'re a true Brain Twist master!'}`:`<br><br>That's the last ${M().name} level! ${P.length-P.filter((_,k)=>D()[k]).length} earlier ones are still unsolved.`):''}</p><p style="font-size:14px;margin-top:-8px">+1 lightbulb</p>${last&&nx?`<div class="opts"><button class="btn" id="nm" style="background:${MODES[nx].col}">Play ${MODES[nx].name}</button><button class="btn" id="nx" style="background:#fff">Menu</button></div>`:`<button class="btn" id="nx">${last?'Back to menu':'Next level'}</button>`}`);
+    $('nx').onclick=()=>{closeModal();last?goHome():start(lv+1)};if($('nm'))$('nm').onclick=()=>{closeModal();setMode(nx);start(0)}},650)}
+let ft;function fail(){SFX.bad();const w=$('wrap'),x=$('xmark');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');x.classList.add('on');clearTimeout(ft);ft=setTimeout(()=>x.classList.remove('on'),650);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+  cur.miss=(cur.miss||0)+1;if(mode==='easy'&&cur.miss===2&&!st.hinted[mode+lv]){const l=lv;setTimeout(()=>{if(!solved&&lv===l)showHint(true)},800)}}
 let tt;function toast(m){SFX.boop();const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
-function opts(list,ok){below.innerHTML=`<div class="opts">${list.map((t,i)=>`<button class="btn" data-i="${i}">${t}</button>`).join('')}</div>`;below.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(solved)return;+b.dataset.i===ok?(b.style.background='#7ee08a',win()):(b.style.background='#ffb3c7',fail())})}
-function pad(ans){let v='';below.innerHTML=`<div class="padv" id="pv">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="btn" data-n="${n}">${n}</button>`).join('')}<button class="btn clr" data-n="c">Clear</button><button class="btn ok" data-n="ok">OK</button></div>`;
+function opts(list,ok){cur.ans=list[ok];below.innerHTML=`<div class="opts">${list.map((t,i)=>`<button class="btn" data-i="${i}">${t}</button>`).join('')}</div>`;below.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(solved)return;+b.dataset.i===ok?(b.style.background='#7ee08a',win()):(b.style.background='#ffb3c7',fail())})}
+function pad(ans){cur.ans=ans;let v='';below.innerHTML=`<div class="padv" id="pv">&nbsp;</div><div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="btn" data-n="${n}">${n}</button>`).join('')}<button class="btn clr" data-n="c">Clear</button><button class="btn ok" data-n="ok">OK</button></div>`;
   const pv=$('pv'),r=()=>pv.innerHTML=v||'&nbsp;';below.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{if(solved)return;if(b.dataset.n!=='ok')SFX.click();const n=b.dataset.n;if(n==='c')v='';else if(n==='ok'){if(!v)return;+v===ans?win():(fail(),v='')}else if(v.length<4)v+=n;r()})}
 function modal(h){$('box').innerHTML=h;$('ov').classList.add('on')}
 function closeModal(){$('ov').classList.remove('on')}
-function goHome(){closeModal();renderHome();show('home')}
+function goHome(){try{cur.cleanup&&cur.cleanup()}catch(e){}cur={};closeModal();renderHome();show('home')}
+function showHint(auto){const key=mode+lv,seen=st.hinted[key],cost=st.dev?0:M().hint;
+  if(!seen&&!auto&&cost&&st.bulbs<cost){toast(`A hint costs ${cost} lightbulb${cost>1?'s':''}.`);return}
+  if(!seen){if(!auto)st.bulbs-=cost;st.hinted[key]=1;save();$('bn').textContent=st.dev?'∞':st.bulbs}
+  SFX.hint();modal(`<h2>${auto?'Need help?':'Hint'}</h2><p>${P[lv].hint}</p>${!seen&&!auto&&cost?`<p style="font-size:14px;margin-top:-8px">−${cost} lightbulb${cost>1?'s':''}</p>`:''}<button class="btn" id="hc">Got it</button>`);$('hc').onclick=closeModal}
 
-$('play').onclick=()=>{let i=st.done.findIndex((d,k)=>!d&&unlocked(k));if(i<0){i=L.findIndex((_,k)=>!st.done[k]);if(i<0)i=0}start(i)};
+$('play').onclick=()=>{let i=D().findIndex((d,k)=>!d&&unlocked(k));if(i<0){i=P.findIndex((_,k)=>!D()[k]);if(i<0)i=0}start(i)};
+$('modes').onclick=e=>{const b=e.target.closest('.mode');if(b)setMode(b.dataset.m)};
+$('pages').onclick=e=>{const b=e.target.closest('.pg');if(b){page[mode]=+b.dataset.p;renderHome()}};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)start(+b.dataset.i)};
-$('reset').onclick=()=>{modal(`<h2>Start over?</h2><p>This clears your progress and lightbulbs.</p><div class="opts"><button class="btn" id="ry" style="background:#ffb3c7">Reset</button><button class="btn" id="rn">Cancel</button></div>`);$('ry').onclick=()=>{st={done:[],bulbs:5,hinted:{}};save();goHome()};$('rn').onclick=closeModal};
+$('reset').onclick=()=>{modal(`<h2>Start over?</h2><p>This clears your progress in all three modes and your lightbulbs.</p><div class="opts"><button class="btn" id="ry" style="background:#ffb3c7">Reset</button><button class="btn" id="rn">Cancel</button></div>`);$('ry').onclick=()=>{st={prog:{easy:[],medium:[],hard:[]},mode,bulbs:5,hinted:{},muted:st.muted,dev:st.dev};page={};save();goHome()};$('rn').onclick=closeModal};
 $('homeBtn').onclick=goHome;
+/* ---------- dev mode: tap the mascot 5 times on the home screen, or open the page with #dev ---------- */
+function setDev(on,quiet){st.dev=!!on;save();renderHome();if(!quiet){SFX.star();modal(`<h2>Dev mode ${on?'on':'off'}</h2><p>${on?'Every level in all three modes is unlocked, hints and skips are free, and each level has Prev / Solve / Answer / Next buttons.<br><br>Use the Dev mode switch at the top of the home screen to turn it off.':'Back to normal play. Your progress is kept.'}</p><button class="btn" id="dvok">OK</button>`);$('dvok').onclick=closeModal}}
+let taps=0,tapT=0;$('homeMasc').onclick=()=>{const now=Date.now();taps=now-tapT<700?taps+1:1;tapT=now;if(taps>=5){taps=0;setDev(!st.dev)}};
+$('devbadge').onclick=()=>setDev(!st.dev);
+if(location.hash==='#dev'&&!st.dev)setDev(true,true);
+$('dvPrev').onclick=()=>{if(lv>0)start(lv-1)};$('dvNext').onclick=()=>{if(lv<P.length-1)start(lv+1)};$('dvWin').onclick=()=>{if(!solved)win()};
+$('dvHint').onclick=()=>{SFX.hint();modal(`<h2>Hint</h2><p>${P[lv].hint}</p><button class="btn" id="dvok">Got it</button>`);$('dvok').onclick=closeModal};
+$('dvAns').onclick=()=>{const l=P[lv],t=cur.target;SFX.hint();
+  modal(`<h2>Solution</h2>${l.sol?`<p style="font-weight:800">${l.sol}</p>`:''}${cur.ans!=null&&!(l.sol||'').includes(String(cur.ans))?`<p class="ans">Answer: <b>${cur.ans}</b></p>`:''}<p style="font-size:14px;opacity:.8">${l.why}</p>${t&&t.isConnected?'<div class="opts"><button class="btn" id="dvshow" style="background:#7ee08a">Show me</button><button class="btn" id="dvok" style="background:#fff">Close</button></div>':'<button class="btn" id="dvok">Close</button>'}`);
+  $('dvok').onclick=closeModal;if($('dvshow'))$('dvshow').onclick=()=>{closeModal();t.classList.remove('devglow');void t.getBoundingClientRect();t.classList.add('devglow')}};
 $('lvstar').onclick=()=>{if(cur.onStar&&!solved)cur.onStar();else $('lvstar').animate([{transform:'rotate(0)'},{transform:'rotate(25deg)'},{transform:'rotate(0)'}],{duration:300})};
-$('bulbs').onclick=()=>{if(solved)return;const seen=st.hinted[lv];if(!seen&&st.bulbs<1){toast('No lightbulbs left — solve a level to earn one.');return}
-  if(!seen){st.bulbs--;st.hinted[lv]=1;save();$('bn').textContent=st.bulbs}
-  SFX.hint();modal(`<h2>Hint</h2><p>${L[lv].hint}</p><button class="btn" id="hc">Got it</button>`);$('hc').onclick=closeModal};
-$('skipBtn').onclick=()=>{if(solved)return;if(st.bulbs<2){toast('Skipping costs 2 lightbulbs.');return}
-  modal(`<h2>Skip?</h2><p>Skip this level for 2 lightbulbs?</p><div class="opts"><button class="btn" id="sy">Skip</button><button class="btn" id="sn" style="background:#fff">Keep trying</button></div>`);
-  $('sn').onclick=closeModal;$('sy').onclick=()=>{SFX.skip();st.bulbs-=2;st.done[lv]=true;save();closeModal();lv<L.length-1?start(lv+1):goHome()}};
+$('bulbs').onclick=()=>{if(!solved)showHint(false)};
+$('skipBtn').onclick=()=>{if(solved)return;const c=cost('skip');if(st.bulbs<c){toast(`Skipping costs ${c} lightbulb${c>1?'s':''}.`);return}
+  if(!c){SFX.skip();D()[lv]=true;save();lv<P.length-1?start(lv+1):goHome();return}
+  modal(`<h2>Skip?</h2><p>Skip this level for ${c} lightbulb${c>1?'s':''}?</p><div class="opts"><button class="btn" id="sy">Skip</button><button class="btn" id="sn" style="background:#fff">Keep trying</button></div>`);
+  $('sn').onclick=closeModal;$('sy').onclick=()=>{SFX.skip();st.bulbs-=c;D()[lv]=true;save();closeModal();lv<P.length-1?start(lv+1):goHome()}};
+document.documentElement.style.setProperty('--mc',M().col);
 /* UI button clicks (menus, modals, options) get a soft click; answer buttons play their own result sound */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('.opts,.pad,#bulbs')&&!b.closest('#box'))return;if(b.classList.contains('snd'))return;SFX.click()},true);
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{st.muted=!st.muted;save();sndIcons();if(!st.muted)SFX.star()});
