@@ -220,23 +220,141 @@
       letter-spacing: 0.6px;
     }
 
+    /* Remaining flicks: "FLICKS: 4 / 6" over one mini puck per flick. */
+    #flick-counter {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #flick-text {
+      display: block;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #e0f2fe;
+      white-space: nowrap;
+    }
+
     #flick-pips {
       display: flex;
-      gap: 5px;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
     }
 
     .flick-pip {
-      width: 18px;
-      height: 7px;
+      width: 12px;
+      height: 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      transition: all 0.22s var(--ease-spring);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
     }
 
     .flick-pip.active {
+      border-color: #e0f2fe;
       background: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
     }
+
+    .flick-pip.spent { animation: pipSpent 0.45s ease-out; }
+    .flick-pip.gained { animation: pipGained 0.4s var(--ease-bounce); }
+
+    @keyframes pipSpent {
+      from { background: #fff; box-shadow: 0 0 14px #fff; transform: scale(1.5); }
+    }
+
+    @keyframes pipGained {
+      from { transform: scale(0); }
+    }
+
+    #flick-counter.last #flick-text { color: #fbbf24; }
+    #flick-counter.last .flick-pip.active { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.9); }
+    #flick-counter.last { animation: lastFlick 0.9s ease-in-out infinite; }
+    #flick-counter.empty #flick-text { color: #ff3b5c; }
+
+    @keyframes lastFlick {
+      50% { filter: hue-rotate(-38deg) saturate(1.6) brightness(1.15); transform: scale(1.03); }
+    }
+
+    /* Consumables tray, at the right thumb. */
+    #item-tray {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .tray-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid var(--item);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--item);
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.14s var(--ease-spring), box-shadow 0.18s ease;
+    }
+
+    .tray-btn:active { transform: scale(0.92); }
+    .tray-btn.active { box-shadow: 0 0 0 2px var(--item), 0 0 16px var(--item); }
+
+    .tray-btn.empty {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    .tray-btn.empty .tray-icon { filter: grayscale(1); opacity: 0.42; }
+
+    .tray-count {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--item);
+      color: #0b1020;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 17px;
+      letter-spacing: 0;
+    }
+
+    .tray-btn.empty .tray-count { background: #475569; color: #e2e8f0; }
+
+    /* Aim / flip hint along the bottom edge of the arena. */
+    #state-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 3px;
+      z-index: 6;
+      pointer-events: none;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: rgba(148, 163, 184, 0.8);
+    }
+
+    /* Freeze Time: icy edge while the arena is frozen. */
+    #freeze-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(186, 230, 253, 0.07) 40%, rgba(186, 230, 253, 0.26) 100%);
+      box-shadow: inset 0 0 34px rgba(224, 242, 254, 0.6);
+      transition: opacity 0.25s ease;
+      z-index: 5;
+    }
+
+    #freeze-vignette.active { opacity: 1; }
 
     .control-deck {
       display: grid;
@@ -390,12 +508,13 @@
       background: rgba(4, 7, 15, 0.56);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
-      cursor: pointer;
     }
 
     .modal-card {
       width: 100%;
       max-width: 380px;
+      max-height: 100%;
+      overflow-y: auto;
       background: var(--bg-panel);
       border: 1px solid var(--border-glass);
       border-radius: 26px;
@@ -639,6 +758,135 @@
       background: rgba(0, 210, 255, 0.16);
     }
 
+    .stage-cell.locked {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .cell-stars {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #facc15;
+    }
+
+    .cell-stars i { font-style: normal; color: rgba(255, 255, 255, 0.2); }
+
+    /* Classic | Endless switch in the stage picker. */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .mode-tab {
+      padding: 10px 6px;
+      border: none;
+      border-radius: 11px;
+      background: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-tab.active { background: #0284c7; color: #fff; }
+
+    .mode-btn-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: none;
+      opacity: 0.85;
+    }
+
+    .endless-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(192, 132, 252, 0.6);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.34), rgba(99, 102, 241, 0.2));
+      color: #f3e8ff;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .endless-btn:active { transform: scale(0.97); }
+
+    .best-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .best-row > div {
+      padding: 12px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .best-row b { display: block; margin-top: 2px; font-size: 20px; color: #fff; }
+
+    /* Stage Clear stars pop in one after another. */
+    #result-stars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0 8px;
+      font-size: 46px;
+      line-height: 1;
+    }
+
+    #result-stars span { color: rgba(255, 255, 255, 0.13); }
+
+    #result-stars span.earned {
+      color: #facc15;
+      text-shadow: 0 0 22px rgba(250, 204, 21, 0.75);
+      animation: starPop 0.5s var(--ease-bounce) both;
+    }
+
+    #result-stars span:nth-child(2) { transform: translateY(-6px); animation-delay: 0.22s; }
+    #result-stars span:nth-child(3) { animation-delay: 0.44s; }
+
+    @keyframes starPop {
+      from { opacity: 0; transform: scale(0) rotate(-70deg); }
+      65% { opacity: 1; transform: scale(1.35) rotate(8deg); }
+    }
+
+    #result-flicks {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    /* Consumable cards in the Armory and the Buy / Watch Ad prompt. */
+    .item-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .item-buttons .item-action { min-height: 40px; }
+    .item-buttons .wide { grid-column: 1 / -1; }
+    .item-action.watch-ad { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
+    .item-owned { float: right; color: #7dd3fc; font-size: 11px; }
+
+    [hidden] { display: none !important; }
+
     .pass-tier {
       display: flex;
       align-items: center;
@@ -787,10 +1035,10 @@
       </div>
       <div class="hud-row">
         <div class="pill-group">
-          <button type="button" class="icon-btn" onclick="window.openModal('stage-overlay')">Stage <span id="hud-stage">1</span> ▾</button>
+          <button type="button" class="icon-btn" onclick="window.openModal('stage-overlay')"><span id="hud-stage">Stage 1</span> ▾</button>
           <div class="stat-pill">Score <span id="hud-score">0</span></div>
         </div>
-        <button type="button" class="icon-btn" onclick="window.restartWave()">↻ Reset</button>
+        <button type="button" class="icon-btn" onclick="window.resetStage()">↻ Reset</button>
       </div>
     </header>
 
@@ -798,6 +1046,8 @@
     <main id="arena-wrap">
       <canvas id="game-canvas"></canvas>
       <div id="bullettime-vignette"></div>
+      <div id="freeze-vignette"></div>
+      <span id="state-hint">DRAG TO AIM  •  FLIP CHANGES CURVE</span>
       <!-- Interactive tutorial coach strip (first Stage 1 run, or Replay) -->
       <div id="tut-coach" class="hidden" aria-live="polite">
         <div id="tut-coach-body">
@@ -812,11 +1062,11 @@
     <!-- BOTTOM CONTROLS -->
     <footer id="hud-bottom">
       <div class="flick-row">
-        <span id="state-hint">DRAG TO AIM  •  FLIP CHANGES CURVE</span>
-        <div class="pill-group">
-          <span>FLICKS</span>
+        <div id="flick-counter">
+          <span id="flick-text" aria-live="polite">FLICKS: 4 / 4</span>
           <div id="flick-pips"></div>
         </div>
+        <div id="item-tray"></div>
       </div>
       <div class="control-deck">
         <button
@@ -849,11 +1099,7 @@
     </div>
 
     <!-- START OVERLAY -->
-    <div
-      id="start-overlay"
-      class="overlay-backdrop"
-      onclick="if(event.target === this) window.launchArena()"
-    >
+    <div id="start-overlay" class="overlay-backdrop">
       <div class="modal-card" onclick="event.stopPropagation()">
         <div class="game-title">MAGNIFLICK</div>
         <div class="subtitle">Polarity Slingshot Arena</div>
@@ -864,15 +1110,11 @@
           • <b>Combo Bounce:</b> A shattered core kicks the puck back out. Chain cores in one flick for <b>x2, x3…</b> bonus Flux; a x3 chain refunds a flick.<br />
           • <b>Bullet-Time:</b> Press &amp; hold in flight for <b>0.35x</b> precision slow-motion.
         </div>
-        <button
-          type="button"
-          class="primary-btn"
-          id="btn-launch-arena"
-          onclick="window.launchArena()"
-          onpointerdown="window.launchArena()"
-          ontouchstart="window.launchArena()"
-        >
-          LAUNCH ARENA
+        <button type="button" class="primary-btn" id="btn-classic" onclick="window.playClassic()">
+          CLASSIC MODE<span class="mode-btn-sub" id="menu-classic-sub"></span>
+        </button>
+        <button type="button" class="endless-btn" id="btn-menu-endless" onclick="window.startEndless()">
+          ENDLESS MODE<span class="mode-btn-sub" id="menu-endless-sub"></span>
         </button>
         <button type="button" class="secondary-btn" onclick="window.openTutorial(0)">
           📖 How to Play &amp; Controls Guide
@@ -903,14 +1145,29 @@
     </div>
 
     <!-- STAGE SELECT OVERLAY -->
-    <div id="stage-overlay" class="overlay-backdrop hidden" onclick="if(event.target === this) window.closeAllModals()">
+    <div id="stage-overlay" class="overlay-backdrop hidden" onclick="if(event.target === this) window.closeStagePicker()">
       <div class="modal-card" onclick="event.stopPropagation()">
         <div class="drawer-header">
           <h3 style="font-size:18px;font-weight:900;">Select Arena</h3>
-          <button type="button" class="icon-btn" onclick="window.closeAllModals()">✕</button>
+          <button type="button" class="icon-btn" onclick="window.closeStagePicker()">✕</button>
         </div>
-        <div class="stage-grid" id="stage-grid"></div>
-        <button type="button" class="secondary-btn" id="btn-endless" onclick="window.selectStage(16)">Endless Procedural Arena (Stage 17+)</button>
+        <div class="mode-tabs">
+          <button type="button" class="mode-tab" id="tab-classic" onclick="window.showModeTab('classic')">Classic</button>
+          <button type="button" class="mode-tab" id="tab-endless" onclick="window.showModeTab('endless')">Endless</button>
+        </div>
+        <div id="panel-classic">
+          <div class="stage-grid" id="stage-grid"></div>
+          <p class="item-desc" id="classic-total"></p>
+        </div>
+        <div id="panel-endless">
+          <div class="best-row">
+            <div>Highest wave<b id="best-wave">–</b></div>
+            <div>Best score<b id="best-score">–</b></div>
+          </div>
+          <p class="item-desc" style="margin-bottom:12px;">Generated arenas that get denser every wave. Running out of flicks or hitting plasma ends the run.</p>
+          <button type="button" class="endless-btn" id="btn-endless-continue" onclick="window.closeStagePicker()">CONTINUE RUN</button>
+          <button type="button" class="endless-btn" id="btn-endless-start" style="margin-top:8px;" onclick="window.startEndless()">START RUN</button>
+        </div>
       </div>
     </div>
 
@@ -919,10 +1176,13 @@
       <div class="modal-card">
         <div id="result-badge" style="font-size:12px;font-weight:800;letter-spacing:1.2px;color:#38bdf8;margin-bottom:4px;">WAVE CLEARED</div>
         <h2 id="result-title" style="font-size:26px;font-weight:900;margin-bottom:6px;">ARENA DOMINATED</h2>
+        <div id="result-stars" role="img"><span>★</span><span>★</span><span>★</span></div>
+        <div id="result-flicks"></div>
         <p id="result-desc" style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">+120 Flux Coins Earned</p>
+        <button type="button" class="reward-btn" id="btn-result-flicks" style="margin:0 0 10px;" onclick="window.useItem('flicks')"></button>
         <button type="button" class="primary-btn" id="btn-result-primary" onclick="window.nextWave()">NEXT ARENA</button>
         <button type="button" class="reward-btn" id="btn-result-ad" onclick="window.watchRewardedAd('wave_double')">📺 Watch Ad: 2x Rewards</button>
-        <button type="button" class="secondary-btn" onclick="window.restartWave()">Replay Stage</button>
+        <button type="button" class="secondary-btn" id="btn-result-replay" onclick="window.restartWave()">Replay Stage</button>
       </div>
     </div>
 
@@ -933,6 +1193,8 @@
           <h3 style="font-size:18px;font-weight:900;">Armory &amp; Flux Store</h3>
           <button type="button" class="icon-btn" onclick="window.closeAllModals()">✕</button>
         </div>
+        <div class="section-label">Consumables (Use In-Round)</div>
+        <div class="catalog-grid" id="item-grid"></div>
         <div class="section-label">Puck Chassis (Stat Modifiers)</div>
         <div class="catalog-grid" id="chassis-grid"></div>
         <div class="section-label">Energy Trails</div>
@@ -953,6 +1215,18 @@
           Shatter cores in any arena to unlock tier rewards. Cores Shattered: <b style="color:#fff;" id="pass-progress-text">0</b>
         </p>
         <div id="pass-tiers-list"></div>
+      </div>
+    </div>
+
+    <!-- OUT OF A CONSUMABLE: BUY / WATCH AD PROMPT (the arena is paused behind it) -->
+    <div id="item-overlay" class="overlay-backdrop hidden" onclick="if(event.target === this) window.closeItemPrompt()">
+      <div class="modal-card" onclick="event.stopPropagation()">
+        <div id="item-prompt-icon" style="font-size:40px;line-height:1;margin-bottom:8px;"></div>
+        <h3 id="item-prompt-title" style="font-size:20px;font-weight:900;margin-bottom:6px;"></h3>
+        <p id="item-prompt-desc" style="font-size:13px;line-height:1.45;color:#cbd5e1;margin-bottom:6px;"></p>
+        <p id="item-prompt-balance" style="font-size:12px;font-weight:800;margin-bottom:14px;"></p>
+        <div class="item-buttons" id="item-prompt-buttons"></div>
+        <button type="button" class="secondary-btn" onclick="window.closeItemPrompt()">Not Now</button>
       </div>
     </div>
 
@@ -1142,6 +1416,15 @@
           bounce() { this.playTone(210, 130, 0.07, 'sine', 0.08); },
           parry() { this.playTone(660, 1180, 0.2, 'triangle', 0.16); },
           coin() { this.playTone(880, 1320, 0.14, 'sine', 0.11); },
+          star(i) { this.playTone(660 * Math.pow(1.26, i), 990 * Math.pow(1.26, i), 0.2, 'triangle', 0.13); },
+          freeze() {
+            this.playTone(1760, 420, 0.4, 'sine', 0.1);
+            this.playTone(2640, 1320, 0.3, 'triangle', 0.05);
+          },
+          smash() {
+            this.playTone(150, 38, 0.34, 'sawtooth', 0.18);
+            this.playTone(420, 70, 0.22, 'square', 0.08);
+          },
           thud(heavy) { this.playTone(heavy ? 120 : 190, heavy ? 55 : 90, heavy ? 0.16 : 0.1, 'triangle', heavy ? 0.14 : 0.1); },
           warp() {
             this.playTone(980, 140, 0.24, 'sine', 0.12);
@@ -1253,18 +1536,74 @@
           { id: 'prism', name: 'Prism Arc', desc: 'Spectrum shifting wake.', price: 25, currency: 'gem', colorMode: 'prism' }
         ];
 
+        // In-round items. Flux buys one, Gems buy a pack of three, a rewarded
+        // ad gives one. `blocked` returns why an item would do nothing right
+        // now, so it isn't spent for nothing.
+        const FREEZE_SECONDS = 6;
+        const EXTRA_FLICKS = 2;
+        const GEM_PACK = 3;
+        const CONSUMABLES = [
+          {
+            id: 'shield', name: 'Shield', icon: '🛡️', color: '#34d399', flux: 120, gems: 10,
+            desc: 'Survive the next Plasma Wall hit: the puck bounces off it.',
+            isActive: () => game.puck.emergencyShield,
+            blocked: () => (game.hazards.length ? '' : 'No plasma walls in this arena'),
+            use() {
+              game.puck.emergencyShield = true;
+              SoundEngine.parry();
+              game.showToast('🛡️ Shield up!');
+            }
+          },
+          {
+            id: 'freeze', name: 'Freeze Time', icon: '❄️', color: '#7dd3fc', flux: 150, gems: 12,
+            desc: `Stops moving blocks, magnets, cores and spinning shields for ${FREEZE_SECONDS}s. Aim and flick as normal.`,
+            isActive: () => game.freezeLeft > 0,
+            blocked: () => (game.nodes.some(n => !n.destroyed && (n.path || n.shielded)) ? '' : 'Nothing is moving in this arena'),
+            use() {
+              game.freezeLeft = FREEZE_SECONDS;
+              SoundEngine.freeze();
+              game.showToast('❄️ Time frozen!');
+            }
+          },
+          {
+            id: 'flicks', name: 'Extra Flicks', icon: `+${EXTRA_FLICKS}`, color: '#fbbf24', flux: 180, gems: 15,
+            desc: `+${EXTRA_FLICKS} flicks right away, even after your last one. Stars still count against the stage's own limit.`,
+            isActive: () => false,
+            blocked: () => '',
+            use() {
+              game.addFlicks(EXTRA_FLICKS);
+              SoundEngine.coin();
+              game.showToast(`+${EXTRA_FLICKS} Flicks!`);
+            }
+          },
+          {
+            id: 'destroyer', name: 'Destroyer', icon: '💥', color: '#fb923c', flux: 200, gems: 18,
+            desc: 'The next block, magnet, bumper, weight or core shield you hit shatters, and your shot carries on.',
+            isActive: () => game.puck.destroyer,
+            blocked: () => (game.nodes.some(n => !n.destroyed && (n.kind !== 'core' || n.shielded)) ? '' : 'Nothing left to destroy'),
+            use() {
+              game.puck.destroyer = true;
+              SoundEngine.smash();
+              game.showToast('💥 Destroyer armed!');
+            }
+          }
+        ];
+
         const STORE_BUNDLES = [
           { id: 'starter_pack', name: 'Starter Overdrive', desc: '+600 Flux, +40 Gems & No Ads', priceLabel: '$2.99', flux: 600, gems: 40, removeAds: true },
           { id: 'remove_ads', name: 'Remove Banner Ads', desc: 'Permanently removes bottom ads.', priceLabel: '$1.99', flux: 100, gems: 0, removeAds: true },
           { id: 'gems_handful', name: 'Quantum Pouch', desc: '+80 Quantum Gems', priceLabel: '$1.99', flux: 0, gems: 80, removeAds: false },
-          { id: 'gems_vault', name: 'Singularity Vault', desc: '+250 Gems & +1,000 Flux', priceLabel: '$4.99', flux: 1000, gems: 250, removeAds: true }
+          { id: 'gems_vault', name: 'Singularity Vault', desc: '+250 Gems & +1,000 Flux', priceLabel: '$4.99', flux: 1000, gems: 250, removeAds: true },
+          { id: 'tactical_kit', name: 'Tactical Kit', desc: '+4 of every consumable', priceLabel: '$2.99', flux: 0, gems: 0, removeAds: false, items: 4 }
         ];
 
         const PASS_TIERS = [
           { tier: 1, target: 3, rewardText: '+150 Flux Coins', flux: 150, gems: 0 },
           { tier: 2, target: 8, rewardText: '+15 Quantum Gems', flux: 0, gems: 15 },
           { tier: 3, target: 15, rewardText: '+350 Flux Coins', flux: 350, gems: 0 },
-          { tier: 4, target: 25, rewardText: '+40 Quantum Gems', flux: 0, gems: 40 }
+          { tier: 4, target: 25, rewardText: '+40 Quantum Gems', flux: 0, gems: 40 },
+          { tier: 5, target: 40, rewardText: '+1 of every Consumable', flux: 0, gems: 0, items: 1 },
+          { tier: 6, target: 60, rewardText: '+3 of every Consumable', flux: 0, gems: 0, items: 3 }
         ];
 
         const defaultEconomy = {
@@ -1279,7 +1618,13 @@
           claimedTiers: [],
           // True once the interactive tutorial was finished or skipped.
           tutorialSeen: false,
-          tutorialBonusClaimed: false
+          tutorialBonusClaimed: false,
+          // Best stars (0-3) per Classic stage, by stage index.
+          classicStars: [],
+          endlessBestWave: 0,
+          endlessBestScore: 0,
+          // Consumables in stock, by id.
+          items: {}
         };
 
         let economy = Object.assign({}, defaultEconomy);
@@ -1290,6 +1635,26 @@
           }
         } catch (e) {}
 
+        const itemCount = (id) => economy.items[id] || 0;
+        function grantItems(id, count) {
+          economy.items[id] = itemCount(id) + count;
+        }
+        function grantEveryItem(count) {
+          for (const c of CONSUMABLES) grantItems(c.id, count);
+        }
+
+        const starsOf = (idx) => economy.classicStars[idx] || 0;
+        const isUnlocked = (idx) => idx === 0 || starsOf(idx - 1) > 0;
+        const totalStars = () => HANDCRAFTED_STAGES.reduce((sum, _, i) => sum + starsOf(i), 0);
+
+        // Stars for clearing a stage that allows maxFlicks: three for using up
+        // to a third of them, two for up to two thirds, one for any clear.
+        function starsFor(flicksUsed, maxFlicks) {
+          if (flicksUsed <= Math.ceil(maxFlicks / 3)) return 3;
+          if (flicksUsed <= Math.ceil((maxFlicks * 2) / 3)) return 2;
+          return 1;
+        }
+
         function saveEconomy() {
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(economy));
@@ -1297,8 +1662,10 @@
         }
 
         // =========================================================================
-        // 4. HANDCRAFTED STAGES (16 STAGES) + PROCEDURAL ENDLESS
+        // 4. CLASSIC MODE (16 HANDCRAFTED STAGES) + ENDLESS MODE (GENERATED)
         // =========================================================================
+        // One index covers both modes: 0-15 are the Classic stages, and Endless
+        // wave w is index 15 + w (generated stage 16 + w).
         // Pieces arrive a few at a time: grey blocks and the polarity gate
         // early, then moving targets, moving obstacles and the heavy magnet,
         // then weights, flip bumpers and portals, then stages that mix them.
@@ -1867,6 +2234,34 @@
           return segmentDistance(cx, cy, x1, y1, x2, y2) <= r;
         }
 
+        // Bounce the puck off a plasma wall it touches (a parry or a Shield):
+        // out to just clear of the wall along the contact normal, so the same
+        // hit can't count twice, and back at 108% of the inbound speed.
+        function deflectOffHazard(p, hz) {
+          const dx = hz.x2 - hz.x1;
+          const dy = hz.y2 - hz.y1;
+          const lenSq = dx * dx + dy * dy;
+          const t = lenSq > 0 ? Math.max(0, Math.min(1, ((p.x - hz.x1) * dx + (p.y - hz.y1) * dy) / lenSq)) : 0;
+          let nx = p.x - (hz.x1 + t * dx);
+          let ny = p.y - (hz.y1 + t * dy);
+          const d = Math.hypot(nx, ny);
+          if (d > 0.001) {
+            nx /= d;
+            ny /= d;
+          } else {
+            nx = 0;
+            ny = p.vy > 0 ? -1 : 1;
+          }
+          const out = Math.max(0, p.radius + 4 - d);
+          p.x += nx * out;
+          p.y += ny * out;
+          const dot = p.vx * nx + p.vy * ny;
+          if (dot < 0) {
+            p.vx -= 2.08 * dot * nx;
+            p.vy -= 2.08 * dot * ny;
+          }
+        }
+
         // Set paths. Phase is a fraction of one cycle.
         //   line:  eases back and forth between (x1, y1) and (x2, y2)
         //   orbit: circles (cx, cy) at radius r (dir -1 runs anticlockwise)
@@ -2143,7 +2538,7 @@
           const friction = (n) => Math.exp(-n.friction * FIXED_DT);
           for (let i = 0; i < nodes.length; i++) {
             const n = nodes[i];
-            if (n.kind !== 'weight') continue;
+            if (n.kind !== 'weight' || n.destroyed) continue;
             if (n.vx || n.vy) {
               const f = friction(n);
               n.vx *= f;
@@ -2287,10 +2682,26 @@
           w.simTime += FIXED_DT;
           const tau = w.simTime - w.stageT0;
 
+          // Freeze Time holds set paths and shields where they are. Their
+          // clock drops the frozen time, so they carry on from the same spot;
+          // cooldowns and combo windows run on tau and aren't affected.
+          const frozen = w.freezeLeft > 0;
+          if (frozen) {
+            w.freezeLeft -= FIXED_DT;
+            w.frozenTime += FIXED_DT;
+          }
+          const pathTau = tau - w.frozenTime;
           for (const n of w.nodes) {
             if (n.destroyed) continue;
-            if (n.path) placeOnPath(n, tau);
-            if (n.shielded) n.shieldAngle = n.shieldAngle0 + n.shieldSpeed * tau;
+            if (n.path) {
+              if (frozen) {
+                n.vx = 0;
+                n.vy = 0;
+              } else {
+                placeOnPath(n, pathTau);
+              }
+            }
+            if (n.shielded) n.shieldAngle = n.shieldAngle0 + n.shieldSpeed * pathTau;
           }
           stepWeights(w);
 
@@ -2365,6 +2776,13 @@
                 const diff = Math.atan2(Math.sin(hitAngle - n.shieldAngle), Math.cos(hitAngle - n.shieldAngle));
                 if (Math.abs(diff) <= Math.PI * 0.52) hitShield = true;
               }
+              // Destroyer: the shield shatters and the puck meets the bare core.
+              if (hitShield && p.destroyer) {
+                p.destroyer = false;
+                n.shielded = false;
+                hitShield = false;
+                if (on.smash) on.smash(n);
+              }
               if ((p.polarity * n.polarity) < 0 && !hitShield) {
                 n.destroyed = true;
                 const inVx = p.vx;
@@ -2376,6 +2794,18 @@
                 if (on.bump) on.bump(n, hitShield);
               }
               continue;
+            }
+
+            // Destroyer: the first piece the puck runs into shatters and the
+            // shot carries on. Moving off a piece it rests against isn't a hit.
+            if (p.destroyer) {
+              const c = overlap(p.x, p.y, p.radius, n);
+              if (c && (p.vx - (n.vx || 0)) * c.nx + (p.vy - (n.vy || 0)) * c.ny < 0) {
+                p.destroyer = false;
+                n.destroyed = true;
+                if (on.smash) on.smash(n);
+                continue;
+              }
             }
 
             if (n.kind === 'weight') {
@@ -2886,7 +3316,17 @@
           stageIndex: 0,
           score: 0,
           flicksLeft: 4,
-          maxFlicks: 4,
+          maxFlicks: 4,        // the stage's limit plus any extra flicks added
+          stageFlicks: 4,      // the stage's own limit: stars are rated on this
+          shownFlicks: null,   // flicks the counter last drew
+          paused: false,       // a drawer or modal is open: the arena waits
+          freezeLeft: 0,       // s of Freeze Time left
+          frozenTime: 0,       // s the arena has spent frozen this stage
+          prevBestScore: 0,    // Endless best before the current run
+          resetAskedAt: -Infinity,
+          outOfFlicks: false,  // the last game over was for running out
+          adReturn: null,
+          pendingItem: null,
           simTime: 0,
           accumulator: 0,
           lastFrameTime: 0,
@@ -2923,7 +3363,8 @@
             radius: 15,
             polarity: Polarity.NORTH,
             trail: [],
-            emergencyShield: false
+            emergencyShield: false,
+            destroyer: false
           },
           nodes: [],
           gates: [],
@@ -2943,6 +3384,48 @@
           intro: null,
           introAt: 0,
           introHidden: false,
+
+          isEndless() {
+            return this.stageIndex >= HANDCRAFTED_STAGES.length;
+          },
+
+          // Endless wave number (1 = first), or 0 in Classic.
+          wave() {
+            return Math.max(0, this.stageIndex - HANDCRAFTED_STAGES.length + 1);
+          },
+
+          stageName() {
+            return this.isEndless() ? `Wave ${this.wave()}` : `Stage ${this.stageIndex + 1}`;
+          },
+
+          progressName() {
+            return (this.isEndless() ? 'endless ' : '') + this.stageName().toLowerCase();
+          },
+
+          // Keep the best wave and score of the Endless run so far.
+          recordRun() {
+            if (!this.started || !this.isEndless()) return;
+            economy.endlessBestWave = Math.max(economy.endlessBestWave, this.wave());
+            economy.endlessBestScore = Math.max(economy.endlessBestScore, Math.floor(this.score));
+            saveEconomy();
+          },
+
+          addFlicks(count) {
+            this.flicksLeft += count;
+            this.maxFlicks += count;
+          },
+
+          // Second Chance or Extra Flicks after a game over: same arena, same run.
+          resumeFromGameOver() {
+            this.puck.vx = 0;
+            this.puck.vy = 0;
+            // Out of the plasma it died on, so the next flick starts clean.
+            for (const hz of this.hazards) {
+              if (circleSegmentCollision(this.puck.x, this.puck.y, this.puck.radius + 3, hz.x1, hz.y1, hz.x2, hz.y2)) deflectOffHazard(this.puck, hz);
+            }
+            this.state = GameState.AIM_READY;
+            window.closeAllModals();
+          },
 
           getEquippedChassis() {
             return CHASSIS_CATALOG.find(c => c.id === economy.equippedChassis) || CHASSIS_CATALOG[0];
@@ -3000,15 +3483,28 @@
           // try. It is not a new stage start, so nothing is reported and the
           // tutorial keeps its step.
           loadStage(idx, tutorialReset) {
+            this.recordRun();
+            const wasEndless = this.isEndless();
             this.stageIndex = Math.max(0, idx);
-            if (this.started && !tutorialReset) window.Playtest?.progress(this.stageIndex + 1, 'stage ' + (this.stageIndex + 1));
-            const blueprint = this.stageIndex < HANDCRAFTED_STAGES.length
-              ? HANDCRAFTED_STAGES[this.stageIndex]
-              : generateProceduralStage(this.stageIndex + 1);
+            // Each Endless run has its own score, apart from Classic's.
+            if (this.wave() === 1 || wasEndless !== this.isEndless()) {
+              this.score = 0;
+              this.prevBestScore = economy.endlessBestScore;
+            }
+            this.recordRun();
+            if (this.started && !tutorialReset) window.Playtest?.progress(this.stageIndex + 1, this.progressName());
+            const blueprint = this.isEndless()
+              ? generateProceduralStage(this.stageIndex + 1)
+              : HANDCRAFTED_STAGES[this.stageIndex];
 
             const chassis = this.getEquippedChassis();
+            this.stageFlicks = blueprint.flicks;
             this.maxFlicks = blueprint.flicks;
             this.flicksLeft = blueprint.flicks;
+            this.shownFlicks = null;
+            this.freezeLeft = 0;
+            this.frozenTime = 0;
+            this.resetAskedAt = -Infinity;
             this.state = GameState.AIM_READY;
             this.isDragging = false;
             this.activePointerId = null;
@@ -3027,7 +3523,8 @@
               radius: 15 + chassis.radiusBonus,
               polarity: blueprint.puck.polarity,
               trail: [],
-              emergencyShield: false
+              emergencyShield: false,
+              destroyer: false
             };
 
             const arena = buildArena(blueprint, this.width, this.height);
@@ -3048,22 +3545,18 @@
             this.popups = [];
             this.combo = 0;
             this.comboUntil = 0;
-            this.syncHUD();
             if (!tutorialReset) tutorial.onStageLoaded();
+            this.syncHUD();
           },
 
           syncHUD() {
             document.getElementById('hud-flux').textContent = Math.floor(economy.flux);
             document.getElementById('hud-gems').textContent = Math.floor(economy.gems);
-            document.getElementById('hud-stage').textContent = this.stageIndex + 1;
+            document.getElementById('hud-stage').textContent = this.stageName();
             document.getElementById('hud-score').textContent = Math.floor(this.score);
 
-            const pipsEl = document.getElementById('flick-pips');
-            let pipsHtml = '';
-            for (let i = 0; i < this.maxFlicks; i++) {
-              pipsHtml += `<div class="flick-pip ${i < this.flicksLeft ? 'active' : ''}"></div>`;
-            }
-            pipsEl.innerHTML = pipsHtml;
+            this.syncFlickCounter();
+            syncItemTray();
 
             const polBtn = document.getElementById('polarity-btn');
             const polText = document.getElementById('polarity-text');
@@ -3076,6 +3569,8 @@
             }
 
             const hint = document.getElementById('state-hint');
+            // The tutorial and Stage 1's first-flick gesture say it instead.
+            hint.hidden = tutorial.active || (this.stageIndex === 0 && !this.hasLaunchedOnce);
             if (this.state === GameState.AIM_READY) {
               hint.textContent = 'DRAG TO AIM  •  FLIP CHANGES CURVE';
             } else if (this.state === GameState.PUCK_IN_MOTION) {
@@ -3090,6 +3585,25 @@
             }
           },
 
+          // "FLICKS: 4 / 6" and one mini puck per flick. Redrawn only when the
+          // count changes, so the spent and gained animations play once.
+          syncFlickCounter() {
+            const left = this.flicksLeft;
+            const text = `FLICKS: ${left} / ${this.maxFlicks}`;
+            const textEl = document.getElementById('flick-text');
+            if (this.shownFlicks !== null && textEl.textContent === text) return;
+            const prev = this.shownFlicks === null ? left : this.shownFlicks;
+            this.shownFlicks = left;
+            textEl.textContent = text;
+            let pips = '';
+            for (let i = 0; i < this.maxFlicks; i++) {
+              const cls = i < left ? (i >= prev ? 'active gained' : 'active') : (i < prev ? 'spent' : '');
+              pips += `<div class="flick-pip ${cls}"></div>`;
+            }
+            document.getElementById('flick-pips').innerHTML = pips;
+            document.getElementById('flick-counter').className = left === 1 ? 'last' : left <= 0 ? 'empty' : '';
+          },
+
           showToast(msg) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
@@ -3099,6 +3613,7 @@
           },
 
           togglePolarity() {
+            if (this.paused) return;
             if (this.simTime - this.lastFlipTime < POLARITY_COOLDOWN) return;
             this.lastFlipTime = this.simTime;
             this.hasFlippedOnce = true;
@@ -3160,7 +3675,18 @@
               width: this.width,
               height: this.height,
               slowTime: 0,
-              puck: { x: this.puck.x, y: this.puck.y, vx: drag.vx, vy: drag.vy, radius: this.puck.radius, polarity },
+              freezeLeft: this.freezeLeft,
+              frozenTime: this.frozenTime,
+              puck: {
+                x: this.puck.x,
+                y: this.puck.y,
+                vx: drag.vx,
+                vy: drag.vy,
+                radius: this.puck.radius,
+                polarity,
+                emergencyShield: this.puck.emergencyShield,
+                destroyer: this.puck.destroyer
+              },
               nodes: this.nodes.map(n => Object.assign({}, n)),
               gates: this.gates.map(g => Object.assign({}, g)),
               portals: this.portals.map(pr => ({
@@ -3179,8 +3705,10 @@
           // magnetic pull or push, walls, moving pieces, gates, bumper flips,
           // weights, portals and cores, exactly as live flight: a core the
           // shot would shatter gets a burst marker and the line carries on
-          // along the combo bounce. It stops at a plasma wall. Each dot keeps the puck's pole at that point; a dot
-          // with jump: true starts a new line after a portal.
+          // along the combo bounce. It stops at a plasma wall unless a Shield
+          // is up, and passes through the piece a Destroyer would shatter.
+          // Each dot keeps the puck's pole at that point; a dot with
+          // jump: true starts a new line after a portal.
           simulateTrajectoryPath(polarity, drag) {
             const chassis = this.getEquippedChassis();
             const w = this.previewWorld(polarity, drag);
@@ -3214,7 +3742,13 @@
                 marks.push({ type: 'warp', x: tx, y: ty, color: pr.color });
                 jump = true;
               },
-              hazard: () => {
+              smash: (n) => marks.push({ type: 'smash', x: n.x, y: n.y, r: n.radius }),
+              hazard: (hz) => {
+                if (w.puck.emergencyShield) {
+                  w.puck.emergencyShield = false;
+                  deflectOffHazard(w.puck, hz);
+                  return undefined;
+                }
                 marks.push({ type: 'hazard', x: w.puck.x, y: w.puck.y });
                 return HALT;
               }
@@ -3332,7 +3866,7 @@
               this.disengageBulletTime();
               tutorial.onPuckRest();
               if (this.flicksLeft <= 0) {
-                this.triggerGameOver('OUT OF FLICK CHARGES');
+                this.triggerGameOver('OUT OF FLICK CHARGES', true);
               } else {
                 this.state = GameState.AIM_READY;
                 this.syncHUD();
@@ -3342,55 +3876,103 @@
 
           triggerWaveClear() {
             this.state = GameState.WAVE_CLEAR;
-            window.Playtest?.progress(this.stageIndex + 1, 'stage ' + (this.stageIndex + 1) + ' cleared');
+            window.Playtest?.progress(this.stageIndex + 1, this.progressName() + ' cleared');
             this.disengageBulletTime();
+            const endless = this.isEndless();
             const chassis = this.getEquippedChassis();
             const bonus = Math.round((80 + this.flicksLeft * 25) * chassis.fluxBonus);
             this.lastWaveFluxEarned = bonus;
             economy.flux += bonus;
             this.score += bonus * 4;
+            this.recordRun();
             // Clearing the stage on the last tutorial step finishes the tutorial.
             const tutDone = tutorial.active;
             const tutBonus = tutDone ? tutorial.complete() : 0;
+
+            // Stars are rated on the stage's own limit: flicks added with
+            // Extra Flicks or a Second Chance save the stage, not the rating.
+            // A combo refund counts as a flick not used.
+            const used = Math.max(1, this.maxFlicks - this.flicksLeft);
+            const stars = starsFor(used, this.stageFlicks);
+            const improved = !endless && stars > starsOf(this.stageIndex);
+            if (improved) economy.classicStars[this.stageIndex] = stars;
             saveEconomy();
             this.syncHUD();
 
-            document.getElementById('result-badge').textContent = tutDone ? 'TUTORIAL COMPLETE' : `STAGE ${this.stageIndex + 1} CLEARED`;
-            document.getElementById('result-badge').style.color = tutDone ? '#facc15' : '#38bdf8';
-            document.getElementById('result-title').textContent = 'ARENA DOMINATED';
-            document.getElementById('result-desc').textContent = `+${bonus} Flux Coins Earned`
-              + (tutBonus ? `  •  +${tutBonus} Starter Bonus` : '');
+            const last = this.stageIndex === HANDCRAFTED_STAGES.length - 1;
+            this.showResult({
+              badge: tutDone ? 'TUTORIAL COMPLETE' : `${this.stageName().toUpperCase()} CLEARED`,
+              color: tutDone ? '#facc15' : '#38bdf8',
+              title: 'ARENA DOMINATED',
+              desc: `+${bonus} Flux Coins Earned`
+                + (tutBonus ? `  •  +${tutBonus} Starter Bonus` : '')
+                + (endless ? `  •  Score ${Math.floor(this.score).toLocaleString()}` : '')
+                + (improved ? '  •  New best!' : ''),
+              stars: endless ? 0 : stars,
+              flicks: `Flicks used: ${used} / ${this.maxFlicks}`
+                + (this.maxFlicks > this.stageFlicks ? `  (${this.stageFlicks} + ${this.maxFlicks - this.stageFlicks} extra)` : ''),
+              primary: endless ? 'NEXT WAVE' : last ? 'STAGE SELECT' : 'NEXT ARENA',
+              onPrimary: () => window.nextWave(),
+              ad: `📺 Watch Ad: Double Flux (+${bonus}⚡)`,
+              adType: 'wave_double',
+              replay: endless ? '' : stars < 3
+                ? `↻ Retry for 3★ (${Math.ceil(this.stageFlicks / 3)} flicks or fewer)`
+                : 'Replay Stage'
+            });
             if (tutDone) this.showToast(tutBonus ? `🎓 Tutorial Complete! +${tutBonus}⚡ Starter Bonus` : '🎓 Tutorial Complete!');
-            const primaryBtn = document.getElementById('btn-result-primary');
-            primaryBtn.textContent = 'NEXT ARENA';
-            primaryBtn.onclick = () => window.nextWave();
-
-            const adBtn = document.getElementById('btn-result-ad');
-            adBtn.textContent = `📺 Watch Ad: Double Flux (+${bonus}⚡)`;
-            adBtn.onclick = () => window.watchRewardedAd('wave_double');
-
-            window.openModal('result-overlay');
           },
 
-          triggerGameOver(reason) {
+          triggerGameOver(reason, outOfFlicks) {
             tutorial.stop();
             this.state = GameState.GAME_OVER;
+            this.outOfFlicks = !!outOfFlicks;
             window.Playtest?.progress(this.stageIndex + 1, 'game over');
             this.disengageBulletTime();
+            this.recordRun();
             this.syncHUD();
 
-            document.getElementById('result-badge').textContent = 'ARENA FAILED';
-            document.getElementById('result-badge').style.color = '#ff3b5c';
-            document.getElementById('result-title').textContent = reason;
-            document.getElementById('result-desc').textContent = 'Use a Second Chance or reset the arena.';
-            const primaryBtn = document.getElementById('btn-result-primary');
-            primaryBtn.textContent = 'RETRY STAGE';
-            primaryBtn.onclick = () => window.restartWave();
+            const endless = this.isEndless();
+            const score = Math.floor(this.score);
+            this.showResult({
+              badge: endless ? 'RUN OVER' : 'ARENA FAILED',
+              color: '#ff3b5c',
+              title: reason,
+              desc: endless
+                ? `Wave ${this.wave()}  •  Score ${score.toLocaleString()}` + (score > this.prevBestScore ? '  •  New best!' : '')
+                : 'Use a Second Chance or reset the arena.',
+              stars: 0,
+              flicks: '',
+              primary: endless ? 'NEW RUN' : 'RETRY STAGE',
+              onPrimary: () => window.restartWave(),
+              ad: '📺 Watch Ad: Second Chance (+2 Flicks & Shield)',
+              adType: 'revive',
+              replay: ''
+            });
+          },
 
-            const adBtn = document.getElementById('btn-result-ad');
-            adBtn.textContent = '📺 Watch Ad: Second Chance (+2 Flicks & Shield)';
-            adBtn.onclick = () => window.watchRewardedAd('revive');
-
+          // Fill and open the result card. stars: 0 hides the star row; an
+          // empty flicks or replay text hides that line or button.
+          showResult(r) {
+            const el = (id) => document.getElementById(id);
+            el('result-badge').textContent = r.badge;
+            el('result-badge').style.color = r.color;
+            el('result-title').textContent = r.title;
+            el('result-desc').textContent = r.desc;
+            el('result-stars').hidden = !r.stars;
+            el('result-stars').setAttribute('aria-label', `${r.stars} of 3 stars`);
+            Array.from(el('result-stars').children).forEach((star, i) => {
+              star.className = i < r.stars ? 'earned' : '';
+              if (i < r.stars) setTimeout(() => SoundEngine.star(i), 150 + i * 220);
+            });
+            el('result-flicks').hidden = !r.flicks;
+            el('result-flicks').textContent = r.flicks;
+            el('btn-result-primary').textContent = r.primary;
+            el('btn-result-primary').onclick = r.onPrimary;
+            el('btn-result-ad').hidden = false;
+            el('btn-result-ad').textContent = r.ad;
+            el('btn-result-ad').onclick = () => window.watchRewardedAd(r.adType);
+            el('btn-result-replay').hidden = !r.replay;
+            el('btn-result-replay').textContent = r.replay;
             window.openModal('result-overlay');
           },
 
@@ -3454,7 +4036,7 @@
               ctx.fillStyle = '#e0f2fe';
               ctx.font = 'bold 11px sans-serif';
               ctx.textAlign = 'center';
-              ctx.fillText('DRAG DOWN & RELEASE TO FLICK', this.puck.x, pullY + 28);
+              ctx.fillText('DRAG DOWN & RELEASE TO FLICK', this.puck.x, Math.min(pullY + 28, this.height - 8));
               ctx.restore();
             } else if (this.state === GameState.PUCK_IN_MOTION && !this.hasFlippedOnce) {
               ctx.save();
@@ -3795,6 +4377,18 @@
                     ctx.textBaseline = 'middle';
                     ctx.fillText('x' + m.combo, m.x, m.y - m.r - 16);
                   }
+                } else if (m.type === 'smash') {
+                  // The piece an armed Destroyer would shatter.
+                  ctx.strokeStyle = '#fb923c';
+                  ctx.lineWidth = 3;
+                  for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2;
+                    const r0 = m.r + 3 + Math.sin(t * 8) * 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(m.x + Math.cos(a) * r0, m.y + Math.sin(a) * r0);
+                    ctx.lineTo(m.x + Math.cos(a) * (r0 + 7), m.y + Math.sin(a) * (r0 + 7));
+                    ctx.stroke();
+                  }
                 } else if (m.type === 'hazard') {
                   ctx.strokeStyle = '#ff3b5c';
                   ctx.lineWidth = 3;
@@ -3860,12 +4454,37 @@
             ctx.textBaseline = 'middle';
             ctx.fillText(puckNorth ? 'N' : 'S', this.puck.x, this.puck.y);
 
+            // Shield: an energy bubble until a plasma wall takes it.
             if (this.puck.emergencyShield) {
+              const r = this.puck.radius + 7 + Math.sin(t * 5);
               ctx.beginPath();
-              ctx.arc(this.puck.x, this.puck.y, this.puck.radius + 6, 0, Math.PI * 2);
+              ctx.arc(this.puck.x, this.puck.y, r, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+              ctx.shadowColor = '#34d399';
+              ctx.shadowBlur = 14;
+              ctx.fill();
               ctx.strokeStyle = '#34d399';
               ctx.lineWidth = 2.5;
               ctx.stroke();
+            }
+
+            // Destroyer: turning charge spikes until it shatters something.
+            if (this.puck.destroyer) {
+              const pulse = (Math.sin(t * 9) + 1) * 0.5;
+              ctx.shadowColor = '#fb923c';
+              ctx.shadowBlur = 16 + pulse * 10;
+              ctx.fillStyle = `rgba(251, 146, 60, ${0.75 + pulse * 0.25})`;
+              for (let i = 0; i < 6; i++) {
+                const a = t * 3 + (i / 6) * Math.PI * 2;
+                const r0 = this.puck.radius + 3;
+                const r1 = r0 + 8 + pulse * 4;
+                ctx.beginPath();
+                ctx.moveTo(this.puck.x + Math.cos(a) * r1, this.puck.y + Math.sin(a) * r1);
+                ctx.lineTo(this.puck.x + Math.cos(a - 0.24) * r0, this.puck.y + Math.sin(a - 0.24) * r0);
+                ctx.lineTo(this.puck.x + Math.cos(a + 0.24) * r0, this.puck.y + Math.sin(a + 0.24) * r0);
+                ctx.closePath();
+                ctx.fill();
+              }
             }
 
             if (this.bulletTimeActive) {
@@ -3937,6 +4556,22 @@
               ctx.fillRect(cx0 + 10, cy0 + 20, (cw - 20) * Math.min(1, comboLeft / COMBO.window), 3);
             }
 
+            // Freeze Time left.
+            if (this.freezeLeft > 0) {
+              const bw = 150;
+              const bx = (this.width - bw) * 0.5;
+              ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+              roundedBox(this.width * 0.5, 17, bw * 0.5 + 8, 13, 8);
+              ctx.fill();
+              ctx.fillStyle = '#e0f2fe';
+              ctx.font = '900 11px sans-serif';
+              ctx.fillText(`❄ FROZEN ${this.freezeLeft.toFixed(1)}s`, this.width * 0.5, 14);
+              ctx.fillStyle = 'rgba(125, 211, 252, 0.25)';
+              ctx.fillRect(bx, 22, bw, 4);
+              ctx.fillStyle = '#7dd3fc';
+              ctx.fillRect(bx, 22, bw * Math.min(1, this.freezeLeft / FREEZE_SECONDS), 4);
+            }
+
             // Stage 1: the interactive tutorial's spotlights and gestures, or
             // the plain gesture hints once it has been finished or skipped.
             if (tutorial.active) tutorial.render();
@@ -3951,33 +4586,42 @@
             const rawDt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameTime) / 1000));
             this.lastFrameTime = now;
 
-            const chassis = this.getEquippedChassis();
-            if (this.bulletTimeActive && this.state === GameState.PUCK_IN_MOTION) {
-              const drainRate = 28 / chassis.focusMult;
-              this.focusEnergy = Math.max(0, this.focusEnergy - drainRate * rawDt);
-              if (this.focusEnergy <= 0) {
-                this.focusLocked = true;
-                this.disengageBulletTime();
+            // An open drawer or modal holds the flight, the Focus bar and Freeze Time.
+            if (!this.paused) {
+              const chassis = this.getEquippedChassis();
+              if (this.bulletTimeActive && this.state === GameState.PUCK_IN_MOTION) {
+                const drainRate = 28 / chassis.focusMult;
+                this.focusEnergy = Math.max(0, this.focusEnergy - drainRate * rawDt);
+                if (this.focusEnergy <= 0) {
+                  this.focusLocked = true;
+                  this.disengageBulletTime();
+                }
+              } else {
+                this.focusEnergy = Math.min(100, this.focusEnergy + 18 * rawDt);
+                if (this.focusLocked && this.focusEnergy >= 20) {
+                  this.focusLocked = false;
+                }
               }
-            } else {
-              this.focusEnergy = Math.min(100, this.focusEnergy + 18 * rawDt);
-              if (this.focusLocked && this.focusEnergy >= 20) {
-                this.focusLocked = false;
+              document.getElementById('focus-fill').style.width = `${this.focusEnergy}%`;
+
+              if (this.hitStopTimer > 0) {
+                this.hitStopTimer -= rawDt;
+              } else {
+                const timeScale = (this.bulletTimeActive && this.state === GameState.PUCK_IN_MOTION) ? 0.35 : 1.0;
+                this.accumulator += rawDt * timeScale;
+                let guard = 0;
+                while (this.accumulator >= FIXED_DT && guard < 12) {
+                  this.stepPhysics();
+                  this.accumulator -= FIXED_DT;
+                  guard++;
+                }
               }
             }
-            document.getElementById('focus-fill').style.width = `${this.focusEnergy}%`;
-
-            if (this.hitStopTimer > 0) {
-              this.hitStopTimer -= rawDt;
-            } else {
-              const timeScale = (this.bulletTimeActive && this.state === GameState.PUCK_IN_MOTION) ? 0.35 : 1.0;
-              this.accumulator += rawDt * timeScale;
-              let guard = 0;
-              while (this.accumulator >= FIXED_DT && guard < 12) {
-                this.stepPhysics();
-                this.accumulator -= FIXED_DT;
-                guard++;
-              }
+            const frozen = this.freezeLeft > 0;
+            const freezeEl = document.getElementById('freeze-vignette');
+            if (freezeEl.classList.contains('active') !== frozen) {
+              freezeEl.classList.toggle('active', frozen);
+              syncItemTray();
             }
 
             if (this.shakeTimer > 0) this.shakeTimer -= rawDt;
@@ -4029,20 +4673,20 @@
             SoundEngine.bounce();
           },
 
-          hazard() {
+          hazard(hz) {
             const p = game.puck;
             const isParry = (game.simTime - game.lastFlipTime) <= PARRY_WINDOW;
             if (isParry || p.emergencyShield) {
-              p.emergencyShield = false;
-              p.vy = -p.vy * 1.08;
-              p.y += (p.vy > 0 ? 10 : -10);
-              game.score += 150;
+              // A well-timed parry keeps the Shield for the next hit.
+              if (!isParry) p.emergencyShield = false;
+              deflectOffHazard(p, hz);
+              if (isParry) game.score += 150;
               game.hitStopTimer = 0.06;
               game.shakeTimer = 0.18;
               game.shakeIntensity = 6;
               SoundEngine.parry();
-              game.showToast('⚡ PARRY DEFLECT! +150');
-              game.spawnParticles(p.x, p.y, '#38bdf8', 18);
+              game.showToast(isParry ? '⚡ PARRY DEFLECT! +150' : '🛡️ Shield took the hit!');
+              game.spawnParticles(p.x, p.y, isParry ? '#38bdf8' : '#34d399', 18);
               game.syncHUD();
               return undefined;
             }
@@ -4086,6 +4730,20 @@
               game.showToast(`🔥 x${combo} COMBO! Flick refunded`);
             }
             saveEconomy();
+            game.syncHUD();
+          },
+
+          // An armed Destroyer broke a piece, or a core's shield.
+          smash(n) {
+            const p = game.puck;
+            SoundEngine.smash();
+            game.hitStopTimer = HIT_STOP_DURATION;
+            game.shakeTimer = 0.2;
+            game.shakeIntensity = 9;
+            game.spawnBurst(n.x, n.y, '#fb923c', 22, p.vx, p.vy, 2.2);
+            game.spawnParticles(n.x, n.y, n.kind === 'core' ? '#fbbf24' : '#cbd5e1', 14);
+            game.shockwaves.push({ x: n.x, y: n.y, radius: n.radius, maxRadius: 100, alpha: 1.1, color: '#fb923c' });
+            game.popups.push({ x: n.x, y: n.y - n.radius - 6, text: 'SMASH!', color: '#fb923c', life: 1, size: 18 });
             game.syncHUD();
           },
 
@@ -4675,7 +5333,57 @@
           nextBtn.textContent = game.tutorialStep === TUTORIAL_STEPS.length - 1 ? 'PLAY ARENA ⚡' : 'Next →';
         }
 
+        // Consumables tray. Built once and updated in place, so a HUD refresh
+        // mid-tap can't replace the button being pressed.
+        const itemTray = document.getElementById('item-tray');
+        itemTray.innerHTML = CONSUMABLES.map(c => `
+          <button type="button" class="tray-btn" id="tray-${c.id}" style="--item:${c.color}" title="${c.name}" onclick="window.useItem('${c.id}')">
+            <span class="tray-icon">${c.icon}</span><span class="tray-count"></span>
+          </button>
+        `).join('');
+
+        function syncItemTray() {
+          for (const c of CONSUMABLES) {
+            const btn = document.getElementById('tray-' + c.id);
+            const count = itemCount(c.id);
+            const active = !!c.isActive();
+            btn.classList.toggle('empty', count <= 0 && !active);
+            btn.classList.toggle('active', active);
+            btn.lastElementChild.textContent = count > 0 ? count : '+';
+            btn.setAttribute('aria-label', active ? `${c.name}, active` : count > 0 ? `Use ${c.name}, ${count} left` : `${c.name}, none left. Get more`);
+          }
+          // On the out-of-flicks card, Extra Flicks can still save the stage.
+          const save = document.getElementById('btn-result-flicks');
+          save.hidden = !(game.state === GameState.GAME_OVER && game.outOfFlicks);
+          save.textContent = itemCount('flicks') > 0
+            ? `Use Extra Flicks: +${EXTRA_FLICKS}  (${itemCount('flicks')} left)`
+            : `Get Extra Flicks: +${EXTRA_FLICKS} and play on`;
+        }
+
+        const itemButtons = (c) => `
+          <button type="button" class="item-action buy-flux" onclick="window.buyItem('${c.id}','flux')">+1 for ⚡ ${c.flux}</button>
+          <button type="button" class="item-action buy-gem" onclick="window.buyItem('${c.id}','gem')">+${GEM_PACK} for 💎 ${c.gems}</button>
+          <button type="button" class="item-action watch-ad wide" onclick="window.watchItemAd('${c.id}')">📺 Watch Ad: +1 Free</button>
+        `;
+
+        function syncMenu() {
+          document.getElementById('menu-classic-sub').textContent = `${HANDCRAFTED_STAGES.length} stages  •  ★ ${totalStars()} / ${HANDCRAFTED_STAGES.length * 3}`;
+          document.getElementById('menu-endless-sub').textContent = economy.endlessBestWave
+            ? `Best: Wave ${economy.endlessBestWave}  •  ${economy.endlessBestScore.toLocaleString()} pts`
+            : 'Generated arenas. How far can you go?';
+        }
+
         function renderShopDrawer() {
+          document.getElementById('item-grid').innerHTML = CONSUMABLES.map(c => `
+            <div class="item-card">
+              <div>
+                <div class="item-title"><span style="color:${c.color}">${c.icon}</span> ${c.name}<span class="item-owned">x${itemCount(c.id)}</span></div>
+                <div class="item-desc">${c.desc}</div>
+              </div>
+              <div class="item-buttons">${itemButtons(c)}</div>
+            </div>
+          `).join('');
+
           const chassisGrid = document.getElementById('chassis-grid');
           chassisGrid.innerHTML = CHASSIS_CATALOG.map(c => {
             const owned = economy.ownedChassis.includes(c.id);
@@ -4762,26 +5470,38 @@
         }
 
         function renderStageGrid() {
-          const endless = document.getElementById('btn-endless');
-          endless.textContent = `Endless Procedural Arena (Stage ${HANDCRAFTED_STAGES.length + 1}+)`;
-          endless.onclick = () => window.selectStage(HANDCRAFTED_STAGES.length);
           const grid = document.getElementById('stage-grid');
-          grid.innerHTML = HANDCRAFTED_STAGES.map((_, idx) => `
-            <button type="button" class="stage-cell ${idx === game.stageIndex ? 'current' : ''}" onclick="window.selectStage(${idx})">
-              ${idx + 1}
-            </button>
-          `).join('');
+          grid.innerHTML = HANDCRAFTED_STAGES.map((_, idx) => {
+            const stars = starsOf(idx);
+            const open = isUnlocked(idx);
+            const label = open ? `Stage ${idx + 1}, ${stars} of 3 stars` : `Stage ${idx + 1}, locked`;
+            return `
+              <button type="button" class="stage-cell ${idx === game.stageIndex ? 'current' : ''} ${open ? '' : 'locked'}" aria-label="${label}" onclick="window.selectStage(${idx})">
+                ${idx + 1}<span class="cell-stars">${open ? '★'.repeat(stars) + `<i>${'★'.repeat(3 - stars)}</i>` : '🔒'}</span>
+              </button>
+            `;
+          }).join('');
+          document.getElementById('classic-total').textContent = `★ ${totalStars()} / ${HANDCRAFTED_STAGES.length * 3}  •  Clear a stage to unlock the next. Fewer flicks, more stars.`;
+
+          const running = game.started && game.isEndless() && game.state !== GameState.GAME_OVER;
+          document.getElementById('best-wave').textContent = economy.endlessBestWave || '–';
+          document.getElementById('best-score').textContent = economy.endlessBestWave ? economy.endlessBestScore.toLocaleString() : '–';
+          document.getElementById('btn-endless-continue').hidden = !running;
+          document.getElementById('btn-endless-continue').textContent = `CONTINUE WAVE ${game.wave()}`;
+          document.getElementById('btn-endless-start').textContent = running ? 'NEW RUN FROM WAVE 1' : 'START RUN';
+          window.showModeTab(game.isEndless() ? 'endless' : 'classic');
         }
 
         // =========================================================================
         // 9. BULLETPROOF GLOBAL WINDOW API
         // =========================================================================
         window.closeAllModals = function () {
-          const ids = ['start-overlay', 'tutorial-overlay', 'stage-overlay', 'result-overlay', 'shop-drawer', 'pass-drawer', 'ad-player-overlay', 'checkout-overlay'];
+          const ids = ['start-overlay', 'tutorial-overlay', 'stage-overlay', 'result-overlay', 'shop-drawer', 'pass-drawer', 'item-overlay', 'ad-player-overlay', 'checkout-overlay'];
           ids.forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
           });
+          game.paused = false;
           tutorial.refresh();
         };
 
@@ -4790,8 +5510,10 @@
           if (id === 'shop-drawer') renderShopDrawer();
           if (id === 'pass-drawer') renderPassDrawer();
           if (id === 'stage-overlay') renderStageGrid();
+          if (id === 'start-overlay') syncMenu();
           const el = document.getElementById(id);
           if (el) el.classList.remove('hidden');
+          game.paused = true;
           // An open drawer or modal hides the tutorial strip and glow.
           tutorial.refresh();
         };
@@ -4832,8 +5554,32 @@
         // Run the interactive tutorial again on Stage 1.
         window.replayTutorial = function () {
           tutorial.forceNext = true;
-          if (game.started) window.selectStage(0);
+          window.selectStage(0);
+        };
+
+        // Main menu: a new player goes straight into Stage 1 (and its
+        // tutorial), a returning one picks a stage.
+        window.playClassic = function () {
+          if (totalStars() > 0) window.openModal('stage-overlay');
           else window.launchArena();
+        };
+
+        window.startEndless = function () {
+          window.selectStage(HANDCRAFTED_STAGES.length);
+        };
+
+        window.showModeTab = function (mode) {
+          for (const m of ['classic', 'endless']) {
+            document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+            document.getElementById('panel-' + m).hidden = m !== mode;
+          }
+        };
+
+        // Back to wherever the picker was opened from.
+        window.closeStagePicker = function () {
+          if (!game.started) window.openModal('start-overlay');
+          else if (game.state === GameState.WAVE_CLEAR || game.state === GameState.GAME_OVER) window.openModal('result-overlay');
+          else window.closeAllModals();
         };
 
         window.launchArena = function () {
@@ -4883,28 +5629,126 @@
           game.disengageBulletTime();
         };
 
+        // Classic: the same stage again. Endless: a run can't replay a wave,
+        // so it starts over from Wave 1.
         window.restartWave = function () {
+          if (game.isEndless()) {
+            window.startEndless();
+            return;
+          }
           window.closeAllModals();
           game.started = true;
           game.resizeCanvas();
           game.loadStage(game.stageIndex);
-          if (!game.intro) game.showToast(`Stage ${game.stageIndex + 1} Ready`);
+          if (!game.intro) game.showToast(`${game.stageName()} Ready`);
+        };
+
+        // HUD Reset. It ends an Endless run, so past Wave 1 it asks for a second tap.
+        window.resetStage = function () {
+          const now = performance.now();
+          if (game.wave() > 1 && now - game.resetAskedAt > 2500) {
+            game.resetAskedAt = now;
+            game.showToast('Tap Reset again to end this run');
+            return;
+          }
+          window.restartWave();
         };
 
         window.nextWave = function () {
+          if (game.stageIndex === HANDCRAFTED_STAGES.length - 1) {
+            window.openModal('stage-overlay');
+            return;
+          }
           window.closeAllModals();
           game.started = true;
           game.resizeCanvas();
           game.loadStage(game.stageIndex + 1);
-          if (!game.intro) game.showToast(`Stage ${game.stageIndex + 1} Launched`);
+          if (!game.intro) game.showToast(`${game.stageName()} Launched`);
         };
 
         window.selectStage = function (idx) {
+          if (idx < HANDCRAFTED_STAGES.length && !isUnlocked(idx)) {
+            game.showToast(`🔒 Clear Stage ${idx} first`);
+            return;
+          }
           window.closeAllModals();
+          SoundEngine.init();
           game.started = true;
           game.resizeCanvas();
           game.loadStage(idx);
-          if (!game.intro) game.showToast(`Arena ${idx + 1} Loaded`);
+          if (!game.intro) game.showToast(`${game.stageName()} Loaded`);
+        };
+
+        // Tray button (or the out-of-flicks card): use the item now, or offer
+        // more of it when there are none left.
+        window.useItem = function (id) {
+          const item = CONSUMABLES.find(c => c.id === id);
+          if (!item || !game.started || game.state === GameState.WAVE_CLEAR) return;
+          SoundEngine.init();
+          const over = game.state === GameState.GAME_OVER;
+          if (over && !(id === 'flicks' && game.outOfFlicks)) return;
+          if (item.isActive()) {
+            game.showToast(`${item.name} is already active`);
+            return;
+          }
+          if (itemCount(id) <= 0) {
+            window.openItemPrompt(id);
+            return;
+          }
+          const why = item.blocked();
+          if (why) {
+            game.showToast(why);
+            return;
+          }
+          economy.items[id] -= 1;
+          saveEconomy();
+          item.use();
+          if (over) game.resumeFromGameOver();
+          game.syncHUD();
+        };
+
+        window.openItemPrompt = function (id) {
+          const item = CONSUMABLES.find(c => c.id === id);
+          document.getElementById('item-prompt-icon').textContent = item.icon;
+          document.getElementById('item-prompt-icon').style.color = item.color;
+          document.getElementById('item-prompt-title').textContent = `Out of ${item.name}`;
+          document.getElementById('item-prompt-desc').textContent = item.desc;
+          document.getElementById('item-prompt-balance').textContent = `You have ⚡ ${Math.floor(economy.flux)}  •  💎 ${Math.floor(economy.gems)}`;
+          document.getElementById('item-prompt-buttons').innerHTML = itemButtons(item);
+          window.openModal('item-overlay');
+        };
+
+        // Back to the paused arena, or to the game over card it came from.
+        window.closeItemPrompt = function () {
+          if (game.state === GameState.GAME_OVER) window.openModal('result-overlay');
+          else window.closeAllModals();
+        };
+
+        window.buyItem = function (id, currency) {
+          const item = CONSUMABLES.find(c => c.id === id);
+          if (!item) return;
+          const gem = currency === 'gem';
+          const price = gem ? item.gems : item.flux;
+          if ((gem ? economy.gems : economy.flux) < price) {
+            game.showToast(`Not enough ${gem ? 'Gems' : 'Flux'}!`);
+            return;
+          }
+          if (gem) economy.gems -= price;
+          else economy.flux -= price;
+          const count = gem ? GEM_PACK : 1;
+          grantItems(id, count);
+          saveEconomy();
+          SoundEngine.coin();
+          game.syncHUD();
+          game.showToast(`+${count} ${item.name}!`);
+          if (document.getElementById('shop-drawer').classList.contains('hidden')) window.closeItemPrompt();
+          else renderShopDrawer();
+        };
+
+        window.watchItemAd = function (id) {
+          game.pendingItem = id;
+          game.adReturn = document.getElementById('shop-drawer').classList.contains('hidden') ? null : 'shop-drawer';
+          window.watchRewardedAd('item');
         };
 
         window.toggleMute = function () {
@@ -4962,6 +5806,7 @@
           economy.claimedTiers.push(tierNum);
           economy.flux += tier.flux;
           economy.gems += tier.gems;
+          if (tier.items) grantEveryItem(tier.items);
           saveEconomy();
           SoundEngine.coin();
           game.syncHUD();
@@ -4988,6 +5833,7 @@
           economy.flux += b.flux;
           economy.gems += b.gems;
           if (b.removeAds) economy.removeAds = true;
+          if (b.items) grantEveryItem(b.items);
           saveEconomy();
           SoundEngine.coin();
           game.syncHUD();
@@ -5000,7 +5846,8 @@
           const titleMap = {
             supply_drop: 'Daily Quantum Supply Drop',
             wave_double: '2x Arena Flux Multiplier',
-            revive: 'Emergency Shield & +2 Flicks'
+            revive: 'Emergency Shield & +2 Flicks',
+            item: 'Free Consumable Charge'
           };
           document.getElementById('ad-sim-title').textContent = titleMap[type] || 'Sponsored Boost';
           const bar = document.getElementById('ad-progress-bar');
@@ -5028,18 +5875,28 @@
                 saveEconomy();
                 game.syncHUD();
                 game.showToast('Received +150⚡ & +15💎!');
+                if (!game.started) window.openModal('start-overlay');
               } else if (type === 'wave_double') {
                 const extra = game.lastWaveFluxEarned || 100;
                 economy.flux += extra;
                 saveEconomy();
                 game.syncHUD();
                 game.showToast(`2x Bonus! +${extra}⚡ Flux!`);
+                // Back to the result card, without a second doubling.
+                document.getElementById('btn-result-ad').hidden = true;
+                window.openModal('result-overlay');
+              } else if (type === 'item') {
+                const item = CONSUMABLES.find(c => c.id === game.pendingItem);
+                grantItems(item.id, 1);
+                saveEconomy();
+                game.syncHUD();
+                game.showToast(`+1 ${item.name}!`);
+                if (game.adReturn) window.openModal(game.adReturn);
+                else window.closeItemPrompt();
               } else if (type === 'revive') {
-                game.flicksLeft = 2;
+                game.addFlicks(2);
                 game.puck.emergencyShield = true;
-                game.puck.vx = 0;
-                game.puck.vy = 0;
-                game.state = GameState.AIM_READY;
+                game.resumeFromGameOver();
                 game.syncHUD();
                 game.showToast('Second Chance! +2 Flicks & Shield!');
               }
@@ -5050,8 +5907,10 @@
         // =========================================================================
         // 10. INITIAL BOOT & RESIZE OBSERVER
         // =========================================================================
+        // Start on the first Classic stage without a star (Stage 1 once all have one).
         game.resizeCanvas();
-        game.loadStage(0);
+        game.loadStage(Math.max(0, HANDCRAFTED_STAGES.findIndex((_, i) => !starsOf(i))));
+        syncMenu();
 
         window.addEventListener('resize', () => game.resizeCanvas());
         if (typeof ResizeObserver !== 'undefined') {

@@ -1,4 +1,12 @@
 # Change log
+## 2026-12-22 - MagniFlick: Classic and Endless modes, stars, flick counter and consumables
+
+- The main menu and the stage picker now split Classic Mode (the 16 handcrafted stages) from Endless Mode (the generated arenas, which used to follow stage 16). Clearing a Classic stage unlocks the next one. Endless is a run from Wave 1 that ends when the flicks run out or the puck hits plasma, and it keeps the highest wave and best score. Reset in a run past Wave 1 asks for a second tap.
+- Classic stages earn 1 to 3 stars: 3 for using up to a third of the stage's flicks (rounded up), 2 for up to two thirds, 1 for any clear. The best result is saved per stage and shown in the picker. Stage Clear pops the stars in, shows flicks used out of the limit and offers Retry for 3★. Flicks added by Extra Flicks or a Second Chance don't loosen the star limits.
+- The bottom HUD shows "FLICKS: 4 / 6" with one mini puck per flick. Each dims as it is fired, and the counter pulses amber to red on the last one.
+- Four consumables sit in a tray beside the counter: Shield (bounces off the next plasma wall), Freeze Time (6 s for moving pieces and core shields), Extra Flicks (+2, also from the out-of-flicks card) and Destroyer (shatters the next block, magnet, bumper, weight or core shield without deflecting the shot). The aim preview takes an active item into account. An item that would do nothing in the arena isn't spent.
+- Items cost Flux (one) or Gems (three) in a new Armory section, or a rewarded ad for one. The Tactical Kit bundle and two new Polarity Pass tiers (40 and 60 cores) also give them. Tapping an empty slot opens a Buy / Watch Ad prompt.
+- An open drawer or prompt now pauses the arena. A Second Chance adds two flicks to those left (it used to set them to two). The Double Flux ad returns to the Stage Clear card.
 ## 2026-12-22 - Draw-a-Bridge: dev mode
 
 - Add a Dev mode switch under Settings > Developer (or add ?dev=1 to the address; ?dev=0 turns it off). It opens all 32 levels, every Marketplace car, ink, material and nitro tank to equip for free, shows unlimited coins and bulbs, and makes hints free. A red DEV badge shows next to the coins and in the game HUD.

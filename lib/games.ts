@@ -310,7 +310,7 @@ export const GAMES: Game[] = [
     "title": "MagniFlick",
     "author": "Joshua Paylaga (Deployer), Dave Dueñas",
     "category": "Arcade",
-    "description": "Pull back and flick a magnetic puck around an arena to smash every core. Flip its polarity mid-flight to pull toward or push away from magnets, slow time to aim, and clear each stage before you run out of flicks. Handcrafted stages lead into endless procedural ones.",
+    "description": "Pull back and flick a magnetic puck around an arena to smash every core. Flip its polarity mid-flight to pull toward or push away from magnets, slow time to aim, and clear each stage before you run out of flicks. Earn up to three stars on each of 16 Classic stages, or see how many generated waves you survive in Endless mode.",
     "src": "/games/magniflick/index.html",
     "external": false
   },
