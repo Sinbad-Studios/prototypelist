@@ -1,11 +1,22 @@
 # Change log
+## 2026-12-22 - Draw-a-Bridge: dev mode
 
-## 2026-12-22 - Brain Twist: difficulty modes, 100 levels per mode and dev mode
+- Add a Dev mode switch under Settings > Developer (or add ?dev=1 to the address; ?dev=0 turns it off). It opens all 32 levels, every Marketplace car, ink, material and nitro tank to equip for free, shows unlimited coins and bulbs, and makes hints free. A red DEV badge shows next to the coins and in the game HUD.
+- Dev mode leaves real progress alone: wins in dev mode aren't saved, dev hint use is kept apart, and items equipped but never bought fall back to the defaults when it's switched off.
 
-- Add Easy, Medium and Hard modes, each with its own saved progress. The original 20 levels became Medium, and existing saves carry over there. Easy hints are free and pop up after two wrong answers; Hard hints and skips cost more.
-- Grow each mode to 100 levels. Levels 21-30 add deliberately silly levels, sneakier interactions and a new trick where the answer is tapped inside the question text. Levels 31-100 mix about 70 hand-written riddles with seeded puzzle templates (odd colour, odd letter, counting, maths, sequences, number-size traps, hidden objects, balloons, clocks, letter counting, tap-in-order and colour-word tricks) that ramp in difficulty and are the same on every play. The level picker is paged in groups of 20.
-- Add dev mode: use the Dev mode switch at the top of the home screen (or open with #dev) to unlock every level, make hints and skips free and show Prev / Hint / Solution / Solve / Next buttons. Solution gives step-by-step instructions and the answer for all 300 levels, and Show me makes the correct item glow on tap puzzles.
-- Fix drags that could drop the object on the first move: the item is brought to the front before the pointer is captured.
+## 2026-12-17 - Draw-a-Bridge: terrain, two-road levels and 8 new levels
+
+- Add curved terrain (rolling hills, steep slopes, valley pits, floating islands, overhangs) and rock ceilings for tunnels. Grass is drawn on any ground that faces up, and shape snapping uses every grass edge.
+- Add two-road levels: a high road and a low road reach the same flag. Coloured chips show each road; finishing by a road stamps it, and stamping both gives a free hint bulb. Hints show the cheaper road first and can switch to the other road.
+- Add 8 levels mixed into the list (now 32): Rolling Hills (3), Two Roads (7), Tunnel Vision (12), High or Low (17), Overhang Alley (20), Valley Run (23), Switchback (27) and Grand Tour (31). Every road on every level has a hint checked to win when traced 1.5 px off, and star targets come from the cheapest solution found.
+- Existing saves move their stars, best ink, bonus coins and hints to the renumbered levels, and keep the same furthest level unlocked. Metal now unlocks at Termite Trouble (level 18).
+
+## 2026-12-16 - Draw-a-Bridge: bridge materials, shape tools and hints
+
+- Add four bridge materials, picked from a tray under the stage: Wood (x1 ink), Metal (x2 ink, termites can't chew it, free from level 14), Rubber (x1.5 ink, pops the car up so a short pad can hop a gap, 150 coins) and Ice (x0.5 ink, no grip, 120 coins). Wood behaves exactly as before, so existing level solutions still work.
+- Add shape tools on the pencil (tap it again): Free, Line (snaps to 15 degree steps), Arc (set both ends, drag the bend handle, then Place) and Ramp. Ends snap to cliff corners and line ends; a Snap toggle turns it off.
+- Add lightbulb hints: show the ends of a working bridge (1 bulb), the whole bridge as a gold outline (1 bulb, caps the level at 2 stars) or watch it solved (40 coins, caps at 1 star). Start with 3 bulbs, earn 1 per 3 new stars, buy more for 25 coins. Every hint bridge is checked to win even when traced 1.5 px off.
+- Marketplace gains a Materials tab; the Nitro tab is now Boosts and also sells hint bulbs.
 
 ## 2026-12-21 - MagniFlick: combo bounce on shattered cores
 - Shattering a core now bounces the puck off its surface instead of letting it pass through at 85% speed. The bounce keeps 92% of the speed (5% more per chain step, up to five), never less than 380 px/s and never more than 900 px/s, so the puck can reach another core without flying out of control.
