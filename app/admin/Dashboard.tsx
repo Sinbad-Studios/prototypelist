@@ -71,6 +71,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const dark = useDark();
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'score', dir: -1 });
   const [filter, setFilter] = useState<'all' | GameStatus>('all');
+  const [query, setQuery] = useState('');
   const [metric, setMetric] = useState<MetricKey>('stars');
   const [dim, setDim] = useState<Dim>('age');
   const [openSlug, setOpenSlug] = useState<string | null>(null);
@@ -84,7 +85,9 @@ export function Dashboard({ data }: { data: DashboardData }) {
   const total = useMemo(() => sum(data.demo), [data.demo]);
   const totalFavorites = data.favorites ? Object.values(data.favorites).reduce((n, v) => n + v, 0) : null;
 
-  const visible = rows.filter((g) => filter === 'all' || g.status === filter);
+  const q = query.trim().toLowerCase();
+  const visible = rows.filter((g) => (filter === 'all' || g.status === filter)
+    && (!q || g.title.toLowerCase().includes(q) || g.slug.includes(q) || g.author.toLowerCase().includes(q)));
   const val = (g: Row) => (sort.key === 'score' ? g.score : sort.key === 'favorites' ? g.favorites : g.m[sort.key as keyof Metrics]) ?? -Infinity;
   const ranked = [...visible].sort((a, b) =>
     sort.key === 'name' ? sort.dir * a.title.localeCompare(b.title)
@@ -137,6 +140,8 @@ export function Dashboard({ data }: { data: DashboardData }) {
           game. Metrics with no data yet are left out. Click a game for details and to change its status.
         </p>
         <div className="controls">
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search games, slugs or developers" aria-label="Search games" />
           <label>Show
             <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
               <option value="all">All statuses</option>
@@ -189,6 +194,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
               })}
             </tbody>
           </table>
+          {!ranked.length && <p className="muted">No games match.</p>}
         </div>
       </section>
 
