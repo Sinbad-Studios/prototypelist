@@ -1,6 +1,8 @@
 import NEW01_TEST_GAMES from './new01-test-games.json';
 import ARKFORGE_GAMES from './arkforge-games.json';
+import PAGES_GAMES from './pages-games.json';
 import type { GameReference } from './game-reference';
+import { GAMES_ORIGIN } from './site';
 // The prototype catalog. Status (testing / preapproved / approved / shelved) lives in the
 // database; everything shown on the list page lives here.
 export type Game = {
@@ -10,7 +12,8 @@ export type Game = {
   category: string;
   description: string;
   notes?: string;
-  /** Page loaded in the play frame. Local games live in public/games/<slug>/. */
+  /** Page loaded in the play frame. Local games live in public/games/<slug>/; games
+   *  listed in pages-games.json are rewritten to their ss-<slug> GitHub Pages site. */
   src: string;
   /** Hosted elsewhere: we can track time played but not levels. */
   external: boolean;
@@ -26,7 +29,7 @@ export type Game = {
   icon?: string;
 };
 
-export const GAMES: Game[] = [
+const CATALOG: Game[] = [
   {
     "slug": "dungeonswipe",
     "title": "Dungeon Swipe",
@@ -417,5 +420,21 @@ export const GAMES: Game[] = [
     "progressTracking": "session-only"
   },
 ];
+
+/** Slugs whose build now lives in its own Sinbad-Studios/ss-<slug> repo, served by GitHub Pages. */
+export const PAGES_HOSTED: ReadonlySet<string> = new Set(PAGES_GAMES as string[]);
+
+/** URL of a game's own site on GitHub Pages. */
+export const pagesBase = (slug: string) => `${GAMES_ORIGIN}/ss-${slug}/`;
+
+/** Point a moved game's src and in-folder icon at its Pages site; leave everything else as is. */
+function resolveSrc(game: Game): Game {
+  if (!PAGES_HOSTED.has(game.slug)) return game;
+  const local = `/games/${game.slug}/`;
+  const move = (path: string) => (path.startsWith(local) ? pagesBase(game.slug) + path.slice(local.length) : path);
+  return { ...game, src: move(game.src), icon: game.icon && move(game.icon) };
+}
+
+export const GAMES: Game[] = CATALOG.map(resolveSrc);
 
 export const gameBySlug = (slug: string) => GAMES.find((g) => g.slug === slug);
