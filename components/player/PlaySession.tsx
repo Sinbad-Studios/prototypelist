@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { getSupabaseBrowser } from '@/lib/supabase/client';
+import { GAMES_ORIGIN } from '@/lib/site';
 import { Tracker } from '@/lib/tracker';
 import type { BugCategory } from '@/lib/bugs';
 import { BugReportDialog } from './BugReportDialog';
@@ -11,6 +12,9 @@ import { useFavorites } from './useFavorites';
 import { usePlayer } from './usePlayer';
 
 type GameInfo = { slug: string; title: string; src: string; external: boolean };
+
+/** The playtest site itself (games still in public/games) or the GitHub Pages host. */
+const isGameOrigin = (origin: string) => origin === location.origin || origin === GAMES_ORIGIN;
 
 export function PlaySession({ game }: { game: GameInfo }) {
   const { state, registered } = usePlayer();
@@ -46,12 +50,15 @@ export function PlaySession({ game }: { game: GameInfo }) {
     return () => { active = false; t.stop(); tracker.current = null; };
   }, [userId, game.slug, game.external]);
 
-  // Progress messages from the game (public/playtest/shim.js).
+  // Messages from the game's shim (public/playtest/shim.js): level progress, and
+  // input pings from games on GitHub Pages, where watchInput can't reach the frame.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
+      if (!isGameOrigin(e.origin) || e.source !== frame.current?.contentWindow) return;
       const d = e.data;
-      if (d?.type === 'playtest:progress' && d.game === game.slug) tracker.current?.progress(d.level, d.label);
+      if (d?.game !== game.slug) return;
+      if (d.type === 'playtest:progress') tracker.current?.progress(d.level, d.label);
+      else if (d.type === 'playtest:active') tracker.current?.markActive();
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);

@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { STATUSES } from '@/lib/config';
-import { GAMES, gameBySlug } from '@/lib/games';
+import { GAMES, PAGES_HOSTED, gameBySlug, pagesBase } from '@/lib/games';
 import { DEFAULT_STATUS } from '@/lib/game-status';
 import { PUBLIC_STATUSES } from '@/lib/site';
 
@@ -33,7 +33,10 @@ function seededSlugs(): Set<string> {
   return slugs;
 }
 
-const pageOf = (src: string) => readFileSync(join(PUBLIC, src), 'utf8');
+/** On-disk path for a src or icon, mapping a moved game's Pages URL back to public/games/<slug>/ while the copy is still here. */
+const onDisk = (slug: string, path: string) =>
+  path.startsWith(pagesBase(slug)) ? `/games/${slug}/${path.slice(pagesBase(slug).length)}` : path;
+const pageOf = (g: { slug: string; src: string }) => readFileSync(join(PUBLIC, onDisk(g.slug, g.src)), 'utf8');
 
 describe('game catalog', () => {
   it('has games', () => {
@@ -76,7 +79,7 @@ describe('feedback: sessions and ratings can be stored for every game', () => {
 
 describe('review: every game shows up in the lists and dashboard', () => {
   it.each(GAMES.map((g) => [g.slug, g] as const))('%s has an icon', (slug, game) => {
-    expect(existsSync(join(PUBLIC, game.icon ?? `/icons/${slug}.svg`))).toBe(true);
+    expect(existsSync(join(PUBLIC, onDisk(slug, game.icon ?? `/icons/${slug}.svg`)))).toBe(true);
   });
 
   it.each(GAMES.filter((g) => g.reference).map((g) => [g.slug, g.reference!] as const))(
@@ -93,13 +96,13 @@ describe('review: every game shows up in the lists and dashboard', () => {
 });
 
 describe('local game pages', () => {
-  it.each(local.map((g) => [g.slug, g] as const))('%s is served from public/games/<slug>/', (slug, g) => {
-    expect(g.src).toBe(`/games/${slug}/index.html`);
-    expect(existsSync(join(PUBLIC, g.src))).toBe(true);
+  it.each(local.map((g) => [g.slug, g] as const))('%s is served from public/games/<slug>/ or its ss-<slug> Pages site', (slug, g) => {
+    expect(g.src).toBe(PAGES_HOSTED.has(slug) ? `${pagesBase(slug)}index.html` : `/games/${slug}/index.html`);
+    expect(existsSync(join(PUBLIC, onDisk(slug, g.src)))).toBe(true);
   });
 
   it.each(local.map((g) => [g.slug, g] as const))('%s loads the playtest shim for its own slug', (slug, g) => {
-    const html = pageOf(g.src);
+    const html = pageOf(g);
     const head = html.slice(0, html.search(/<\/head>/i) + 1 || undefined);
     const shims = [...head.matchAll(/<script\b[^>]*\bsrc=["']\/playtest\/shim\.js["'][^>]*>/gi)];
     expect(shims, 'shim <script> in <head>').toHaveLength(1);
@@ -109,7 +112,7 @@ describe('local game pages', () => {
   it.each(local.filter((g) => !NO_PROGRESS_EXPECTED.has(g.slug)).map((g) => [g.slug, g] as const))(
     '%s reports level progress',
     (_slug, g) => {
-      expect(/Playtest\??\.progress\s*\(/.test(pageOf(g.src)), 'calls window.Playtest?.progress(...)').toBe(true);
+      expect(/Playtest\??\.progress\s*\(/.test(pageOf(g)), 'calls window.Playtest?.progress(...)').toBe(true);
     },
   );
 

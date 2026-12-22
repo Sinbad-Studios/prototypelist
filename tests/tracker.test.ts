@@ -139,6 +139,21 @@ describe('Tracker', () => {
     t.stop();
   });
 
+  it('resumes counting idle-gated time when a cross-origin game reports input', async () => {
+    const fake = fakeSupabase();
+    const t = new Tracker({ sb: fake.sb, userId: 'u1', slug: 'tidepop', idle: true, onRatingDue: vi.fn() });
+    await t.start();
+    const activeSeconds = () => {
+      t.stop();
+      const init = vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit;
+      return (JSON.parse(String(init.body)) as { active_seconds: number }).active_seconds;
+    };
+    await vi.advanceTimersByTimeAsync(120_000); // no input: counting stops after IDLE_AFTER_SECONDS
+    t.markActive();                              // shim's 'playtest:active' ping
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(activeSeconds()).toBe(70);
+  });
+
   it('labels a bare level number and truncates long labels', async () => {
     const { t, calls } = await started();
     t.progress(7, undefined);

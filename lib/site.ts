@@ -28,3 +28,10 @@ export function isPublicHost(hostname: string): boolean {
   const publicHost = publicURL()?.hostname;
   return !!publicHost && hostname.toLowerCase() === publicHost;
 }
+
+/**
+ * Origin that hosts game builds moved out of public/games (GitHub Pages, one
+ * ss-<slug> repo per game). The play page accepts shim messages from it.
+ * Override with NEXT_PUBLIC_GAMES_ORIGIN, e.g. a local static server in dev.
+ */
+export const GAMES_ORIGIN = (process.env.NEXT_PUBLIC_GAMES_ORIGIN || 'https://sinbad-studios.github.io').replace(/\/+$/, '');

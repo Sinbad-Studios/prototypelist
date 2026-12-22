@@ -2,8 +2,14 @@
 // whole overlay fades out to reveal the game. Load it in the game's <head>
 // so the overlay covers the page before anything paints:
 //   <script src="/brand/splash.js"></script>
+// (absolute URL on the playtest site when the game is hosted elsewhere).
 // Tap, click or any key skips it.
 (function () {
+  // Resolve the logo next to this script, so games hosted on another origin
+  // still load it from the playtest site.
+  var me = document.currentScript;
+  var LOGO = '/brand/sinbad-logo.webp';
+  try { if (me && me.src) LOGO = new URL('sinbad-logo.webp', me.src).href; } catch (e) {}
   var FADE_IN = 1200, HOLD = 2000, FADE_OUT = 900;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
     FADE_IN = 0; HOLD = 900; FADE_OUT = 200;
@@ -29,7 +35,7 @@
   el.setAttribute('aria-hidden', 'true');
   var img = new Image();
   img.alt = '';
-  img.src = '/brand/sinbad-logo.webp';
+  img.src = LOGO;
   el.appendChild(img);
   root.appendChild(el);
 

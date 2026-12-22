@@ -65,6 +65,9 @@ export class Tracker {
     this.cleanups = [];
   }
 
+  /** Input reported by a cross-origin game (the shim's 'playtest:active' ping). */
+  markActive() { this.lastInput = Date.now(); }
+
   /** Also count input inside a same-origin game frame. */
   watchInput(win: Window) {
     for (const t of INPUT_EVENTS) this.listen(win, t, () => { this.lastInput = Date.now(); }, { capture: true, passive: true });
