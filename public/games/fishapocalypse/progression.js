@@ -159,11 +159,11 @@
   };
   const weapons = Object.freeze({ pistol: "Pistol", shotgun: "Shotgun", laser: "Laser" });
   const items = Object.freeze({
-    line_shield: Object.freeze({ label: "Line Shield", price: 400, description: "Block the next hard obstacle during descent." }),
-    trash_release: Object.freeze({ label: "Trash Release", price: 250, description: "Drop all snagged trash before surfacing." }),
-    current_brake: Object.freeze({ label: "Current Brake", price: 300, description: "Halve descent speed for 8 seconds while you steer." }),
-    power_shot: Object.freeze({ label: "Power Shot", price: 200, description: "Add 3 damage to your next shot." }),
-    quick_reload: Object.freeze({ label: "Quick Reload", price: 150, description: "Instantly refill your Pistol or Shotgun during the shootout." }),
+    line_shield: Object.freeze({ label: "Line Shield", price: 400, description: "Block one hard obstacle." }),
+    trash_release: Object.freeze({ label: "Trash Release", price: 250, description: "Drop all hooked trash." }),
+    current_brake: Object.freeze({ label: "Current Brake", price: 300, description: "Dive at half speed for 8 s." }),
+    power_shot: Object.freeze({ label: "Power Shot", price: 200, description: "Next shot deals +3 damage." }),
+    quick_reload: Object.freeze({ label: "Quick Reload", price: 150, description: "Refill Pistol or Shotgun instantly." }),
   });
   const demoPack = Object.freeze({ bucks: 1000, price: "$0.99" });
   const unlocks = {
@@ -342,7 +342,7 @@
       const maxed = tier === maxTier;
       const price = maxed ? null : prices[tier + 1];
       return {
-        id: maxed ? null : `${id}_${tier + 1}`, label, unit, tier, maxTier, price, maxed,
+        id: maxed ? null : `${id}_${tier + 1}`, upgrade: id, label, unit, tier, maxTier, price, maxed,
         value: values[tier], nextValue: maxed ? null : values[tier + 1],
         available: !maxed && state.wallet >= price,
         reason: !maxed && state.wallet < price ? "Not enough Fish Bucks." : ""
