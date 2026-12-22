@@ -7,14 +7,20 @@
 // The shim also posts a throttled 'playtest:active' ping on player input, so
 // the play page can tell active time from idle time even across origins.
 // Opened directly (not in that frame), the page redirects to /play/<slug> on
-// the site that served this script.
+// the site that served this script, except on a local dev server (localhost,
+// 127.0.0.1, [::1], *.localhost) or a file:// page, where the game runs on its
+// own so developers can test it without the playtest site.
 (function () {
   var script = document.currentScript;
   var slug = script && script.dataset.game;
   if (!slug) return;
   var home = location.origin;
   try { if (script.src) home = new URL(script.src, location.href).origin; } catch (e) {}
+  var host = location.hostname || '';
+  var isLocal = location.protocol === 'file:' ||
+    /^(localhost|127\.0\.0\.1|\[::1\])$/.test(host) || /\.localhost$/.test(host);
   if (window.parent === window) {
+    if (isLocal) return;
     location.replace(home + '/play/' + encodeURIComponent(slug));
     return;
   }

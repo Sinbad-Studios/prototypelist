@@ -39,7 +39,10 @@ function load({ slug, framed, src, origin = 'https://play.test', canvases = [], 
   slug?: string; framed: boolean; src?: string; origin?: string; canvases?: FakeCanvas[]; recorder?: boolean;
 }) {
   const parent = { postMessage: vi.fn() };
-  const location = { origin, href: `${origin}/game/index.html`, replace: vi.fn() };
+  const url = new URL(`${origin}/game/index.html`);
+  const location = {
+    origin, href: url.href, hostname: url.hostname, protocol: url.protocol, replace: vi.fn(),
+  };
   const listeners: Record<string, Listener[]> = {};
   const win: Record<string, unknown> = {
     location,
@@ -74,6 +77,18 @@ describe('playtest shim', () => {
     const { win, location } = load({ slug: 'honk-out', framed: false });
     expect(location.replace).toHaveBeenCalledWith('https://play.test/play/honk-out');
     expect(win.Playtest).toBeUndefined();
+  });
+
+  it.each(['http://localhost:8000', 'http://127.0.0.1:5500', 'http://[::1]:8080', 'http://play.localhost:3001', 'file://'])(
+    'runs on its own without redirecting when opened directly from %s', (origin) => {
+      const { win, location } = load({ slug: 'honk-out', framed: false, origin });
+      expect(location.replace).not.toHaveBeenCalled();
+      expect(win.Playtest).toBeUndefined();
+    });
+
+  it('still redirects from a host that only looks local', () => {
+    const { location } = load({ slug: 'honk-out', framed: false, origin: 'https://localhost.example.com' });
+    expect(location.replace).toHaveBeenCalledWith('https://localhost.example.com/play/honk-out');
   });
 
   it('redirects to the site that served the shim when the game is hosted elsewhere', () => {
