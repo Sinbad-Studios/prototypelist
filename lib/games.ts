@@ -274,7 +274,7 @@ export const GAMES: Game[] = [
     "title": "Tank Brawl",
     "author": "judeibay",
     "category": "Strategy",
-    "description": "Turn-based artillery for up to six tanks. Pick one of four tank classes, set your angle and power, read the wind and blast the hills apart. Play the AI or friends on one device, free-for-all or in teams, across four maps.",
+    "description": "Artillery for up to six tanks. Pick one of six tank classes, set your angle and power, read the wind and blast the hills apart. Fight the AI in real time or take turns with friends on one device, free-for-all or in teams, across seven maps.",
     "src": "/games/tankbrawl/index.html",
     "external": false
   },
@@ -319,7 +319,7 @@ export const GAMES: Game[] = [
     "title": "Draw-a-Bridge",
     "author": "kvillafranca",
     "category": "Physics Puzzle",
-    "description": "Drag to draw lines that become solid ramps and bridges, then press Play and watch a toy car drive across to the flag. From level 7, bees, spiders, ladybugs and spinning saws crash the car, termites chew through your lines mid-run, and moving platforms, wind zones and no-draw zones change how you build. Hold Boost for a nitro burst while the car drives. Use less ink for more stars across 24 levels, and spend earned coins in the Marketplace on car skins, ink colours and bigger nitro tanks.",
+    "description": "Drag to draw lines that become solid ramps and bridges, then press Play and watch a toy car drive across to the flag. From level 7, bees, spiders, ladybugs and spinning saws crash the car, termites chew through your lines mid-run, and moving platforms, wind zones and no-draw zones change how you build. Hold Boost for a nitro burst while the car drives. Use less ink for more stars across 24 levels, and spend earned coins in the Marketplace on car skins, ink colours and bigger nitro tanks. Build with four materials (wood; termite-proof metal; bouncy rubber; slippery, cheap ice) and Line, Arc and Ramp shapes that snap to cliff edges, and use lightbulb hints that reveal a checked, working bridge. 32 levels, with curved hills, tunnels, overhangs and floating islands, and two-road levels where a high road and a low road lead to the same flag.",
     "notes": "Dashed routes show where each hazard moves, and hazards always start from the same spot, so how long your bridge is decides when the car meets them. Every level has been checked as solvable by a headless solver, which also set the star thresholds.",
     "src": "/games/draw-a-bridge/index.html",
     "external": false
@@ -392,6 +392,17 @@ export const GAMES: Game[] = [
     "description": "Drive a jeepney through traffic, pick up passengers and count out their change. Drop off at least three riders and reach the terminal to unlock the next route.",
     "src": "/games/pasada/index.html",
     "icon": "/games/pasada/assets/pasada.svg",
+    "external": false
+  },
+  {
+    "slug": "petdefense",
+    "title": "Pet Defense",
+    "author": "wnoveno",
+    "category": "Strategy",
+    "description": "Cats and dogs team up to defend the food bowl from rodents, reptiles and insects. Place pets to build dog packs, lone-hunter cats and odd-couple combos, pick 2 of 3 upgrade paths per pet, and counter each wave's traits.",
+    "notes": "First playable build of the Paws vs Pests design: Backyard map, 10 pets, 18 pests and 3 bosses on Easy, Medium and Hard. Art generated locally with ComfyUI (SDXL).",
+    "src": "/games/petdefense/index.html",
+    "icon": "/games/petdefense/assets/pet-tabby.png",
     "external": false
   },
 ];

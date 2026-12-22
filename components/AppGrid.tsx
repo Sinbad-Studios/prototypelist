@@ -52,16 +52,21 @@ export function AppCard({ game, favorite = false }: { game: AppGame; favorite?: 
 /** Category filter chips above a grid of game tiles; the signed-in player's favorites come first, then top games. */
 export function AppGrid({ games }: { games: AppGame[] }) {
   const [category, setCategory] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
   const { state } = usePlayer();
   const { favorites } = useFavorites(state.status === 'ready' ? state.userId : null);
   const counts = new Map<string, number>();
   for (const g of games) counts.set(g.category, (counts.get(g.category) ?? 0) + 1);
   const categories = [...counts.keys()].sort((a, b) => a.localeCompare(b));
-  const shown = favoritesFirst(category ? games.filter((g) => g.category === category) : games, favorites);
+  const q = query.trim().toLowerCase();
+  const matches = (g: AppGame) => !q || [g.title, g.category, g.description, g.author ?? ''].some((t) => t.toLowerCase().includes(q));
+  const shown = favoritesFirst(games.filter((g) => (!category || g.category === category) && matches(g)), favorites);
 
   if (!games.length) return <p className="empty">No games here yet.</p>;
   return (
     <>
+      <input className="game-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search games" aria-label="Search games" />
       <div className="cat-filter" role="group" aria-label="Filter by category">
         <button type="button" className="cat-chip" aria-pressed={category === null} onClick={() => setCategory(null)}>
           All <span className="cat-count">{games.length}</span>
@@ -73,7 +78,9 @@ export function AppGrid({ games }: { games: AppGame[] }) {
           </button>
         ))}
       </div>
-      <ul className="apps">{shown.map((g) => <AppCard key={g.slug} game={g} favorite={favorites.has(g.slug)} />)}</ul>
+      {shown.length
+        ? <ul className="apps">{shown.map((g) => <AppCard key={g.slug} game={g} favorite={favorites.has(g.slug)} />)}</ul>
+        : <p className="empty">No games match your search.</p>}
     </>
   );
 }
