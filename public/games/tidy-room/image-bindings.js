@@ -1,1 +1,0 @@
-window.TidySource.bindRoomImages(document);

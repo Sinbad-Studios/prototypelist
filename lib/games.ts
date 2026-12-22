@@ -1,6 +1,5 @@
 import NEW01_TEST_GAMES from './new01-test-games.json';
 import ARKFORGE_GAMES from './arkforge-games.json';
-import PAGES_GAMES from './pages-games.json';
 import type { GameReference } from './game-reference';
 import { GAMES_ORIGIN } from './site';
 // The prototype catalog. Status (testing / preapproved / approved / shelved) lives in the
@@ -12,8 +11,8 @@ export type Game = {
   category: string;
   description: string;
   notes?: string;
-  /** Page loaded in the play frame. Local games live in public/games/<slug>/; games
-   *  listed in pages-games.json are rewritten to their ss-<slug> GitHub Pages site. */
+  /** Page loaded in the play frame, written as /games/<slug>/...: each game lives in its own
+   *  Sinbad-Studios/ss-<slug> repo, and the path is rewritten to that repo's GitHub Pages site. */
   src: string;
   /** Hosted elsewhere: we can track time played but not levels. */
   external: boolean;
@@ -421,15 +420,11 @@ const CATALOG: Game[] = [
   },
 ];
 
-/** Slugs whose build now lives in its own Sinbad-Studios/ss-<slug> repo, served by GitHub Pages. */
-export const PAGES_HOSTED: ReadonlySet<string> = new Set(PAGES_GAMES as string[]);
-
-/** URL of a game's own site on GitHub Pages. */
+/** URL of a game's own site on GitHub Pages (repo Sinbad-Studios/ss-<slug>). */
 export const pagesBase = (slug: string) => `${GAMES_ORIGIN}/ss-${slug}/`;
 
-/** Point a moved game's src and in-folder icon at its Pages site; leave everything else as is. */
+/** Point a game's /games/<slug>/ src and in-folder icon at its Pages site; leave everything else as is. */
 function resolveSrc(game: Game): Game {
-  if (!PAGES_HOSTED.has(game.slug)) return game;
   const local = `/games/${game.slug}/`;
   const move = (path: string) => (path.startsWith(local) ? pagesBase(game.slug) + path.slice(local.length) : path);
   return { ...game, src: move(game.src), icon: game.icon && move(game.icon) };

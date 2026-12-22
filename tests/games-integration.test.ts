@@ -1,11 +1,13 @@
 // Every game in lib/games.ts must be reachable for player feedback (sessions +
 // ratings, which need a public.games row) and for admin review (dashboard,
-// status tabs, reference pages). These tests check the wiring on disk.
+// status tabs, reference pages). Game builds live in their own ss-<slug> repos
+// on GitHub Pages; checks on a game's own page (shim tag, progress calls)
+// belong in that repo.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { STATUSES } from '@/lib/config';
-import { GAMES, PAGES_HOSTED, gameBySlug, pagesBase } from '@/lib/games';
+import { GAMES, gameBySlug, pagesBase } from '@/lib/games';
 import { DEFAULT_STATUS } from '@/lib/game-status';
 import { PUBLIC_STATUSES } from '@/lib/site';
 
@@ -13,12 +15,6 @@ const ROOT = join(__dirname, '..');
 const PUBLIC = join(ROOT, 'public');
 const local = GAMES.filter((g) => !g.external);
 const external = GAMES.filter((g) => g.external);
-
-/** Folders in public/games that are deliberately not in the catalog. */
-const UNLISTED_FOLDERS = new Set(['balatroclone', 'kaijukeeper']);
-
-/** Explicit capability disclosure, independent of a developer's display name. */
-const NO_PROGRESS_EXPECTED = new Set(GAMES.filter((g) => g.progressTracking === 'session-only').map((g) => g.slug));
 
 /** Slugs inserted into public.games by any migration. */
 function seededSlugs(): Set<string> {
@@ -32,11 +28,6 @@ function seededSlugs(): Set<string> {
   }
   return slugs;
 }
-
-/** On-disk path for a src or icon, mapping a moved game's Pages URL back to public/games/<slug>/ while the copy is still here. */
-const onDisk = (slug: string, path: string) =>
-  path.startsWith(pagesBase(slug)) ? `/games/${slug}/${path.slice(pagesBase(slug).length)}` : path;
-const pageOf = (g: { slug: string; src: string }) => readFileSync(join(PUBLIC, onDisk(g.slug, g.src)), 'utf8');
 
 describe('game catalog', () => {
   it('has games', () => {
@@ -79,7 +70,9 @@ describe('feedback: sessions and ratings can be stored for every game', () => {
 
 describe('review: every game shows up in the lists and dashboard', () => {
   it.each(GAMES.map((g) => [g.slug, g] as const))('%s has an icon', (slug, game) => {
-    expect(existsSync(join(PUBLIC, onDisk(slug, game.icon ?? `/icons/${slug}.svg`)))).toBe(true);
+    const icon = game.icon ?? `/icons/${slug}.svg`;
+    if (icon.startsWith(pagesBase(slug))) return; // served from the game's own Pages site
+    expect(existsSync(join(PUBLIC, icon))).toBe(true);
   });
 
   it.each(GAMES.filter((g) => g.reference).map((g) => [g.slug, g.reference!] as const))(
@@ -95,37 +88,13 @@ describe('review: every game shows up in the lists and dashboard', () => {
   );
 });
 
-describe('local game pages', () => {
-  it.each(local.map((g) => [g.slug, g] as const))('%s is served from public/games/<slug>/ or its ss-<slug> Pages site', (slug, g) => {
-    expect(g.src).toBe(PAGES_HOSTED.has(slug) ? `${pagesBase(slug)}index.html` : `/games/${slug}/index.html`);
-    expect(existsSync(join(PUBLIC, onDisk(slug, g.src)))).toBe(true);
-  });
-
-  it.each(local.map((g) => [g.slug, g] as const))('%s loads the playtest shim for its own slug', (slug, g) => {
-    const html = pageOf(g);
-    const head = html.slice(0, html.search(/<\/head>/i) + 1 || undefined);
-    const shims = [...head.matchAll(/<script\b[^>]*\bsrc=["']\/playtest\/shim\.js["'][^>]*>/gi)];
-    expect(shims, 'shim <script> in <head>').toHaveLength(1);
-    expect(shims[0][0]).toMatch(new RegExp(`data-game=["']${slug}["']`));
-  });
-
-  it.each(local.filter((g) => !NO_PROGRESS_EXPECTED.has(g.slug)).map((g) => [g.slug, g] as const))(
-    '%s reports level progress',
-    (_slug, g) => {
-      expect(/Playtest\??\.progress\s*\(/.test(pageOf(g)), 'calls window.Playtest?.progress(...)').toBe(true);
-    },
-  );
-
-  it('every folder in public/games is in the catalog', () => {
-    const listed = new Set(local.map((g) => g.slug));
-    const orphans = readdirSync(join(PUBLIC, 'games'), { withFileTypes: true })
-      .filter((d) => d.isDirectory() && !listed.has(d.name) && !UNLISTED_FOLDERS.has(d.name))
-      .map((d) => d.name);
-    expect(orphans).toEqual([]);
+describe('local games', () => {
+  it.each(local.map((g) => [g.slug, g] as const))('%s is served from its ss-<slug> Pages site', (slug, g) => {
+    expect(g.src).toBe(`${pagesBase(slug)}index.html`);
   });
 });
 
-describe('external games', () => {
+describe.skipIf(external.length === 0)('external games', () => {
   it.each(external.map((g) => [g.slug, g] as const))('%s points at an https URL', (_slug, g) => {
     expect(new URL(g.src).protocol).toBe('https:');
   });

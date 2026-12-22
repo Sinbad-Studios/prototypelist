@@ -7,3 +7,5 @@ next-env.d.ts
 .env*.local
 .vercel
 .vitest/
+# Game builds live in Sinbad-Studios/ss-<slug> repos (GitHub Pages).
+/public/games/

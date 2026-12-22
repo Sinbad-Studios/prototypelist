@@ -1,9 +1,0 @@
-Native component notice references
-
-SQLCipher Community / Android: net.zetetic:sqlcipher-android:4.10.0, BSD-style license retained in sqlcipher-BSD.txt. Source: https://www.zetetic.net/sqlcipher/license/SQLCIPHER_COMMUNITY_EDITION_LICENSE.txt
-SQLite: public-domain software developed by the SQLite Project.
-Android, AndroidX (including Room, SQLite, Biometric, Security Crypto), Apache Cordova, Google Tink, error-prone annotations and JSR305: Apache-2.0.txt; retain their included upstream notices when resolving native dependencies.
-SQLCipher may integrate OpenSSL; the Apache-2.0 terms are retained here. Confirm the exact platform dependency notices on the final Mac/device build before distribution.
-Apache license source: https://www.apache.org/licenses/LICENSE-2.0.txt
-
-This records component notices, not endorsements or a claim of store/legal approval.
