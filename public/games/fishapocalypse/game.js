@@ -78,7 +78,6 @@
   };
 
   const weapons = { pistol: "Pistol", shotgun: "Shotgun", laser: "Laser" };
-  const tabs = { hook: "Hook", ...weapons, items: "Items" };
   const lessons = {
     catch: ["Catch fish", "Drag left or right to catch fish. You can also use A / D or the arrow keys."],
     trash: ["Avoid trash", "Trash gets caught on your line. Steer around it."],
@@ -101,7 +100,6 @@
   let pointerId = null;
   let screen = "harbor";
   let selectedMap = progress.maps[0];
-  let shopTab = "hook";
   let run = null;
   let lesson = null;
   let renderRequest = 0;
@@ -348,53 +346,142 @@
     renderRegion(regionOf(selectedMap));
   }
 
-  function showShop(message = "") {
-    const categories = Object.entries(tabs).map(([id, label]) => {
-      const control = button("", label, () => {
-        shopTab = id;
-        showShop();
-        byId("shop-tabs").querySelector(`[data-tab="${id}"]`).focus();
-      });
-      control.dataset.tab = id;
-      control.setAttribute("aria-pressed", String(id === shopTab));
-      return control;
-    });
-    byId("shop-tabs").replaceChildren(...categories);
-    byId("products").replaceChildren(...progress.shop(shopTab).map((product) => {
-      const row = document.createElement("div");
-      row.className = product.description ? "product item-product" : "product";
-      const detail = document.createElement("div");
-      const label = document.createElement("strong");
-      label.textContent = product.label;
-      const stats = document.createElement("small");
-      const format = (value) => `${value}${product.unit ? ` ${product.unit}` : ""}`;
-      stats.textContent = product.description ?? (product.value == null
-        ? (product.reason || "Unlock this weapon")
-        : product.maxed ? format(product.value) : `${format(product.value)} → ${format(product.nextValue)}`);
-      detail.append(label, stats);
-      if (product.description) {
-        row.append(itemIcon(product.id));
-        const stock = document.createElement("small");
-        stock.className = "item-stock";
-        stock.textContent = `In stock: ${product.count}`;
-        detail.append(stock);
-      }
-      const buy = button(product.description ? "buy item-buy" : "buy", product.maxed ? "Maxed" : fb(product.price), () => {
-        const result = progress.buy(product.id);
-        showShop(result.message || (result.ok ? "Purchased" : "Purchase unavailable"));
-        (byId("products").querySelector(`[data-product="${product.id}"]:not(:disabled)`) ||
-          byId("shop-tabs").querySelector('[aria-pressed="true"]')).focus();
-        if (result.ok) play("coins");
-      });
-      buy.dataset.product = product.id;
-      if (product.description) buy.setAttribute("aria-label", `Buy ${product.label} for ${fb(product.price)}`);
-      buy.disabled = !product.available || product.maxed || progress.wallet < product.price;
-      row.append(detail, buy);
-      return row;
-    }));
-    byId("shop-message").textContent = message;
-    show("shop");
+  const upgradeInfo = {
+    reel_distance: ["shop-distance", "Distance", "Reach deeper fishing grounds."],
+    hook_capacity: ["hook", "Capacity", "Carry more fish on each dive."],
+    pistol_damage: ["shop-damage", "Damage", "Deal more damage per bullet."],
+    pistol_reload: ["shop-reload", "Reload", "Reload the pistol faster."],
+    shotgun_damage: ["shop-damage", "Damage", "Hit each fish harder."],
+    shotgun_spread: ["shop-spread", "Spread", "Cover a wider area per shot."],
+    shotgun_capacity: ["shop-shells", "Shells", "Fire more shells per reload."],
+    shotgun_reload: ["shop-reload", "Reload", "Reload the shotgun faster."],
+    laser_damage: ["shop-damage", "Damage", "Deal more damage per pulse."],
+    laser_radius: ["shop-radius", "Radius", "Widen the laser beam."],
+    laser_fire_interval: ["shop-interval", "Speed", "Shorten the time between pulses."],
+  };
+  let selectedProduct;
+  const buyButton = byId("shop-buy");
+
+  function shopIcon(name) {
+    const icon = new Image(64, 64);
+    icon.src = `media/${name}.webp`;
+    icon.alt = "";
+    icon.draggable = false;
+    return icon;
   }
+
+  function selectProduct(product, tile) {
+    selectedProduct = product;
+    byId("shop").querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+    tile.setAttribute("aria-pressed", "true");
+    byId("shop-message").textContent = "";
+    byId("product-title").textContent = product.label;
+    const art = product.weapon ? shopIcon(product.weapon) : tile.querySelector("img").cloneNode();
+    byId("product-art").replaceChildren(art);
+    const description = byId("product-description");
+    const stats = byId("product-stats");
+    let action;
+    if (product.description) {
+      description.textContent = product.description;
+      stats.textContent = `In stock · ${product.count}`;
+      action = "Buy";
+    } else if (product.weapon) {
+      description.textContent = product.weapon === "shotgun" ? "Hit up to three fish per shell." : "Hold to fire a continuous beam.";
+      stats.textContent = product.reason || "Ready to unlock";
+      action = "Unlock";
+    } else {
+      const format = value => `${value}${product.unit ? " " + product.unit : ""}`;
+      description.textContent = upgradeInfo[product.upgrade][2];
+      const current = format(product.value);
+      const change = product.maxed ? current : `${current} → ${format(product.nextValue)}`;
+      stats.textContent = `${change}  ·  Tier ${product.tier}/${product.maxTier}`;
+      action = "Upgrade";
+    }
+    buyButton.disabled = !product.available || product.maxed;
+    buyButton.textContent = product.maxed ? "Fully upgraded" : action;
+    if (!product.maxed) {
+      const coin = document.createElement("span");
+      coin.className = "coin";
+      coin.setAttribute("aria-hidden", "true");
+      coin.textContent = "F";
+      buyButton.append(coin, fb(product.price));
+    }
+    buyButton.setAttribute("aria-label", product.maxed ? `${product.label} fully upgraded` :
+      `${action} ${product.label} for ${fb(product.price)}`);
+  }
+
+  function shopTile(product) {
+    const tile = button("shop-tile", "", () => selectProduct(product, tile));
+    tile.setAttribute("aria-pressed", "false");
+    if (product.id) tile.dataset.product = product.id;
+    const caption = document.createElement("span");
+    if (product.description) {
+      tile.append(itemIcon(product.id));
+      caption.textContent = `×${product.count}`;
+    } else if (product.weapon) {
+      tile.classList.add("weapon-unlock");
+      const lock = document.createElement("i");
+      lock.setAttribute("aria-hidden", "true");
+      tile.append(lock);
+      caption.textContent = `Unlock · ${fb(product.price)}`;
+    } else {
+      const [art, name] = upgradeInfo[product.upgrade];
+      tile.dataset.upgrade = product.upgrade;
+      tile.append(shopIcon(art));
+      caption.textContent = name;
+      const meter = document.createElement("progress");
+      meter.max = product.maxTier;
+      meter.value = product.tier;
+      meter.setAttribute("aria-hidden", "true");
+      tile.append(meter);
+      if (product.maxed) tile.classList.add("maxed");
+    }
+    tile.append(caption);
+    const status = product.upgrade ? `tier ${product.tier} of ${product.maxTier}` : caption.textContent;
+    tile.setAttribute("aria-label", `${product.label}, ${status}`);
+    return tile;
+  }
+
+  function showShop(message = "") {
+    // Keep the same selection through tier changes, demo credits and weapon unlocks.
+    const previous = screen === "shop" ? selectedProduct : null;
+    const key = previous?.upgrade || previous?.id || "reel_distance";
+    let selection;
+    function makeTile(product) {
+      const tile = shopTile(product);
+      if ((product.upgrade || product.id) === key) selection = { product, tile };
+      return tile;
+    }
+    byId("consumables").replaceChildren(...progress.shop("items").map(makeTile));
+    const rows = Object.entries({ hook: "Hook", ...weapons }).map(([id, name]) => {
+      const row = document.createElement("div");
+      row.className = "shop-row";
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", name);
+      const label = document.createElement("strong");
+      label.append(shopIcon(id), name);
+      const products = progress.shop(id);
+      const tiles = products.map(makeTile);
+      if (previous?.weapon === id) selection = { product: products[0], tile: tiles[0] };
+      row.append(label, ...tiles);
+      return row;
+    });
+    byId("products").replaceChildren(...rows);
+    selectProduct(selection.product, selection.tile);
+    if (screen !== "shop") show("shop");
+    else byId("wallet").textContent = fb(progress.wallet);
+    byId("shop-message").textContent = message;
+  }
+
+  buyButton.addEventListener("click", () => {
+    const product = selectedProduct;
+    const result = progress.buy(product.id);
+    showShop(result.message || `Purchased ${product.label}.`);
+    if (buyButton.disabled || product.weapon) {
+      byId("shop").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    }
+    if (result.ok) play("coins");
+  });
 
   function openDemoPurchase() {
     if (screen !== "shop" || purchaseDialog.open) return;
@@ -1164,7 +1251,7 @@
   byId("start-surface").addEventListener("click", startRun);
   byId("select-map").addEventListener("click", showMaps);
   byId("dive").addEventListener("click", startRun);
-  byId("open-shop").addEventListener("click", () => { shopTab = "hook"; showShop(); });
+  byId("open-shop").addEventListener("click", () => showShop());
   byId("open-purchase").addEventListener("click", openDemoPurchase);
   byId("confirm-purchase").addEventListener("click", confirmDemoPurchase);
   for (const back of document.querySelectorAll("[data-back]")) back.addEventListener("click", showHarbor);

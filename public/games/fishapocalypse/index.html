@@ -7,14 +7,14 @@
   <meta name="description" content="Dive for fish, reel them in, and blast your catch in Fishapocalypse.">
   <title>Fishapocalypse</title>
   <link rel="icon" href="media/hook.webp" type="image/webp">
-  <link rel="stylesheet" href="game.css?v=sunrise">
+  <link rel="stylesheet" href="game.css?v=tackle">
   <script src="/playtest/shim.js" data-game="fishapocalypse"></script>
   <script src="/brand/splash.js"></script>
-  <script defer src="progression.js?v=three-regions"></script>
+  <script defer src="progression.js?v=outfitters"></script>
   <script defer src="sfx.js?v=sunrise"></script>
   <script defer src="music.js?v=sunrise"></script>
-  <script defer src="render.js?v=skipper"></script>
-  <script defer src="game.js?v=skipper"></script>
+  <script defer src="render.js?v=outfitters"></script>
+  <script defer src="game.js?v=tackle"></script>
 </head>
 <body>
   <main id="game" aria-label="Fishapocalypse">
@@ -94,13 +94,29 @@
     </section>
 
     <section id="shop" class="screen menu-screen" aria-labelledby="shop-title" hidden>
-      <div class="menu">
-        <div class="menu-header"><h1 id="shop-title">Harbor Shop</h1><button type="button" class="back" data-back>Back</button></div>
-        <div id="shop-tabs" class="shop-tabs" aria-label="Upgrade categories"></div>
-        <div id="products" class="products"></div>
-        <button id="open-purchase" type="button" class="button secondary">Buy Fish Bucks · Demo</button>
-        <p id="shop-message" class="shop-message" role="status"></p>
+      <header class="shop-header">
+        <button type="button" class="back" data-back>Back</button>
+        <h1 id="shop-title"><img src="media/shop-sign.webp" alt="Harbor Shop" width="620" height="223"></h1>
+        <button id="open-purchase" type="button" aria-label="Buy Fish Bucks · Demo">
+          <img src="media/shop-chest.webp" alt="" width="128" height="128">+ FB · Demo
+        </button>
+      </header>
+      <div class="tackle-box">
+        <h2 id="items-title">Consumables</h2>
+        <div id="consumables" class="shop-row" role="group" aria-labelledby="items-title"></div>
+        <h2 id="upgrades-title">Upgrades</h2>
+        <div id="products" role="group" aria-labelledby="upgrades-title"></div>
+        <section class="shop-detail" aria-labelledby="product-title">
+          <div id="product-art"></div>
+          <div aria-live="polite">
+            <h2 id="product-title"></h2>
+            <p id="product-description"></p>
+            <strong id="product-stats"></strong>
+          </div>
+          <button id="shop-buy" type="button" class="button primary buy"></button>
+        </section>
       </div>
+      <p id="shop-message" class="shop-message" role="status"></p>
     </section>
 
     <section id="hud" class="screen hud" aria-label="Run stats" hidden>

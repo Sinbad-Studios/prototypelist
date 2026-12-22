@@ -488,11 +488,11 @@ window.FishView = (canvas) => {
     context.rotate(Math.sin(time * 1.6) * .03);
     // The cloth swings around its ties while the post stays planted.
     context.save();
-    context.translate(-119, -101);
+    context.translate(-119, -91);
     context.rotate(.1 * Math.sin(time * 4) + .05 * Math.sin(time * 7));
     context.drawImage(sheet, 430, 772, 241, 234, -77, -31, 77.12, 74.88);
     context.restore();
-    context.drawImage(sheet, 668, 772, 48, 234, -120, -132, 15.36, 74.88);
+    context.drawImage(sheet, 668, 772, 48, 234, -120, -122, 15.36, 74.88);
     drawSkipper(sheet, crank, time);
     context.drawImage(sheet, 10, 526, 756, 210, -170, -91, 340, 94.44);
     glint(119, -65, 8 * Math.max(0, Math.sin(time * 2.5)) ** 7);
@@ -535,7 +535,7 @@ window.FishView = (canvas) => {
     context.lineCap = "round";
     context.beginPath();
     context.moveTo(anchor, surfaceY - 34);
-    if (endY > surfaceY) context.lineTo(anchor, surfaceY);
+    if (endY > surfaceY + 9) context.lineTo(anchor, surfaceY + 9);
     context.lineTo(endX, endY);
     context.strokeStyle = "#27546c";
     context.lineWidth = 4.5;
@@ -543,9 +543,9 @@ window.FishView = (canvas) => {
     context.strokeStyle = "#fff0bd";
     context.lineWidth = 2.2;
     context.stroke();
-    if (surfaceY >= 0 && surfaceY <= height && scene.phase !== "harbor" && endY > surfaceY) {
+    if (surfaceY >= 0 && surfaceY <= height && scene.phase !== "harbor" && endY > surfaceY + 9) {
       context.beginPath();
-      context.ellipse(anchor, surfaceY, 12 + Math.sin(time * 3) * 2, 3.5, 0, 0, 2 * Math.PI);
+      context.ellipse(anchor, surfaceY + 9, 12 + Math.sin(time * 3) * 2, 3.5, 0, 0, 2 * Math.PI);
       context.strokeStyle = "rgba(201, 246, 252, .64)";
       context.lineWidth = 1.2;
       context.stroke();
