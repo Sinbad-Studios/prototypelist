@@ -237,6 +237,7 @@ const CATALOG: Game[] = [
   },
   {
     "slug": "deepdig",
+    "icon": "/icons/deepdig-miners-find.png",
     "title": "Deep Dig",
     "author": "mikerenevo",
     "category": "Roguelite",
