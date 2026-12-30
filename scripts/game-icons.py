@@ -533,6 +533,21 @@ ICONS['horse-rush'] = (('#7fd36b', '#2f8a3c'), f'''
 <path d="M40 70Q50 66 60 70" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
 {sparkle(84, 18, 7, '#fff2b7')}''')
 
+ICONS['mecha-pirate'] = (('#ff9a4a', '#a3264a'), f'''
+<path d="M20 56L10 60V76L22 80ZM80 56L90 60V76L78 80Z" fill="#d9a03a" {S}/>
+<path d="M24 34H76L80 72 66 90H34L20 72Z" fill="#39415c" {S}/>
+<path d="M35 72H65L60 90H40Z" fill="#efe6d2" {S}/>
+<path d="M45 75V87M50 75V87M55 75V87" stroke="{OL}" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M25 52H75L73 67H27Z" fill="#171b2b" {S}/>
+<path d="M31 57L45 60 43 65H32Z" fill="#3dffd0"/>
+<path d="M46 53L56 60M71 64L73 66" stroke="{OL}" stroke-width="4"/>
+<path d="M54 53H73L71 66 63 71 55 65Z" fill="#c92f3c" {S}/>
+<path d="M6 46Q13 17 34 19Q42 8 50 8Q58 8 66 19Q87 17 94 46Q72 36 50 36Q28 36 6 46Z" fill="#262c42" {S}/>
+<path d="M10 43Q29 32 50 32Q71 32 90 43" fill="none" stroke="#ffc94a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="50" cy="19" r="7" fill="#efe6d2"/><rect x="46" y="23" width="8" height="6" rx="1.5" fill="#efe6d2"/>
+<circle cx="47.3" cy="19.5" r="1.9" fill="{OL}"/><circle cx="52.7" cy="19.5" r="1.9" fill="{OL}"/>
+{sparkle(86, 14, 6, '#fff2b7')}''')
+
 def svg(slug, bg, body, standalone=True):
     c1, c2 = bg
     inner = (f'<defs><linearGradient id="{slug}-bg" x1="0" y1="0" x2="0.4" y2="1">'
