@@ -418,6 +418,16 @@ const CATALOG: Game[] = [
     "external": false,
     "progressTracking": "session-only"
   },
+  {
+    "slug": "mecha-pirate",
+    "title": "Mecha Pirate",
+    "author": "wnoveno",
+    "category": "Action",
+    "description": "Fly an 18-metre pirate mech against Gravemaw, an 800-metre titan wading through an island city at sunset. Shoot out its wardstones, grapple on and cut the core before the ward returns. Three rounds, and a new city every time you load it.",
+    "notes": "Desktop only: mouse and keyboard, or a gamepad. God mode for testing is on the title and pause screens, or press G.",
+    "src": "/games/mecha-pirate/index.html",
+    "external": false
+  },
 ];
 
 /** URL of a game's own site on GitHub Pages (repo Sinbad-Studios/ss-<slug>). */

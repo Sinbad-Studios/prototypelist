@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs><linearGradient id="mecha-pirate-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#ff9a4a"/><stop offset="1" stop-color="#a3264a"/></linearGradient></defs><rect width="100" height="100" fill="url(#mecha-pirate-bg)"/><ellipse cx="30" cy="4" rx="70" ry="34" fill="#fff" opacity=".12"/><path d="M20 56L10 60V76L22 80ZM80 56L90 60V76L78 80Z" fill="#d9a03a" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 34H76L80 72 66 90H34L20 72Z" fill="#39415c" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M35 72H65L60 90H40Z" fill="#efe6d2" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M45 75V87M50 75V87M55 75V87" stroke="#22183a" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M25 52H75L73 67H27Z" fill="#171b2b" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M31 57L45 60 43 65H32Z" fill="#3dffd0"/>
+<path d="M46 53L56 60M71 64L73 66" stroke="#22183a" stroke-width="4"/>
+<path d="M54 53H73L71 66 63 71 55 65Z" fill="#c92f3c" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M6 46Q13 17 34 19Q42 8 50 8Q58 8 66 19Q87 17 94 46Q72 36 50 36Q28 36 6 46Z" fill="#262c42" stroke="#22183a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M10 43Q29 32 50 32Q71 32 90 43" fill="none" stroke="#ffc94a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="50" cy="19" r="7" fill="#efe6d2"/><rect x="46" y="23" width="8" height="6" rx="1.5" fill="#efe6d2"/>
+<circle cx="47.3" cy="19.5" r="1.9" fill="#22183a"/><circle cx="52.7" cy="19.5" r="1.9" fill="#22183a"/>
+<path d="M86 8 Q86 14 92 14 Q86 14 86 20 Q86 14 80 14 Q86 14 86 8Z" fill="#fff2b7"/></svg>
